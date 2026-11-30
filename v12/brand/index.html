@@ -4564,7 +4564,7 @@ let scrim,sheet;
 function close(){if(sheet){sheet.classList.remove('on');scrim.classList.remove('on');}}
 function open(m){mode=m;if(!sheet){scrim=document.createElement('div');scrim.id='catScrim';sheet=document.createElement('div');sheet.id='catSheet';document.body.append(scrim,sheet);scrim.addEventListener('click',close);sheet.addEventListener('scroll',()=>sheet.classList.toggle('sc',sheet.scrollTop>4),{passive:true});}
   const curC=m==='live'?LVCAT:st.cat,curT=m==='live'?LVTYPE:st.type,L=m==='live';
-  sheet.innerHTML=`<div class="cat-hd"><div class="gr"></div><h3>All categories</h3><p class="sub">${L?'':''}</p></div>`+
+  sheet.innerHTML=`<div class="cat-hd"><div class="gr"></div><h3>All categories</h3><button type="button" class="cat-x" data-catx="1" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="sub">${L?'':''}</p></div>`+
    CATS.filter(c=>c[0]!=='all').map(([g,l])=>{const n=V.filter(v=>v.cat===g).length;return`<div class="grp"><button type="button" class="gh${L&&LVSEL.includes('g:'+g)?' on':''}" data-cg="${g}"><i>${S(ICON[g])}</i>${l.replace(' and repairs',' & repairs')}<em>${n?n+(n===1?' place':' places'):'Coming soon'}</em></button>
      <div class="tps">${(TYPES[g]||[]).map(([t,tl])=>`<button type="button" class="tp${(L?LVSEL.includes('t:'+t):curT===t)?' on':''}" data-ct="${t}">${tl}</button>`).join('')}</div></div>`;}).join('')+(L?`<div class="lvft"><button type="button" class="clr" data-lvclr="1">Clear</button><button type="button" class="go" data-lvdone="1">${lvDoneL()}</button></div>`:'');
   sheet.scrollTop=0;sheet.classList.remove('sc');requestAnimationFrame(()=>{scrim.classList.add('on');sheet.classList.add('on');});}
@@ -9444,5 +9444,23 @@ window.gq6=function(o){var v=o.v,g=o.g,id=o.id,E=function(x){return String(x==nu
   '<div class="gq5-p"><strong class="gq6-pr">'+o.naira(o.shr)+'</strong><s>'+o.naira(o.fee)+'</s>'+(save>0?'<em>Save '+save+'%</em>':'')+'</div></div>';};
 </script>
 <style id="m359">html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mDrawer .m-sign>b{margin-bottom:16px!important}html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mDrawer .m-sign>span:empty{display:none!important}</style>
+<style id="m360">
+#catSheet .cat-x{display:none}
+@media (min-width:821px){
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mFs .fs-p{top:84px!important;bottom:auto!important;left:536px!important;max-height:calc(100dvh - 100px)!important;transform:translateY(10px)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mFs.in .fs-p{transform:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet{top:84px!important;bottom:auto!important;left:536px!important;right:auto!important;width:520px!important;max-width:none!important;max-height:calc(100dvh - 100px)!important;margin:0!important;border-radius:24px!important;padding:0 20px 20px!important;transform:translateY(10px)!important;opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .2s,visibility 0s .3s!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet.on{transform:none!important;opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .2s,visibility 0s!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .gr{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .cat-hd{display:flex;align-items:center;justify-content:space-between;margin:0 -20px 6px!important;padding:16px 14px 14px 20px!important;border-bottom:1px solid rgba(255,255,255,.045)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #catSheet .cat-hd{border-bottom-color:#EEEEF1}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .cat-hd h3{margin:0!important;font-size:17px!important;font-weight:600!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .cat-hd .sub{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .cat-x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .lvft{margin:6px -20px 0!important;padding:14px 20px 0!important;bottom:-20px!important;padding-bottom:20px!important}
+}
+</style><script id="m360js">
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-catx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();var sc=document.getElementById('catScrim');if(sc)sc.click();},true);
+</script>
 </body>
 </html>
