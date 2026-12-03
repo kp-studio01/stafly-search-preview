@@ -9393,7 +9393,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 </style><script id="m357js">
 window.GPH=window.GPH||{mamatee:1,laundry:1,shawarma:1};
 window.gq5=function(o){var v=o.v,g=o.g,id=o.id,E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
- var cv=(typeof CV==='function'&&CV(v))||(window.GPH[id]?'../lib/gph/'+id+'.jpg':''),ill=window.CATILL&&CATILL[v.cat];
+ var cv=(window.GPH[id]?'../lib/gph/'+id+'.jpg':'')||(typeof CV==='function'&&CV(v)),ill=window.CATILL&&CATILL[v.cat];
  var ph=cv?'<img src="'+E(cv)+'" alt="" loading="lazy">':'<span class="gq5-il">'+(ill||'')+'</span>';
  var M=(window.gpMembers?gpMembers(id,v,g):(g.faces||[]).map(function(){return{nm:' '}})).slice(0,g.n);
  var faces=M.map(function(m){return'<i class="p">'+gpPic(m.nm)+'</i>'}).join('')+(o.me?'<i class="you p">'+gpPic(null)+'</i>':'');
@@ -9438,7 +9438,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .g-card:has(.gq6) .g-seg i.f,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .g-card:has(.gq6) .g-seg i.me{background:#17171B!important}
 </style><script id="m358js">
 window.gq6=function(o){var v=o.v,g=o.g,id=o.id,E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
- var cv=o.cv||(window.GPH&&GPH[id]?'../lib/gph/'+id+'.jpg':''),ill=window.CATILL&&CATILL[v.cat];
+ var cv=(window.GPH&&GPH[id]?'../lib/gph/'+id+'.jpg':'')||o.cv,ill=window.CATILL&&CATILL[v.cat];
  var t=g.closes>=60?(Math.round(g.closes/60)+' hr left'):(g.closes+' min left'),save=o.fee>0?Math.round((1-o.shr/o.fee)*100):0;
  return'<div class="gq6"><div class="gq5-m'+(cv?'':' il')+'">'+(cv?'<img src="'+E(cv)+'" alt="">':'<span class="gq5-il">'+(ill||'')+'</span>')+'<span class="gq5-s"></span><span class="gq5-t'+(g.closes<=15?' soon':'')+'"><u></u>'+t+'</span><div class="gq5-n"><b>'+E(v.name)+'</b><span>To '+E(g.hall)+'</span></div></div>'+
   '<div class="gq5-p"><strong class="gq6-pr">'+o.naira(o.shr)+'</strong><s>'+o.naira(o.fee)+'</s>'+(save>0?'<em>Save '+save+'%</em>':'')+'</div></div>';};
