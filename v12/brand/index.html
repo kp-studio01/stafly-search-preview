@@ -3951,7 +3951,7 @@ document.addEventListener('click',e=>{if(!window.__m2)return;const t=e.target,a=
   if(el=a('[data-msel]')){stop();return m2Open(el.dataset.msel);}
   if(el=a('[data-mcat]')){stop();st.cat=el.dataset.mcat;menus();render();return m2Nav({t:'places'});}
   if(el=a('[data-mjoin]')){stop();const id=el.dataset.mjoin;m2Join(id,false);return;}
-  if(el=a('[data-msave]')){stop();const id=el.dataset.msave;SAVED.has(id)?SAVED.delete(id):SAVED.add(id);try{profPush();}catch(_){}if(CUR.s==='shop')$('#mSub').innerHTML=m2Sub('shop',id);if(CUR.sel)m2SheetSave(id);return;}
+  if(el=a('[data-msave]')){stop();const id=el.dataset.msave;SAVED.has(id)?SAVED.delete(id):SAVED.add(id);try{profPush();}catch(_){}document.querySelectorAll('[data-msave="'+id+'"]').forEach(function(b){b.innerHTML=S(SAVED.has(id)?MIF.heart:MI.heart,SAVED.has(id)?'i sv':'i');try{b.animate([{transform:'scale(1)'},{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}catch(_){}});return;}/*m367*/
   if(el=a('[data-mshare]')){stop();return shareOpen(el.dataset.mshare);}
   if(a('[data-mabout]')){stop();document.body.classList.remove('m-drw');return alertBox();}
 },true);
