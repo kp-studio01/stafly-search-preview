@@ -4583,6 +4583,11 @@ html:not(#ss) body .ta-av .i, html:not(#ss) body .qs-ic .i, html:not(#ss) body .
   html:not(#ss) body #page .sh-day.on { background: var(--ss-chip-on) !important; box-shadow: var(--ss-chip-on-sh) !important; color: #fff !important; }
 }
 
+/* R400 small phones: the three sales chips fit on one line (the last one was cut off on 360 wide screens) */
+@media (max-width: 400px) {
+  html:not(#ss) body .m-sales .ms-acts a .i { display: none !important; }
+}
+
 /* R400 computer: Search's floating white (or deep dark) panels, purple pill for the open page */
 @media (min-width: 761px) {
   html:not(#ss) body .side { background: var(--surface) !important; box-shadow: var(--ss-card-sh) !important; border: 0 !important; border-radius: 24px !important; }
