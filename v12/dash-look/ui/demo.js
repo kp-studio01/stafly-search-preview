@@ -99,13 +99,15 @@
   function fakePhone(i) { return "234800" + String(100000 + i * 137).slice(0, 6); }
   var CUSTOMERS = NAMES.map(function (nm, i) {
     var d = new Date(); d.setDate(d.getDate() - ri(0, i < 4 ? 2 : 40)); d.setHours(ri(8, 21), ri(0, 59), 0, 0);
+    // R401: two fresh handovers so the new Home shows real "Needs you" rows (40 min and 5 h old)
+    if (i < 2) d = new Date(Date.now() - (i === 0 ? 40 : 300) * 60000);
     var first = new Date(d); first.setDate(first.getDate() - ri(2, 60));
     return {
       phone: fakePhone(i + 1), channel: "whatsapp", wa_name: nm[0],
       first_contact: first.toISOString(), last_contact: d.toISOString(), last_activity: d.toISOString(),
       message_count: String(ri(4, 62)),
       last_message_role: i < 2 ? "user" : (chance(.7) ? "assistant" : "user"),
-      last_message_preview: nm[1], paused: i === 1 ? "yes" : "",
+      last_message_preview: nm[1], paused: i < 2 ? "yes" : "",
     };
   });
   CUSTOMERS.sort(function (a, b) { return new Date(b.last_activity) - new Date(a.last_activity); });

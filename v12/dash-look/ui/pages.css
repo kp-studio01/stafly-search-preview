@@ -4641,3 +4641,66 @@ html:not(#ss) body .ta-av .i, html:not(#ss) body .qs-ic .i, html:not(#ss) body .
   html:not(#ss) body .side .me-av:has(img) { background: var(--ss-tile) !important; box-shadow: none !important; }
 }
 /* R400 END */
+/* R401 START */
+/* R401_HOME (Peter, 7 Dec): the new phone Home. One rule set: text 12/14/16/20
+   and 36 for the money figure; weights 400/500/600 (700 on the figure only);
+   corners 24 boxes, full round buttons; flat colours, no gradient, no glow. */
+html:not(#ss):root { --hx-box: #FFFFFF; --hx-line: rgba(18,18,21,.08); --hx-t1: #121215; --hx-t2: #4E4E57; --hx-t3: #66666F; --hx-av: #EDEDF0; --hx-soon: #B4231B; --hx-ok: #1B7F43; }
+html[data-theme="dark"]:not(#ss):root { --hx-box: #18181C; --hx-line: rgba(255,255,255,.08); --hx-t1: #F4F3F7; --hx-t2: #BDBCC3; --hx-t3: #9D9CA4; --hx-av: #2A2A30; --hx-soon: #FF8A80; --hx-ok: #5FD38D; }
+html:not(#ss) body .hx { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; font-family: var(--font, "DM Sans"), system-ui, sans-serif; }
+html:not(#ss) body .hx * { box-sizing: border-box; }
+html:not(#ss) body .hx a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+html:not(#ss) body .hx .i { width: 18px; height: 18px; flex: none; }
+/* sales card: flat purple, white text only */
+html:not(#ss) body .hx-sales { background: #7551DC; color: #fff; border-radius: 24px; padding: 16px 16px 8px; }
+html:not(#ss) body .hx-sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+html:not(#ss) body .hx-sh > span { font-size: 14px; font-weight: 500; }
+html:not(#ss) body .hx-seg { display: flex; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+html:not(#ss) body .hx-seg button { all: unset; cursor: pointer; font-size: 12px; font-weight: 500; color: #fff; padding: 0 10px; height: 34px; line-height: 34px; border-radius: 999px; white-space: nowrap; position: relative; }
+html:not(#ss) body .hx-seg button::after { content: ""; position: absolute; inset: -5px -1px; }
+html:not(#ss) body .hx-seg button.on { background: #fff; color: #4A2FB0; font-weight: 600; }
+html:not(#ss) body .hx-fig { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+html:not(#ss) body .hx-fig b { font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+html:not(#ss) body .hx-eye { all: unset; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; color: #fff; }
+html:not(#ss) body .hx-eye .i { width: 20px; height: 20px; }
+html:not(#ss) body .hx-l1 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 400; color: #fff; }
+html:not(#ss) body .hx-l2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.22); font-size: 14px; font-weight: 500; color: #fff; }
+html:not(#ss) body .hx-l2 span:last-child { display: inline-flex; align-items: center; gap: 2px; font-weight: 400; }
+/* boxes */
+html:not(#ss) body .hx-card { background: var(--hx-box); border: 1px solid var(--hx-line); border-radius: 24px; padding: 4px 16px; box-shadow: none; color: var(--hx-t1); }
+html:not(#ss) body .hx-h { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+html:not(#ss) body .hx-h h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--hx-t1); letter-spacing: 0; display: flex; align-items: center; gap: 8px; }
+html:not(#ss) body .hx-h a { font-size: 14px; font-weight: 500; color: var(--hx-t2); min-height: 44px; display: inline-flex; align-items: center; padding-left: 12px; }
+html:not(#ss) body .hx-n { font-size: 12px; font-weight: 600; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--hx-t1); color: var(--hx-box); }
+html:not(#ss) body .hx-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--hx-line); }
+html:not(#ss) body .hx-av { width: 40px; height: 40px; border-radius: 999px; flex: none; display: grid; place-items: center; background: var(--hx-av); color: var(--hx-t1); font-size: 14px; font-weight: 600; }
+html:not(#ss) body .hx-m { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+html:not(#ss) body .hx-m b { font-size: 16px; line-height: 24px; font-weight: 500; color: var(--hx-t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(#ss) body .hx-m small { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--hx-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(#ss) body .hx-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+html:not(#ss) body .hx-r em { font-style: normal; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hx-t1); }
+html:not(#ss) body .hx-r em.soon { color: var(--hx-soon); }
+html:not(#ss) body .hx-r small { font-size: 12px; line-height: 16px; color: var(--hx-t3); }
+html:not(#ss) body .hx-amt { font-size: 16px; font-weight: 600; color: var(--hx-t1); font-variant-numeric: tabular-nums; }
+html:not(#ss) body .hx-late { min-height: 48px; color: var(--hx-t3); }
+html:not(#ss) body .hx-empty { margin: 0; padding: 16px 0 20px; border-top: 1px solid var(--hx-line); font-size: 14px; color: var(--hx-t3); }
+html:not(#ss) body .hx-ok { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; background: var(--hx-box); border: 1px solid var(--hx-line); border-radius: 24px; font-size: 14px; font-weight: 500; color: var(--hx-t2); }
+html:not(#ss) body .hx-ok.in { border: 0; border-top: 1px solid var(--hx-line); border-radius: 0; padding: 0; background: none; }
+html:not(#ss) body .hx-ok .i { color: var(--hx-ok); }
+/* Amara line */
+html:not(#ss) body .hx-amara { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; background: var(--hx-box); border: 1px solid var(--hx-line); border-radius: 24px; color: var(--hx-t1); }
+html:not(#ss) body .hx-amara > i { width: 10px; height: 10px; border-radius: 999px; background: var(--hx-t3); flex: none; margin: 0 4px; }
+html:not(#ss) body .hx-amara > i.on { background: #22A55A; }
+html:not(#ss) body .hx-amara > span { flex: 1; display: flex; flex-direction: column; }
+html:not(#ss) body .hx-amara b { font-size: 16px; line-height: 24px; font-weight: 500; }
+html:not(#ss) body .hx-amara small { font-size: 14px; line-height: 20px; color: var(--hx-t3); }
+html:not(#ss) body .hx-amara > .i, html:not(#ss) body .hx-l2 .i { color: currentColor; opacity: .7; }
+/* shortcuts: round buttons, no box */
+html:not(#ss) body .hx-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px 0; }
+html:not(#ss) body .hx-quick a { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 84px; padding-top: 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--hx-t2); text-align: center; }
+html:not(#ss) body .hx-qi { width: 56px; height: 56px; border-radius: 999px; display: grid; place-items: center; background: var(--hx-box); border: 1px solid var(--hx-line); color: var(--hx-t1); }
+html:not(#ss) body .hx-qi .i { width: 22px; height: 22px; }
+html:not(#ss) body .hx .sk { display: block; border-radius: 6px; background: var(--hx-av); }
+html:not(#ss) body .hx a:active { opacity: .7; }
+@media (prefers-reduced-motion: no-preference) { html:not(#ss) body .hx a, html:not(#ss) body .hx button { transition: opacity .15s ease; } }
+/* R401 END */

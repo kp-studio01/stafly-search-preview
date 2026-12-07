@@ -32,6 +32,7 @@
     chevDown: '<path d="m6 9 6 6 6-6"/>',
     chevUD: '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
     dots: '<circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+    eyeOff: '<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/>',
     eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
     star: '<path d="M11.52 2.3a.53.53 0 0 1 .96 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .29-.9l5.17-.76a2.12 2.12 0 0 0 1.6-1.16z"/>',
     up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
@@ -596,8 +597,8 @@
     function t(id, icon, label, b) { return '<a href="#' + id + '"' + (r === id && !suppress ? ' class="on"' : "") + ' aria-label="' + label + '"><span class="tic">' + ph(icon, "r") + ph(icon, "f") + (b ? '<span class="b">' + b + "</span>" : "") + '</span><span class="tl">' + label + "</span></a>"; }
     var barEl = $("#tabbar");
     var oldTh = barEl.querySelector(".tab-thumb"); // survive the rebuild or the glide never fires
-    var onMore = ["overview", "conversations", "products", "bookings", "analytics"].indexOf(r) < 0 || document.body.classList.contains("ms-open");
-    barEl.innerHTML = t("overview", "home", "Home") + t("conversations", "tChat", "Chats", w) + (isBookable() ? t("bookings", "calendar", "Bookings") : t("products", "tBag", "Products")) + t("analytics", "tChart", "Insights") +
+    var onMore = ["overview", "conversations", "receipts", "products", "bookings"].indexOf(r) < 0 || document.body.classList.contains("ms-open");
+    barEl.innerHTML = t("overview", "home", "Home") + t("conversations", "tChat", "Chats", hxHand().now.length || 0) + t("receipts", "receipt", "Orders") + (isBookable() ? t("bookings", "calendar", "Bookings") : t("products", "tBag", "Products")) +
       '<a href="#" data-more' + (onMore ? ' class="on"' : "") + ' aria-label="More"><span class="tic">' + ph("dots", "r") + ph("dots", "f") + '</span><span class="tl">More</span></a>';
     if (oldTh) barEl.insertBefore(oldTh, barEl.firstChild);
     moveTabThumb();
@@ -783,6 +784,7 @@
       });
       return;
     }
+    if (band() === "phone") { el.innerHTML = hxHome(h, a, connected, all, handled); hxBind(el); return; }
     el.innerHTML =
       '<div class="page-h rise"><div><div class="eyebrow"><span class="pulse' + (connected ? "" : " amber") + '"></span>' + (connected ? "" + AI() + " is live" : "Your sales desk") + "</div>" +
         greetH1() +
@@ -821,6 +823,90 @@
       $$(".track i").forEach(function (t) { t.style.width = t.dataset.w; });
       $$(".am-bar i").forEach(function (t) { t.style.flexGrow = t.dataset.g; });
     }); });
+  }
+
+  // R401_HOME (Peter, 7 Dec, "world standard" plan): the phone Home in four
+  // parts, each shown once. Sales (7 days by default, today always on the
+  // line under it), what needs you (only chats Amara handed over, by time
+  // left in WhatsApp's 24 hour window), one Amara line, shortcuts, then the
+  // three latest orders. Charts, best sellers and activity live on Insights.
+  function hxGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function hxPut(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function hxHand() {
+    var now = Date.now(), DAY = 864e5, out = { now: [], late: 0 };
+    customersList().forEach(function (c) {
+      if (!(c.paused === "yes" || c.paused === true) || c.last_message_role !== "user") return;
+      var t = Date.parse(c.last_contact || c.last_activity || 0) || 0, left = DAY - (now - t);
+      if (left > 0) out.now.push({ c: c, left: left }); else out.late++;
+    });
+    out.now.sort(function (x, y) { return x.left - y.left; });
+    return out;
+  }
+  function hxLeft(ms) { var m = Math.max(1, Math.round(ms / 6e4)); return m < 60 ? m + " min left" : Math.floor(m / 60) + " h left"; }
+  function hxAv(name) { return '<span class="hx-av" aria-hidden="true">' + esc(initials(name)) + "</span>"; }
+  function hxSales(a) {
+    var tr = (a && a.trend) || [], n = tr.length, sum = function (x, y) { var s = { r: 0, o: 0 }; tr.slice(Math.max(0, x), Math.max(0, y)).forEach(function (d) { s.r += d.revenue || 0; s.o += d.orders || 0; }); return s; };
+    var range = hxGet("stafly.hx.range", "7"), hide = hxGet("stafly.hx.hide", "") === "1";
+    if (["1", "7", "30"].indexOf(range) < 0) range = "7";
+    var today = sum(n - 1, n), yest = sum(n - 2, n - 1), w = sum(n - 7, n), pw = sum(n - 14, n - 7), m = sum(n - 30, n), pm = { r: (a.previous || {}).revenue || 0 };
+    var cur = range === "1" ? today : range === "7" ? w : m, before = range === "7" ? pw : range === "30" ? pm : null;
+    var amt = function (v) { return hide ? cur0() + "••••" : money(v); };
+    function cur0() { return money(0).replace(/0/g, ""); }
+    var orders = function (o) { return o + (o === 1 ? " order" : " orders"); };
+    var l1 = orders(cur.o);
+    if (before && before.r > 0 && cur.r > 0) { var d = Math.round((cur.r - before.r) / before.r * 100); l1 += " · " + (d === 0 ? "same as " : Math.abs(d) + "% " + (d > 0 ? "up on " : "down on ")) + (range === "7" ? "last week" : "the 30 days before"); }
+    var l2 = range === "1" ? "Yesterday " + amt(yest.r) : (today.o ? "Today " + amt(today.r) + " · " + orders(today.o) : "Nothing yet today");
+    var never = !m.o && !pm.r;
+    var seg = [["1", "Today"], ["7", "7 days"], ["30", "30 days"]].map(function (x) { return '<button type="button" data-hx-range="' + x[0] + '"' + (x[0] === range ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + x[1] + "</button>"; }).join("");
+    if (never) return '<section class="hx-sales"><div class="hx-sh"><span>Sales</span></div><div class="hx-fig"><b class="num">' + money(0) + '</b></div><p class="hx-l1">Your first sale shows here</p></section>';
+    return '<section class="hx-sales"><div class="hx-sh"><span>Sales</span><div class="hx-seg" role="group" aria-label="Period">' + seg + "</div></div>" +
+      '<div class="hx-fig"><b class="num">' + amt(cur.r) + '</b><button type="button" class="hx-eye" data-hx-eye aria-label="' + (hide ? "Show amounts" : "Hide amounts") + '">' + ic(hide ? "eyeOff" : "eye") + "</button></div>" +
+      '<p class="hx-l1">' + l1 + "</p>" +
+      '<a class="hx-l2" href="#analytics"><span>' + l2 + "</span><span>Insights" + ic("chevR") + "</span></a></section>";
+  }
+  function hxNeed() {
+    var hd = hxHand(), rows = hd.now.slice(0, 3);
+    var head = '<div class="hx-h"><h3>Needs you' + (hd.now.length ? ' <span class="hx-n">' + hd.now.length + "</span>" : "") + "</h3>" + (hd.now.length > 3 ? '<a href="#conversations">See all</a>' : "") + "</div>";
+    if (!rows.length && !hd.late) return '<div class="hx-ok">' + ic("check") + "<span>Nothing needs you</span></div>";
+    return '<section class="hx-card hx-need">' + head +
+      rows.map(function (x) {
+        var c = x.c, name = c.wa_name || phoneFmt(c.phone);
+        return '<a class="hx-row" href="#conversations/' + encodeURIComponent(c.phone) + '">' + hxAv(name) +
+          '<span class="hx-m"><b>' + esc(name) + "</b><small>" + esc(c.last_message_preview || "Wants to talk to you") + "</small></span>" +
+          '<span class="hx-r"><em class="' + (x.left < 3 * 36e5 ? "soon" : "") + '">' + hxLeft(x.left) + "</em><small>to reply</small></span></a>";
+      }).join("") +
+      (hd.late ? '<a class="hx-row hx-late" href="#conversations"><span class="hx-m"><small>' + hd.late + (hd.late === 1 ? " chat is" : " chats are") + " past WhatsApp’s 24 hours</small></span>" + ic("chevR") + "</a>" : "") +
+      (!rows.length ? '<div class="hx-ok in">' + ic("check") + "<span>No chat waits on you now</span></div>" : "") +
+      "</section>";
+  }
+  function hxHome(h, a, connected, all, handled) {
+    var amara = '<a class="hx-amara" href="#conversations"><i class="' + (connected && !h.waHealth ? "on" : "") + '"></i><span><b>' +
+      (!connected ? AI() + " is not live yet" : h.waHealth ? AI() + " can’t send replies" : AI() + " is live") + "</b><small>" +
+      (connected ? "Handled " + handled + " of " + all.length + " chats" : "Connect WhatsApp to start") + "</small></span>" + ic("chevR") + "</a>";
+    var quick = '<nav class="hx-quick" aria-label="Shortcuts">' + qaGet().map(function (id) { var x = qaEntry(id); return '<a href="' + x.href + '"' + (x.attr || "") + '><span class="hx-qi">' + ic(x.ic) + "</span><span>" + x.t + "</span></a>"; }).join("") + "</nav>";
+    var orders = '<section class="hx-card hx-ord"><div class="hx-h"><h3>Latest orders</h3><a href="#receipts">See all</a></div><div id="hxOrd">' + hxOrdRows() + "</div></section>";
+    return '<div class="hx">' + hxSales(a) + hxNeed() + amara + quick + orders + "</div>";
+  }
+  function hxOrdRows() {
+    var list = S.hxRec;
+    if (!list) return [1, 2, 3].map(function () { return '<div class="hx-row"><span class="hx-m"><i class="sk" style="width:55%;height:14px"></i><i class="sk" style="width:35%;height:12px;margin-top:6px"></i></span></div>'; }).join("");
+    if (!list.length) return '<p class="hx-empty">Your orders show here</p>';
+    var hide = hxGet("stafly.hx.hide", "") === "1";
+    return list.slice(0, 3).map(function (r) {
+      var it = (r.items || [])[0] || {}, more = (r.items || []).length - 1, nm = (r.customer && r.customer.name) || "Customer";
+      var what = (it.qty > 1 ? it.qty + " × " : "") + (it.name || "Order") + (more > 0 ? " + " + more + " more" : "");
+      return '<a class="hx-row" href="#receipts/' + encodeURIComponent(r.id) + '"><span class="hx-m"><b>' + esc(nm) + "</b><small>" + esc(what) + " · " + ago(r.paidAt || r.createdAt) + "</small></span>" +
+        '<b class="hx-amt num">' + (hide ? "••••" : money(r.total)) + "</b></a>";
+    }).join("");
+  }
+  function hxBind(el) {
+    el.querySelectorAll("[data-hx-range]").forEach(function (b) { b.addEventListener("click", function () { hxPut("stafly.hx.range", b.getAttribute("data-hx-range")); overview(); }); });
+    var e = el.querySelector("[data-hx-eye]");
+    if (e) e.addEventListener("click", function () { hxPut("stafly.hx.hide", hxGet("stafly.hx.hide", "") === "1" ? "" : "1"); overview(); });
+    if (!S.hxRec) api("/api/receipts").then(function (d) {
+      S.hxRec = ((d && d.receipts) || []).filter(function (r) { return r.status !== "void"; }).sort(function (x, y) { return (Date.parse(y.paidAt) || y.createdAt || 0) - (Date.parse(x.paidAt) || x.createdAt || 0); });
+      var box = $("#hxOrd"); if (box) box.innerHTML = hxOrdRows();
+    }).catch(function () { S.hxRec = []; var box = $("#hxOrd"); if (box) box.innerHTML = '<p class="hx-empty">Couldn’t load orders. Pull down to try again.</p>'; });
   }
 
   // R35_PHONE_HOME. The phone home, built like a banking app's: one sales
@@ -1299,7 +1385,7 @@
       '<div class="ms-grid">' +
         tile("#amara", "sparkle", "Teach " + AI() + "", "What she knows") +
         tile("#customers", "users", "Customers", total ? total + (total === 1 ? " person" : " people") : "Everyone") +
-        tile("#receipts", "receipt", "Orders", "Receipts") +
+        tile("#analytics", "chart", "Insights", "Your numbers") +
         (bk ? tile("#services", "scissors", "Services", S.book ? Object.keys(S.book.offerings || {}).length + " listed" : "") : (function () { var n = S.cat ? Object.keys(S.cat.deliveryStates || {}).length : 0; return tile("#delivery", "truck", "Delivery fees", n ? n + (n === 1 ? " state" : " states") : "Set prices"); })()) +
         (bk ? "" : tile("#promos", "tag", "Sales & coupons", "")) +
         tile("#broadcasts", "megaphone", "Broadcasts", "Message many") +
