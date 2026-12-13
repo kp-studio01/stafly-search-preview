@@ -9772,9 +9772,11 @@ html body.m2on .sv-chips::-webkit-scrollbar{display:none}
 html body.m2on .sv-chips .mc{flex:none}
 
 /* face avatars */
-html body.m2on .sv-fc{overflow:hidden;border-radius:50%!important;padding:0!important;background:transparent!important;box-shadow:none!important}
-html body.m2on .sv-fc .sf-face{width:100%;height:100%}
-html body.m2on .lv-who .sv-fc{width:40px;height:40px;flex:none}
+html body.m2on .sv-fc{width:56px;height:56px;flex:none;display:grid;place-items:center;background:none;border:0;box-shadow:none;padding:0}
+html body.m2on .sv-fc .sf-face{width:48px!important;height:48px!important;border-radius:50%!important;overflow:hidden!important;display:block}
+html body.m2on .sv-fc .sf-face svg{display:block;width:100%;height:100%}
+html body.m2on .lv-who .sv-fc{width:40px;height:40px}
+html body.m2on .lv-who .sv-fc .sf-face{width:40px!important;height:40px!important}
 html body.m2on .sv-all{font-size:inherit;color:inherit;font-weight:inherit;min-height:32px;padding:0}
 html body.m2on .m-row2 .rt small .sv-you,html body.m2on .sv-you{background:none!important;width:auto!important;padding:0!important;color:#7551DC;font-style:normal;font-weight:600}
 html body.m2on:not(.m-light) .sv-you{color:#B9A6FF}
@@ -9881,7 +9883,7 @@ function hero(){
    Every seller page is built only from parts the buyer side already uses:
    page title + sticker, the Explore bottom card, chips, Places rows, face
    avatars, Live post cards, the ticket progress bars, the shop info row. */
-function face(n){return '<span class="logo mlg sv-fc">'+(window.sfFace?sfFace(n):esc(ini(n)))+'</span>';}
+function face(n){return '<span class="sv-fc">'+(window.sfFace?sfFace(n):esc(ini(n)))+'</span>';}
 function row(attr,lead,name,sub,rb,rs){return '<button type="button" class="m-row2" '+attr+'>'+lead+'<span class="tx"><b>'+esc(name)+'</b><span class="sb">'+sub+'</span></span><span class="rt"><b>'+rb+'</b><small>'+rs+'</small></span></button>';}
 function cnt(o){return o.items.reduce(function(s,i){return s+i[1];},0);}
 function its(n){return n+(n>1?' items':' item');}
