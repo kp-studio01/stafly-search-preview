@@ -9844,6 +9844,17 @@ html body.m2on .sv-hand{display:flex;align-items:center;justify-content:space-be
 html body.m2on .sv-hand span{opacity:.75}
 html body.m2on .sv-hand button{height:34px;padding:0 14px;border-radius:17px;font-size:13px;font-weight:600;background:#121215;color:#fff;flex:none}
 html body.m2on:not(.m-light) .sv-hand button{background:#F4F3F7;color:#121215}
+/* busy hours: keep bars and numbers inside the card */
+html body.m2on #mSub .sv-bars{padding:16px 18px!important;box-sizing:border-box;overflow:hidden}
+html body.m2on #mSub .sv-bars .rv-bars{display:block!important;width:auto!important;padding:0!important;margin:0!important}
+html body.m2on #mSub .sv-bars .rv-bars>div{width:auto!important;max-width:100%;box-sizing:border-box;height:28px;margin:0!important}
+html body.m2on #mSub .sv-bars .rv-bars i{min-width:0}
+/* chat: the same pattern header as the buyer chat, with the buyer's face */
+html body.m2on #mSub .cx-id .sv-fc{width:58px;height:58px;margin-bottom:14px;display:block}
+html body.m2on #mSub .cx-id .sv-fc .sf-face{width:58px!important;height:58px!important;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+html body.m2on.m-light #mSub .cx-id .sv-fc .sf-face{box-shadow:0 0 0 3px #fff}
+html body.m2on #mSub .cx-id p i.w{background:#F5B000}
+html body.m2on #mSub .sv-hand{margin:16px 0 6px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10022,6 +10033,7 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
   var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
       '<button type="button" class="wa-i wa-pf" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'user')+'</button></div>'+
+    '<div class="cx-hero sv-cx"><div class="cx-pat"></div><div class="cx-id">'+face(c.who)+'<h1>'+esc(c.who)+'</h1><p>'+(c.you?'<i class="w"></i>':'<i></i>')+st+'</p></div></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+'</section>'+
       '<div class="sv-hand"><span>'+(c.mine||c.you?'Amara is paused in this chat':'Amara is answering '+esc(first))+'</span><button type="button" data-svhand="'+id+'">'+(c.mine||c.you?'Let Amara reply':'Take over')+'</button></div></div>'+
     '<div class="m-comp">'+qs+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
@@ -10103,7 +10115,10 @@ function sLive(){var d=SV.ldraft||{};
 var SUBS={sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sAdd:sAdd,sLive:sLive};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
-var _sub=m2Sub;m2Sub=function(k,id){return SUBS[k]?SUBS[k](id):_sub(k,id);};
+function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementById('mPage');if(!m||!pg)return;var c=getComputedStyle(pg);
+  m.style.setProperty('--pgc',c.backgroundColor);m.style.setProperty('--pgi',c.backgroundImage);m.style.setProperty('--pgs',c.backgroundSize);m.style.setProperty('--pgp',c.backgroundPosition);m.style.setProperty('--pgr',c.backgroundRepeat);m.style.setProperty('--pga',c.backgroundAttachment);
+  m.style.setProperty('--cxbg',document.body.classList.contains('m-light')?c.backgroundColor:'#0F0F12');}catch(_){}}
+var _sub=m2Sub;m2Sub=function(k,id){if(k==='sTalk'){pgv();setTimeout(pgv,0);}return SUBS[k]?SUBS[k](id):_sub(k,id);};
 function sellTabs(){var n1=todo().length,n2=youChats().length;
   return [['sToday','Today','home'],['sOrders','Orders','receipt'],['sChats','Chats','chat'],['sShop','Shop','store']].map(function(x){var k=x[0];
     return '<button class="m-tab'+(CUR.t===k?' on':'')+'" type="button" data-mtab="'+k+'" aria-label="'+x[1]+'">'+mS(x[2])+'<span>'+x[1]+'</span>'+((k==='sOrders'&&n1)||(k==='sChats'&&n2)?'<i></i>':'')+'</button>';}).join('')+
