@@ -9746,6 +9746,66 @@ html body.m2on .sv-nd .sv-av{width:40px;height:40px;font-size:13px}
 html body.m2on .sv-tm{flex:none;font-size:12px;font-weight:500;color:var(--sv-t3);font-variant-numeric:tabular-nums}
 html body.m2on .sv-nd .sv-btn{height:36px;min-width:72px;padding:0 14px}
 html body.m2on .sv-nd .sv-btn::after{inset:-6px -2px}
+
+/* s3: seller pages made only from Search parts */
+/* the Explore bottom card, copied as it is (light: purple, dark: dark glass) */
+html body.m2on .sv-near{display:flex;align-items:center;gap:14px;border-radius:26px;padding:18px 18px 18px 20px;margin:0 0 14px;background:#0B0B0E;color:#F4F3F7;box-shadow:0 0 0 1px rgba(255,255,255,.043),0 10px 30px rgba(0,0,0,.35)}
+html body.m2on.m-light .sv-near{background:linear-gradient(180deg,#7B59E1 0%,#7150D8 100%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 26px -12px rgba(84,52,190,.45)}
+html body.m2on .sv-near .t{flex:1;min-width:0}
+html body.m2on .sv-near small{display:block;font-size:12.5px;color:rgba(255,255,255,.6);margin-bottom:2px}
+html body.m2on.m-light .sv-near small{color:rgba(255,255,255,.8)}
+html body.m2on .sv-near b{display:block;font-size:30px;line-height:36px;font-weight:300;letter-spacing:-.03em;white-space:nowrap}
+html body.m2on.m-light .sv-near b{font-weight:700;letter-spacing:-.02em}
+html body.m2on .sv-near b em{font-style:normal;font-size:14px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.6);margin-left:6px}
+html body.m2on.m-light .sv-near b em{color:rgba(255,255,255,.8)}
+html body.m2on .sv-near button{height:44px;padding:0 18px;border-radius:22px;display:flex;align-items:center;gap:6px;flex:none;font-size:14.5px;font-weight:600;background:#232326;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.075)}
+html body.m2on.m-light .sv-near button{background:#fff;color:#5B39C9;box-shadow:0 2px 6px rgba(40,20,120,.14)}
+html body.m2on .sv-near button svg{width:16px;height:16px}
+
+/* sticker beside the title (same as Live's "Fresh today") */
+html body.m2on .sv-tk{border:0;cursor:pointer}
+html body.m2on .sv-tk.off{background:#55555C;color:#fff}
+
+/* chips row under the card, same chips as Places */
+html body.m2on .sv-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:2px 16px 4px}
+html body.m2on .sv-chips::-webkit-scrollbar{display:none}
+html body.m2on .sv-chips .mc{flex:none}
+
+/* face avatars */
+html body.m2on .sv-fc{overflow:hidden;border-radius:50%!important;padding:0!important;background:transparent!important;box-shadow:none!important}
+html body.m2on .sv-fc .sf-face{width:100%;height:100%}
+html body.m2on .lv-who .sv-fc{width:40px;height:40px;flex:none}
+html body.m2on .sv-all{font-size:inherit;color:inherit;font-weight:inherit;min-height:32px;padding:0}
+html body.m2on .m-row2 .rt small .sv-you,html body.m2on .sv-you{background:none!important;width:auto!important;padding:0!important;color:#7551DC;font-style:normal;font-weight:600}
+html body.m2on:not(.m-light) .sv-you{color:#B9A6FF}
+
+/* order cards: Live card + ticket bars */
+html body.m2on .sv-oc3 .g-media{height:150px!important;min-height:0!important}
+html body.m2on .sv-oc3 .g-cap .nm b.sv-hd{display:block;font-size:30px;line-height:34px;font-weight:700;letter-spacing:-.02em;color:#fff}
+html body.m2on .sv-oc3 .g-cap .nm b.sv-hd.claim{color:#FFB547}
+html body.m2on .sv-oc3 .g-cap .nm b.sv-hd.prep{color:#FF9A5A}
+html body.m2on .sv-oc3 .g-cap .nm b.sv-hd.ready{color:#7CE3A8}
+html body.m2on .sv-oc3 .g-cap .nm span{display:block;font-size:13px;color:rgba(255,255,255,.78);margin-top:2px}
+html body.m2on .sv-seg{display:flex;gap:6px;margin-top:12px}
+html body.m2on .sv-seg i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.22)}
+html body.m2on .sv-seg i.f{background:#F4F4F6}
+html body.m2on .sv-tot{font-size:15px!important;font-weight:600!important;color:#121215!important}
+html body.m2on:not(.m-light) .sv-tot{color:#F4F3F7!important}
+html body.m2on .sv-sum{margin:12px 0 0;padding:8px 0 2px;border-top:1px solid rgba(127,127,127,.16)}
+html body.m2on .sv-sum div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+html body.m2on .sv-sum b{font-weight:600;font-variant-numeric:tabular-nums}
+html body.m2on .sv-oc3,html body.m2on .sv-lv{margin-bottom:14px}
+
+/* shop: info row taps, menu switches */
+html body.m2on .sv-info>div{cursor:pointer}
+html body.m2on .sv-mi .mi-row{display:flex;align-items:center;gap:12px}
+html body.m2on .sv-mi .pp{flex:1;min-width:0}
+html body.m2on .sv-mi .sv-so .pp{opacity:.55}
+html body.m2on .sv-info .sp-ic{display:none!important}
+html body.m2on .sv-mi .mi-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;margin:6px 0 12px;border-radius:24px;background:#F1F1F3;color:#121215;font-size:14px;font-weight:600}
+html body.m2on:not(.m-light) .sv-mi .mi-all{background:rgba(255,255,255,.06);color:#F4F3F7}
+html body.m2on .sv-mi .mi-all svg{width:16px;height:16px}
+html body:not(.m-walk) #mWalk,html body:not(.m-walk) #mWalk *{pointer-events:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -9817,49 +9877,76 @@ function hero(){
     '<div class="sv-cw">'+chart()+'</div><div class="sv-ax"><span>8am</span><span>3pm</span><span>9pm</span></div>'+
     '<div class="sv-key"><span><i class="a"></i>Today</span><span><i class="b"></i>Last Sunday</span></div></section>';
 }
-function needRow(o){var c=o.st==='claim';return '<div class="sv-row sv-nd">'+av(o.who)+'<div class="tx"><b>'+esc(o.who)+'</b><span>'+(c?'Says paid ':'New order · ')+N(tot(o))+'</span></div><span class="sv-tm">'+o.m+'m</span><button type="button" class="sv-btn" '+(c?'data-svord':'data-svact')+'="'+o.id+'">'+(c?'Check':'Accept')+'</button></div>';}
-function chatRow(c){return '<div class="sv-row sv-nd">'+av(c.who)+'<div class="tx"><b>'+esc(c.who)+'</b><span>'+esc(c.short||'Wants to talk')+'</span></div><span class="sv-tm">'+c.m+'m</span><button type="button" class="sv-btn" data-svtalk="'+c.id+'">Reply</button></div>';}
-function ordRow(o){var n=o.items.reduce(function(s,i){return s+i[1];},0);return '<button type="button" class="sv-row" data-svord="'+o.id+'">'+av(o.who)+'<div class="tx"><b>'+esc(o.who)+'</b><span>'+n+(n>1?' items':' item')+' · '+ago(o.m)+'</span></div><div class="rt"><b>'+(SV.hide?'₦ •••':N(tot(o)))+'</b><span class="sv-st '+o.st+'">'+STEP[o.st][0]+'</span></div></button>';}
-function qk(attr,ic,l){return '<button type="button" '+attr+'><i>'+mS(ic)+'</i><span>'+l+'</span></button>';}
-function pToday(){
-  var nd=needs(),yc=youChats(),n=nd.length+yc.length,v=shop();
-  return '<div class="sv-top"><button type="button" class="sv-who" data-mshop="'+SHOP+'" aria-label="See your shop as buyers do">'+mLogo(v)+'<span><b>'+esc(v.name)+'</b><small>Sunday, 13 Dec</small></span></button>'+
-      '<button type="button" class="sv-open'+(SV.open?' on':'')+'" data-svopen="1" role="switch" aria-checked="'+SV.open+'"><i></i>'+(SV.open?'Open':'Closed')+'</button></div>'+
-    hero()+
-    '<div class="sv-qk">'+qk('data-svlive="1"','radio','Post on Live')+qk('data-svadd="1"','plus','Add item')+qk('data-mshare="'+SHOP+'"','share','Share shop')+qk('data-mtab="sShop"','ban','Sold out')+'</div>'+
-    '<div class="m-sh"><b>Needs you'+(n?' <em class="sv-n">'+n+'</em>':'')+'</b></div>'+
-    (n?'<div class="m-lst sv-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'<div class="m-lst sv-lst"><div class="sv-ok">'+mS('check')+'You are all caught up</div></div>')+
-    '<div class="m-sh"><b>Latest orders</b><button type="button" class="sv-all" data-mtab="sOrders">See all</button></div>'+
-    '<div class="m-lst sv-lst">'+SV.orders.filter(function(o){return o.st!=='claim'&&o.st!=='paid';}).slice(0,3).map(ordRow).join('')+'</div>';
+/* s3 (13 Dec, Peter: "go through our Stafly Search designs... no AI slop").
+   Every seller page is built only from parts the buyer side already uses:
+   page title + sticker, the Explore bottom card, chips, Places rows, face
+   avatars, Live post cards, the ticket progress bars, the shop info row. */
+function face(n){return '<span class="logo mlg sv-fc">'+(window.sfFace?sfFace(n):esc(ini(n)))+'</span>';}
+function row(attr,lead,name,sub,rb,rs){return '<button type="button" class="m-row2" '+attr+'>'+lead+'<span class="tx"><b>'+esc(name)+'</b><span class="sb">'+sub+'</span></span><span class="rt"><b>'+rb+'</b><small>'+rs+'</small></span></button>';}
+function cnt(o){return o.items.reduce(function(s,i){return s+i[1];},0);}
+function its(n){return n+(n>1?' items':' item');}
+function sticker(){return '<button type="button" class="tk tk-y sv-tk'+(SV.open?'':' off')+'" data-svopen="1">'+(SV.open?'Open till 9pm':'Closed')+'</button>';}
+function near(){
+  var today=SV.orders.reduce(function(s,o){return s+tot(o);},0)+21500,up=18;
+  return '<div class="sv-near"><div class="t"><small>Sales today</small><b>'+(SV.hide?'₦ ••••':N(today))+'<em>'+(SV.orders.length+6)+' orders</em></b><small style="margin:2px 0 0">Up '+up+'% on last Sunday</small></div>'+
+    '<button type="button" data-svlink="analytics">'+mS('up')+'Insights</button></div>';
 }
-function ordCard(o){var a=act(o);
-  return '<div class="m-card sv-oc" id="svo'+o.id+'"><div class="sv-oh">'+av(o.who)+'<div class="tx"><b>'+esc(o.who)+'</b><span>#'+o.id+' · '+ago(o.m)+'</span></div><span class="sv-st '+o.st+'">'+STEP[o.st][0]+'</span></div>'+
-    '<div class="sv-items">'+o.items.map(function(i){return '<div><span>'+(i[1]>1?i[1]+' × ':'')+esc(i[0])+'</span><span>'+N(i[1]*i[2])+'</span></div>';}).join('')+
-    (o.how==='Delivery'?'<div><span>Delivery</span><span>'+N(300)+'</span></div>':'')+'<div class="sum"><span>Total</span><span>'+N(tot(o))+'</span></div></div>'+
-    '<p class="sv-meta">'+(o.how==='Delivery'?'Delivery to '+esc(o.to):'Pick up')+' · '+o.pay+'</p>'+
-    (o.st==='claim'?'<p class="sv-warn">Check your bank app before you tap.</p>':'')+
-    (a?'<div class="sv-acts"><button type="button" class="sv-ghost" data-svtalkp="'+esc(o.who)+'">'+mS('chat')+'Message</button><button type="button" class="sv-main" data-svact="'+o.id+'">'+a+'</button></div>':'')+'</div>';}
+function chips(){return '<div class="m-row sv-chips">'+
+  '<button class="mc" type="button" data-svlive="1">'+mS('radio')+'Post on Live</button>'+
+  '<button class="mc" type="button" data-svadd="1">'+mS('plus')+'Add item</button>'+
+  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share shop</button>'+
+  '<button class="mc" type="button" data-mtab="sShop">'+mS('ban')+'Sold out</button></div>';}
+function needRow(o){var c=o.st==='claim';return row('data-svord="'+o.id+'"',face(o.who),o.who,(c?'Says paid':'New order')+'<i></i>'+N(tot(o)),o.m+' min','waiting');}
+function chatRow(c){return row('data-svtalk="'+c.id+'"',face(c.who),c.who,esc(c.short||'Wants to talk'),c.m+' min','waiting');}
+function ordRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,its(cnt(o))+'<i></i>'+(o.how==='Delivery'?'Delivery':'Pick up'),SV.hide?'₦ •••':N(tot(o)),STEP[o.st][0]);}
+function livePost(){var v=shop();if(SV.down)return '<div class="m-lst"><button type="button" class="m-row2" data-svlive="1"><span class="logo mlg">'+mS('radio')+'</span><span class="tx"><b>Nothing on Live</b><span class="sb">Post a photo and a line</span></span><span class="rt"><b>Post</b><small>24 h</small></span></button></div>';
+  return '<div class="g-card lv-card sv-lv"><div class="g-media lv-media g-poster">'+gArt(v)+'<span class="g-shade"></span><span class="g-tag hot"><i class="lvd"></i>Live</span><span class="g-time">Food</span>'+
+    '<div class="g-cap"><div class="nm lv-q"><b>Jollof just came out of the pot. Chicken or turkey?</b></div></div></div>'+
+    '<div class="g-body"><div class="lv-who">'+mLogo(v)+'<div><b>38 people saw it</b><span>6 asked to order · ends in 20 h</span></div><span class="tm">4 min ago</span></div>'+
+    '<div class="g-act"><button type="button" class="g-ghost" data-svdown="1">Take down</button><button type="button" class="g-go" data-svlive="1">Post new<i>'+mS('arrow')+'</i></button></div></div></div>';}
+function pToday(){
+  var nd=needs(),yc=youChats(),n=nd.length+yc.length;
+  var rest=SV.orders.filter(function(o){return o.st!=='claim'&&o.st!=='paid';}).slice(0,3);
+  return '<div class="m-h"><h1>Today</h1>'+sticker()+'<button class="m-circ" type="button" data-sveye="1" aria-label="'+(SV.hide?'Show':'Hide')+' amounts">'+mS(SV.hide?'eyeoff':'eye')+'</button></div>'+
+    near()+chips()+
+    '<div class="m-sh"><b>Needs you</b><span>'+(n?n+' waiting':'All done')+'</span></div>'+
+    (n?'<div class="m-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nobody is waiting</b></div>')+
+    '<div class="m-sh"><b>On Live</b><span>'+(SV.down?'Nothing up':'Ends in 20 h')+'</span></div>'+livePost()+
+    '<div class="m-sh"><b>Latest orders</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
+    '<div class="m-lst">'+rest.map(ordRow).join('')+'</div>';
+}
+var STAGE={claim:0,paid:0,prep:1,ready:2,done:4};
+var HEAD={claim:'Says paid',paid:'New order',prep:'Cooking',ready:'Ready',done:'Done'};
+var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
+function ordCard(o){var a=act(o),v=shop(),k=STAGE[o.st];
+  return '<div class="g-card lv-card sv-oc3" id="svo'+o.id+'"><div class="g-media lv-media g-poster">'+gArt(v)+'<span class="g-shade"></span>'+
+    (TAG[o.st]?'<span class="g-tag hot"><i class="lvd"></i>'+TAG[o.st]+'</span>':'')+'<span class="g-time">#'+o.id+'</span>'+
+    '<div class="g-cap"><div class="nm"><b class="sv-hd '+o.st+'">'+HEAD[o.st]+'</b><span>'+(o.st==='claim'?'Check your bank app first':o.how==='Delivery'?'Delivery to '+esc(o.to):'Pick up at your shop')+'</span></div>'+
+    '<div class="sv-seg">'+[0,1,2,3].map(function(i){return '<i'+(i<k||(k===0&&i===0&&o.st!=='claim'&&o.st!=='paid')?' class="f"':'')+'></i>';}).join('')+'</div></div></div>'+
+    '<div class="g-body"><div class="lv-who">'+face(o.who)+'<div><b>'+esc(o.who)+'</b><span>'+o.pay+' · '+ago(o.m)+'</span></div><span class="tm sv-tot">'+N(tot(o))+'</span></div>'+
+    '<div class="ck-sum sv-sum">'+o.items.map(function(i){return '<div><span>'+(i[1]>1?i[1]+' × ':'')+esc(i[0])+'</span><b>'+N(i[1]*i[2])+'</b></div>';}).join('')+
+      (o.how==='Delivery'?'<div><span>Delivery</span><b>'+N(300)+'</b></div>':'')+'</div>'+
+    (a?'<div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div>':'')+'</div></div>';}
 function pOrders(){
   var td=todo(),dn=SV.orders.filter(function(o){return o.st==='done';}),L=SV.tab==='todo'?td:dn;
-  return '<div class="m-h"><h1>Orders</h1></div>'+
-    '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do '+td.length+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done</button></div>'+
-    (L.length?L.map(ordCard).join(''):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>All done</b></div>');
+  return '<div class="m-h"><h1>Orders</h1><button class="m-circ" type="button" data-svlink="customers" aria-label="Customers">'+mS('users')+'</button></div>'+
+    '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do '+td.length+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done '+dn.length+'</button></div>'+
+    (L.length?L.map(ordCard).join(''):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>');
 }
 function pChats(){
   var L=SV.ctab==='you'?youChats():SV.chats;
-  return '<div class="m-h"><h1>Chats</h1></div>'+
+  return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk">Amara is on</span><button class="m-circ" type="button" data-svlink="amara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svctab="all" class="'+(SV.ctab==='all'?'on':'')+'">All</button><button type="button" data-svctab="you" class="'+(SV.ctab==='you'?'on':'')+'">Needs you '+youChats().length+'</button></div>'+
-    (L.length?L.map(function(c){var last=c.L[c.L.length-1];return '<button class="m-chat sv-chat" type="button" data-svtalk="'+c.id+'">'+av(c.who)+'<div><b>'+esc(c.who)+'</b><p>'+(last[0]==='amara'?'Amara: ':'')+esc(last[1])+'</p></div><span class="cm">'+ago(c.m)+(c.you?'<em class="sv-you">You</em>':'')+'</span></button>';}).join(''):'<div class="m-empty"><span class="ei">'+mS('chat')+'</span><b>Nobody is waiting</b></div>');
+    (L.length?'<div class="m-lst">'+L.map(function(c){var last=c.L[c.L.length-1];return row('data-svtalk="'+c.id+'"',face(c.who),c.who,(last[0]==='amara'?'Amara: ':last[0]==='you'?'You: ':'')+esc(last[1]),ago(c.m).replace(' ago',''),c.you?'<em class="sv-you">You</em>':'Amara');}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('chat')+'</span><b>Nobody is waiting</b></div>');
 }
 function pShop(){var v=shop();
   return '<div class="m-h"><h1>Shop</h1><button class="m-circ" type="button" data-mshop="'+SHOP+'" aria-label="See your shop as buyers do">'+mS('eye')+'</button></div>'+
-    '<div class="m-card sv-me">'+mLogo(v)+'<div class="tx"><b>'+esc(v.name)+'</b><span>'+esc(v.place)+'</span></div><button type="button" class="sv-btn" data-mshop="'+SHOP+'">View</button></div>'+
-    '<div class="m-lst sv-lst">'+
-      '<div class="sv-row"><div class="tx"><b>Open now</b><span>'+(SV.open?'Buyers can order':'Buyers see you as closed')+'</span></div><button type="button" class="sv-sw'+(SV.open?' on':'')+'" data-svopen="1" role="switch" aria-checked="'+SV.open+'" aria-label="Open now"><i></i></button></div>'+
-      '<a class="sv-row" href="'+DASH+'#settings/business"><div class="tx"><b>Hours</b><span>'+esc(hrsTxt(v))+'</span></div>'+mS('chev')+'</a>'+
-      '<a class="sv-row" href="'+DASH+'#delivery"><div class="tx"><b>Delivery</b><span>'+N(v.deliv.fee)+' to '+esc(v.deliv.to)+' · '+esc(v.deliv.eta)+'</span></div>'+mS('chev')+'</a></div>'+
-    '<div class="m-sh"><b>Menu</b><button type="button" class="sv-all" data-svadd="1">Add item</button></div>'+
-    '<div class="m-lst sv-lst">'+v.items.map(function(it,i){var so=SV.sold[i];return '<div class="sv-row">'+(it[2]?'<span class="sv-th" style="background-image:url('+it[2]+')"></span>':'<span class="sv-th">'+mS('store')+'</span>')+'<div class="tx"><b>'+esc(it[0])+'</b><span>'+(so?'Sold out':N(it[1]))+'</span></div><button type="button" class="sv-sw'+(so?'':' on')+'" data-svsold="'+i+'" role="switch" aria-checked="'+!so+'" aria-label="In stock"><i></i></button></div>';}).join('')+'</div>';
+    '<div class="m-lst">'+row('data-mshop="'+SHOP+'"',mLogo(v),v.name,'<span class="r">'+v.rating+'</span><i></i>'+v.reviews+' reviews<i></i>1.1k followers','View','as buyers')+'</div>'+
+    '<div class="sp-info sptk food sv-info" data-cat="food"><div data-svopen="1"><em class="sp-ic"></em><b class="'+(SV.open?'open':'')+'"><i></i>'+(SV.open?'Open':'Closed')+'</b><span>tap to '+(SV.open?'close':'open')+'</span></div>'+
+      '<div data-svlink="settings/business"><em class="sp-ic"></em><b>8am to 9pm</b><span>every day</span></div>'+
+      '<div data-svlink="delivery"><em class="sp-ic"></em><b>'+N(v.deliv.fee)+'</b><span>delivery</span></div></div>'+
+    '<div class="m-sh"><b>Menu</b><span><button type="button" class="sv-all" data-svadd="1">Add item</button></span></div>'+
+    '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,SV.allm?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'"><span class="mi-th ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</span><span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span><button type="button" class="sv-sw'+(so?'':' on')+'" data-svsold="'+i+'" role="switch" aria-checked="'+!so+'" aria-label="In stock"><i></i></button></div>';}).join('')+(SV.allm||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';
 }
 function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!c)return '';
   return '<div class="m-th">'+back()+'<div class="tt"><b>'+esc(c.who)+'</b><span>'+(c.you?'Waiting for you':'Amara is replying')+'</span></div><span style="width:46px"></span></div>'+
@@ -9897,6 +9984,8 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svgo]')){halt();return mode(true);}
   if(el=a('[data-svlink]')){halt();location.href=DASH+'#'+el.getAttribute('data-svlink');return;}
   if(!window.SELLM)return;
+  if(el=a('[data-svallm]')){halt();SV.allm=1;return redraw();}
+  if(el=a('[data-svdown]')){halt();SV.down=1;redraw();return toastS('Your Live post is down');}
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
   if(el=a('[data-svopen]')){halt();SV.open=!SV.open;redraw();return toastS(SV.open?'Your shop is open':'Your shop is closed. Buyers see it as closed');}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);redraw();
