@@ -9808,6 +9808,42 @@ html body.m2on .sv-mi .mi-all{display:flex;align-items:center;justify-content:ce
 html body.m2on:not(.m-light) .sv-mi .mi-all{background:rgba(255,255,255,.06);color:#F4F3F7}
 html body.m2on .sv-mi .mi-all svg{width:16px;height:16px}
 html body:not(.m-walk) #mWalk,html body:not(.m-walk) #mWalk *{pointer-events:none!important}
+
+/* s4: pages behind the menu, chat, forms */
+html body.m2on .sv-sub{min-height:100%}
+html body.m2on .sv-chev{flex-direction:row!important;align-items:center!important;gap:6px!important}
+html body.m2on .sv-chev svg{width:18px;height:18px;opacity:.45}
+html body.m2on .sv-swr{cursor:default}
+html body.m2on .sv-swr .tx{flex:1;min-width:0}
+html body.m2on .sv-amt{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+html body.m2on .mi-th.ph{background:center/cover no-repeat}
+html body.m2on .sv-bars{padding:14px 18px}
+html body.m2on .sv-bars .rv-bars{width:100%}
+html body.m2on .sv-bars .rv-bars>div{display:flex;align-items:center;gap:10px;height:26px}
+html body.m2on .sv-bars .rv-bars span{width:40px;flex:none;font-size:12.5px;opacity:.7}
+html body.m2on .sv-bars .rv-bars i{flex:1;height:6px;border-radius:3px;background:rgba(127,127,127,.16);overflow:hidden;display:block}
+html body.m2on .sv-bars .rv-bars u{display:block;height:100%;border-radius:3px;background:#7551DC}
+html body.m2on .sv-bars .rv-bars em{width:28px;flex:none;text-align:right;font-style:normal;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+html body.m2on .sv-say{margin:12px 0 4px;padding:12px 14px;border-radius:18px 18px 18px 6px;background:#fff;box-shadow:0 0 0 1px #EFEFF2;font-size:14px;line-height:20px}
+html body.m2on:not(.m-light) .sv-say{background:#1C1C21;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+html body.m2on .sv-say small{display:block;font-size:12px;font-weight:600;opacity:.6;margin-bottom:2px}
+html body.m2on .sv-facts{padding:2px 16px!important}
+html body.m2on .sv-fact{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid rgba(127,127,127,.14)}
+html body.m2on .sv-fact:last-child{border-bottom:0}
+html body.m2on .sv-fact p{flex:1;margin:0;font-size:14px;line-height:20px;padding:10px 0}
+html body.m2on .sv-fact button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;opacity:.55}
+html body.m2on .sv-fact button svg{width:16px;height:16px}
+html body.m2on .sv-ta{height:auto!important;min-height:96px;padding-top:14px!important;resize:none;font:inherit;line-height:22px}
+html body.m2on .sv-sl .sl-up{margin-bottom:6px}
+
+/* chat page, seller side */
+html body.m2on .wa-who .sv-fc{width:40px;height:40px}
+html body.m2on .wa-who .sv-fc .sf-face{width:40px!important;height:40px!important}
+html body.m2on .msg .sv-by{display:block;font-size:12px;font-weight:600;opacity:.75;margin-bottom:2px}
+html body.m2on .sv-hand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 4px 6px;padding:8px 8px 8px 14px;border-radius:999px;font-size:13px;background:rgba(127,127,127,.10)}
+html body.m2on .sv-hand span{opacity:.75}
+html body.m2on .sv-hand button{height:34px;padding:0 14px;border-radius:17px;font-size:13px;font-weight:600;background:#121215;color:#fff;flex:none}
+html body.m2on:not(.m-light) .sv-hand button{background:#F4F3F7;color:#121215}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -9843,7 +9879,7 @@ var SV={open:true,tab:'todo',ctab:'all',sold:{},
   {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,items:[['Jollof rice and chicken',1,2500]]},
   {id:'1042',who:'Ada Nwosu',to:'Moremi Hall',how:'Delivery',pay:'Card',st:'done',m:210,items:[['Ofada rice and ayamase',2,2800],['Plantain (dodo)',1,400]]}],
  chats:[
-  {id:'c1',who:'Funke Ola',m:6,you:1,why:'Asked to pay on delivery',short:'Pay on delivery?',L:[['them','Good afternoon, can I pay when the food gets to Angola Hall?','2:41 pm'],['amara','Hi Funke! Let me check with Mama Tee and get back to you in a moment.','2:41 pm']]},
+  {id:'c1',who:'Funke Ola',m:6,you:1,why:'Asked to pay on delivery',short:'Pay on delivery?',qs:['Yes, you can pay when it arrives','Sorry, transfer or card only'],L:[['them','Good afternoon, can I pay when the food gets to Angola Hall?','2:41 pm'],['amara','Hi Funke! Let me check with Mama Tee and get back to you in a moment.','2:41 pm']]},
   {id:'c2',who:'Tolu Adeyemi',m:4,you:0,L:[['them','I have sent the transfer for 2 jollof and 2 dodo','2:44 pm'],['amara','Thank you Tolu! Mama Tee will confirm it in a minute, then we start cooking.','2:44 pm']]},
   {id:'c3',who:'Chidera Okafor',m:9,you:0,L:[['them','Ofada and moi moi to Fajuyi please','2:39 pm'],['amara','Done! That is ₦3,600 with delivery. I have sent you the payment link.','2:39 pm'],['them','Paid','2:40 pm']]},
   {id:'c4',who:'Seun Ajayi',m:52,you:0,L:[['them','Are you open on Sunday?','1:53 pm'],['amara','Yes! We open from 8am to 9pm every day, Sunday included.','1:53 pm']]}]};
@@ -9891,21 +9927,16 @@ function sticker(){return '<button type="button" class="tk tk-y sv-tk'+(SV.open?
 function near(){
   var today=SV.orders.reduce(function(s,o){return s+tot(o);},0)+21500,up=18;
   return '<div class="sv-near"><div class="t"><small>Sales today</small><b>'+(SV.hide?'₦ ••••':N(today))+'<em>'+(SV.orders.length+6)+' orders</em></b><small style="margin:2px 0 0">Up '+up+'% on last Sunday</small></div>'+
-    '<button type="button" data-svlink="analytics">'+mS('up')+'Insights</button></div>';
+    '<button type="button" data-svsub="sIns">'+mS('up')+'Insights</button></div>';
 }
 function chips(){return '<div class="m-row sv-chips">'+
   '<button class="mc" type="button" data-svlive="1">'+mS('radio')+'Post on Live</button>'+
   '<button class="mc" type="button" data-svadd="1">'+mS('plus')+'Add item</button>'+
   '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share shop</button>'+
-  '<button class="mc" type="button" data-mtab="sShop">'+mS('ban')+'Sold out</button></div>';}
+  '<button class="mc" type="button" data-svsoldgo="1">'+mS('ban')+'Sold out</button></div>';}
 function needRow(o){var c=o.st==='claim';return row('data-svord="'+o.id+'"',face(o.who),o.who,(c?'Says paid':'New order')+'<i></i>'+N(tot(o)),o.m+' min','waiting');}
 function chatRow(c){return row('data-svtalk="'+c.id+'"',face(c.who),c.who,esc(c.short||'Wants to talk'),c.m+' min','waiting');}
 function ordRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,its(cnt(o))+'<i></i>'+(o.how==='Delivery'?'Delivery':'Pick up'),SV.hide?'₦ •••':N(tot(o)),STEP[o.st][0]);}
-function livePost(){var v=shop();if(SV.down)return '<div class="m-lst"><button type="button" class="m-row2" data-svlive="1"><span class="logo mlg">'+mS('radio')+'</span><span class="tx"><b>Nothing on Live</b><span class="sb">Post a photo and a line</span></span><span class="rt"><b>Post</b><small>24 h</small></span></button></div>';
-  return '<div class="g-card lv-card sv-lv"><div class="g-media lv-media g-poster">'+gArt(v)+'<span class="g-shade"></span><span class="g-tag hot"><i class="lvd"></i>Live</span><span class="g-time">Food</span>'+
-    '<div class="g-cap"><div class="nm lv-q"><b>Jollof just came out of the pot. Chicken or turkey?</b></div></div></div>'+
-    '<div class="g-body"><div class="lv-who">'+mLogo(v)+'<div><b>38 people saw it</b><span>6 asked to order · ends in 20 h</span></div><span class="tm">4 min ago</span></div>'+
-    '<div class="g-act"><button type="button" class="g-ghost" data-svdown="1">Take down</button><button type="button" class="g-go" data-svlive="1">Post new<i>'+mS('arrow')+'</i></button></div></div></div>';}
 function pToday(){
   var nd=needs(),yc=youChats(),n=nd.length+yc.length;
   var rest=SV.orders.filter(function(o){return o.st!=='claim'&&o.st!=='paid';}).slice(0,3);
@@ -9931,33 +9962,148 @@ function ordCard(o){var a=act(o),v=shop(),k=STAGE[o.st];
     (a?'<div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div>':'')+'</div></div>';}
 function pOrders(){
   var td=todo(),dn=SV.orders.filter(function(o){return o.st==='done';}),L=SV.tab==='todo'?td:dn;
-  return '<div class="m-h"><h1>Orders</h1><button class="m-circ" type="button" data-svlink="customers" aria-label="Customers">'+mS('users')+'</button></div>'+
+  return '<div class="m-h"><h1>Orders</h1><button class="m-circ" type="button" data-svsub="sCus" aria-label="Customers">'+mS('users')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do '+td.length+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done '+dn.length+'</button></div>'+
     (L.length?L.map(ordCard).join(''):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>');
 }
 function pChats(){
   var L=SV.ctab==='you'?youChats():SV.chats;
-  return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk">Amara is on</span><button class="m-circ" type="button" data-svlink="amara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
+  return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk">Amara is on</span><button class="m-circ" type="button" data-svsub="sAmara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svctab="all" class="'+(SV.ctab==='all'?'on':'')+'">All</button><button type="button" data-svctab="you" class="'+(SV.ctab==='you'?'on':'')+'">Needs you '+youChats().length+'</button></div>'+
     (L.length?'<div class="m-lst">'+L.map(function(c){var last=c.L[c.L.length-1];return row('data-svtalk="'+c.id+'"',face(c.who),c.who,(last[0]==='amara'?'Amara: ':last[0]==='you'?'You: ':'')+esc(last[1]),ago(c.m).replace(' ago',''),c.you?'<em class="sv-you">You</em>':'Amara');}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('chat')+'</span><b>Nobody is waiting</b></div>');
 }
+/* s4 (13 Dec, Peter: "every functionality has to work from the seller page,
+   from the menu"). Every menu item and button now opens a page inside Search,
+   built from Search's own parts: the chat page, the Sell steps' form pieces,
+   Places rows, the Explore card. Made-up data; nothing leaves the phone. */
+SV.live={text:'Jollof just came out of the pot. Chicken or turkey?',photo:null,m:4,views:38,asks:6};
+SV.amara=true;SV.tone='warm';SV.rng='7';
+SV.facts=['Delivery is ₦300 to every hall, 20 to 30 minutes','Jollof and fried rice are ready from 11am','We take bank transfer and card','Big orders for a whole room need 2 hours notice'];
+SV.bank={bank:'GTBank',num:'0123454821',name:'Mama Tee Foods'};
+SV.notif={orders:true,chats:true,daily:false};
+SV.pays=[['p','Paid out to GTBank',198400,'Mon, 8 Dec'],['o','Order #1048 · Tolu Adeyemi',6100,'Today'],['o','Order #1047 · Chidera Okafor',3600,'Today'],['o','Order #1046 · Samuel Kalu',3000,'Today'],['p','Paid out to GTBank',176200,'Mon, 1 Dec']];
+var CUS=[['Tolu Adeyemi','Moremi Hall',9,41200,'today'],['Chidera Okafor','Fajuyi Hall',6,22800,'today'],['Funke Ola','Angola Hall',3,9100,'today'],['Samuel Kalu','Awolowo Hall',12,46500,'today'],['Ifeoluwa Ade','Awolowo Hall',4,15200,'today'],['Bisi Lawal','Mozambique Hall',7,30900,'today'],['Kunle Bello','Fajuyi Hall',2,5000,'today'],['Ada Nwosu','Moremi Hall',5,24300,'today'],['Seun Ajayi','ETF Hall',1,2800,'2 weeks ago']];
+var HRS=[];for(var _h=300;_h<=1440;_h+=30)HRS.push(_h);
+var HALLS2=['Moremi','Fajuyi','Awolowo','Angola','Mozambique','ETF','Akintola','Alumni'];
+
+function now(){var d=new Date(),h=d.getHours();return (h%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(h<12?' am':' pm');}
+function subHead(t){return '<div class="m-h c">'+back()+'<h1>'+t+'</h1><span style="width:46px"></span></div>';}
+function sw(on,attr,label){return '<button type="button" class="sv-sw'+(on?' on':'')+'" '+attr+' role="switch" aria-checked="'+!!on+'" aria-label="'+label+'"><i></i></button>';}
+function swRow(name,sub,on,attr){return '<div class="m-row2 sv-swr"><span class="tx"><b>'+name+'</b><span class="sb">'+sub+'</span></span>'+sw(on,attr,name)+'</div>';}
+function linkRow(attr,ic,name,sub,rb){return '<button type="button" class="m-row2" '+attr+'><span class="logo mlg">'+mS(ic)+'</span><span class="tx"><b>'+name+'</b><span class="sb">'+sub+'</span></span><span class="rt sv-chev">'+(rb?'<small>'+rb+'</small>':'')+mS('chev')+'</span></button>';}
+function slPage(title,body,btn,attr){return '<div class="sl sv-sl"><div class="sl-top">'+back()+'</div><div class="sl-b"><h1 class="sl-h">'+title+'</h1>'+body+'</div><div class="sl-foot one"><button class="sl-next" type="button" '+attr+'>'+btn+'</button></div></div>';}
+function itemThumb(it,v){return it[2]?'<span class="mi-th ph" style="background-image:url(&quot;'+it[2]+'&quot;)"></span>':'<span class="mi-th ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</span>';}
+
+/* Today's Live card shows whatever the seller posted last */
+function livePost(){var v=shop(),L=SV.live;
+  if(SV.down||!L)return '<div class="m-lst">'+linkRow('data-svsub="sLive"','radio','Nothing on Live','Post a photo and a line','Post')+'</div>';
+  return '<div class="g-card lv-card sv-lv"><div class="g-media lv-media g-poster"'+(L.photo?' style="background:#000 url(&quot;'+L.photo+'&quot;) center/cover"':'')+'>'+(L.photo?'':gArt(v))+'<span class="g-shade"></span><span class="g-tag hot"><i class="lvd"></i>Live</span><span class="g-time">Food</span>'+
+    '<div class="g-cap"><div class="nm lv-q"><b>'+esc(L.text)+'</b></div></div></div>'+
+    '<div class="g-body"><div class="lv-who">'+mLogo(v)+'<div><b>'+(L.views?L.views+' people saw it':'Just posted')+'</b><span>'+(L.asks?L.asks+' asked to order · ':'')+'ends in '+(24-Math.floor(L.m/60))+' h</span></div><span class="tm">'+ago(L.m)+'</span></div>'+
+    '<div class="g-act"><button type="button" class="g-ghost" data-svdown="1">Take down</button><button type="button" class="g-go" data-svsub="sLive">Post new<i>'+mS('arrow')+'</i></button></div></div></div>';}
+
 function pShop(){var v=shop();
-  return '<div class="m-h"><h1>Shop</h1><button class="m-circ" type="button" data-mshop="'+SHOP+'" aria-label="See your shop as buyers do">'+mS('eye')+'</button></div>'+
+  return '<div class="m-h"><h1>Shop</h1><button class="m-circ" type="button" data-svsub="sSet" aria-label="Settings">'+mS('sliders')+'</button></div>'+
     '<div class="m-lst">'+row('data-mshop="'+SHOP+'"',mLogo(v),v.name,'<span class="r">'+v.rating+'</span><i></i>'+v.reviews+' reviews<i></i>1.1k followers','View','as buyers')+'</div>'+
     '<div class="sp-info sptk food sv-info" data-cat="food"><div data-svopen="1"><em class="sp-ic"></em><b class="'+(SV.open?'open':'')+'"><i></i>'+(SV.open?'Open':'Closed')+'</b><span>tap to '+(SV.open?'close':'open')+'</span></div>'+
-      '<div data-svlink="settings/business"><em class="sp-ic"></em><b>8am to 9pm</b><span>every day</span></div>'+
-      '<div data-svlink="delivery"><em class="sp-ic"></em><b>'+N(v.deliv.fee)+'</b><span>delivery</span></div></div>'+
-    '<div class="m-sh"><b>Menu</b><span><button type="button" class="sv-all" data-svadd="1">Add item</button></span></div>'+
-    '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,SV.allm?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'"><span class="mi-th ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</span><span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span><button type="button" class="sv-sw'+(so?'':' on')+'" data-svsold="'+i+'" role="switch" aria-checked="'+!so+'" aria-label="In stock"><i></i></button></div>';}).join('')+(SV.allm||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';
+      '<div data-svsub="sHours"><em class="sp-ic"></em><b>'+tfmt(v.hours[0])+' to '+tfmt(v.hours[1])+'</b><span>every day</span></div>'+
+      '<div data-svsub="sDeliv"><em class="sp-ic"></em><b>'+(v.deliv?N(v.deliv.fee):'Pick up')+'</b><span>'+(v.deliv?'delivery':'only')+'</span></div></div>'+
+    '<div class="m-sh" id="svMenu"><b>Menu</b><span><button type="button" class="sv-all" data-svsub="sAdd">Add item</button></span></div>'+
+    '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,SV.allm?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
+      (SV.allm||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';
 }
-function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!c)return '';
-  return '<div class="m-th">'+back()+'<div class="tt"><b>'+esc(c.who)+'</b><span>'+(c.you?'Waiting for you':'Amara is replying')+'</span></div><span style="width:46px"></span></div>'+
-    '<div class="m-thread" id="mThread"><div class="m-day">Today</div>'+c.L.map(function(m){return '<div class="tb '+(m[0]==='them'?'them':'me')+'">'+(m[0]==='amara'?'<small class="sv-by">Amara</small>':'')+esc(m[1])+'<time>'+m[2]+'</time></div>';}).join('')+'</div>'+
-    '<div class="m-comp"><form class="m-in" data-svform="'+id+'"><input id="svMsg" type="text" placeholder="Reply to '+esc(c.who.split(' ')[0])+'…" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">'+mS('send')+'</button></form></div>';}
 
+/* chat page: the same page buyers chat on (header, bubbles, ticks, bar) */
+function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!c)return subHead('Chat')+'<div class="m-empty"><b>Chat not found</b></div>';
+  var prev='',first=c.who.split(' ')[0];
+  var msgs=c.L.map(function(m){var role=m[0]==='them'?'in':'out',g=prev&&prev!==role?' gap':'';prev=role;
+    return '<div class="msg '+role+g+'">'+(m[0]==='amara'?'<small class="sv-by">Amara</small>':m[0]==='you'?'<small class="sv-by">You</small>':'')+esc(m[1])+'<div class="meta">'+m[2]+(role==='out'?'<svg class="ticks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3 6-7"/><path d="M6.5 8.2 7.5 9l6-7"/></svg>':'')+'</div></div>';}).join('');
+  var st=c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
+  var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
+  return '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
+      '<button type="button" class="wa-i wa-pf" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'user')+'</button></div>'+
+    '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+'</section>'+
+      '<div class="sv-hand"><span>'+(c.mine||c.you?'Amara is paused in this chat':'Amara is answering '+esc(first))+'</span><button type="button" data-svhand="'+id+'">'+(c.mine||c.you?'Let Amara reply':'Take over')+'</button></div></div>'+
+    '<div class="m-comp">'+qs+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
+
+/* Insights */
+var RNG={'1':[53100,13,'today'],'7':[214600,52,'this week'],'30':[861300,207,'this month']};
+function sIns(){var r=RNG[SV.rng],v=shop(),k=SV.rng==='1'?1:SV.rng==='7'?4:16;
+  var best=[[0,21],[1,14],[2,9],[3,26],[4,18]].map(function(x){return [v.items[x[0]],x[1]*k];}).sort(function(a,b){return b[1]-a[1];});
+  var hrs=[['8am',4],['10am',11],['12pm',36],['2pm',28],['4pm',14],['6pm',22],['8pm',9]],mx=36;
+  return subHead('Insights')+
+    '<div class="lv-tabs"><button type="button" data-svrng="1" class="'+(SV.rng==='1'?'on':'')+'">Today</button><button type="button" data-svrng="7" class="'+(SV.rng==='7'?'on':'')+'">7 days</button><button type="button" data-svrng="30" class="'+(SV.rng==='30'?'on':'')+'">30 days</button></div>'+
+    '<div class="sv-near"><div class="t"><small>Sales '+r[2]+'</small><b>'+N(r[0])+'<em>'+r[1]+' orders</em></b><small style="margin:2px 0 0">'+N(Math.round(r[0]/r[1]))+' a order on average</small></div></div>'+
+    '<div class="m-sh"><b>Best sellers</b><span>by orders</span></div>'+
+    '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+best.map(function(b){return '<div class="m-price mi-row">'+itemThumb(b[0],v)+'<span class="pp">'+esc(b[0][0])+'<small>'+b[1]+' sold</small></span><b class="sv-amt">'+N(b[1]*b[0][1])+'</b></div>';}).join('')+'</div>'+
+    '<div class="m-sh"><b>Busy hours</b><span>orders</span></div>'+
+    '<div class="m-card rv2 sv-bars"><div class="rv-bars">'+hrs.map(function(h){return '<div><span>'+h[0]+'</span><i><u style="width:'+Math.round(h[1]/mx*100)+'%"></u></i><em>'+Math.round(h[1]*k/4)+'</em></div>';}).join('')+'</div></div>'+
+    '<div class="m-sh"><b>Buyers</b><span>'+r[2]+'</span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sCus"','users','Customers',CUS.length+' people ordered','')+linkRow('data-svsub="sAmara"','zap','Amara','Answered 94% of chats alone','')+'</div>';}
+
+/* Customers */
+function sCus(){var q=(SV.cq||'').toLowerCase(),L=CUS.filter(function(c){return !q||c[0].toLowerCase().indexOf(q)>-1||c[1].toLowerCase().indexOf(q)>-1;});
+  return subHead('Customers')+'<label class="m-field"><input id="svCq" type="search" placeholder="Search by name or hall" value="'+esc(SV.cq||'')+'" autocomplete="off"></label>'+
+    '<div class="m-sh"><b>'+(q?'Results':'Everyone')+'</b><span>'+L.length+' people</span></div>'+
+    (L.length?'<div class="m-lst">'+L.map(function(c){return row('data-svchat="'+esc(c[0])+'"',face(c[0]),c[0],c[1]+'<i></i>'+c[2]+' orders',N(c[3]),'last '+c[4]);}).join('')+'</div>':'<div class="m-empty"><b>Nobody by that name</b></div>');}
+
+/* Payments */
+function sPay(){var b=SV.bank;
+  return subHead('Payments')+
+    '<div class="sv-near"><div class="t"><small>Waiting to be paid out</small><b>'+N(53100)+'<em>Monday</em></b><small style="margin:2px 0 0">Last payout '+N(198400)+' on 8 Dec</small></div></div>'+
+    '<div class="m-sh"><b>Paid into</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sBank"','tag',esc(b.bank),'•••• '+esc(b.num.slice(-4))+'<i></i>'+esc(b.name),'Change')+'</div>'+
+    '<div class="m-sh"><b>Recent</b><span>'+SV.pays.length+'</span></div>'+
+    '<div class="m-lst">'+SV.pays.map(function(p){return '<div class="m-row2"><span class="logo mlg">'+mS(p[0]==='p'?'up':'receipt')+'</span><span class="tx"><b>'+esc(p[1])+'</b><span class="sb">'+p[3]+'</span></span><span class="rt"><b>'+N(p[2])+'</b><small>'+(p[0]==='p'?'Paid out':'Paid')+'</small></span></div>';}).join('')+'</div>';}
+function sBank(){var b=SV.bank;
+  return slPage('Where should we pay you?','<h2 class="sl-h2">Bank</h2><div class="sl-tags">'+['GTBank','Access','Opay','Moniepoint','Kuda','UBA','First Bank','Zenith'].map(function(k){return '<button type="button" class="'+(b.bank===k?'on':'')+'" data-svbank="'+k+'">'+k+'</button>';}).join('')+'</div>'+
+    '<h2 class="sl-h2">Account number</h2><input class="sl-box" id="svAcc" type="text" inputmode="numeric" maxlength="10" placeholder="10 digits" value="'+esc(b.num)+'">'+
+    '<h2 class="sl-h2">Account name</h2><input class="sl-box" id="svAnm" type="text" placeholder="Name on the account" value="'+esc(b.name)+'">','Save','data-svsave="bank"');}
+
+/* Teach Amara */
+function sAmara(){
+  return subHead('Teach Amara')+
+    '<div class="m-lst">'+swRow('Amara replies for you',SV.amara?'Answers buyers day and night':'You answer every chat',SV.amara,'data-svamara="1"')+'</div>'+
+    '<div class="m-sh"><b>How she talks</b><span></span></div>'+
+    '<div class="lv-tabs">'+[['warm','Warm'],['short','Short'],['pidgin','Pidgin']].map(function(t){return '<button type="button" data-svtone="'+t[0]+'" class="'+(SV.tone===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>'+
+    '<div class="sv-say"><small>Amara</small>'+({warm:'Hi Funke! Yes, we deliver to Angola. It takes 20 to 30 minutes. Should I send the payment link?',short:'Yes, Angola is ₦300, 20 to 30 min. Payment link?',pidgin:'Hi Funke! We dey deliver reach Angola, 20 to 30 minutes. Make I send payment link?'})[SV.tone]+'</div>'+
+    '<div class="m-sh"><b>What she knows</b><span><button type="button" class="sv-all" data-svsub="sFact">Add</button></span></div>'+
+    '<div class="m-card sv-facts">'+SV.facts.map(function(f,i){return '<div class="sv-fact"><p>'+esc(f)+'</p><button type="button" data-svfdel="'+i+'" aria-label="Remove">'+mS('x')+'</button></div>';}).join('')+'</div>';}
+function sFact(){return slPage('What should Amara know?','<textarea class="sl-box sv-ta" id="svFact" rows="4" placeholder="e.g. We close early on Fridays"></textarea>','Add','data-svsave="fact"');}
+
+/* Settings */
+function sSet(){var v=shop();
+  return subHead('Settings')+
+    '<div class="m-sh"><b>Your shop</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Name and line',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',tfmt(v.hours[0])+' to '+tfmt(v.hours[1]),'')+
+      linkRow('data-svsub="sDeliv"','bike','Delivery',v.deliv?N(v.deliv.fee)+' to '+esc(v.deliv.to):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
+    '<div class="m-sh"><b>Tell me when</b><span></span></div>'+
+    '<div class="m-lst">'+swRow('New orders','On WhatsApp',SV.notif.orders,'data-svnot="orders"')+swRow('A chat needs you','On WhatsApp',SV.notif.chats,'data-svnot="chats"')+swRow('Daily summary','Every night at 9pm',SV.notif.daily,'data-svnot="daily"')+'</div>'+
+    '<div class="m-sh"><b>More</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svlink="settings"','ext','Full dashboard','Everything else','')+linkRow('data-svmode="0"','swap','Switch to buying','','')+'</div>';}
+function sDetails(){var v=shop();
+  return slPage('Your shop','<h2 class="sl-h2">Shop name</h2><input class="sl-box" id="svNm" type="text" value="'+esc(v.name)+'">'+
+    '<h2 class="sl-h2">One line about it</h2><input class="sl-box" id="svTg" type="text" maxlength="60" value="'+esc(v.tag||'')+'">'+
+    '<h2 class="sl-h2">Exact spot</h2><input class="sl-box" id="svSp" type="text" value="'+esc(v.place||'')+'">','Save','data-svsave="details"');}
+function sHours(){var v=shop(),o=function(id,val){return '<select id="'+id+'">'+HRS.map(function(m){return '<option value="'+m+'"'+(m===val?' selected':'')+'>'+tfmt(m)+'</option>';}).join('')+'</select>';};
+  return slPage('Opening hours','<div class="sl-hrs"><label><small>Opens</small>'+o('svOp',v.hours[0])+'</label><label><small>Closes</small>'+o('svCl',v.hours[1])+'</label></div>','Save','data-svsave="hours"');}
+function sDeliv(){var v=shop(),d=v.deliv,on=SV.dv===undefined?!!d:SV.dv,fee=SV.df||(d?d.fee:300);
+  return slPage('Delivery or pick up','<div class="sl-rad"><button type="button" class="'+(on?'on':'')+'" data-svdv="1"><span><b>I deliver</b>Buyers pay a delivery fee</span><i></i></button><button type="button" class="'+(on?'':'on')+'" data-svdv="0"><span><b>Pick up only</b></span><i></i></button></div>'+
+    (on?'<h2 class="sl-h2">Delivery fee</h2><div class="sl-tags">'+[200,300,500,800,1000].map(function(f){return '<button type="button" class="'+(fee===f?'on':'')+'" data-svdf="'+f+'">'+N(f)+'</button>';}).join('')+'</div>'+
+      '<h2 class="sl-h2">How long it takes</h2><input class="sl-box" id="svEta" type="text" value="'+esc(d?d.eta:'20 to 30 min')+'">':''),'Save','data-svsave="deliv"');}
+
+/* Add an item, post on Live */
+function upBox(id,img,label){return '<label class="sl-up'+(img?' has':'')+'"'+(img?' style="background-image:url(&quot;'+img+'&quot;)"':'')+'><input type="file" accept="image/*" id="'+id+'" hidden>'+(img?'<em>Change photo</em>':mS('plus')+'<b>'+label+'</b><span>Optional</span>')+'</label>';}
+function sAdd(){var d=SV.draft||{};
+  return slPage('Add an item',upBox('svImg',d.img,'Add a photo')+'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svIn" type="text" placeholder="e.g. Jollof rice and beef" value="'+esc(d.n||'')+'">'+
+    '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svIp" type="text" inputmode="numeric" placeholder="2500" value="'+esc(d.p||'')+'"></label>','Add to menu','data-svsave="item"');}
+function sLive(){var d=SV.ldraft||{};
+  return slPage('Post on Live',upBox('svLimg',d.img,'Add a photo')+'<h2 class="sl-h2">What do you want to say?</h2><textarea class="sl-box sv-ta" id="svLt" rows="3" maxlength="120" placeholder="e.g. Fresh jollof just came out of the pot">'+esc(d.t||'')+'</textarea>','Post','data-svsave="live"');}
+
+var SUBS={sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sAdd:sAdd,sLive:sLive};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
-var _sub=m2Sub;m2Sub=function(k,id){return k==='sTalk'?sTalk(id):_sub(k,id);};
+var _sub=m2Sub;m2Sub=function(k,id){return SUBS[k]?SUBS[k](id):_sub(k,id);};
 function sellTabs(){var n1=todo().length,n2=youChats().length;
   return [['sToday','Today','home'],['sOrders','Orders','receipt'],['sChats','Chats','chat'],['sShop','Shop','store']].map(function(x){var k=x[0];
     return '<button class="m-tab'+(CUR.t===k?' on':'')+'" type="button" data-mtab="'+k+'" aria-label="'+x[1]+'">'+mS(x[2])+'<span>'+x[1]+'</span>'+((k==='sOrders'&&n1)||(k==='sChats'&&n2)?'<i></i>':'')+'</button>';}).join('')+
@@ -9965,46 +10111,81 @@ function sellTabs(){var n1=todo().length,n2=youChats().length;
 (function(){var T=document.getElementById('mTabs'),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!T||!d)return;
   Object.defineProperty(T,'innerHTML',{configurable:true,get:function(){return d.get.call(this);},set:function(v){d.set.call(this,window.SELLM?sellTabs():v);}});})();
 var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
-  var row=function(a,ic,l,n){return '<button class="m-li" type="button" '+a+'>'+mS(ic)+'<span>'+l+'</span>'+(n?'<em>'+n+'</em>':'')+mS('chev')+'</button>';};
-  var lnk=function(h,ic,l){return '<button class="m-li" type="button" data-svlink="'+h+'">'+mS(ic)+'<span>'+l+'</span>'+mS('ext')+'</button>';};
-  if(!window.SELLM){var g=D.querySelectorAll('.m-dg');var last=g[g.length-1];if(last)last.insertAdjacentHTML('afterbegin',row('data-svmode="1"','swap','Switch to selling'));return;}
+  var row1=function(a,ic,l,n){return '<button class="m-li" type="button" '+a+'>'+mS(ic)+'<span>'+l+'</span>'+(n?'<em>'+n+'</em>':'')+mS('chev')+'</button>';};
+  if(!window.SELLM){var g=D.querySelectorAll('.m-dg');var last=g[g.length-1];if(last)last.insertAdjacentHTML('afterbegin',row1('data-svmode="1"','swap','Switch to selling'));return;}
   var v=shop(),thm=D.querySelector('.m-thm'),foot=D.querySelector('.m-df');
   D.innerHTML='<div class="m-dh sv-dh">'+mLogo(v)+'<div><b>'+esc(v.name)+'</b><span>Selling on Stafly</span></div></div>'+
-    '<div class="m-dg">'+row('data-mtab="sToday"','home','Today')+row('data-mtab="sOrders"','receipt','Orders',todo().length)+row('data-mtab="sChats"','chat','Chats',youChats().length)+row('data-mtab="sShop"','store','Shop')+'</div>'+
-    '<div class="m-dl">More in your dashboard</div><div class="m-dg">'+lnk('analytics','up','Insights')+lnk('customers','users','Customers')+lnk('payments','tag','Payments')+lnk('amara','zap','Teach Amara')+lnk('settings','sliders','Settings')+'</div>'+
+    '<div class="m-dg">'+row1('data-mtab="sToday"','home','Today')+row1('data-mtab="sOrders"','receipt','Orders',todo().length)+row1('data-mtab="sChats"','chat','Chats',youChats().length)+row1('data-mtab="sShop"','store','Shop')+'</div>'+
+    '<div class="m-dl">Run your shop</div><div class="m-dg">'+row1('data-svsub="sIns"','up','Insights')+row1('data-svsub="sCus"','users','Customers')+row1('data-svsub="sPay"','tag','Payments')+row1('data-svsub="sAmara"','zap','Teach Amara')+row1('data-svsub="sSet"','sliders','Settings')+'</div>'+
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
-    '<div class="m-dg">'+row('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
+    '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
 
 function toastS(t){var el=document.getElementById('svToast');if(!el){el=document.createElement('div');el.id='svToast';el.className='sv-toast';document.body.appendChild(el);}
   el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on');},2200);}
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
+function resub(){var s=$('#mSub');if(!s||!CUR.s)return;var y=s.scrollTop;s.innerHTML=m2Sub(CUR.s,CUR.id);s.scrollTop=y;}
+function both(){redraw();resub();}
+function goSub(k,id){document.body.classList.remove('m-drw');m2Nav({t:CUR.t,s:k,id:id||null});var s=$('#mSub');if(s)s.scrollTop=0;}
+function done(msg){history.back();setTimeout(function(){redraw();resub();},60);if(msg)toastS(msg);}
 function mode(x){window.SELLM=x;setOn(x);document.body.classList.toggle('sv-on',x);document.body.classList.remove('m-drw');m2Nav({t:x?'sToday':'explore'});toastS(x?'You are selling now':'Back to buying');}
 window.svMode=mode;
+function chatFor(name){var c=SV.chats.filter(function(x){return x.who===name;})[0];if(!c){c={id:'c'+(SV.chats.length+1)+Date.now()%1000,who:name,m:0,you:0,mine:1,L:[]};SV.chats.unshift(c);}return c;}
+function readImg(inp,cb){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.82));};im.src=r.result;};r.readAsDataURL(f);}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function send(c,t){c.L.push(['you',t,now()]);c.you=0;c.mine=1;c.m=0;resub();var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var s=$('#mSub');s.scrollTop=s.scrollHeight;m2Tabs();}
 
 document.addEventListener('click',function(e){var t=e.target,a=function(q){return t.closest&&t.closest(q);},el,halt=function(){e.stopImmediatePropagation();e.preventDefault();};
   if(el=a('[data-svmode]')){halt();return mode(el.dataset.svmode==='1');}
   if(el=a('[data-svgo]')){halt();return mode(true);}
   if(el=a('[data-svlink]')){halt();location.href=DASH+'#'+el.getAttribute('data-svlink');return;}
   if(!window.SELLM)return;
+  if(el=a('[data-svsub]')){halt();return goSub(el.dataset.svsub);}
+  if(el=a('[data-svlive]')){halt();return goSub('sLive');}
+  if(el=a('[data-svadd]')){halt();return goSub('sAdd');}
+  if(el=a('[data-svsoldgo]')){halt();m2Nav({t:'sShop'});setTimeout(function(){var m=document.getElementById('svMenu');if(m)m.scrollIntoView({block:'start',behavior:'smooth'});},120);return;}
   if(el=a('[data-svallm]')){halt();SV.allm=1;return redraw();}
   if(el=a('[data-svdown]')){halt();SV.down=1;redraw();return toastS('Your Live post is down');}
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
-  if(el=a('[data-svopen]')){halt();SV.open=!SV.open;redraw();return toastS(SV.open?'Your shop is open':'Your shop is closed. Buyers see it as closed');}
+  if(el=a('[data-svopen]')){halt();SV.open=!SV.open;both();return toastS(SV.open?'Your shop is open':'Your shop is closed. Buyers see it as closed');}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);redraw();
     return toastS(was==='claim'?'Payment confirmed. '+o.who.split(' ')[0]+' gets a receipt':was==='paid'?'Order accepted':o.st==='ready'?(o.how==='Delivery'?'Ready. Your rider is told':'Ready. '+o.who.split(' ')[0]+' is told to come'):'Order done');}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
+  if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
+  if(el=a('[data-svtone]')){halt();SV.tone=el.dataset.svtone;return resub();}
+  if(el=a('[data-svamara]')){halt();SV.amara=!SV.amara;resub();return toastS(SV.amara?'Amara is answering again':'Amara is off. You answer every chat');}
+  if(el=a('[data-svnot]')){halt();var k=el.dataset.svnot;SV.notif[k]=!SV.notif[k];return resub();}
+  if(el=a('[data-svfdel]')){halt();SV.facts.splice(+el.dataset.svfdel,1);resub();return toastS('Removed');}
+  if(el=a('[data-svbank]')){halt();SV.bank.bank=el.dataset.svbank;var y1=$('#mSub').scrollTop,n1=val('svAcc'),m1=val('svAnm');resub();$('#svAcc').value=n1;$('#svAnm').value=m1;$('#mSub').scrollTop=y1;return;}
+  if(el=a('[data-svdv]')){halt();SV.dv=el.dataset.svdv==='1';return resub();}
+  if(el=a('[data-svdf]')){halt();SV.df=+el.dataset.svdf;return resub();}
   if(el=a('[data-svord]')){halt();SV.tab=SV.orders.filter(function(x){return x.id===el.dataset.svord;})[0].st==='done'?'done':'todo';var id=el.dataset.svord;m2Nav({t:'sOrders'});setTimeout(function(){var c=document.getElementById('svo'+id);if(c)c.scrollIntoView({block:'center'});},80);return;}
-  if(el=a('[data-svtalk]')){halt();return m2Nav({t:CUR.t,s:'sTalk',id:el.dataset.svtalk});}
-  if(el=a('[data-svtalkp]')){halt();var c=SV.chats.filter(function(x){return x.who===el.dataset.svtalkp;})[0];if(c)return m2Nav({t:CUR.t,s:'sTalk',id:c.id});return toastS('Opens your chat with '+el.dataset.svtalkp.split(' ')[0]);}
+  if(el=a('[data-svtalk]')){halt();return goSub('sTalk',el.dataset.svtalk);}
+  if(el=a('[data-svtalkp]')){halt();return goSub('sTalk',chatFor(el.dataset.svtalkp).id);}
+  if(el=a('[data-svchat]')){halt();return goSub('sTalk',chatFor(el.dataset.svchat).id);}
+  if(el=a('[data-svhand]')){halt();var c=SV.chats.filter(function(x){return x.id===el.dataset.svhand;})[0];if(!c)return;
+    if(c.mine||c.you){c.mine=0;c.you=0;resub();m2Tabs();redraw();return toastS('Amara is answering '+c.who.split(' ')[0]+' again');}
+    c.mine=1;resub();return toastS('You took over. Amara is paused');}
+  if(el=a('[data-svq]')){halt();var c2=SV.chats.filter(function(x){return x.id===CUR.id;})[0];if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out. Amara will offer something else':' is back on sale'));}
-  if(a('[data-svadd]')){halt();return toastS('Adding items comes next in this preview');}
-  if(a('[data-svlive]')){halt();return toastS('Posting on Live comes next in this preview');}
+  if(el=a('[data-svsave]')){halt();var v=shop(),w=el.dataset.svsave;
+    if(w==='item'){var n=val('svIn'),p=+val('svIp').replace(/\D/g,'');if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');
+      v.items.unshift([n,p,(SV.draft||{}).img||undefined]);var s2={};Object.keys(SV.sold).forEach(function(k){s2[+k+1]=SV.sold[k];});SV.sold=s2;SV.draft=null;return done(n+' is on your menu');}
+    if(w==='live'){var tx=val('svLt');if(tx.length<3)return toastS('Write a short line');SV.live={text:tx,photo:(SV.ldraft||{}).img||null,m:0,views:0,asks:0};SV.down=0;SV.ldraft=null;history.back();setTimeout(function(){m2Nav({t:'sToday'});},80);return toastS('Posted on Live for 24 hours');}
+    if(w==='fact'){var f=val('svFact');if(f.length<4)return toastS('Write what Amara should know');SV.facts.push(f);return done('Amara knows that now');}
+    if(w==='bank'){var nb=val('svAcc').replace(/\D/g,'');if(nb.length!==10)return toastS('Account number has 10 digits');SV.bank.num=nb;SV.bank.name=val('svAnm')||SV.bank.name;return done('Bank account saved');}
+    if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');v.name=nm;v.tag=val('svTg');v.place=val('svSp')||v.place;return done('Saved');}
+    if(w==='hours'){var op=+val('svOp'),cl=+val('svCl');if(cl<=op)return toastS('Closing time must be after opening');v.hours=[op,cl];return done('Hours saved');}
+    if(w==='deliv'){var on=SV.dv===undefined?!!v.deliv:SV.dv;v.deliv=on?{fee:SV.df||(v.deliv?v.deliv.fee:300),eta:val('svEta')||'20 to 30 min',to:(v.deliv&&v.deliv.to)||'all halls'}:null;SV.dv=undefined;SV.df=0;return done('Delivery saved');}
+  }
 },true);
+document.addEventListener('change',function(e){if(!window.SELLM)return;var t=e.target;
+  if(t.id==='svImg'){SV.draft={n:val('svIn'),p:val('svIp')};readImg(t,function(u){SV.draft.img=u;resub();});}
+  if(t.id==='svLimg'){SV.ldraft={t:val('svLt')};readImg(t,function(u){SV.ldraft.img=u;resub();});}},true);
+document.addEventListener('input',function(e){if(!window.SELLM)return;var t=e.target;
+  if(t.id==='svCq'){SV.cq=t.value;var p=t.selectionStart;resub();var i=$('#svCq');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}},true);
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('[data-svform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
-  var inp=f.querySelector('input'),t=inp.value.trim();if(!t)return;var c=SV.chats.filter(function(x){return x.id===f.dataset.svform;})[0];
-  var d=new Date(),h=d.getHours();c.L.push(['you',t,(h%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(h<12?' am':' pm')]);c.you=0;c.m=0;
-  $('#mSub').innerHTML=sTalk(c.id);var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var s=$('#mSub');s.scrollTop=s.scrollHeight;m2Tabs();},true);
+  var t=f.querySelector('input').value.trim();if(!t)return;var c=SV.chats.filter(function(x){return x.id===f.dataset.svform;})[0];if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
 
 /* the Sell steps end in the seller's own shop, not the old dashboard */
 var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _sell().replace(/<a class="sl-next" href="[^"]*dashboard"[^>]*>Go to your dashboard<\/a>/,'<button class="sl-next" type="button" data-svgo="1">Open your shop</button>');};
