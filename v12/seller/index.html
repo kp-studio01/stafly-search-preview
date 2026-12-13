@@ -9855,6 +9855,38 @@ html body.m2on #mSub .cx-id .sv-fc .sf-face{width:58px!important;height:58px!imp
 html body.m2on.m-light #mSub .cx-id .sv-fc .sf-face{box-shadow:0 0 0 3px #fff}
 html body.m2on #mSub .cx-id p i.w{background:#F5B000}
 html body.m2on #mSub .sv-hand{margin:16px 0 6px}
+
+/* s5 light mode polish */
+/* order cards: in light, the soft rose pattern from the shop page and chat (not a dark poster) */
+html body.m2on .sv-oc3 .sv-lp{display:none}
+html body.m2on.m-light .sv-oc3 .g-media{background:#F4E8EE!important}
+html body.m2on.m-light .sv-oc3 .sv-lp{display:block;position:absolute;inset:0;z-index:0;border-radius:0}
+html body.m2on.m-light .sv-oc3 .sv-lp::after{background:linear-gradient(180deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 62%,rgba(255,255,255,.92) 100%)!important}
+html body.m2on.m-light .sv-oc3 .g-art,html body.m2on.m-light .sv-oc3 .g-shade{display:none!important}
+html body.m2on.m-light .sv-oc3 .g-cap,html body.m2on.m-light .sv-oc3 .g-tag,html body.m2on.m-light .sv-oc3 .g-time{z-index:2}
+html body.m2on.m-light .sv-oc3 .g-cap .nm b.sv-hd{color:#121215}
+html body.m2on.m-light .sv-oc3 .g-cap .nm b.sv-hd.claim{color:#B45F00}
+html body.m2on.m-light .sv-oc3 .g-cap .nm b.sv-hd.prep{color:#C2410C}
+html body.m2on.m-light .sv-oc3 .g-cap .nm b.sv-hd.ready{color:#15803D}
+html body.m2on.m-light .sv-oc3 .g-cap .nm b.sv-hd.paid{color:#5B39C9}
+html body.m2on.m-light .sv-oc3 .g-cap .nm span{color:#4E4E58}
+html body.m2on.m-light .sv-oc3 .sv-seg i{background:rgba(18,18,21,.18)}
+html body.m2on.m-light .sv-oc3 .sv-seg i.f{background:#121215}
+html body.m2on.m-light .sv-oc3 .g-time{background:rgba(255,255,255,.85)!important;color:#121215!important;box-shadow:0 0 0 1px rgba(18,18,21,.06)!important}
+/* faces: soft grey behind them in light instead of black */
+html body.m2on.m-light .sv-fc{--sfbg:#ECEAF1}
+/* switches: the off state is visible in light */
+html body.m2on.m-light .sv-sw:not(.on){background:#E2E2E7!important;box-shadow:inset 0 0 0 1px rgba(18,18,21,.06)!important}
+
+/* the Live card on Today gets the same light treatment */
+html body.m2on .sv-lv .sv-lp{display:none}
+html body.m2on.m-light .sv-lv .g-media:has(.sv-lp){background:#F4E8EE!important}
+html body.m2on.m-light .sv-lv .sv-lp{display:block;position:absolute;inset:0;z-index:0}
+html body.m2on.m-light .sv-lv .sv-lp::after{background:linear-gradient(180deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 62%,rgba(255,255,255,.92) 100%)!important}
+html body.m2on.m-light .sv-lv .g-media:has(.sv-lp) :is(.g-art,.g-shade){display:none!important}
+html body.m2on.m-light .sv-lv .g-media:has(.sv-lp) :is(.g-cap,.g-tag,.g-time){z-index:2}
+html body.m2on.m-light .sv-lv .g-media:has(.sv-lp) .g-cap b{color:#121215!important;text-shadow:none!important}
+html body.m2on.m-light .sv-lv .g-media:has(.sv-lp) .g-time{background:rgba(255,255,255,.85)!important;color:#121215!important;box-shadow:0 0 0 1px rgba(18,18,21,.06)!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -9955,7 +9987,7 @@ function pToday(){
     near()+chips()+
     '<div class="m-sh"><b>Needs you</b><span>'+(n?n+' waiting':'All done')+'</span></div>'+
     (n?'<div class="m-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nobody is waiting</b></div>')+
-    '<div class="m-sh"><b>On Live</b><span>'+(SV.down?'Nothing up':'Ends in 20 h')+'</span></div>'+livePost()+
+    '<div class="m-sh"><b>On Live</b><span>'+(SV.down||!SV.live?'Nothing up':'Ends in '+left()+' h')+'</span></div>'+livePost()+
     '<div class="m-sh"><b>Latest orders</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
     '<div class="m-lst">'+rest.map(ordRow).join('')+'</div>';
 }
@@ -9963,7 +9995,7 @@ var STAGE={claim:0,paid:0,prep:1,ready:2,done:4};
 var HEAD={claim:'Says paid',paid:'New order',prep:'Cooking',ready:'Ready',done:'Done'};
 var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
 function ordCard(o){var a=act(o),v=shop(),k=STAGE[o.st];
-  return '<div class="g-card lv-card sv-oc3" id="svo'+o.id+'"><div class="g-media lv-media g-poster">'+gArt(v)+'<span class="g-shade"></span>'+
+  return '<div class="g-card lv-card sv-oc3" id="svo'+o.id+'"><div class="g-media lv-media g-poster">'+gArt(v)+'<span class="g-shade"></span><div class="cx-pat sv-lp"></div>'+
     (TAG[o.st]?'<span class="g-tag hot"><i class="lvd"></i>'+TAG[o.st]+'</span>':'')+'<span class="g-time">#'+o.id+'</span>'+
     '<div class="g-cap"><div class="nm"><b class="sv-hd '+o.st+'">'+HEAD[o.st]+'</b><span>'+(o.st==='claim'?'Check your bank app first':o.how==='Delivery'?'Delivery to '+esc(o.to):'Pick up at your shop')+'</span></div>'+
     '<div class="sv-seg">'+[0,1,2,3].map(function(i){return '<i'+(i<k||(k===0&&i===0&&o.st!=='claim'&&o.st!=='paid')?' class="f"':'')+'></i>';}).join('')+'</div></div></div>'+
@@ -9987,7 +10019,8 @@ function pChats(){
    from the menu"). Every menu item and button now opens a page inside Search,
    built from Search's own parts: the chat page, the Sell steps' form pieces,
    Places rows, the Explore card. Made-up data; nothing leaves the phone. */
-SV.live={text:'Jollof just came out of the pot. Chicken or turkey?',photo:null,m:4,views:38,asks:6};
+SV.live={text:'Jollof just came out of the pot. Chicken or turkey?',photo:null,m:240,views:38,asks:6};
+function left(){return 24-Math.floor(((SV.live&&SV.live.m)||0)/60);}
 SV.amara=true;SV.tone='warm';SV.rng='7';
 SV.facts=['Delivery is ₦300 to every hall, 20 to 30 minutes','Jollof and fried rice are ready from 11am','We take bank transfer and card','Big orders for a whole room need 2 hours notice'];
 SV.bank={bank:'GTBank',num:'0123454821',name:'Mama Tee Foods'};
@@ -10008,7 +10041,7 @@ function itemThumb(it,v){return it[2]?'<span class="mi-th ph" style="background-
 /* Today's Live card shows whatever the seller posted last */
 function livePost(){var v=shop(),L=SV.live;
   if(SV.down||!L)return '<div class="m-lst">'+linkRow('data-svsub="sLive"','radio','Nothing on Live','Post a photo and a line','Post')+'</div>';
-  return '<div class="g-card lv-card sv-lv"><div class="g-media lv-media g-poster"'+(L.photo?' style="background:#000 url(&quot;'+L.photo+'&quot;) center/cover"':'')+'>'+(L.photo?'':gArt(v))+'<span class="g-shade"></span><span class="g-tag hot"><i class="lvd"></i>Live</span><span class="g-time">Food</span>'+
+  return '<div class="g-card lv-card sv-lv"><div class="g-media lv-media g-poster"'+(L.photo?' style="background:#000 url(&quot;'+L.photo+'&quot;) center/cover"':'')+'>'+(L.photo?'':gArt(v)+'<div class="cx-pat sv-lp"></div>')+'<span class="g-shade"></span><span class="g-tag hot"><i class="lvd"></i>Live</span><span class="g-time">Food</span>'+
     '<div class="g-cap"><div class="nm lv-q"><b>'+esc(L.text)+'</b></div></div></div>'+
     '<div class="g-body"><div class="lv-who">'+mLogo(v)+'<div><b>'+(L.views?L.views+' people saw it':'Just posted')+'</b><span>'+(L.asks?L.asks+' asked to order · ':'')+'ends in '+(24-Math.floor(L.m/60))+' h</span></div><span class="tm">'+ago(L.m)+'</span></div>'+
     '<div class="g-act"><button type="button" class="g-ghost" data-svdown="1">Take down</button><button type="button" class="g-go" data-svsub="sLive">Post new<i>'+mS('arrow')+'</i></button></div></div></div>';}
