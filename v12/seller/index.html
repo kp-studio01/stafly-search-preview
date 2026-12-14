@@ -9926,6 +9926,44 @@ html body.m2on .sv-sl .sl-h{margin-bottom:26px}
 html body.m2on .sv-sl .sv-wsum{margin:0}
 #svCm .sv-pin{height:64px;margin:4px 0 0;text-align:center;font-size:28px;letter-spacing:.6em;padding-left:.6em;color:inherit}
 body.m-light #svCm .sv-pin{background:#F5F5F6;box-shadow:inset 0 0 0 1px #E2E2E6;color:#121215}
+/* s11 withdraw flow: PIN dots, sending, drawn tick (Search's sign-in tick), rise in */
+#svCm .sv-pins{position:relative;display:flex;justify-content:center;gap:18px;margin:10px 0 4px;padding:14px 0;cursor:text}
+#svCm .sv-pins i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);transition:box-shadow .15s ease}
+#svCm .sv-pins i.on{box-shadow:inset 0 0 0 8px #fff;animation:svDot .32s cubic-bezier(.2,.8,.2,1)}
+body.m-light #svCm .sv-pins i{box-shadow:inset 0 0 0 2px #C9C9CF}
+body.m-light #svCm .sv-pins i.on{box-shadow:inset 0 0 0 8px #121215}
+@keyframes svDot{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+#svCm .sv-pins input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:none;color:transparent;caret-color:transparent;font-size:16px}
+#svCm .sv-wst{padding:14px 0 2px}
+#svCm .sv-okw{width:76px;height:76px;margin:0 auto 16px}
+#svCm .sv-okw svg{width:76px;height:76px;display:block}
+#svCm .sv-spin{animation:svRot .9s linear infinite}
+#svCm .sv-spin circle{fill:none;stroke-width:2.5}
+#svCm .sv-spin .t{stroke:rgba(255,255,255,.1)}
+#svCm .sv-spin .h{stroke:#4ADE80;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:112;transform-origin:center}
+body.m-light #svCm .sv-spin .t{stroke:#EDEDF0}
+body.m-light #svCm .sv-spin .h{stroke:#16A34A}
+@keyframes svRot{to{transform:rotate(360deg)}}
+#svCm .sv-ok{animation:svPop .5s .5s cubic-bezier(.2,.8,.2,1) both}
+#svCm .sv-ok .r{fill:none;stroke:#4ADE80;stroke-width:2.5;stroke-dasharray:151;stroke-dashoffset:151;animation:svDraw .5s ease-out forwards;transform:rotate(-90deg);transform-origin:center}
+#svCm .sv-ok .k{fill:none;stroke:#4ADE80;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36;animation:svDraw .35s .42s ease-out forwards}
+body.m-light #svCm .sv-ok .r,body.m-light #svCm .sv-ok .k{stroke:#16A34A}
+#svCm .sv-ok.drawn,#svCm .sv-ok.drawn .r,#svCm .sv-ok.drawn .k{animation:none;stroke-dashoffset:0}
+#svCm .sv-okw.done{background:radial-gradient(circle,rgba(74,222,128,.14) 0,rgba(74,222,128,0) 70%);border-radius:50%}
+body.m-light #svCm .sv-okw.done{background:radial-gradient(circle,rgba(22,163,74,.10) 0,rgba(22,163,74,0) 70%)}
+@keyframes svDraw{to{stroke-dashoffset:0}}
+@keyframes svPop{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:scale(1)}}
+#svCm .sv-in{animation:svUp .42s cubic-bezier(.2,.8,.2,1) both}
+#svCm .sv-in.d1{animation-delay:.07s}#svCm .sv-in.d2{animation-delay:.14s}#svCm .sv-in.d3{animation-delay:.21s}
+@keyframes svUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#svCm .sv-wst h3{font-size:24px}
+#svCm .sv-wst h3 span{font-variant-numeric:tabular-nums}
+#svCm .sv-rc{margin:6px 0 0;background:rgba(255,255,255,.04);box-shadow:none;border-radius:18px}
+#svCm .sv-rc div{font-size:14px;padding:8px 0}
+body.m-light #svCm .sv-rc{background:#F5F5F6}
+body.m-light #svCm .sv-rc div{color:#6B6B75}body.m-light #svCm .sv-rc div b{color:#121215}
+#svCm .cm-bt button{transition:transform .15s ease}#svCm .cm-bt button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){#svCm *{animation:none!important;stroke-dashoffset:0!important}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10011,7 +10049,7 @@ function its(n){return n+(n>1?' items':' item');}
 function sticker(){return '<button type="button" class="tk tk-y sv-tk'+(SV.open?'':' off')+'" data-svopen="1">'+(SV.open?'Open till 9pm':'Closed')+'</button>';}
 function near(){
   var today=SV.orders.reduce(function(s,o){return s+tot(o);},0)+21500;
-  return '<div class="sv-near"><div class="t"><small>Balance</small><b>'+(SV.hide?'₦ ••••':N(SV.bal))+'</b><small style="margin:2px 0 0">'+(SV.hide?'₦ •••':N(today))+' sold today · '+(SV.orders.length+6)+' orders</small></div>'+
+  return '<div class="sv-near"><div class="t"><small>Balance</small><b data-svbal="1">'+(SV.hide?'₦ ••••':N(SV.balFrom!=null?SV.balFrom:SV.bal))+'</b><small style="margin:2px 0 0">'+(SV.hide?'₦ •••':N(today))+' sold today · '+(SV.orders.length+6)+' orders</small></div>'+
     '<button type="button" data-svsub="sWd">'+mS('wd')+'Withdraw</button></div>';
 }
 function chips(){return '<div class="m-row sv-chips">'+
@@ -10138,7 +10176,7 @@ function sCus(){var q=(SV.cq||'').toLowerCase(),L=CUS.filter(function(c){return 
 /* Payments */
 function sPay(){var b=SV.bank;
   return subHead('Payments')+
-    '<div class="sv-near"><div class="t"><small>Balance</small><b>'+(SV.hide?'₦ ••••':N(SV.bal))+'</b><small style="margin:2px 0 0">Ready to send to your bank</small></div><button type="button" data-svsub="sWd">'+mS('wd')+'Withdraw</button></div>'+
+    '<div class="sv-near"><div class="t"><small>Balance</small><b data-svbal="1">'+(SV.hide?'₦ ••••':N(SV.balFrom!=null?SV.balFrom:SV.bal))+'</b><small style="margin:2px 0 0">Ready to send to your bank</small></div><button type="button" data-svsub="sWd">'+mS('wd')+'Withdraw</button></div>'+
     '<div class="m-sh"><b>Your bank</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4))+'<i></i>'+esc(b.name),'Change')+
       swRow('Send to bank by itself',SV.auto?'Every night at 9pm, all of it':'Off. You withdraw when you want',SV.auto,'data-svauto="1"')+'</div>'+
@@ -10224,11 +10262,30 @@ function cmEl(){if(CM)return CM;var css='';try{[].forEach.call(document.styleShe
 function cmShow(h){var b=cmEl();b.querySelector('.cm-p').innerHTML='<div class="cm-gr"></div>'+h;requestAnimationFrame(function(){b.classList.add('on');});}
 function cmClose(){if(CM)CM.classList.remove('on');}
 function wdAmt(){return +val('svWa').replace(/\D/g,'');}
+function cmSwap(h){var b=cmEl(),pn=b.querySelector('.cm-p'),h0=pn.offsetHeight;pn.innerHTML='<div class="cm-gr"></div>'+h;var h1=pn.offsetHeight;
+  if(pn.animate&&h0&&Math.abs(h1-h0)>2){pn.style.overflow='hidden';var an=pn.animate([{height:h0+'px'},{height:h1+'px'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});an.onfinish=function(){pn.style.overflow='';};}}
+var OKSVG='<svg viewBox="0 0 52 52" class="sv-ok"><circle class="r" cx="26" cy="26" r="24"/><path class="k" d="M15 27l7.5 7.5L37.5 19"/></svg>';
+var SPIN='<svg viewBox="0 0 52 52" class="sv-spin"><circle class="t" cx="26" cy="26" r="24"/><circle class="h" cx="26" cy="26" r="24"/></svg>';
+function countUp(el,to,ms){if(!el)return;var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=N(to*e);if(k<1)requestAnimationFrame(f);})(t0);}
 function wdAsk(){var wa=wdAmt(),b=SV.bank;if(!wa)return toastS('Type an amount');if(wa>SV.bal)return toastS('You have '+N(SV.bal));if(wa<=fee(wa))return toastS('Send more than '+N(fee(wa)));SV.wa=wa;
-  cmShow('<h3>Enter your PIN</h3><p class="cm-sub">To send '+N(wa)+' to '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'.</p><input id="svPin" class="sl-box sl-code sv-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><div class="cm-bt"><button type="button" class="cm-no" data-svcmx="1">Cancel</button></div>');
-  setTimeout(function(){var i=document.getElementById('svPin');if(i)i.focus();},320);}
-function wdDo(){var wa=SV.wa,b=SV.bank,get=wa-fee(wa),ref='STF'+String(Date.now()).slice(-6);SV.bal-=wa;SV.pays.unshift(['p','Sent to '+b.bank,get,'Just now']);SV.wa=undefined;SV.rcpt='Stafly receipt\n'+N(get)+' sent to '+b.bank+' •••• '+b.num.slice(-4)+' ('+b.name+')\nFee '+N(fee(wa))+'\nRef '+ref;
-  cmShow('<div class="cm-c"><div class="cm-ok">'+mS('check')+'</div><h3>'+N(get)+' is on its way</h3><p class="cm-sub">To '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'<br>Ref '+ref+'</p></div><div class="cm-bt"><button type="button" class="cm-no" data-svrcpt="1">Share receipt</button><button type="button" class="cm-go" data-svwend="1">Done</button></div>');}
+  cmShow('<div class="sv-pinh"><h3>Enter your PIN</h3><p class="cm-sub">To send '+N(wa)+' to '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'</p></div>'+
+    '<label class="sv-pins"><i></i><i></i><i></i><i></i><input id="svPin" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" aria-label="PIN"></label>'+
+    '<div class="cm-bt"><button type="button" class="cm-no" data-svcmx="1">Cancel</button></div>');
+  setTimeout(function(){var i=document.getElementById('svPin');if(i)i.focus();},300);}
+function pinDots(n){var d=document.querySelectorAll('#svCm .sv-pins i');[].forEach.call(d,function(x,k){x.classList.toggle('on',k<n);});}
+function wdSend(){var wa=SV.wa,b=SV.bank;try{document.activeElement&&document.activeElement.blur();}catch(_){}
+  cmSwap('<div class="cm-c sv-wst"><div class="sv-okw">'+SPIN+'</div><h3 class="sv-in">Sending '+N(wa-fee(wa))+'</h3><p class="cm-sub sv-in d1">To '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'</p></div>');
+  setTimeout(wdDo,1500);}
+function wdDo(){var wa=SV.wa,b=SV.bank,get=wa-fee(wa),ref='STF'+String(Date.now()).slice(-6),d=new Date(),tm=(d.getHours()%12||12)+':'+('0'+d.getMinutes()).slice(-2)+(d.getHours()<12?'am':'pm');
+  SV.balFrom=SV.bal;SV.bal-=wa;SV.pays.unshift(['p','Sent to '+b.bank,get,'Just now']);SV.wa=undefined;
+  SV.rcpt='Stafly receipt\n'+N(get)+' sent to '+b.bank+' •••• '+b.num.slice(-4)+' ('+b.name+')\nFee '+N(fee(wa))+'\nRef '+ref+'\n'+tm;
+  var w=document.querySelector('#svCm .sv-okw');if(w)w.innerHTML=OKSVG;
+  try{navigator.vibrate&&navigator.vibrate(18);}catch(_){}
+  setTimeout(function(){
+    cmSwap('<div class="cm-c sv-wst"><div class="sv-okw done">'+OKSVG.replace('class="sv-ok"','class="sv-ok drawn"')+'</div><h3 class="sv-in"><span id="svCnt">'+N(get)+'</span> sent</h3><p class="cm-sub sv-in d1">It lands in your '+esc(b.bank)+' account in a few minutes</p></div>'+
+      '<div class="m-card ck-sum sv-rc sv-in d2" style="padding:6px 16px"><div><span>To</span><b>'+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'</b></div><div><span>Fee</span><b>'+N(fee(wa))+'</b></div><div><span>Ref</span><b>'+ref+'</b></div><div><span>Time</span><b>Today, '+tm+'</b></div></div>'+
+      '<div class="cm-bt sv-in d3"><button type="button" class="cm-no" data-svrcpt="1">Share receipt</button><button type="button" class="cm-go" data-svwend="1">Done</button></div>');
+    countUp(document.getElementById('svCnt'),get,700);},900);}
 /* Edit an item */
 function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV.edraft&&SV.edraft.i===+i?SV.edraft:{i:+i,n:it[0],p:it[1],d:it[3]||'',img:it[2]};
   return slPage('Edit item',upBox('svEimg',d.img,'Add a photo')+'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svEn" type="text" value="'+esc(d.n)+'">'+
@@ -10318,7 +10375,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svwgo]')){halt();return wdAsk();}
   if(el=a('[data-svcmx]')){halt();return cmClose();}
   if(el=a('[data-svrcpt]')){halt();var tx=SV.rcpt||'';if(navigator.share){navigator.share({text:tx}).catch(function(){});}else{try{navigator.clipboard.writeText(tx);}catch(_){}toastS('Receipt copied');}return;}
-  if(el=a('[data-svwend]')){halt();cmClose();return done();}
+  if(el=a('[data-svwend]')){halt();cmClose();done();setTimeout(function(){var f=SV.balFrom;if(f==null)return;var to=SV.bal,t0=performance.now();(function g(t){var k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);SV.balFrom=k<1?f+(to-f)*e:null;if(!SV.hide)[].forEach.call(document.querySelectorAll('[data-svbal]'),function(x){x.textContent=N(SV.balFrom!=null?SV.balFrom:to);});if(k<1)requestAnimationFrame(g);})(t0);},450);return;}
   if(el=a('[data-svauto]')){halt();SV.auto=!SV.auto;resub();return toastS(SV.auto?'Sends to '+SV.bank.bank+' at 9pm':'Auto send is off');}
   if(el=a('[data-svidel]')){halt();var di=+el.dataset.svidel,dv=shop(),dn=dv.items[di][0];dv.items.splice(di,1);var s3={};Object.keys(SV.sold).forEach(function(k){k=+k;if(k<di)s3[k]=SV.sold[k];else if(k>di)s3[k-1]=SV.sold[k];});SV.sold=s3;SV.edraft=null;return done('Removed from your menu');}
   if(el=a('[data-svsave]')){halt();var v=shop(),w=el.dataset.svsave;
@@ -10340,7 +10397,7 @@ document.addEventListener('change',function(e){if(!window.SELLM)return;var t=e.t
   if(t.id==='svLimg'){SV.ldraft={t:val('svLt')};readImg(t,function(u){SV.ldraft.img=u;resub();});}},true);
 document.addEventListener('input',function(e){if(!window.SELLM)return;var t=e.target;
   if(t.id==='svEp'||t.id==='svIp'){var dg=t.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,7),fm=dg?(+dg).toLocaleString('en-NG'):'';if(t.value!==fm){t.value=fm;try{t.setSelectionRange(fm.length,fm.length);}catch(_){}}return;}
-  if(t.id==='svPin'){t.value=t.value.replace(/\D/g,'').slice(0,4);if(t.value.length===4){t.blur();setTimeout(wdDo,250);}return;}
+  if(t.id==='svPin'){t.value=t.value.replace(/\D/g,'').slice(0,4);pinDots(t.value.length);if(t.value.length===4){t.blur();t.disabled=true;setTimeout(wdSend,280);}return;}
   if(t.id==='svWa'){var d=t.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9),n=d?(+d).toLocaleString('en-NG'):'';if(t.value!==n){t.value=n;try{t.setSelectionRange(n.length,n.length);}catch(_){}}
     var on=document.querySelectorAll('[data-svwa]');[].forEach.call(on,function(x){x.classList.toggle('on',+x.dataset.svwa===+d);});var bt=document.querySelector('[data-svwgo]');if(bt)bt.textContent=d?'Send '+N(+d):'Send';SV.wa=d?+d:0;var sm=document.getElementById('svWsum');if(sm)sm.innerHTML=wdSum(SV.wa);return;}
   if(t.id==='svCq'){SV.cq=t.value;var p=t.selectionStart;resub();var i=$('#svCq');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}},true);
