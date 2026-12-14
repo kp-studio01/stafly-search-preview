@@ -10240,6 +10240,10 @@ html body.m2on.m2on.m2on .sv-os.ready{background:#1F9D55;color:#fff}
 html body.m2on.m2on.m2on .sv-os.done{background:rgba(255,255,255,.1);color:rgba(244,243,247,.8)}
 html body.m2on.m2on.m2on.m-light .sv-os.done{background:#ECEAF1;color:#55555F}
 html body.m2on #mSub .m-row2 .rt small:has(.sv-os),html body.m2on .m-row2 .rt small:has(.sv-os){margin-top:4px;display:block}
+/* s59: speed. Buyer map buttons (search bar, menu circle, "near you" card) sit under every seller page with a live blur;
+   the phone kept blurring them on every frame. Hide them while a seller page covers the map. Post cards get their own layer. */
+html body.sv-on.m-pgon #m2>.m-top,html body.sv-on.m-pgon #mNear,html body.sv-on.m-pgon #mLocT{visibility:hidden!important}
+html body.m2on #mSub .sv-trk>.sv-lp1{will-change:opacity}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
