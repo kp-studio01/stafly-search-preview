@@ -10287,6 +10287,25 @@ html body.m2on.m-light .sl-tags .sv-zpi::placeholder{color:#A3A3AB}
 html body.m2on .sl-tags .sv-zpn{animation:svPop .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes svPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 html body.m2on .sv-sl #svEm+.sv-dvx>div>.sl-h2:first-child{margin-top:22px}
+/* s66: place box with its own Add button */
+html body.m2on .sl-tags .sv-zpf{display:flex;align-items:center;flex:1 1 100%;height:48px;border-radius:24px;padding:0 5px 0 16px;gap:8px;box-shadow:inset 0 0 0 2px #F4F3F7;margin:0}
+html body.m2on.m-light .sl-tags .sv-zpf{box-shadow:inset 0 0 0 2px #121215;background:#fff}
+html body.m2on .sl-tags .sv-zpf .sv-zpi{flex:1;min-width:0;width:auto;height:100%;box-shadow:none!important;padding:0;border-radius:0;background:none;font-size:16px}
+html body.m2on.m2on .sl-tags .sv-zpf .sv-zpgo{flex:none;height:38px!important;padding:0 18px!important;border-radius:19px!important;background:#7551DC!important;color:#fff!important;font-size:14.5px!important;font-weight:600!important;box-shadow:none!important;border:0!important}
+html body.m2on .sl-tags .sv-zpf .sv-zpgo:active{transform:scale(.96)}
+html body.m2on .sl-tags .sv-zpf.sv-shk{animation:svShk .32s ease}
+@keyframes svShk{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* s67: places you typed can be removed */
+html body.m2on .sl-tags .sv-zpo{display:inline-flex;align-items:center;gap:4px;height:42px;border-radius:21px;padding:0 5px 0 16px;background:#7551DC;color:#fff;transition:transform .18s ease,opacity .18s ease}
+html body.m2on .sl-tags .sv-zpo b{font-size:14.5px;font-weight:600}
+html body.m2on.m2on .sl-tags .sv-zpo button{width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:rgba(255,255,255,.18)!important;box-shadow:none!important;border:0!important;color:#fff!important;position:relative}
+html body.m2on .sl-tags .sv-zpo button::after{content:"";position:absolute;inset:-6px}
+html body.m2on .sl-tags .sv-zpo button svg{width:14px;height:14px}
+html body.m2on .sl-tags .sv-zpo.sv-zpout{transform:scale(.8);opacity:0}
+html body.m2on .cm-it.sv-cmdel b{color:#E5484D}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sl .sl-tags .sv-zpo button{background:rgba(255,255,255,.2)!important;box-shadow:none!important;color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sl .sl-tags .sv-zpf .sv-zpgo{background:#7551DC!important;box-shadow:none!important;color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sl .sl-tags .sv-zpa{background:transparent!important;box-shadow:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10725,13 +10744,24 @@ function sZone(id){var Z=zones(),nw=id==='new',z=nw?{n:'',all:[],p:[],f:0,t:'30 
     (z.id?'':'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svZn" type="text" maxlength="30" placeholder="e.g. Ife town" value="'+esc(z.n)+'">')+
     '<h2 class="sl-h2">Delivery fee</h2><label class="sl-box sl-ph"><span>₦</span><input class="sv-amt" id="svZf" type="text" inputmode="numeric" placeholder="e.g. 500" value="'+fmtA(z.f)+'"></label>'+
     '<h2 class="sl-h2">How long it takes</h2><input class="sl-box" id="svZt" type="text" value="'+esc(z.t||'')+'">'+
-    '<h2 class="sl-h2">Places '+(z.id?'':'<em>Optional</em>')+'</h2><div class="sl-tags" id="svZp">'+(z.all||[]).map(function(p){return '<button type="button" class="'+((z.p||[]).indexOf(p)>=0?'on':'')+'" data-svzp="1">'+esc(p)+'</button>';}).join('')+zAddBtn()+'</div>'+
-    (z.id||nw?'':'<button type="button" class="sv-del" data-svzdel="'+id+'">Remove this place</button>'),
+    '<h2 class="sl-h2">Places '+(z.id?'':'<em>Optional</em>')+'</h2><div class="sl-tags" id="svZp">'+(z.all||[]).map(function(p){return zPreset(p)?'<button type="button" class="'+((z.p||[]).indexOf(p)>=0?'on':'')+'" data-svzp="1">'+esc(p)+'</button>':zOwn(p);}).join('')+zAddBtn()+'</div>'+
+    (nw?'':'<button type="button" class="sv-del" data-svzdel="'+id+'">Remove '+esc(z.n)+'</button>'),
     'Save','data-svsave="zone" data-i="'+id+'"');}
 function zAddBtn(){return '<button type="button" class="sv-zpa" data-svzpa="1">'+mS('plus')+'Add</button>';}
-function zAddDone(inp){var t=inp.value.trim().replace(/\s+/g,' ').slice(0,24),box=inp.parentNode;if(!box)return;
-  if(t&&![].some.call(box.querySelectorAll('[data-svzp]'),function(b){return b.textContent.toLowerCase()===t.toLowerCase();})){var b=document.createElement('button');b.type='button';b.className='on sv-zpn';b.setAttribute('data-svzp','1');b.textContent=t;box.insertBefore(b,inp);}
-  var w=document.createElement('span');w.innerHTML=zAddBtn();box.replaceChild(w.firstChild,inp);}
+function zPreset(p){return ZPRE.some(function(z){return z.all.indexOf(p)>=0;});}
+function zOwn(p,anim){return '<span class="sv-zpo'+(anim?' sv-zpn':'')+'" data-svzp="1" data-own="1"><b>'+esc(p)+'</b><button type="button" data-svzpx="1" aria-label="Remove '+esc(p)+'">'+mS('x')+'</button></span>';}
+function zChip(box,t,before){var w=document.createElement('span');w.innerHTML=zOwn(t,1);var b=w.firstChild;box.insertBefore(b,before);return b;}
+function zTxt(b){var x=b.querySelector('b');return (x||b).textContent;}
+function zHas(box,t){return [].some.call(box.querySelectorAll('[data-svzp]'),function(b){return zTxt(b).toLowerCase()===t.toLowerCase();});}
+/* add what is typed, keep the box open for the next one */
+function zAdd(f){var inp=f.querySelector('input'),t=inp.value.trim().replace(/\s+/g,' ').slice(0,24),box=f.parentNode;
+  if(!t){inp.focus();f.classList.remove('sv-shk');void f.offsetWidth;f.classList.add('sv-shk');return;}
+  if(zHas(box,t)){toastS(t+' is already there');inp.select();return;}
+  zChip(box,t,f);inp.value='';inp.focus();toastS(t+' added');}
+/* on Save: add anything still typed, close the box */
+function zFlush(){var f=document.querySelector('#svZp .sv-zpf');if(!f)return;var inp=f.querySelector('input'),t=inp.value.trim().replace(/\s+/g,' ').slice(0,24),box=f.parentNode;
+  if(t&&!zHas(box,t))zChip(box,t,f);var w=document.createElement('span');w.innerHTML=zAddBtn();box.replaceChild(w.firstChild,f);}
+function zAddDone(inp){var f=inp.closest&&inp.closest('.sv-zpf');if(f)zFlush();}
 function sElse(){var e=zElse(),fee=e.mode==='fee';
   return slPage('Everywhere else','<div class="sl-rad" id="svEm"><button type="button" class="'+(fee?'':'on')+'" data-svem="ask"><span><b>Ask me first</b>You send the fee in chat</span><i></i></button><button type="button" class="'+(fee?'on':'')+'" data-svem="fee"><span><b>One fee</b>For any place not on your list</span><i></i></button></div>'+
     '<div class="sv-dvx'+(fee?' on':'')+'" id="svEfX"><div><h2 class="sl-h2">Delivery fee</h2><label class="sl-box sl-ph"><span>₦</span><input class="sv-amt" id="svEf" type="text" inputmode="numeric" placeholder="e.g. 1,500" value="'+fmtA(e.f)+'"></label></div></div>','Save','data-svsave="else"');}
@@ -10931,10 +10961,16 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svdf]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
   if(el=a('[data-svdz]')){halt();zKeep();SV.dz=el.dataset.svdz;return resub();}
   if(el=a('[data-svzone]')){halt();zKeep();return goSub('sZone',el.dataset.svzone);}
-  if(el=a('[data-svzp]')){halt();el.classList.toggle('on');return;}
-  if(el=a('[data-svzpa]')){halt();var zi2=document.createElement('input');zi2.className='sv-zpi';zi2.type='text';zi2.maxLength=24;zi2.placeholder='Type a place';zi2.setAttribute('enterkeyhint','done');el.parentNode.replaceChild(zi2,el);zi2.focus();return;}
+  if(el=a('[data-svzpx]')){halt();var ch2=el.closest('[data-svzp]');if(ch2){var nm2=zTxt(ch2);ch2.classList.add('sv-zpout');setTimeout(function(){if(ch2.parentNode)ch2.parentNode.removeChild(ch2);},180);toastS(nm2+' removed');}return;}
+  if(el=a('[data-svzp]')){halt();if(!el.hasAttribute('data-own'))el.classList.toggle('on');return;}
+  if(el=a('[data-svzpa]')){halt();var zw=document.createElement('span');zw.innerHTML='<form class="sv-zpf" autocomplete="off"><input class="sv-zpi" type="text" maxlength="24" placeholder="Type a place" enterkeyhint="go" aria-label="Place name"><button type="submit" class="sv-zpgo">Add</button></form>';var zf2=zw.firstChild;el.parentNode.replaceChild(zf2,el);zf2.querySelector('input').focus();return;}
+  if(el=a('.sv-zpgo')){halt();var zfm=el.closest('.sv-zpf');if(zfm)zAdd(zfm);return;}
   if(el=a('[data-svem]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});var fx=document.getElementById('svEfX');if(fx)fx.classList.toggle('on',el.dataset.svem==='fee');return;}
-  if(el=a('[data-svzdel]')){halt();var zd=zones(),zn=zd[+el.dataset.svzdel];zd.splice(+el.dataset.svzdel,1);return done((zn?zn.n:'Place')+' removed');}
+  if(el=a('[data-svzdel]')){halt();var zq=zones()[+el.dataset.svzdel];if(!zq)return;
+    return cmShow('<div class="cm-hd"><span class="logo mlg">'+mS('pin')+'</span><span><b>Remove '+esc(zq.n)+'?</b></span></div>'+
+      '<button type="button" class="cm-it sv-cmdel" data-svzdelok="'+el.dataset.svzdel+'"><span class="cm-ic">'+mS('x')+'</span><span><b>Remove</b></span></button>'+
+      '<button type="button" class="cm-it" data-svcmx="1"><span class="cm-ic">'+mS('back')+'</span><span><b>Keep it</b></span></button>');}
+  if(el=a('[data-svzdelok]')){halt();cmClose();var zd=zones(),zi3=+el.dataset.svzdelok,zn=zd[zi3];zd.splice(zi3,1);setTimeout(function(){done((zn?zn.n:'Place')+' removed');},180);return;}
   if(el=a('[data-svof]')){halt();SV.of=el.dataset.svof;return redraw();}
   if(el=a('[data-svcat]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
   if(el=a('[data-svord]')){halt();return goSub('sOrd',el.dataset.svord);}
@@ -10981,10 +11017,10 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
     if(w==='else'){var em=document.querySelector('#svEm .on'),ef=+val('svEf').replace(/\D/g,''),E=zElse();if(em&&em.dataset.svem==='fee'&&!ef)return toastS('Add a fee');E.mode=em?em.dataset.svem:'ask';if(ef)E.f=ef;return done('Saved');}
     if(w==='zone'){var pin=document.querySelector('#svZp .sv-zpi');if(pin)zAddDone(pin);
       var Zs=zones(),zi=el.dataset.i,zz=zi==='new'?null:Zs[+zi],zf=+val('svZf').replace(/\D/g,''),zt=val('svZt'),
-        ch=[].slice.call(document.querySelectorAll('#svZp [data-svzp]')),all=ch.map(function(b){return b.textContent;}),pp=ch.filter(function(b){return b.classList.contains('on');}).map(function(b){return b.textContent;});
-      if(!zz||!zz.id){var zn2=val('svZn');if(zn2.length<2)return toastS('Add a name');if(!zf)return toastS('Add a fee');if(!pp.length){pp=[zn2];if(all.indexOf(zn2)<0)all.unshift(zn2);}
+        ch=[].slice.call(document.querySelectorAll('#svZp [data-svzp]')),all=ch.map(zTxt),pp=ch.filter(function(b){return b.hasAttribute('data-own')||b.classList.contains('on');}).map(zTxt);
+      if(!zz||!zz.id){var zn2=val('svZn');if(zn2.length<2){var nf=document.getElementById('svZn');if(nf){nf.focus();nf.scrollIntoView({block:'center',behavior:'smooth'});}return toastS('Add a name');}if(!zf)return toastS('Add a fee');if(!pp.length){pp=[zn2];if(all.indexOf(zn2)<0)all.unshift(zn2);}
         if(!zz){zz={n:zn2};Zs.push(zz);}zz.n=zn2;}
-      zz.all=all;zz.p=pp;zz.f=zf;zz.t=zt||zz.t||'30 to 45 min';return done(zf&&pp.length?'Saved':zz.n+' is off');}
+      zz.all=all;zz.p=pp;zz.f=zf;zz.t=zt||zz.t||'30 to 45 min';return done(zf&&pp.length?zz.n+' saved':zz.n+' is off');}
     if(w==='deliv'){zKeep();var q=function(x){var b=document.querySelector('#mSub '+x);return !!(b&&b.classList.contains('on'));},on=q('[data-svdv]'),pk=q('[data-svpk]'),fb=document.querySelector('#svDf .on');if(!on&&!pk)return toastS('Keep one of them on');
       var zl=zones().filter(function(z){return z.f>0&&(z.p||[]).length;});if(on&&!zl.length)return toastS('Add a fee for one place');
       if(document.getElementById('svEta'))zones().forEach(function(z){z.t=val('svEta')||z.t;});
@@ -11179,9 +11215,11 @@ function bqBar(anim){var cp=$('#mSub .m-comp'),f=$('#mSub #mIn');if(!cp||!f)retu
   /* reply bar survives a page redraw (keeps the quote if Search rebuilds the chat) */
   setInterval(function(){if(buyer()&&BQ&&BQ.id===CUR.id&&!$('#mSub .bq-bar'))bqBar(false);if(buyer())bTa();},400);
 })();
-/* s65: typed place chips */
-document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-zpi')&&e.key==='Enter'){e.preventDefault();zAddDone(t);var b=document.querySelector('#svZp [data-svzpa]');if(b)b.click();}},true);
-document.addEventListener('focusout',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-zpi')){setTimeout(function(){if(t.isConnected&&document.activeElement!==t)zAddDone(t);},120);}},true);
+/* s66: typed place chips: Add button, Enter, and closing when empty */
+document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.classList||!f.classList.contains('sv-zpf'))return;e.preventDefault();e.stopImmediatePropagation();zAdd(f);},true);
+document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-zpi')&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();var f=t.closest('.sv-zpf');if(f)zAdd(f);}},true);
+document.addEventListener('focusout',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('sv-zpi'))return;
+  setTimeout(function(){var f=t.closest&&t.closest('.sv-zpf');if(!f||!f.isConnected||f.contains(document.activeElement))return;if(!t.value.trim()){var w=document.createElement('span');w.innerHTML=zAddBtn();f.parentNode.replaceChild(w.firstChild,f);}},200);},true);
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
 (function(){
   var WK='stafly_sell_wp';
