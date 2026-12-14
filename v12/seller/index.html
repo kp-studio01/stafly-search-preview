@@ -10699,6 +10699,18 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   window.svWpSet=function(v){SV.wp=v;try{localStorage.setItem(WK,v);}catch(_){}};
 })();
 })();
+/* s35 debug readout, only with ?kb=1 in the link: shows what the phone reports about the keyboard */
+(function(){if(!/[?&]kb=1/.test(location.search))return;
+  var d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;font:11px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(d);
+  function pr(css){var p=document.createElement('div');p.style.cssText='position:fixed;left:-9px;top:0;width:1px;visibility:hidden;'+css;document.body.appendChild(p);var h=p.offsetHeight;p.remove();return h;}
+  function f(){var VK=navigator.virtualKeyboard,r=VK&&VK.boundingRect,vv=visualViewport,m=document.getElementById('mSub'),cp=m&&m.querySelector('.m-comp'),cr=cp&&cp.getBoundingClientRect(),h=document.documentElement;
+    d.textContent='v35 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
+    '\ninner '+innerWidth+'x'+innerHeight+' html '+h.clientHeight+' screen '+screen.width+'x'+screen.height+
+    '\nvv h '+(vv?Math.round(vv.height):'-')+' top '+(vv?Math.round(vv.offsetTop):'-')+' scale '+(vv?vv.scale.toFixed(3):'-')+
+    '\nVK '+(VK?('on '+VK.overlaysContent+' rect '+[r.x,r.y,r.width,r.height].map(Math.round).join(',')):'none')+
+    '\nenv kb '+pr('height:env(keyboard-inset-height,0px)')+' safe-bot '+pr('height:env(safe-area-inset-bottom,0px)')+
+    '\nkbj '+(h.style.getPropertyValue('--svkbj')||'-')+' kbon '+h.classList.contains('sv-kbon')+' subPad '+(m?getComputedStyle(m).paddingBottom:'-')+' comp '+(cr?Math.round(cr.top)+'-'+Math.round(cr.bottom)+' pad '+getComputedStyle(cp).paddingBottom:'-');}
+  setInterval(f,300);})();
 </script>
 </body>
 </html>
