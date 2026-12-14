@@ -10088,6 +10088,8 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 @keyframes svZap{0%,62%,100%{transform:none;opacity:1}66%{transform:scale(1.2) rotate(-8deg);opacity:1}70%{transform:scale(.94) rotate(3deg);opacity:.55}73%{transform:scale(1.06);opacity:1}76%{opacity:.7}79%{transform:none;opacity:1}}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa.on svg{animation:svZap 2.8s cubic-bezier(.3,.7,.3,1) 1s infinite}
 @media (prefers-reduced-motion:reduce){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa.on svg{animation:none}}
+/* s33: with the keyboard up, the bar's bottom padding no longer needs room for the phone's nav bar (the keyboard covers it). Chrome full-screen gave a ~50px gap. */
+html.sv-kbon body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.wa-h) .m-comp{padding-bottom:12px!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10580,7 +10582,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
 (function(){var st=null,TH=56;
   var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
   function chat(){return CUR&&CUR.s==='sTalk'?SV.chats.filter(function(x){return x.id===CUR.id;})[0]:null;}
-  function setReply(c,i){SV.rq={c:c.id,i:i};var inp=$('#svMsg');if(inp)inp.focus({preventScroll:true});var v=inp?inp.value:'';resub();var j=$('#svMsg');if(j){j.value=v;if(document.activeElement!==j)j.focus({preventScroll:true});}
+  function setReply(c,i){SV.rq={c:c.id,i:i};var inp=$('#svMsg');if(inp){if(document.activeElement===inp&&!document.documentElement.classList.contains('sv-kbon'))inp.blur();inp.focus({preventScroll:true});}var v=inp?inp.value:'';resub();var j=$('#svMsg');if(j){j.value=v;if(document.activeElement!==j)j.focus({preventScroll:true});}
     var bar=$('#mSub .sv-rqb');if(bar&&bar.animate)bar.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
     var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var sb=$('#mSub');if(sb)sb.scrollTop=sb.scrollHeight;}
   document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#mSub #mThread .msg[data-svi]');if(!el||e.button>0||!chat())return;
@@ -10607,7 +10609,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
     var m=e.target.closest&&e.target.closest('#mSub #mThread .msg[data-svi]');if(m&&m._svsw&&Date.now()-m._svsw<400){e.preventDefault();e.stopImmediatePropagation();return;}
     var x=e.target.closest&&e.target.closest('#mSub [data-svrqx]');
     if(x){e.preventDefault();e.stopImmediatePropagation();if(x._done)return;x._done=1;var bar=x.closest('.lq-bar');SV.rq=null;
-      var done=function(){var inp=$('#svMsg'),v=inp?inp.value:'',f=inp&&document.activeElement===inp;resub();var j=$('#svMsg');if(j){j.value=v;if(f)j.focus();}};
+      var done=function(){var inp=$('#svMsg'),v=inp?inp.value:'',f=inp&&document.activeElement===inp&&document.documentElement.classList.contains('sv-kbon');resub();var j=$('#svMsg');if(j){j.value=v;if(f&&document.activeElement!==j)j.focus({preventScroll:true});}};
       if(bar&&bar.animate){bar.animate([{opacity:1},{opacity:0,transform:'translateY(8px)'}],{duration:160}).onfinish=done;}else done();return;}
     var q=e.target.closest&&e.target.closest('#mSub #mThread .sv-lq[data-svqi]');
     if(q){e.preventDefault();e.stopImmediatePropagation();var to=$('#mThread .msg[data-svi="'+q.dataset.svqi+'"]');if(!to)return;
@@ -10620,7 +10622,13 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   /* keyboard opening: Android paints the page's root colour while it redraws, and ours was empty (black). Give the root the chat colour. */
   /* s19 keyboard: let it slide over the page (no window resize = no black strip) and lift the chat with it */
   var VK=navigator.virtualKeyboard,pin=0,KK='stafly_kbh',probe=null,guessT=0,TOUCH=matchMedia('(pointer:coarse)').matches;
-  function vk(on){if(!VK)return;try{if(VK.overlaysContent!==on)VK.overlaysContent=on;}catch(_){}var h=document.documentElement;h.classList.toggle('sv-vk',on);if(!on){h.style.removeProperty('--svkbj');h.classList.remove('sv-kbon');}}
+  /* s32: Samsung Browser has no keyboard API and shrinks the page the instant the keyboard starts, painting black under it.
+     There, while in chat, ask it to leave the page full size (interactive-widget=resizes-visual) and read the keyboard from visualViewport instead. */
+  var VV=window.visualViewport,MV=document.querySelector('meta[name=viewport]'),MV0=MV?MV.getAttribute('content'):'',KK2='stafly_kbh_vv';
+  function mv(on){if(VK||!MV)return;var c=on?MV0.replace(/,?\s*interactive-widget=[^,]*/,'')+',interactive-widget=resizes-visual':MV0;if(MV.getAttribute('content')!==c)MV.setAttribute('content',c);}
+  function vvKb(){if(!VV)return 0;var ref=Math.max(innerHeight,document.documentElement.clientHeight),k=Math.round(ref-VV.height-VV.offsetTop);return k>80?k:0;}
+  function kbNow(){return VK?envKb():vvKb();}
+  function vk(on){var h=document.documentElement;mv(on);if(VK){try{if(VK.overlaysContent!==on)VK.overlaysContent=on;}catch(_){}}h.classList.toggle('sv-vk',on);if(!on){h.style.removeProperty('--svkbj');h.classList.remove('sv-kbon');}}
   function envKb(){if(!probe){probe=document.createElement('div');probe.style.cssText='position:fixed;left:-9px;top:0;width:1px;height:env(keyboard-inset-height,0px);visibility:hidden;pointer-events:none';document.body.appendChild(probe);}return probe.offsetHeight;}
   /* s24: the chat glides with the keyboard on the GPU: change the space once, then slide thread + typing bar from where they were (no layout every frame) */
   function glide(el,d){if(!el||Math.abs(d)<1||!el.animate)return;try{el.__g=el.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:285,easing:'cubic-bezier(.2,0,0,1)'});}catch(_){}}
@@ -10635,13 +10643,16 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function inChat(){return CUR&&CUR.s==='sTalk'&&document.documentElement.classList.contains('sv-vk');}
   /* s27: move WITH the keyboard (Telegram): the phone only reports the size once, so start rising on the tap with the size we saw last time,
      same length and curve as Android's keyboard slide (285ms, .2,0,0,1); fall when the box loses focus. The wallpaper no longer scrolls, so nothing dark shows under the bar. */
-  var gT=0;function early(){if(!VK||!TOUCH||!inChat())return;if(document.documentElement.classList.contains('sv-kbon'))return;
-    var g=0;try{g=+localStorage.getItem(KK)||0;}catch(_){}if(!g)g=Math.round(innerHeight*.4);gT=Date.now();lift(g);
-    clearTimeout(guessT);guessT=setTimeout(function(){if(inChat()){var k=envKb();lift(k);}},1100);}
+  var gT=0;function early(){if(!TOUCH||!inChat())return;if(document.documentElement.classList.contains('sv-kbon'))return;
+    var g=0;try{g=+localStorage.getItem(VK?KK:KK2)||0;}catch(_){}if(!g){if(!VK)return;g=Math.round(innerHeight*.4);}gT=Date.now();lift(g);
+    clearTimeout(guessT);guessT=setTimeout(function(){if(inChat()){lift(kbNow());}},1100);}
   document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='svMsg')early();},true);
   /* s28: the box is already focused (keyboard closed with Back): rise only after the tap has landed, or the bar slides away from the finger and the tap misses */
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='svMsg'&&document.activeElement===e.target)early();},true);
   document.addEventListener('focusout',function(e){if(!e.target||e.target.id!=='svMsg'||!inChat())return;setTimeout(function(){var a=document.activeElement;if(a&&a.id==='svMsg')return;if(!inChat())return;clearTimeout(guessT);lift(0);},0);},true);
+  if(!VK&&VV){var vvT=0;VV.addEventListener('resize',function(){if(!inChat())return;clearTimeout(vvT);vvT=setTimeout(function(){var k=vvKb();
+      if(k>0){try{localStorage.setItem(KK2,String(k));}catch(_){}}clearTimeout(guessT);lift(k);if(VV.offsetTop>0)try{scrollTo(0,0);}catch(_){} },30);});
+    VV.addEventListener('scroll',function(){if(inChat()&&VV.offsetTop>0)try{scrollTo(0,0);}catch(_){} });}
   if(VK)VK.addEventListener('geometrychange',function(){if(!inChat())return;clearTimeout(guessT);var k=envKb();
     if(k>0){try{localStorage.setItem(KK,String(k));}catch(_){}}lift(k);});
   function root(on){var h=document.documentElement,c='';vk(!!on);
