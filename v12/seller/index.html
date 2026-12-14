@@ -10060,7 +10060,7 @@ html body.m2on.m-light #mSub .sv-rqb .lq::before{background:#7551DC!important}
 html body.m2on #mSub #mThread .msg.sv-flash{animation:svFlash 1.2s ease both}
 /* s19 keyboard: the composer rides up with the keyboard (Chrome on Android) */
 html.sv-vk{--svkb:env(keyboard-inset-height,0px)}
-html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){padding-bottom:max(0px,calc(var(--svkbj,var(--svkb)) - 8px))!important}
+html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){padding-bottom:max(0px,calc(var(--svkbj,var(--svkb)) - 8px - env(safe-area-inset-bottom,0px)))!important}
 /* quote hugs the bubble edges like WhatsApp */
 html body.m2on.m2on #mSub #mThread .msg .sv-lq{margin:-6px -10px 7px;border-radius:14px}
 html body.m2on.m2on #mSub #mThread .msg.out:has(>.sv-lq){border-top-right-radius:20px}
@@ -10673,7 +10673,10 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function start(){var p=document.getElementById('mSub');if(!p)return setTimeout(start,300);new MutationObserver(check).observe(p,{childList:true,subtree:true});check();}
   if(typeof m2Apply==='function'){var _ap=m2Apply;m2Apply=function(){var r=_ap.apply(this,arguments);var id=CUR&&CUR.s==='sTalk';if(!id)root(false);return r;};}
   start();
-  function keep(e){var b=e.target.closest&&e.target.closest('#mSub .wa-send,#mSub .m-qs button,#mSub .m-comp .lq-bar');if(!b)return;var i=document.getElementById('svMsg');if(i&&document.activeElement===i)e.preventDefault();}
+  function keep(e){var b=e.target.closest&&e.target.closest('#mSub .wa-send,#mSub .m-qs button,#mSub .m-comp .lq-bar');if(!b)return;var i=document.getElementById('svMsg');
+    /* s34: keep the keyboard only if it is up; with it down, X must not bring it back */
+    if(b.closest('.lq-bar')&&!document.documentElement.classList.contains('sv-kbon')){if(i&&document.activeElement===i)i.blur();e.preventDefault();return;}
+    if(i&&document.activeElement===i)e.preventDefault();}
   document.addEventListener('mousedown',keep,true);document.addEventListener('pointerdown',keep,true);
 })();
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
@@ -10683,13 +10686,14 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var B='html body'+'.m2on'.repeat(17);
   var D='url("doodle.png?v=2") 0 0/340px 340px repeat';
   /* load and decode the wallpaper early so the first chat opens without drawing it */
-  try{var im=new Image();im.src='doodle.png?v=2';if(im.decode)im.decode().catch(function(){});}catch(_){}
+  try{['doodle-d.png?v=1','doodle-l.png?v=1'].forEach(function(u){var im=new Image();im.src=u;if(im.decode)im.decode().catch(function(){});});}catch(_){}
   var css=B+' #mSub .cx-hero.sv-cx.sv-wp-doodle{opacity:1}'+
-    B+' :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat{background:#0E0E11!important}'+
+    /* s34: wallpaper is a ready-coloured picture (no mask): far cheaper for the phone to draw, so it can't blink while the keyboard moves */
+    B+' :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat{background:#0E0E11 url("doodle-d.png?v=1") 0 0/340px 340px repeat!important}'+
+    B+'.m-light :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat{background:#EFEDE8 url("doodle-l.png?v=1") 0 0/340px 340px repeat!important}'+
+    B+' .sv-wpc.sv-wp-doodle .cx-pat{background-size:210px 210px!important}'+
+    B+' :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat::before{content:none!important;display:none!important}'+
     B+' #mSub:has(>.cx-hero.sv-cx.sv-wp-doodle){background:#0E0E11!important}'+B+'.m-light #mSub:has(>.cx-hero.sv-cx.sv-wp-doodle){background:#EFEDE8!important}'+
-    B+'.m-light :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat{background:#EFEDE8!important}'+
-    B+' :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.085);-webkit-mask:'+D+';mask:'+D+'}'+
-    B+'.m-light :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat::before{background:rgba(60,48,36,.12)}'+
     B+' #mSub .cx-hero.sv-cx.sv-wp-plain{display:none!important}';
   var st=document.createElement('style');st.id='s13';st.textContent=css;document.head.appendChild(st);
   window.svWpSet=function(v){SV.wp=v;try{localStorage.setItem(WK,v);}catch(_){}};
