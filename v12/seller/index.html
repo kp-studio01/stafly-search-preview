@@ -9922,6 +9922,10 @@ html body.m2on .sv-sl .sl-tags+.sl-h2{margin-top:26px}
 html body.m2on .sv-sl .sl-h{margin-bottom:26px}
 /* s9: notices use Search's own pill (#cmTo) */
 #cmTo{max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+/* s10 withdraw: summary + PIN */
+html body.m2on .sv-sl .sv-wsum{margin:0}
+#svCm .sv-pin{height:64px;margin:4px 0 0;text-align:center;font-size:28px;letter-spacing:.6em;padding-left:.6em;color:inherit}
+body.m-light #svCm .sv-pin{background:#F5F5F6;box-shadow:inset 0 0 0 1px #E2E2E6;color:#121215}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10203,11 +10207,14 @@ function shClose(){shRaw();if(SHP){SHP=false;SHSKIP=true;history.back();}}
 (function(){var _ap=window.m2Apply;window.m2Apply=function(){if(SHSKIP){SHSKIP=false;return;}if(SHP&&SHI>-1){SHP=false;shRaw();return;}return _ap.apply(this,arguments);};})();
 
 /* Withdraw from balance */
+function fee(a){return a<=5000?10:a<=50000?25:50;}
+function wdSum(a){return '<div class="m-card ck-sum sv-wsum" style="padding:10px 18px"><div><span>Amount</span><b>'+(a?N(a):'₦0')+'</b></div><div><span>Fee</span><b>'+(a?N(fee(a)):'₦0')+'</b></div><div><span>Arrives</span><b>In a few minutes</b></div><div class="tot"><span>You get</span><b>'+(a>fee(a)?N(a-fee(a)):'₦0')+'</b></div></div>';}
 function sWd(){var b=SV.bank,a=SV.wa===undefined?SV.bal:SV.wa;
   return slPage('Withdraw','<label class="sl-box sl-ph sv-amtin"><span>₦</span><input id="svWa" type="text" inputmode="numeric" autocomplete="off" value="'+(a?a.toLocaleString('en-NG'):'')+'" placeholder="0"></label>'+
     '<div class="sv-wbl">Balance '+N(SV.bal)+'</div>'+
     '<div class="sl-tags">'+[['All',SV.bal],[N(50000),50000],[N(20000),20000]].filter(function(x){return x[1]<SV.bal||x[0]==='All';}).map(function(x){return '<button type="button" class="'+(a===x[1]?'on':'')+'" data-svwa="'+x[1]+'">'+x[0]+'</button>';}).join('')+'</div>'+
-    '<h2 class="sl-h2">To</h2><div class="m-lst sv-wto">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4))+'<i></i>'+esc(b.name),'Change')+'</div>',
+    '<h2 class="sl-h2">To</h2><div class="m-lst sv-wto">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4))+'<i></i>'+esc(b.name),'Change')+'</div>'+
+    '<h2 class="sl-h2">Summary</h2><div id="svWsum">'+wdSum(a)+'</div>',
     a?'Send '+N(a):'Send','data-svwgo="1"');}
 /* the confirm sheet Search already uses (#cmS), copied as #svCm */
 var CM=null;
@@ -10217,10 +10224,11 @@ function cmEl(){if(CM)return CM;var css='';try{[].forEach.call(document.styleShe
 function cmShow(h){var b=cmEl();b.querySelector('.cm-p').innerHTML='<div class="cm-gr"></div>'+h;requestAnimationFrame(function(){b.classList.add('on');});}
 function cmClose(){if(CM)CM.classList.remove('on');}
 function wdAmt(){return +val('svWa').replace(/\D/g,'');}
-function wdAsk(){var wa=wdAmt(),b=SV.bank;if(!wa)return toastS('Type an amount');if(wa>SV.bal)return toastS('You have '+N(SV.bal));SV.wa=wa;
-  cmShow('<h3>Send '+N(wa)+'?</h3><p class="cm-sub">To '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+', '+esc(b.name)+'.</p><div class="cm-bt"><button type="button" class="cm-no" data-svcmx="1">Cancel</button><button type="button" class="cm-go" data-svwok="1">Send</button></div>');}
-function wdDo(){var wa=SV.wa,b=SV.bank;SV.bal-=wa;SV.pays.unshift(['p','Sent to '+b.bank,wa,'Just now']);SV.wa=undefined;
-  cmShow('<div class="cm-c"><div class="cm-ok">'+mS('check')+'</div><h3>'+N(wa)+' is on its way</h3><p class="cm-sub">To '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'. It lands in a few minutes.</p></div><div class="cm-bt"><button type="button" class="cm-go" data-svwend="1">Done</button></div>');}
+function wdAsk(){var wa=wdAmt(),b=SV.bank;if(!wa)return toastS('Type an amount');if(wa>SV.bal)return toastS('You have '+N(SV.bal));if(wa<=fee(wa))return toastS('Send more than '+N(fee(wa)));SV.wa=wa;
+  cmShow('<h3>Enter your PIN</h3><p class="cm-sub">To send '+N(wa)+' to '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'.</p><input id="svPin" class="sl-box sl-code sv-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><div class="cm-bt"><button type="button" class="cm-no" data-svcmx="1">Cancel</button></div>');
+  setTimeout(function(){var i=document.getElementById('svPin');if(i)i.focus();},320);}
+function wdDo(){var wa=SV.wa,b=SV.bank,get=wa-fee(wa),ref='STF'+String(Date.now()).slice(-6);SV.bal-=wa;SV.pays.unshift(['p','Sent to '+b.bank,get,'Just now']);SV.wa=undefined;SV.rcpt='Stafly receipt\n'+N(get)+' sent to '+b.bank+' •••• '+b.num.slice(-4)+' ('+b.name+')\nFee '+N(fee(wa))+'\nRef '+ref;
+  cmShow('<div class="cm-c"><div class="cm-ok">'+mS('check')+'</div><h3>'+N(get)+' is on its way</h3><p class="cm-sub">To '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'<br>Ref '+ref+'</p></div><div class="cm-bt"><button type="button" class="cm-no" data-svrcpt="1">Share receipt</button><button type="button" class="cm-go" data-svwend="1">Done</button></div>');}
 /* Edit an item */
 function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV.edraft&&SV.edraft.i===+i?SV.edraft:{i:+i,n:it[0],p:it[1],d:it[3]||'',img:it[2]};
   return slPage('Edit item',upBox('svEimg',d.img,'Add a photo')+'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svEn" type="text" value="'+esc(d.n)+'">'+
@@ -10308,8 +10316,8 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
   if(el=a('[data-svwa]')){halt();SV.wa=+el.dataset.svwa;return resub();}
   if(el=a('[data-svwgo]')){halt();return wdAsk();}
-  if(el=a('[data-svwok]')){halt();return wdDo();}
   if(el=a('[data-svcmx]')){halt();return cmClose();}
+  if(el=a('[data-svrcpt]')){halt();var tx=SV.rcpt||'';if(navigator.share){navigator.share({text:tx}).catch(function(){});}else{try{navigator.clipboard.writeText(tx);}catch(_){}toastS('Receipt copied');}return;}
   if(el=a('[data-svwend]')){halt();cmClose();return done();}
   if(el=a('[data-svauto]')){halt();SV.auto=!SV.auto;resub();return toastS(SV.auto?'Sends to '+SV.bank.bank+' at 9pm':'Auto send is off');}
   if(el=a('[data-svidel]')){halt();var di=+el.dataset.svidel,dv=shop(),dn=dv.items[di][0];dv.items.splice(di,1);var s3={};Object.keys(SV.sold).forEach(function(k){k=+k;if(k<di)s3[k]=SV.sold[k];else if(k>di)s3[k-1]=SV.sold[k];});SV.sold=s3;SV.edraft=null;return done('Removed from your menu');}
@@ -10332,8 +10340,9 @@ document.addEventListener('change',function(e){if(!window.SELLM)return;var t=e.t
   if(t.id==='svLimg'){SV.ldraft={t:val('svLt')};readImg(t,function(u){SV.ldraft.img=u;resub();});}},true);
 document.addEventListener('input',function(e){if(!window.SELLM)return;var t=e.target;
   if(t.id==='svEp'||t.id==='svIp'){var dg=t.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,7),fm=dg?(+dg).toLocaleString('en-NG'):'';if(t.value!==fm){t.value=fm;try{t.setSelectionRange(fm.length,fm.length);}catch(_){}}return;}
+  if(t.id==='svPin'){t.value=t.value.replace(/\D/g,'').slice(0,4);if(t.value.length===4){t.blur();setTimeout(wdDo,250);}return;}
   if(t.id==='svWa'){var d=t.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9),n=d?(+d).toLocaleString('en-NG'):'';if(t.value!==n){t.value=n;try{t.setSelectionRange(n.length,n.length);}catch(_){}}
-    var on=document.querySelectorAll('[data-svwa]');[].forEach.call(on,function(x){x.classList.toggle('on',+x.dataset.svwa===+d);});var bt=document.querySelector('[data-svwgo]');if(bt)bt.textContent=d?'Send '+N(+d):'Send';SV.wa=d?+d:0;return;}
+    var on=document.querySelectorAll('[data-svwa]');[].forEach.call(on,function(x){x.classList.toggle('on',+x.dataset.svwa===+d);});var bt=document.querySelector('[data-svwgo]');if(bt)bt.textContent=d?'Send '+N(+d):'Send';SV.wa=d?+d:0;var sm=document.getElementById('svWsum');if(sm)sm.innerHTML=wdSum(SV.wa);return;}
   if(t.id==='svCq'){SV.cq=t.value;var p=t.selectionStart;resub();var i=$('#svCq');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}},true);
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('[data-svform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   var t=f.querySelector('input').value.trim();if(!t)return;var c=SV.chats.filter(function(x){return x.id===f.dataset.svform;})[0];if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
