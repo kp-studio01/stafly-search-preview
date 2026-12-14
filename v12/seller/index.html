@@ -10060,13 +10060,14 @@ html body.m2on.m-light #mSub .sv-rqb .lq::before{background:#7551DC!important}
 html body.m2on #mSub #mThread .msg.sv-flash{animation:svFlash 1.2s ease both}
 /* s19 keyboard: the composer rides up with the keyboard (Chrome on Android) */
 html.sv-vk{--svkb:env(keyboard-inset-height,0px)}
-html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){padding-bottom:max(0px,calc(var(--svkb) - 8px))!important;transition:padding-bottom .3s cubic-bezier(.2,0,0,1)}
+html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){padding-bottom:max(0px,calc(var(--svkbj,var(--svkb)) - 8px))!important;transition:padding-bottom .3s cubic-bezier(.2,0,0,1)}
 /* quote hugs the bubble edges like WhatsApp */
 html body.m2on.m2on #mSub #mThread .msg .sv-lq{margin:-6px -10px 7px;border-radius:14px}
 html body.m2on.m2on #mSub #mThread .msg.out:has(>.sv-lq){border-top-right-radius:20px}
 /* s20 chat top bar never moves (Peter: like WhatsApp): no stretch/bounce on the chat scroller, date pill floats below the bar */
 html body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){overscroll-behavior-y:none}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .day{top:calc(var(--svhh,71px) + 10px)!important}
+html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){transition:transform .36s cubic-bezier(.32,.72,0,1),padding-bottom .3s cubic-bezier(.2,0,0,1)!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10580,15 +10581,20 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function isTyp(e){return e.classList.contains('typing');}
   /* keyboard opening: Android paints the page's root colour while it redraws, and ours was empty (black). Give the root the chat colour. */
   /* s19 keyboard: let it slide over the page (no window resize = no black strip) and lift the chat with it */
-  var VK=navigator.virtualKeyboard,pin=0;
-  function vk(on){if(!VK)return;try{if(VK.overlaysContent!==on)VK.overlaysContent=on;}catch(_){}var h=document.documentElement;h.classList.toggle('sv-vk',on);if(!on){h.style.removeProperty('--svkbp');h.classList.remove('sv-kbon');}}
-  if(VK)VK.addEventListener('geometrychange',function(){var m=document.getElementById('mSub');if(!m||!(CUR&&CUR.s==='sTalk'))return;
-    /* exact lift: typing bar ends 8px above the keyboard top, whatever the phone reports as inset */
-    try{var r=VK.boundingRect,h=document.documentElement,cp=m.querySelector('.m-comp');
-      if(r&&r.height>0&&cp){h.classList.add('sv-kbon');}
-      else{h.style.removeProperty('--svkbp');h.classList.remove('sv-kbon');}}catch(_){}
-    var near=m.scrollHeight-m.scrollTop-m.clientHeight<160,t0=performance.now();cancelAnimationFrame(pin);
-    if(near)(function f(){m.scrollTop=m.scrollHeight;if(performance.now()-t0<380)pin=requestAnimationFrame(f);})();});
+  var VK=navigator.virtualKeyboard,pin=0,KK='stafly_kbh',probe=null,guessT=0,TOUCH=matchMedia('(pointer:coarse)').matches;
+  function vk(on){if(!VK)return;try{if(VK.overlaysContent!==on)VK.overlaysContent=on;}catch(_){}var h=document.documentElement;h.classList.toggle('sv-vk',on);if(!on){h.style.removeProperty('--svkbj');h.classList.remove('sv-kbon');}}
+  function envKb(){if(!probe){probe=document.createElement('div');probe.style.cssText='position:fixed;left:-9px;top:0;width:1px;height:env(keyboard-inset-height,0px);visibility:hidden;pointer-events:none';document.body.appendChild(probe);}return probe.offsetHeight;}
+  function pinEnd(){var m=document.getElementById('mSub');if(!m)return;var near=m.scrollHeight-m.scrollTop-m.clientHeight<200,t0=performance.now();cancelAnimationFrame(pin);
+    if(near)(function f(){m.scrollTop=m.scrollHeight;if(performance.now()-t0<420)pin=requestAnimationFrame(f);})();}
+  function lift(px){var h=document.documentElement,cur=parseFloat(h.style.getPropertyValue('--svkbj'))||0;if(Math.abs(cur-px)<2&&h.style.getPropertyValue('--svkbj'))return;
+    h.style.setProperty('--svkbj',px+'px');h.classList.toggle('sv-kbon',px>0);pinEnd();}
+  function inChat(){return CUR&&CUR.s==='sTalk'&&document.documentElement.classList.contains('sv-vk');}
+  /* the phone tells us the keyboard size only after it has slid up, so start rising on the tap with the size we saw last time */
+  document.addEventListener('focusin',function(e){if(!VK||!TOUCH||!inChat()||!e.target||e.target.id!=='svMsg')return;if(document.documentElement.classList.contains('sv-kbon'))return;
+    var g=0;try{g=+localStorage.getItem(KK)||0;}catch(_){}if(!g)g=Math.round(innerHeight*.4);lift(g);
+    clearTimeout(guessT);guessT=setTimeout(function(){if(inChat())lift(envKb());},900);},true);
+  if(VK)VK.addEventListener('geometrychange',function(){if(!inChat())return;clearTimeout(guessT);var k=envKb();
+    if(k>0){try{localStorage.setItem(KK,String(k));}catch(_){}}lift(k);});
   function root(on){var h=document.documentElement,c='';vk(!!on);
     var lt=document.body.classList.contains('m-light');
     if(on)c=(SV.wp||'doodle')==='doodle'?(lt?'#EFEDE8':'#0E0E11'):(lt?'#F5F5F6':'#111114');
