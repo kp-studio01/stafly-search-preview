@@ -10335,6 +10335,9 @@ html body.m2on .sv-sel select{flex:1;min-width:0;height:100%;appearance:none;-we
 html body.m2on .sv-sel select option{color:#121215}
 html body.m2on .sv-sel svg{flex:none;width:18px;height:18px;transform:rotate(90deg);opacity:.5;pointer-events:none}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sl .sl-next.sv-ok{background:#1F9D55!important;color:#fff!important;opacity:1!important;box-shadow:none!important}
+/* s71 Your menu page + Amara off tag */
+html body.m2on .sv-mso{font-style:normal;font-size:13px;font-weight:500;color:var(--sv-t2);margin-right:14px;align-self:center}
+html body.m2on .sv-tk{transition:background-color .25s ease,color .25s ease}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10493,7 +10496,7 @@ function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!
   (a?'<div class="m-foot sv-ofoot"><div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div></div>':'');}
 function pChats(){
   var L=SV.ctab==='you'?youChats():SV.chats;
-  return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk">Amara is on</span><button class="m-circ" type="button" data-svsub="sAmara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
+  return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk'+(SV.amara?'':' off')+'">'+esc(aiN())+(SV.amara?' is on':' is off')+'</span><button class="m-circ" type="button" data-svsub="sAmara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svctab="all" class="'+(SV.ctab==='all'?'on':'')+'">All</button><button type="button" data-svctab="you" class="'+(SV.ctab==='you'?'on':'')+'">Needs you'+(youChats().length?' '+youChats().length:'')+'</button></div>'+
     (L.length?'<div class="m-lst">'+L.map(function(c){var last=c.L[c.L.length-1];return row('data-svtalk="'+c.id+'"',face(c.who),c.who,(last[0]==='amara'?'Amara: ':last[0]==='you'?'You: ':'')+esc(last[1]),ago(c.m).replace(' ago',''),c.you?'<em class="sv-you">You</em>':'Amara');}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('chat')+'</span><b>Nobody is waiting</b></div>');
 }
@@ -10648,9 +10651,14 @@ function pShop(){var v=shop();
       '<div data-svsub="sHours"><em class="sp-ic"></em><b>'+tfmt(v.hours[0])+' to '+tfmt(v.hours[1])+'</b><span>every day</span></div>'+
       '<div data-svsub="sDeliv"><em class="sp-ic"></em><b>'+(v.deliv?(zMany()?'From ':'')+N(v.deliv.fee):'Pick up')+'</b><span>'+(v.deliv?(v.pickup?'or pick up':'delivery'):'only')+'</span></div></div>'+
     '<div class="m-sh" id="svMenu"><b>Menu</b><span><button type="button" class="sv-all" data-svsub="sAdd">Add item</button></span></div>'+
-    '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,SV.allm?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
-      (SV.allm||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';
+    menuList(v,SV.allm);
 }
+function menuList(v,all){return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,all?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
+      (all||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';}
+function sMenu(){var v=shop(),so=v.items.filter(function(_,i){return SV.sold[i];}).length;
+  return subHead('Your menu')+
+    '<div class="m-sh"><b>'+v.items.length+' items</b><span>'+(so?'<i class="sv-mso">'+so+' sold out</i>':'')+'<button type="button" class="sv-all" data-svsub="sAdd">Add item</button></span></div>'+
+    menuList(v,1);}
 
 /* chat page: the same page buyers chat on (header, bubbles, ticks, bar) */
 function qWho(c,m){return m[0]==='them'?c.who:m[0]==='amara'?'Amara':'You';}
@@ -10730,7 +10738,7 @@ function sAmara(){var v=shop(),A=SV.ai,tl={warm:'Warm',short:'Short',pidgin:'Pid
     '<div class="m-lst">'+linkRow('data-svsub="sAiAbout"','store','About your shop',esc(cut(A.about,34))||'Not added','')+linkRow('data-svsub="sAiPol"','shield','Policies',esc(cut(A.policies,34))||'Not added','')+
       linkRow('data-svsub="sAiFaq"','info','Common questions',A.faqs.length?A.faqs.length+' answered':'None yet','')+linkRow('data-svsub="sAiNotes"','list','Notes',SV.facts.length?SV.facts.length+' notes':'None yet','')+'</div>'+
     '<div class="m-sh"><b>She also reads</b><span></span></div>'+
-    '<div class="m-lst sv-knows">'+linkRow('data-svgoshop="1"','check','Your menu',v.items.length+' items and prices','')+linkRow('data-svsub="sDeliv"','check','Delivery fees',zn+' places'+(v.pickup?', pick up':''),'')+linkRow('data-svsub="sBank"','check','Bank account',esc(SV.bank.bank),'')+'</div>'+
+    '<div class="m-lst sv-knows">'+linkRow('data-svsub="sMenu"','check','Your menu',v.items.length+' items and prices','')+linkRow('data-svsub="sDeliv"','check','Delivery fees',zn+' places'+(v.pickup?', pick up':''),'')+linkRow('data-svsub="sBank"','check','Bank account',esc(SV.bank.bank),'')+'</div>'+
     '<div class="m-sh"><b>Follow-ups</b><span></span></div>'+
     '<div class="m-lst">'+swRow('Unpaid orders','After 45 minutes',A.fuPay,'data-svaisw="fuPay"')+swRow('Quiet buyers','After 3 hours',A.fuNudge,'data-svaisw="fuNudge"')+'</div>'+
     '<div class="m-sh"><b>Morning brief</b><span></span></div>'+
@@ -10946,7 +10954,7 @@ function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svEp" type="text" inputmode="numeric" value="'+esc(d.p?(+String(d.p).replace(/\D/g,'')).toLocaleString('en-NG'):'')+'"></label>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svEd" rows="3" maxlength="140" placeholder="e.g. Jollof rice with one chicken and coleslaw">'+esc(d.d)+'</textarea>'+
     '<button type="button" class="sv-del" data-svidel="'+i+'">Remove from menu</button>','Save','data-svsave="edit" data-i="'+i+'"');}
-var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sAiName:sAiName,sAiTone:sAiTone,sAiAbout:sAiAbout,sAiPol:sAiPol,sAiFaq:sAiFaq,sAiQ:sAiQ,sAiNotes:sAiNotes,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
+var SUBS={sWd:sWd,sMenu:sMenu,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sAiName:sAiName,sAiTone:sAiTone,sAiAbout:sAiAbout,sAiPol:sAiPol,sAiFaq:sAiFaq,sAiQ:sAiQ,sAiNotes:sAiNotes,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
 /* s17: page colours only change with the theme, so read them once per theme (reading them forces a full style pass on every chat open) */
@@ -11074,7 +11082,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svgoshop]')){halt();return m2Nav({t:'sShop'});}
   if(el=a('[data-svtryx]')){halt();SV.tryc.L=[];SV.tryc.typ=0;return resub();}
   if(el=a('[data-svbrief]')){halt();var bl=aiBrief();return cmShow('<div class="cm-hd"><span class="logo mlg">'+mS('zapf')+'</span><span><b>'+esc(aiN())+'</b><small>Today, 8:00 am</small></span></div><div class="sv-brief">'+bl.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+'</div>');}
-  if(el=a('[data-svamara]')){halt();SV.amara=!SV.amara;resub();return toastS(SV.amara?'Amara is answering again':'Amara is off');}
+  if(el=a('[data-svamara]')){halt();SV.amara=!SV.amara;both();return toastS(aiN()+(SV.amara?' is on':' is off'));}
   if(el=a('[data-svnot]')){halt();var k=el.dataset.svnot;SV.notif[k]=!SV.notif[k];return resub();}
   if(el=a('[data-svfdel]')){halt();SV.facts.splice(+el.dataset.svfdel,1);resub();return toastS('Removed');}
   if(el=a('[data-svbank]')){halt();SV.bank.bank=el.dataset.svbank;var y1=$('#mSub').scrollTop,n1=val('svAcc'),m1=val('svAnm');resub();$('#svAcc').value=n1;$('#svAnm').value=m1;$('#mSub').scrollTop=y1;return;}
@@ -11117,7 +11125,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svq]')){halt();var c2=cById(CUR.id);if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svshx]')){halt();return shClose();}
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
-  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
+  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
   if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
   if((el=a('.sv-swr'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
   if(el=a('[data-svpay]')){halt();var py=SV.pays[+el.dataset.svpay];if(!py)return;var bk=SV.bank;
