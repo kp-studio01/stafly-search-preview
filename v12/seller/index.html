@@ -10313,6 +10313,28 @@ html body.m2on.m-light .sv-lgup .i{background-color:#F1F1F3;box-shadow:inset 0 0
 html body.m2on .sv-lgup .i svg{width:24px;height:24px;opacity:.7}
 html body.m2on .sv-lgup .t b{display:block;font-size:15.5px;font-weight:500}
 html body.m2on .sv-lgup .t em{font-style:normal;font-size:13.5px;opacity:.6}
+/* s69: Teach Amara list */
+html body.m2on .m-lst.sv-gap1{margin-top:12px}
+html body.m2on .sv-sl .sv-mt{margin-top:22px}
+html body.m2on .sv-knows .logo svg{color:#1F9D55}
+html body.m2on .wa-who .sv-aiav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#7551DC;color:#fff}
+html body.m2on .wa-who .sv-aiav svg{width:18px;height:18px}
+html body.m2on .wa-h .sv-tryx{margin-left:auto;padding:8px 12px;font-size:14px}
+html body.m2on .sv-brief{padding:6px 4px 10px}
+html body.m2on .sv-brief p{margin:0 0 10px;font-size:15px;line-height:1.45}
+html body.m2on .sv-brief p:first-child{font-weight:600}
+html body.m2on .sv-sl .sv-say{margin:16px 0 4px}
+html body.m2on .sv-faqs .sb{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.m2on .sv-qadd{flex-wrap:wrap;overflow:visible}
+/* s70: saved state on the main button, select box */
+html body.m2on .sl-next.sv-ok{display:flex;align-items:center;justify-content:center;gap:8px;background:#1F9D55!important;color:#fff!important;transition:background-color .2s ease}
+html body.m2on .sl-next.sv-ok svg{width:20px;height:20px;stroke-dasharray:24;stroke-dashoffset:24;animation:svTick .35s .05s ease forwards}
+@keyframes svTick{to{stroke-dashoffset:0}}
+html body.m2on .sv-sel{display:flex;align-items:center;gap:8px;padding-right:14px}
+html body.m2on .sv-sel select{flex:1;min-width:0;height:100%;appearance:none;-webkit-appearance:none;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:16px}
+html body.m2on .sv-sel select option{color:#121215}
+html body.m2on .sv-sel svg{flex:none;width:18px;height:18px;transform:rotate(90deg);opacity:.5;pointer-events:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sl .sl-next.sv-ok{background:#1F9D55!important;color:#fff!important;opacity:1!important;box-shadow:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10505,7 +10527,7 @@ function subHead(t){return '<div class="m-h c">'+back()+'<h1>'+t+'</h1><span sty
 function sw(on,attr,label){return '<button type="button" class="sv-sw'+(on?' on':'')+'" '+attr+' role="switch" aria-checked="'+!!on+'" aria-label="'+label+'"><i></i></button>';}
 function swRow(name,sub,on,attr){return '<div class="m-row2 sv-swr"><span class="tx"><b>'+name+'</b><span class="sb">'+sub+'</span></span>'+sw(on,attr,name)+'</div>';}
 function linkRow(attr,ic,name,sub,rb){return '<button type="button" class="m-row2" '+attr+'><span class="logo mlg">'+mS(ic)+'</span><span class="tx"><b>'+name+'</b><span class="sb">'+sub+'</span></span><span class="rt sv-chev">'+(rb?'<small>'+rb+'</small>':'')+mS('chev')+'</span></button>';}
-function slPage(title,body,btn,attr){return '<div class="sl sv-sl"><div class="sl-top">'+back()+'</div><div class="sl-b"><h1 class="sl-h">'+title+'</h1>'+body+'</div><div class="sl-foot one"><button class="sl-next" type="button" '+attr+'>'+btn+'</button></div></div>';}
+function slPage(title,body,btn,attr){return '<div class="sl sv-sl"><div class="sl-top">'+back()+'</div><div class="sl-b"><h1 class="sl-h">'+title+'</h1>'+body+'</div>'+(btn?'<div class="sl-foot one"><button class="sl-next" type="button" '+attr+'>'+btn+'</button></div>':'')+'</div>';}
 function itemThumb(it,v){return it[2]?'<span class="mi-th ph" style="background-image:url(&quot;'+it[2]+'&quot;)"></span>':'<span class="mi-th ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</span>';}
 
 /* Today's Live card shows whatever the seller posted last */
@@ -10633,19 +10655,19 @@ function pShop(){var v=shop();
 /* chat page: the same page buyers chat on (header, bubbles, ticks, bar) */
 function qWho(c,m){return m[0]==='them'?c.who:m[0]==='amara'?'Amara':'You';}
 function qHtml(c,i,tag){var m=c.L[i];if(!m)return '';return '<'+tag+' class="lq sv-lq'+(m[0]==='them'?' them':'')+'" data-svqi="'+i+'"><span class="lq-tx"><b>'+esc(qWho(c,m))+'</b><span>'+esc(m[1])+'</span></span></'+tag+'>';}
-function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!c)return subHead('Chat')+'<div class="m-empty"><b>Chat not found</b></div>';
+function sTalk(id){var c=cById(id);if(!c)return subHead('Chat')+'<div class="m-empty"><b>Chat not found</b></div>';
   var prev='',first=c.who.split(' ')[0];
-  var msgs=c.L.map(function(m,i){var role=m[0]==='them'?'in':'out',g=prev&&prev!==role?' gap':'';prev=role;
-    return '<div class="msg '+role+g+'" data-svi="'+i+'">'+(m[0]==='amara'?'<small class="sv-by">Amara</small>':'')+(m[3]!=null?qHtml(c,m[3],'span'):'')+esc(m[1])+'<div class="meta">'+m[2]+(role==='out'?'<svg class="ticks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3 6-7"/><path d="M6.5 8.2 7.5 9l6-7"/></svg>':'')+'</div></div>';}).join('');
-  var st=c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
-  var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
+  var msgs=c.L.map(function(m,i){var role=(m[0]==='them')!==!!c.test?'in':'out',g=prev&&prev!==role?' gap':'';prev=role;
+    return '<div class="msg '+role+g+'" data-svi="'+i+'">'+(m[0]==='amara'&&!c.test?'<small class="sv-by">'+esc(aiN())+'</small>':'')+(m[3]!=null?qHtml(c,m[3],'span'):'')+esc(m[1])+'<div class="meta">'+m[2]+(role==='out'?'<svg class="ticks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3 6-7"/><path d="M6.5 8.2 7.5 9l6-7"/></svg>':'')+'</div></div>';}).join('');
+  var st=c.test?'Only you see this':c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
+  var qs=c.test&&!c.L.length?'<div class="m-qs">'+AITRY.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
-    '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
+    '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+(c.test?'<span class="logo mlg sv-aiav">'+mS('zapf')+'</span>':face(c.who))+'<span><b>'+(c.test?'Try '+esc(aiN()):esc(c.who))+'</b><small>'+st+'</small></span></div>'+(c.test?(c.L.length?'<button type="button" class="sv-all sv-tryx" data-svtryx="1">Clear</button>':''):
       '<button type="button" class="wa-i sv-qa'+(c.mine||c.you?'':' on')+'" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'zapf')+'</button>'+
-      '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button></div>'+
+      '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button>')+'</div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
       '</div>'+
-    '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><textarea id="svMsg" rows="1" autocomplete="off" autocapitalize="sentences" placeholder="Message '+esc(first)+'" enterkeyhint="send"></textarea><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
+    '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><textarea id="svMsg" rows="1" autocomplete="off" autocapitalize="sentences" placeholder="'+(c.test?'Ask like a buyer':'Message '+esc(first))+'" enterkeyhint="send"></textarea><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
 
 /* Insights */
 var RNG={'1':[53100,13,'today'],'7':[214600,52,'this week'],'30':[861300,207,'this month']};
@@ -10683,14 +10705,80 @@ function sBank(){var b=SV.bank;
     '<h2 class="sl-h2">Account name</h2><input class="sl-box" id="svAnm" type="text" placeholder="Name on the account" value="'+esc(b.name)+'">','Save','data-svsave="bank"');}
 
 /* Teach Amara */
-function sAmara(){
-  return subHead('Teach Amara')+
-    '<div class="m-lst">'+swRow('Amara replies for you',SV.amara?'Answers buyers day and night':'You answer every chat',SV.amara,'data-svamara="1"')+'</div>'+
-    '<div class="m-sh"><b>How she talks</b><span></span></div>'+
-    '<div class="lv-tabs">'+[['warm','Warm'],['short','Short'],['pidgin','Pidgin']].map(function(t){return '<button type="button" data-svtone="'+t[0]+'" class="'+(SV.tone===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>'+
-    '<div class="sv-say"><small>Amara</small>'+({warm:'Hi Funke! Yes, we deliver to Angola. It takes 20 to 30 minutes. Should I send the payment link?',short:'Yes, Angola is ₦300, 20 to 30 min. Payment link?',pidgin:'Hi Funke! We dey deliver reach Angola, 20 to 30 minutes. Make I send payment link?'})[SV.tone]+'</div>'+
-    '<div class="m-sh"><b>What she knows</b><span><button type="button" class="sv-all" data-svsub="sFact">Add</button></span></div>'+
-    '<div class="m-card sv-facts">'+SV.facts.map(function(f,i){return '<div class="sv-fact"><p>'+esc(f)+'</p><button type="button" data-svfdel="'+i+'" aria-label="Remove">'+mS('x')+'</button></div>';}).join('')+'</div>';}
+/* s69: Teach Amara, everything the dashboard has, as one list */
+SV.ai={name:'Amara',voice:'Aoede',vn:true,about:'Home-style Nigerian food cooked fresh twice a day. Most buyers are students in the halls.',hours:'',loc:'',
+  policies:'You pay before we send it out, by transfer or card. No pay on delivery. If something is wrong with your food, tell us within 30 minutes and we fix it.',
+  never:'Never promise delivery under 20 minutes. Never give discounts.',faqs:[{q:'Do you do pay on delivery?',a:'Sorry, no. You pay by transfer or card before we send it out.'},{q:'Is the jollof spicy?',a:'A little. Tell us if you want it mild and we will make it so.'}],
+  fuPay:true,fuNudge:true,brief:true};
+SV.tryc={id:'try',test:1,who:'Try Amara',m:0,L:[]};
+var AIV=[['Aoede','Warm','Female'],['Kore','Clear','Female'],['Puck','Lively','Male'],['Charon','Calm','Male']];
+var AIQS=['Can I return or exchange?','How long does delivery take?','Do you have a physical shop?','Do you sell in bulk?'];
+var AITRY=['How much is your best seller?','Abeg una dey deliver reach Fasina?','Can I pay when it arrives?','What time do you close?'];
+function cById(id){return id==='try'?SV.tryc:SV.chats.filter(function(x){return x.id===id;})[0];}
+function aiN(){return SV.ai.name||'Amara';}
+function aiVoice(){var v=AIV.filter(function(x){return x[0]===SV.ai.voice;})[0]||AIV[0];return v;}
+function aiHours(){var v=shop();return SV.ai.hours||('Every day, '+tfmt(v.hours[0])+' to '+tfmt(v.hours[1]));}
+function aiLoc(){return SV.ai.loc||shop().place||'';}
+function cut(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t;}
+function sAmara(){var v=shop(),A=SV.ai,tl={warm:'Warm',short:'Short',pidgin:'Pidgin'},Z=zones(),zn=Z.filter(function(z){return z.f>0&&(z.p||[]).length;}).length;
+  return subHead('Teach '+esc(aiN()))+
+    '<div class="m-lst">'+swRow(esc(aiN())+' replies for you',SV.amara?'Day and night':'You answer every chat',SV.amara,'data-svamara="1"')+'</div>'+
+    '<div class="m-lst sv-gap1">'+linkRow('data-svtalk="try"','chat','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
+    '<div class="m-sh"><b>Her</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sAiName"','user','Name and voice',esc(aiN())+' · '+aiVoice()[1]+' voice','')+linkRow('data-svsub="sAiTone"','chat','How she talks',tl[SV.tone]+(A.never?' · Has rules':''),'')+'</div>'+
+    '<div class="m-sh"><b>What she knows</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sAiAbout"','store','About your shop',esc(cut(A.about,34))||'Not added','')+linkRow('data-svsub="sAiPol"','shield','Policies',esc(cut(A.policies,34))||'Not added','')+
+      linkRow('data-svsub="sAiFaq"','info','Common questions',A.faqs.length?A.faqs.length+' answered':'None yet','')+linkRow('data-svsub="sAiNotes"','list','Notes',SV.facts.length?SV.facts.length+' notes':'None yet','')+'</div>'+
+    '<div class="m-sh"><b>She also reads</b><span></span></div>'+
+    '<div class="m-lst sv-knows">'+linkRow('data-svgoshop="1"','check','Your menu',v.items.length+' items and prices','')+linkRow('data-svsub="sDeliv"','check','Delivery fees',zn+' places'+(v.pickup?', pick up':''),'')+linkRow('data-svsub="sBank"','check','Bank account',esc(SV.bank.bank),'')+'</div>'+
+    '<div class="m-sh"><b>Follow-ups</b><span></span></div>'+
+    '<div class="m-lst">'+swRow('Unpaid orders','After 45 minutes',A.fuPay,'data-svaisw="fuPay"')+swRow('Quiet buyers','After 3 hours',A.fuNudge,'data-svaisw="fuNudge"')+'</div>'+
+    '<div class="m-sh"><b>Morning brief</b><span></span></div>'+
+    '<div class="m-lst">'+swRow('Send me a morning brief','Every day at 8am',A.brief,'data-svaisw="brief"')+linkRow('data-svbrief="1"','eye','See today\'s brief','','')+'</div>';}
+function sAiName(){var A=SV.ai;
+  return slPage('Name and voice','<h2 class="sl-h2">Name</h2><input class="sl-box" id="svAiN" type="text" maxlength="24" placeholder="Amara" value="'+esc(A.name)+'">'+
+    '<h2 class="sl-h2">Voice</h2><div class="sl-rad" id="svAiV">'+AIV.map(function(x){return '<button type="button" class="'+(A.voice===x[0]?'on':'')+'" data-svaiv="'+x[0]+'"><span><b>'+x[1]+'</b>'+x[2]+'</span><i></i></button>';}).join('')+'</div>'+
+    '<div class="m-lst sv-dvl sv-mt">'+swRow('Answer voice notes with a voice note','Prices and account numbers stay in text',A.vn,'data-svaivn="1"')+'</div>','Save','data-svsave="ainame"');}
+var SAY={warm:'Hi Funke! Yes, we deliver to Angola. It takes 20 to 30 minutes. Should I send the payment link?',short:'Yes, Angola is ₦300, 20 to 30 min. Payment link?',pidgin:'Hi Funke! We dey deliver reach Angola, 20 to 30 minutes. Make I send payment link?'};
+function sAiTone(){var A=SV.ai;
+  return slPage('How she talks','<div class="lv-tabs" id="svTone">'+[['warm','Warm'],['short','Short'],['pidgin','Pidgin']].map(function(t){return '<button type="button" data-svtone="'+t[0]+'" class="'+(SV.tone===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>'+
+    '<div class="sv-say"><small>'+esc(aiN())+'</small><span id="svSay">'+SAY[SV.tone]+'</span></div>'+
+    '<h2 class="sl-h2">Never say or do <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svAiNv" rows="4" maxlength="600" placeholder="e.g. Never give discounts">'+esc(A.never)+'</textarea>','Save','data-svsave="aitone"');}
+function sAiAbout(){var A=SV.ai;
+  return slPage('About your shop','<h2 class="sl-h2">What you sell and who buys</h2><textarea class="sl-box sv-ta" id="svAiA" rows="5" maxlength="1500" placeholder="e.g. Home-style food, cooked fresh twice a day">'+esc(A.about)+'</textarea>'+
+    '<h2 class="sl-h2">Location</h2><input class="sl-box" id="svAiL" type="text" maxlength="200" value="'+esc(aiLoc())+'">'+
+    '<h2 class="sl-h2">Opening hours</h2><input class="sl-box" id="svAiH" type="text" maxlength="200" value="'+esc(aiHours())+'">','Save','data-svsave="aiabout"');}
+function sAiPol(){return slPage('Policies','<textarea class="sl-box sv-ta" id="svAiP" rows="7" maxlength="1500" placeholder="e.g. No pay on delivery. Tell us within 30 minutes if something is wrong.">'+esc(SV.ai.policies)+'</textarea>','Save','data-svsave="aipol"');}
+function sAiFaq(){var F=SV.ai.faqs,used=F.map(function(x){return x.q.toLowerCase();}),qs=AIQS.filter(function(q){return used.indexOf(q.toLowerCase())<0;});
+  return subHead('Common questions')+
+    (F.length?'<div class="m-lst sv-faqs">'+F.map(function(x,i){return '<button type="button" class="m-row2" data-svfaq="'+i+'"><span class="tx"><b>'+esc(x.q)+'</b><span class="sb">'+esc(x.a)+'</span></span><span class="rt sv-chev">'+mS('chev')+'</span></button>';}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('chat')+'</span><b>No questions yet</b></div>')+
+    (qs.length?'<div class="m-sh"><b>Quick add</b><span></span></div><div class="m-row sv-chips sv-qadd">'+qs.map(function(q){return '<button class="mc" type="button" data-svfaqadd="'+esc(q)+'">'+mS('plus')+esc(q)+'</button>';}).join('')+'</div>':'')+
+    '<div class="m-lst sv-gap1">'+'<button type="button" class="m-row2 sv-zadd" data-svfaq="new"><span class="logo mlg">'+mS('plus')+'</span><span class="tx"><b>Add a question</b></span></button></div>';}
+function sAiQ(id){var nw=id==='new'||id==null,x=nw?{q:SV.qdraft||'',a:''}:SV.ai.faqs[+id];if(!x)return subHead('Question')+'<div class="m-empty"><b>We couldn\'t find that question</b></div>';
+  return slPage(nw?'Add a question':'Edit question','<h2 class="sl-h2">Buyer asks</h2><input class="sl-box" id="svQq" type="text" maxlength="200" placeholder="e.g. Do you deliver on Sundays?" value="'+esc(x.q)+'">'+
+    '<h2 class="sl-h2">'+esc(aiN())+' answers</h2><textarea class="sl-box sv-ta" id="svQa" rows="4" maxlength="500" placeholder="e.g. Yes, every day from 8am">'+esc(x.a)+'</textarea>'+
+    (nw?'':'<button type="button" class="sv-del" data-svfaqdel="'+id+'">Remove question</button>'),'Save','data-svsave="aiq" data-i="'+(nw?'new':id)+'"');}
+function sAiNotes(){
+  return subHead('Notes')+(SV.facts.length?'<div class="m-card sv-facts">'+SV.facts.map(function(f,i){return '<div class="sv-fact"><p>'+esc(f)+'</p><button type="button" data-svfdel="'+i+'" aria-label="Remove">'+mS('x')+'</button></div>';}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('list')+'</span><b>No notes yet</b></div>')+
+    '<div class="m-lst sv-gap1"><button type="button" class="m-row2 sv-zadd" data-svsub="sFact"><span class="logo mlg">'+mS('plus')+'</span><span class="tx"><b>Add a note</b></span></button></div>';}
+function aiBrief(){var od=SV.orders,paid=od.filter(function(o){return o.st==='done';}).length,un=od.filter(function(o){return o.st==='claim';}).length,w=SV.chats.filter(function(c){return c.you;}).length;
+  return ['Good morning! Here is yesterday at '+esc(shop().name)+'.','Sales: ₦74,600 from 18 orders.',aiN()+' answered 41 chats for you.',un?un+' payment to check.':'No payments to check.',w?w+' chat waiting for you.':'Nobody is waiting for you.'];}
+/* the test chat: rule based in this preview; the real one asks the server */
+function aiAnswer(t){var s=String(t).toLowerCase(),v=shop(),A=SV.ai,P=SV.tone==='pidgin',S=SV.tone==='short',hi=S||SV.tryc.L.some(function(m){return m[0]==='amara';})?'':'Hi! ',cap=function(x){return x.trim().replace(/\b[a-z]/g,function(c){return c.toUpperCase();});};
+  var f=A.faqs.filter(function(x){var w=x.q.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(function(k){return k.length>3;});return w.length&&w.filter(function(k){return s.indexOf(k)>=0;}).length>=Math.min(2,w.length);})[0];
+  if(f)return f.a;
+  var place=null;Z0:{var all=[];zones().forEach(function(z){(z.p||[]).forEach(function(p){all.push(p);});});all.some(function(p){if(s.indexOf(p.toLowerCase())>=0){place=p;return true;}});}
+  if(/deliver|bring|send|reach|delivery/.test(s)){
+    if(place){var z=zMatch(v,place);if(z)return S?place+' is '+N(z.f)+', '+z.t+'.':P?hi+'Yes o, we dey deliver reach '+place+' for '+N(z.f)+'. E go take '+z.t+'.':hi+'Yes, we deliver to '+place+' for '+N(z.f)+'. It takes '+z.t+'.';}
+    var m=s.match(/(?:to|reach)\s+([a-z ]{3,24})/);if(m&&(zElse().mode==='ask'))return P?'Make I check the delivery fee to '+cap(m[1])+' with '+v.name+'. I go get back to you now now.':'Let me check the delivery fee to '+cap(m[1])+' with '+v.name+' and get back to you shortly.';
+    return S?'Delivery from '+N(v.deliv?v.deliv.fee:300)+'. Where are you?':hi+'Yes, we deliver around campus from '+N(v.deliv?v.deliv.fee:300)+'. Where should we bring it?';}
+  if(/pay|transfer|card|arrive|delivery/.test(s)&&/when|on delivery|arrive|later/.test(s))return A.policies?cut(A.policies,160):'You pay by transfer or card before we send it out.';
+  if(/return|exchange|refund|wrong/.test(s))return A.policies?cut(A.policies,160):'Tell us within 30 minutes if something is wrong and we will fix it.';
+  if(/close|open|time|hours|today/.test(s))return S?aiHours()+'.':P?hi+'We dey open '+aiHours().replace(/^Every day,? /i,'every day, ')+'.':hi+'We are open '+aiHours().replace(/^Every day,? /i,'every day, ')+'.';
+  if(/where|location|address|pick ?up|shop/.test(s))return S?aiLoc()+'.':hi+'We are at '+aiLoc()+'.'+(v.pickup?' You can pick up there for free.':'');
+  if(/price|how much|cost|best|menu|seller|sell/.test(s)){var it=v.items[0];return S?it[0]+', '+N(it[1])+'.':P?hi+'Our best seller na '+it[0]+', '+N(it[1])+'. You want make I add am?':hi+'Our best seller is '+it[0]+' at '+N(it[1])+'. Should I add it for you?';}
+  if(/^(hi|hello|hey|good)/.test(s))return P?'Hi! Welcome to '+v.name+'. Wetin you go like chop today?':'Hi! Welcome to '+v.name+'. What would you like today?';
+  return P?'Make I check with '+v.name+' and get back to you now now.':'Let me check with '+v.name+' and get back to you shortly.';}
 function sFact(){return slPage('What should Amara know?','<textarea class="sl-box sv-ta" id="svFact" rows="4" placeholder="e.g. We close early on Fridays"></textarea>','Add','data-svsave="fact"');}
 
 /* Settings */
@@ -10709,13 +10797,23 @@ function sWall(){var w=SV.wp||'doodle';
   return subHead('Chat wallpaper')+
     '<div class="sv-wpg">'+[['doodle','Doodles'],['adire','Adire'],['plain','Plain']].map(function(t){
       return '<button type="button" data-svwp="'+t[0]+'" class="sv-wpo'+(w===t[0]?' on':'')+'" aria-pressed="'+(w===t[0])+'"><span class="sv-wpc sv-wp-'+t[0]+'"><span class="cx-pat"></span><i class="b1"></i><i class="b2"></i>'+(w===t[0]?'<em>'+mS('check')+'</em>':'')+'</span><b>'+t[1]+'</b></button>';}).join('')+'</div>';}
-function sDetails(){var v=shop(),d=SV.shd||{},cov=d.cover!==undefined?d.cover:(v.cover!==undefined?v.cover:v.img),lg=d.img!==undefined?d.img:v.img,f=function(k,x){return esc(d[k]!==undefined?d[k]:(x||''));};
+SV.prof={wa:'0803 123 4567',own:'Tolani Adebayo',ig:'@mamateeskitchen'};
+function sDetails(){var v=shop(),d=SV.shd||{},V=d.vals||{},cov=d.cover!==undefined?d.cover:(v.cover!==undefined?v.cover:v.img),lg=d.img!==undefined?d.img:v.img,
+    f=function(k,x){return esc(V[k]!==undefined?V[k]:(x||''));},cat=V.svCat||v.cat||'food',nr=V.svNr||v.near||'moremi',
+    hl=(typeof HALLS!=='undefined'?HALLS:[]).filter(function(h){return h[0]!=='off';}).map(function(h){return [h[0],h[1]+(h[0]==='pg'?'':' Hall')];});
+  if(!hl.some(function(h){return h[0]===nr;}))hl.unshift([nr,nr.charAt(0).toUpperCase()+nr.slice(1)]);
   return slPage('Edit shop','<h2 class="sl-h2">Cover photo</h2>'+upBox('svCov',cov,'Add a cover photo')+
     '<label class="sv-lgup"><input type="file" accept="image/*" id="svLogo" hidden><span class="i"'+(lg?' style="background-image:url(&quot;'+lg+'&quot;)"':'')+'>'+(lg?'':mS('store'))+'</span><span class="t"><b>Shop logo</b><em>'+(lg?'Change photo':'Add a photo')+'</em></span></label>'+
-    '<h2 class="sl-h2">Shop name</h2><input class="sl-box" id="svNm" type="text" value="'+f('n',v.name)+'">'+
-    '<h2 class="sl-h2">One line about it</h2><input class="sl-box" id="svTg" type="text" maxlength="60" value="'+f('t',v.tag)+'">'+
-    '<h2 class="sl-h2">Exact spot</h2><input class="sl-box" id="svSp" type="text" value="'+f('s',v.place)+'">'+
-    '<h2 class="sl-h2">What you sell</h2><div class="sl-tags" id="svCat">'+[['food','Food'],['fashion','Fashion'],['beauty','Beauty'],['printing','Printing'],['gadgets','Gadgets'],['services','Services']].map(function(c){return '<button type="button" class="'+(((d.cat||v.cat)||'food')===c[0]?'on':'')+'" data-svcat="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>','Save','data-svsave="details"');}
+    '<h2 class="sl-h2">Shop name</h2><input class="sl-box" id="svNm" type="text" maxlength="40" value="'+f('svNm',v.name)+'">'+
+    '<h2 class="sl-h2">One line about it</h2><input class="sl-box" id="svTg" type="text" maxlength="60" value="'+f('svTg',v.tag)+'">'+
+    '<h2 class="sl-h2">Description</h2><textarea class="sl-box sv-ta" id="svDs" rows="4" maxlength="300" placeholder="e.g. Jollof, fried rice and ofada cooked fresh twice a day">'+f('svDs',(v.about||[])[0])+'</textarea>'+
+    '<h2 class="sl-h2">What you sell</h2><div class="sl-tags" id="svCat">'+[['food','Food'],['fashion','Fashion'],['beauty','Beauty'],['printing','Printing'],['gadgets','Gadgets'],['services','Services']].map(function(c){return '<button type="button" class="'+(cat===c[0]?'on':'')+'" data-svcat="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
+    '<h2 class="sl-h2">Nearest place</h2><label class="sl-box sv-sel"><select id="svNr">'+hl.map(function(h){return '<option value="'+h[0]+'"'+(h[0]===nr?' selected':'')+'>'+esc(h[1])+'</option>';}).join('')+'</select>'+mS('chev')+'</label>'+
+    '<h2 class="sl-h2">Exact spot</h2><input class="sl-box" id="svSp" type="text" maxlength="80" placeholder="e.g. Block C, ground floor" value="'+f('svSp',v.place)+'">'+
+    '<h2 class="sl-h2">WhatsApp number</h2><input class="sl-box" id="svWaN" type="tel" inputmode="tel" maxlength="16" placeholder="0803 123 4567" value="'+f('svWaN',SV.prof.wa)+'">'+
+    '<h2 class="sl-h2">Your name</h2><input class="sl-box" id="svOwn" type="text" maxlength="40" value="'+f('svOwn',SV.prof.own)+'">'+
+    '<h2 class="sl-h2">Instagram <em>Optional</em></h2><input class="sl-box" id="svIg" type="text" maxlength="40" placeholder="@yourshop" value="'+f('svIg',SV.prof.ig)+'">','Save','data-svsave="details"');}
+function shKeep(){var D=SV.shd=SV.shd||{},V=D.vals=D.vals||{};['svNm','svTg','svDs','svNr','svSp','svWaN','svOwn','svIg'].forEach(function(k){var e=document.getElementById(k);if(e)V[k]=e.value;});var cb=document.querySelector('#svCat .on');if(cb)V.svCat=cb.dataset.svcat;return D;}
 function sHours(){var v=shop(),o=function(id,val){return '<select id="'+id+'">'+HRS.map(function(m){return '<option value="'+m+'"'+(m===val?' selected':'')+'>'+tfmt(m)+'</option>';}).join('')+'</select>';};
   return slPage('Opening hours','<div class="sl-hrs"><label><small>Opens</small>'+o('svOp',v.hours[0])+'</label><label><small>Closes</small>'+o('svCl',v.hours[1])+'</label></div>','Save','data-svsave="hours"');}
 function zMany(){var v=shop();if(!v.zones)return false;var f={};v.zones.forEach(function(z){if(z.f>0&&(z.p||[]).length)f[z.f]=1;});return Object.keys(f).length>1;}
@@ -10747,7 +10845,7 @@ function sDeliv(){var v=shop(),d=v.deliv,on=!!d,pk=!!v.pickup,Z=zones(),look=SV.
     '<div class="m-lst sv-dvl">'+swRow('Delivery','Buyers pay a fee',on,'data-svdv="1"')+'</div>'+
     '<div class="sv-dvx'+(on?' on':'')+'" id="svDvX"><div>'+A+'</div></div>'+
     '<div class="m-lst sv-dvl">'+swRow('Pick up','Free for buyers',pk,'data-svpk="1"')+'</div>'+
-    '<div class="sv-dvx'+(pk?' on':'')+'" id="svPkX"><div><h2 class="sl-h2">Where buyers collect it</h2><input class="sl-box" id="svPkAt" type="text" value="'+esc(v.pickAt||v.place||'')+'"></div></div>','Save','data-svsave="deliv"');}
+    '<div class="sv-dvx'+(pk?' on':'')+'" id="svPkX"><div><h2 class="sl-h2">Where buyers collect it</h2><input class="sl-box" id="svPkAt" type="text" enterkeyhint="done" value="'+esc(v.pickAt||v.place||'')+'"></div></div>');}
 function sZone(id){var Z=zones(),nw=id==='new',z=nw?{n:'',all:[],p:[],f:0,t:'30 to 45 min'}:Z[+id];if(!z)return subHead('Place')+'<div class="m-empty"><b>We couldn\'t find that place</b></div>';
   return slPage(nw?'Add a place':esc(z.n),
     (z.id?'':'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svZn" type="text" maxlength="30" placeholder="e.g. Ife town" value="'+esc(z.n)+'">')+
@@ -10848,7 +10946,7 @@ function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svEp" type="text" inputmode="numeric" value="'+esc(d.p?(+String(d.p).replace(/\D/g,'')).toLocaleString('en-NG'):'')+'"></label>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svEd" rows="3" maxlength="140" placeholder="e.g. Jollof rice with one chicken and coleslaw">'+esc(d.d)+'</textarea>'+
     '<button type="button" class="sv-del" data-svidel="'+i+'">Remove from menu</button>','Save','data-svsave="edit" data-i="'+i+'"');}
-var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
+var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sAiName:sAiName,sAiTone:sAiTone,sAiAbout:sAiAbout,sAiPol:sAiPol,sAiFaq:sAiFaq,sAiQ:sAiQ,sAiNotes:sAiNotes,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
 /* s17: page colours only change with the theme, so read them once per theme (reading them forces a full style pass on every chat open) */
@@ -10891,7 +10989,11 @@ function patchChat(s){var f=s.querySelector('form[data-svform="'+CUR.id+'"]'),th
   s.scrollTop=y;return true;}
 function both(){redraw();resub();}
 function goSub(k,id){var s=$('#mSub'),y=s?s.scrollTop:0;document.body.classList.remove('m-drw');m2Nav({t:CUR.t,s:k,id:id||null});if(s&&y)s.scrollTop=0;}
-function done(msg){history.back();setTimeout(function(){redraw();resub();},60);if(msg)toastS(msg);}
+function done(msg){var b=SV.fromSave&&document.querySelector('#mSub .sl-next');SV.fromSave=false;
+  var go=function(){history.back();setTimeout(function(){redraw();resub();},60);if(msg)setTimeout(function(){toastS(msg);},b?260:0);};
+  if(b){b.classList.add('sv-ok');b.disabled=true;b.innerHTML=mS('check')+'Saved';setTimeout(go,650);}else go();}
+function delivSync(on){var v=shop(),zl=zones().filter(function(z){return z.f>0&&(z.p||[]).length;});if(!on){v.deliv=null;return true;}if(!zl.length){v.deliv=null;return false;}
+  v.deliv={fee:Math.min.apply(null,zl.map(function(z){return z.f;})),eta:zl[0].t||'20 to 30 min',to:zl.map(function(z){return z.n;}).join(', ').toLowerCase()};return true;}
 function mode(x){window.SELLM=x;setOn(x);document.body.classList.toggle('sv-on',x);document.body.classList.remove('m-drw');m2Nav({t:x?'sToday':'explore'});toastS(x?'You are selling now':'Back to buying');}
 window.svMode=mode;
 function chatFor(name){var c=SV.chats.filter(function(x){return x.who===name;})[0];if(!c){c={id:'c'+(SV.chats.length+1)+Date.now()%1000,who:name,m:0,you:0,mine:1,L:[]};SV.chats.unshift(c);}return c;}
@@ -10900,7 +11002,9 @@ function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 function toEnd(){var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var s=$('#mSub');if(s)s.scrollTop=s.scrollHeight;}
 function here(c){return CUR&&CUR.s==='sTalk'&&CUR.id===c.id;}
 function chatRedraw(){var i=$('#svMsg'),f=i&&document.activeElement===i,v=i?i.value:'';resub();var j=$('#svMsg');if(j){j.value=v;if(f)j.focus();}toEnd();}
-function send(c,t){var q=SV.rq&&SV.rq.c===c.id?SV.rq.i:null;SV.rq=null;var msg=['you',t,now()];if(q!=null)msg[3]=q;c.L.push(msg);c.you=0;c.mine=1;c.m=0;var i=$('#svMsg'),f=i&&document.activeElement===i;if(i)i.value='';resub();toEnd();m2Tabs();if(f){var j=$('#svMsg');if(j)j.focus();}
+function send(c,t){if(c.test){c.L.push(['them',t,now()]);var ti=$('#svMsg'),tf=ti&&document.activeElement===ti;if(ti)ti.value='';resub();toEnd();if(tf){var tj=$('#svMsg');if(tj)tj.focus();}
+    setTimeout(function(){c.typ=1;if(here(c)){chatRedraw();toEnd();}},500);setTimeout(function(){c.typ=0;c.L.push(['amara',aiAnswer(t),now()]);if(here(c)){chatRedraw();toEnd();}},1700);return;}
+  var q=SV.rq&&SV.rq.c===c.id?SV.rq.i:null;SV.rq=null;var msg=['you',t,now()];if(q!=null)msg[3]=q;c.L.push(msg);c.you=0;c.mine=1;c.m=0;var i=$('#svMsg'),f=i&&document.activeElement===i;if(i)i.value='';resub();toEnd();m2Tabs();if(f){var j=$('#svMsg');if(j)j.focus();}
   if(c.rep)return;c.rep=1;
   setTimeout(function(){c.typ=1;if(here(c))chatRedraw();},900);
   setTimeout(function(){c.typ=0;c.L.push(['them','Okay, thank you',now()]);if(here(c))chatRedraw();},2600);}
@@ -10959,14 +11063,27 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
   if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
   if(el=a('[data-svwp]')){halt();window.svWpSet(el.dataset.svwp);return resub();}
-  if(el=a('[data-svtone]')){halt();SV.tone=el.dataset.svtone;return resub();}
+  if(el=a('[data-svtone]')){halt();SV.tone=el.dataset.svtone;[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});var sy=document.getElementById('svSay');if(sy)sy.textContent=SAY[SV.tone];else resub();return;}
+  if(el=a('[data-svaiv]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
+  if(el=a('[data-svaivn]')){halt();var on1=!el.classList.contains('on');el.classList.toggle('on',on1);el.setAttribute('aria-checked',on1);return;}
+  if(el=a('[data-svaisw]')){halt();var k1=el.dataset.svaisw;SV.ai[k1]=!SV.ai[k1];el.classList.toggle('on',SV.ai[k1]);el.setAttribute('aria-checked',SV.ai[k1]);
+    return toastS(({fuPay:SV.ai.fuPay?'Unpaid order follow-ups on':'Unpaid order follow-ups off',fuNudge:SV.ai.fuNudge?'Quiet buyer follow-ups on':'Quiet buyer follow-ups off',brief:SV.ai.brief?'Morning brief on':'Morning brief off'})[k1]);}
+  if(el=a('[data-svfaqadd]')){halt();SV.qdraft=el.dataset.svfaqadd;return goSub('sAiQ','new');}
+  if(el=a('[data-svfaq]')){halt();SV.qdraft='';return goSub('sAiQ',el.dataset.svfaq);}
+  if(el=a('[data-svfaqdel]')){halt();var fq=SV.ai.faqs.splice(+el.dataset.svfaqdel,1)[0];return done('Question removed');}
+  if(el=a('[data-svgoshop]')){halt();return m2Nav({t:'sShop'});}
+  if(el=a('[data-svtryx]')){halt();SV.tryc.L=[];SV.tryc.typ=0;return resub();}
+  if(el=a('[data-svbrief]')){halt();var bl=aiBrief();return cmShow('<div class="cm-hd"><span class="logo mlg">'+mS('zapf')+'</span><span><b>'+esc(aiN())+'</b><small>Today, 8:00 am</small></span></div><div class="sv-brief">'+bl.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+'</div>');}
   if(el=a('[data-svamara]')){halt();SV.amara=!SV.amara;resub();return toastS(SV.amara?'Amara is answering again':'Amara is off');}
   if(el=a('[data-svnot]')){halt();var k=el.dataset.svnot;SV.notif[k]=!SV.notif[k];return resub();}
   if(el=a('[data-svfdel]')){halt();SV.facts.splice(+el.dataset.svfdel,1);resub();return toastS('Removed');}
   if(el=a('[data-svbank]')){halt();SV.bank.bank=el.dataset.svbank;var y1=$('#mSub').scrollTop,n1=val('svAcc'),m1=val('svAnm');resub();$('#svAcc').value=n1;$('#svAnm').value=m1;$('#mSub').scrollTop=y1;return;}
   if(el=a('[data-svdv],[data-svpk]')){halt();var isD=el.hasAttribute('data-svdv'),oth=document.querySelector('#mSub '+(isD?'[data-svpk]':'[data-svdv]')),nv=!el.classList.contains('on');
     if(!nv&&oth&&!oth.classList.contains('on'))return toastS('Keep one of them on');
-    el.classList.toggle('on',nv);el.setAttribute('aria-checked',nv);var bx=document.getElementById(isD?'svDvX':'svPkX');if(bx)bx.classList.toggle('on',nv);return;}
+    if(isD&&nv&&!delivSync(true)){el.classList.add('on');var bx0=document.getElementById('svDvX');if(bx0)bx0.classList.add('on');return toastS('Add a fee for one place');}
+    el.classList.toggle('on',nv);el.setAttribute('aria-checked',nv);var bx=document.getElementById(isD?'svDvX':'svPkX');if(bx)bx.classList.toggle('on',nv);
+    var vv=shop();if(isD)delivSync(nv);else{vv.pickup=nv?1:0;if(nv&&!vv.pickAt)vv.pickAt=vv.place;}if(!(vv.deliv&&vv.pickup))SV.of='all';redraw();
+    return toastS(isD?(nv?'Delivery is on':'Delivery is off'):(nv?'Pick up is on':'Pick up is off'));}
   if(el=a('[data-svdf]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
   if(el=a('[data-svdz]')){halt();zKeep();SV.dz=el.dataset.svdz;return resub();}
   if(el=a('[data-svzone]')){halt();zKeep();return goSub('sZone',el.dataset.svzone);}
@@ -10979,7 +11096,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
     return cmShow('<div class="cm-hd"><span class="logo mlg">'+mS('pin')+'</span><span><b>Remove '+esc(zq.n)+'?</b></span></div>'+
       '<button type="button" class="cm-it sv-cmdel" data-svzdelok="'+el.dataset.svzdel+'"><span class="cm-ic">'+mS('x')+'</span><span><b>Remove</b></span></button>'+
       '<button type="button" class="cm-it" data-svcmx="1"><span class="cm-ic">'+mS('back')+'</span><span><b>Keep it</b></span></button>');}
-  if(el=a('[data-svzdelok]')){halt();cmClose();var zd=zones(),zi3=+el.dataset.svzdelok,zn=zd[zi3];zd.splice(zi3,1);setTimeout(function(){done((zn?zn.n:'Place')+' removed');},180);return;}
+  if(el=a('[data-svzdelok]')){halt();cmClose();var zd=zones(),zi3=+el.dataset.svzdelok,zn=zd[zi3];zd.splice(zi3,1);if(shop().deliv)delivSync(true);setTimeout(function(){done((zn?zn.n:'Place')+' removed');},180);return;}
   if(el=a('[data-svof]')){halt();SV.of=el.dataset.svof;return redraw();}
   if(el=a('[data-svcat]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
   if(el=a('[data-svord]')){halt();return goSub('sOrd',el.dataset.svord);}
@@ -10997,7 +11114,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svhand]')){halt();cmClose();var c=SV.chats.filter(function(x){return x.id===el.dataset.svhand;})[0];if(!c)return;
     if(c.mine||c.you){c.mine=0;c.you=0;resub();m2Tabs();redraw();qaPop(true);return toastS('Amara is answering '+c.who.split(' ')[0]+' again');}
     c.mine=1;resub();qaPop(false);return toastS('Amara is paused');}
-  if(el=a('[data-svq]')){halt();var c2=SV.chats.filter(function(x){return x.id===CUR.id;})[0];if(c2)send(c2,el.dataset.svq);return;}
+  if(el=a('[data-svq]')){halt();var c2=cById(CUR.id);if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svshx]')){halt();return shClose();}
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
   if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
@@ -11013,15 +11130,21 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svwend]')){halt();cmClose();done();setTimeout(function(){var f=SV.balFrom;if(f==null)return;var to=SV.bal,t0=performance.now();(function g(t){var k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);SV.balFrom=k<1?f+(to-f)*e:null;if(!SV.hide)[].forEach.call(document.querySelectorAll('[data-svbal]'),function(x){x.textContent=N(SV.balFrom!=null?SV.balFrom:to);});if(k<1)requestAnimationFrame(g);})(t0);},450);return;}
   if(el=a('[data-svauto]')){halt();SV.auto=!SV.auto;resub();return toastS(SV.auto?'Sends to '+SV.bank.bank+' at 9pm':'Auto send is off');}
   if(el=a('[data-svidel]')){halt();var di=+el.dataset.svidel,dv=shop(),dn=dv.items[di][0];dv.items.splice(di,1);var s3={};Object.keys(SV.sold).forEach(function(k){k=+k;if(k<di)s3[k]=SV.sold[k];else if(k>di)s3[k-1]=SV.sold[k];});SV.sold=s3;SV.edraft=null;return done('Removed from your menu');}
-  if(el=a('[data-svsave]')){halt();var v=shop(),w=el.dataset.svsave;
+  if(el=a('[data-svsave]')){halt();SV.fromSave=true;var v=shop(),w=el.dataset.svsave;
     if(w==='edit'){var ii=+el.dataset.i,it=v.items[ii],en=val('svEn'),ep=+val('svEp').replace(/\D/g,'');if(!it)return;if(en.length<2)return toastS('Add a name');if(!ep)return toastS('Add a price');
       it[0]=en;it[1]=ep;it[3]=val('svEd')||undefined;if(SV.edraft&&SV.edraft.img)it[2]=SV.edraft.img;SV.edraft=null;return done('Saved');}
     if(w==='item'){var n=val('svIn'),p=+val('svIp').replace(/\D/g,'');if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');
       v.items.unshift([n,p,(SV.draft||{}).img||undefined,val('svId')||undefined]);var s2={};Object.keys(SV.sold).forEach(function(k){s2[+k+1]=SV.sold[k];});SV.sold=s2;SV.draft=null;return done('Added to your menu');}
     if(w==='live'){var tx=val('svLt');if(tx.length<3)return toastS('Write a short line');if(SV.lives.length>=5)return toastS('You can have 5 posts on Live at once');SV.lives.unshift({text:tx,photo:(SV.ldraft||{}).img||null,m:0,views:0,asks:0});SV.li=0;SV.ldraft=null;history.back();setTimeout(function(){m2Nav({t:'sToday'});},80);return toastS('Posted on Live');}
+    if(w==='ainame'){var an=val('svAiN');if(an.length<2)return toastS('Add a name');var vb=document.querySelector('#svAiV .on'),vn=document.querySelector('#mSub [data-svaivn]');SV.ai.name=an;if(vb)SV.ai.voice=vb.dataset.svaiv;if(vn)SV.ai.vn=vn.classList.contains('on');return done('Saved');}
+    if(w==='aitone'){SV.ai.never=val('svAiNv');return done('Saved');}
+    if(w==='aiabout'){SV.ai.about=val('svAiA');SV.ai.loc=val('svAiL');SV.ai.hours=val('svAiH');return done(aiN()+' knows this now');}
+    if(w==='aipol'){SV.ai.policies=val('svAiP');return done(aiN()+' knows this now');}
+    if(w==='aiq'){var qq=val('svQq'),qa=val('svQa'),qi=el.dataset.i;if(qq.length<4)return toastS('Write the question');if(qa.length<2)return toastS('Write the answer');
+      if(qi==='new')SV.ai.faqs.push({q:qq,a:qa});else if(SV.ai.faqs[+qi]){SV.ai.faqs[+qi].q=qq;SV.ai.faqs[+qi].a=qa;}SV.qdraft='';return done(aiN()+' knows this now');}
     if(w==='fact'){var f=val('svFact');if(f.length<4)return toastS('Write what Amara should know');SV.facts.push(f);return done('Amara knows that now');}
     if(w==='bank'){var nb=val('svAcc').replace(/\D/g,'');if(nb.length!==10)return toastS('Account number has 10 digits');SV.bank.num=nb;SV.bank.name=val('svAnm')||SV.bank.name;return done('Bank account saved');}
-    if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');v.name=nm;v.tag=val('svTg');v.place=val('svSp')||v.place;var cb=document.querySelector('#svCat .on');if(cb)v.cat=cb.dataset.svcat;if(SV.shd){if(SV.shd.img!==undefined)v.img=SV.shd.img;if(SV.shd.cover!==undefined)v.cover=SV.shd.cover;}SV.shd=null;return done('Shop saved');}
+    if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');var wn=val('svWaN').replace(/\D/g,'');if(wn&&wn.length<10)return toastS('Check the WhatsApp number');v.name=nm;v.tag=val('svTg');var ds=val('svDs').replace(/\.+$/,'');if(ds){v.about=[ds].concat((v.about||[]).slice(1));}v.place=val('svSp')||v.place;var nrv=val('svNr');if(nrv)v.near=nrv;SV.prof.wa=val('svWaN');SV.prof.own=val('svOwn');SV.prof.ig=val('svIg');var cb=document.querySelector('#svCat .on');if(cb)v.cat=cb.dataset.svcat;if(SV.shd){if(SV.shd.img!==undefined)v.img=SV.shd.img;if(SV.shd.cover!==undefined)v.cover=SV.shd.cover;}SV.shd=null;return done('Shop saved');}
     if(w==='hours'){var op=+val('svOp'),cl=+val('svCl');if(cl<=op)return toastS('Pick a later closing time');v.hours=[op,cl];return done('Hours saved');}
     if(w==='else'){var em=document.querySelector('#svEm .on'),ef=+val('svEf').replace(/\D/g,''),E=zElse();if(em&&em.dataset.svem==='fee'&&!ef)return toastS('Add a fee');E.mode=em?em.dataset.svem:'ask';if(ef)E.f=ef;return done('Saved');}
     if(w==='zone'){var pin=document.querySelector('#svZp .sv-zpi');if(pin)zAddDone(pin);
@@ -11029,7 +11152,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
         ch=[].slice.call(document.querySelectorAll('#svZp [data-svzp]')),all=ch.map(zTxt),pp=all.slice();
       if(!zz||!zz.id){var zn2=val('svZn');if(zn2.length<2){var nf=document.getElementById('svZn');if(nf){nf.focus();nf.scrollIntoView({block:'center',behavior:'smooth'});}return toastS('Add a name');}if(!zf)return toastS('Add a fee');if(!pp.length){pp=[zn2];if(all.indexOf(zn2)<0)all.unshift(zn2);}
         if(!zz){zz={n:zn2};Zs.push(zz);}zz.n=zn2;}
-      zz.all=all;zz.p=pp;zz.f=zf;zz.t=zt||zz.t||'30 to 45 min';return done(zf&&pp.length?zz.n+' saved':zz.n+' is off');}
+      zz.all=all;zz.p=pp;zz.f=zf;zz.t=zt||zz.t||'30 to 45 min';if(shop().deliv)delivSync(true);return done(zf&&pp.length?zz.n+' saved':zz.n+' is off');}
     if(w==='deliv'){zKeep();var q=function(x){var b=document.querySelector('#mSub '+x);return !!(b&&b.classList.contains('on'));},on=q('[data-svdv]'),pk=q('[data-svpk]'),fb=document.querySelector('#svDf .on');if(!on&&!pk)return toastS('Keep one of them on');
       var zl=zones().filter(function(z){return z.f>0&&(z.p||[]).length;});if(on&&!zl.length)return toastS('Add a fee for one place');
       if(document.getElementById('svEta'))zones().forEach(function(z){z.t=val('svEta')||z.t;});
@@ -11037,7 +11160,8 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   }
 },true);
 document.addEventListener('change',function(e){if(!window.SELLM)return;var t=e.target;
-  if(t.id==='svCov'||t.id==='svLogo'){var cbx=document.querySelector('#svCat .on'),D=SV.shd=SV.shd||{};D.n=val('svNm');D.t=val('svTg');D.s=val('svSp');if(cbx)D.cat=cbx.dataset.svcat;var isC=t.id==='svCov';readImg(t,function(u){D[isC?'cover':'img']=u;resub();toastS(isC?'Cover photo ready':'Logo ready');});}
+  if(t.id==='svPkAt'){var pv=shop(),pa=t.value.trim();if(pa&&pa!==pv.pickAt){pv.pickAt=pa;toastS('Pick up place saved');}return;}
+  if(t.id==='svCov'||t.id==='svLogo'){var D=shKeep();var isC=t.id==='svCov';readImg(t,function(u){D[isC?'cover':'img']=u;resub();toastS(isC?'Cover photo ready':'Logo ready');});}
   if(t.id==='svImg'){SV.draft={n:val('svIn'),p:val('svIp'),d:val('svId')};readImg(t,function(u){SV.draft.img=u;resub();});}
   if(t.id==='svEimg'){var ei2=+CUR.id;SV.edraft={i:ei2,n:val('svEn'),p:val('svEp'),d:val('svEd')};readImg(t,function(u){SV.edraft.img=u;resub();});}
   if(t.id==='svLimg'){SV.ldraft={t:val('svLt')};readImg(t,function(u){SV.ldraft.img=u;resub();});}},true);
@@ -11048,7 +11172,7 @@ document.addEventListener('input',function(e){if(!window.SELLM)return;var t=e.ta
     var on=document.querySelectorAll('[data-svwa]');[].forEach.call(on,function(x){x.classList.toggle('on',+x.dataset.svwa===+d);});var bt=document.querySelector('[data-svwgo]');if(bt)bt.textContent=d?'Send '+N(+d):'Send';SV.wa=d?+d:0;var sm=document.getElementById('svWsum');if(sm)sm.innerHTML=wdSum(SV.wa);return;}
   if(t.id==='svCq'){SV.cq=t.value;var p=t.selectionStart;resub();var i=$('#svCq');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}},true);
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('[data-svform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
-  var t=f.querySelector('#svMsg').value.trim();if(!t)return;var c=SV.chats.filter(function(x){return x.id===f.dataset.svform;})[0];if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
+  var t=f.querySelector('#svMsg').value.trim();if(!t)return;var c=cById(f.dataset.svform);if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
 
 /* the Sell steps end in the seller's own shop, not the old dashboard */
 var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _sell().replace(/<a class="sl-next" href="[^"]*dashboard"[^>]*>Go to your dashboard<\/a>/,'<button class="sl-next" type="button" data-svgo="1">Open your shop</button>');};
@@ -11060,7 +11184,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
 /* s18 swipe a bubble to reply, like WhatsApp; tap a quote to jump to that message */
 (function(){var st=null,TH=56;
   var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
-  function chat(){return CUR&&CUR.s==='sTalk'?SV.chats.filter(function(x){return x.id===CUR.id;})[0]:null;}
+  function chat(){return CUR&&CUR.s==='sTalk'?cById(CUR.id):null;}
   function setReply(c,i){var had=!!(SV.rq&&SV.rq.c===c.id);SV.rq={c:c.id,i:i};var inp=$('#svMsg');
     /* s40: only the first swipe opens the keyboard; swiping another (or the same) message while a reply is open just swaps the quote */
     if(inp&&!had){if(document.activeElement===inp&&!document.documentElement.classList.contains('sv-kbon'))inp.blur();inp.focus({preventScroll:true});}
