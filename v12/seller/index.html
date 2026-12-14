@@ -10636,7 +10636,8 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
     var g=0;try{g=+localStorage.getItem(KK)||0;}catch(_){}if(!g)g=Math.round(innerHeight*.4);gT=Date.now();lift(g);
     clearTimeout(guessT);guessT=setTimeout(function(){if(inChat()){var k=envKb();lift(k);}},1100);}
   document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='svMsg')early();},true);
-  document.addEventListener('pointerdown',function(e){if(e.target&&e.target.id==='svMsg'&&document.activeElement===e.target)early();},true);
+  /* s28: the box is already focused (keyboard closed with Back): rise only after the tap has landed, or the bar slides away from the finger and the tap misses */
+  document.addEventListener('click',function(e){if(e.target&&e.target.id==='svMsg'&&document.activeElement===e.target)early();},true);
   document.addEventListener('focusout',function(e){if(!e.target||e.target.id!=='svMsg'||!inChat())return;setTimeout(function(){var a=document.activeElement;if(a&&a.id==='svMsg')return;if(!inChat())return;clearTimeout(guessT);lift(0);},0);},true);
   if(VK)VK.addEventListener('geometrychange',function(){if(!inChat())return;clearTimeout(guessT);var k=envKb();
     if(k>0){try{localStorage.setItem(KK,String(k));}catch(_){}}lift(k);});
