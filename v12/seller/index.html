@@ -4837,7 +4837,7 @@ function allPage(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q={
   <div class="al-top"><div class="al-sub">${v.name} · ${v.items.length} products</div>
   <label class="al-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-allq="1" placeholder="Search ${v.name.replace(/"/g,'')}" value="${String(window.ALLQ||'').replace(/"/g,'&quot;')}" autocomplete="off"></label>
   ${tops.length>1?`<div class="mi-cats">${['',...tops].map(t=>`<button type="button" data-micat="${t}" class="${sel===t?'on':''}">${cap(t)||'All'}</button>`).join('')}</div>`:''}</div>
-  ${window.svAllRows&&v.items.filter(it=>it[2]).length*2<v.items.length?svAllRows(v,list,q,sq,cp,cap,sel,tops,{S,ICON,naira,PLUS,MINUS}):`<div class="al-grid">${list.map(([it,k])=>card(it,k)).join('')}</div>`}<div class="al-none"${list.some(([it])=>!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0)?' hidden':''}>No results.</div>
+  ${window.svAllGrid?svAllGrid(list,card,cp,cap,sel,tops):`<div class="al-grid">${list.map(([it,k])=>card(it,k)).join('')}</div>`}<div class="al-none"${list.some(([it])=>!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0)?' hidden':''}>No results.</div>
   ${count(v)&&!(window.SELLM&&v.id==='mamatee')?`<div class="m-foot">${baskHtml(v)}</div>`:''}`;}
 const _sAll=m2Sub;m2Sub=function(k,id){if(k==='all'){const v=vOf(id);return v?allPage(v):'';}return _sAll.apply(this,arguments);};
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const a=t.closest('#mSub [data-mall]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.ALLQ='';window.MCAT=window.MCAT||{};MCAT[a.dataset.mall]='';m2Nav({t:CUR.t,s:'all',id:a.dataset.mall});},true);
@@ -10352,6 +10352,15 @@ html body.m2on #mSub:has(.sv-ownm) :is(.qa,[data-madd],[data-mdec],.qn){display:
 html body.m2on #mSub .sv-alr.hide{display:none}
 html body.m2on #mSub .sv-all .sv-alg[hidden]{display:none}
 html body.m2on #mSub .sv-all .sv-alg:last-child .mi-row:last-child{border-bottom:0!important}
+/* s79 All products grid: shorter photo tiles, names on two lines, sections per category; own shop sheet has no basket/add */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-ph{aspect-ratio:4/3!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-ph.ic>svg{width:22%!important;height:auto!important;opacity:.55!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp b{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;white-space:normal!important;text-overflow:clip!important;overflow:hidden!important;min-height:2.6em}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als[hidden]{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .m-sh{margin-top:10px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:first-child .m-sh{margin-top:2px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .al-grid{padding-top:2px}
+html body.sv-ownv .mi-sh :is(.mi-bk,.mi-ft){display:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10992,18 +11001,18 @@ function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementB
   m.dataset.pgv='1';PGV.k=lt+'1';
   m.style.setProperty('--pgc',c.backgroundColor);m.style.setProperty('--pgi',c.backgroundImage);m.style.setProperty('--pgs',c.backgroundSize);m.style.setProperty('--pgp',c.backgroundPosition);m.style.setProperty('--pgr',c.backgroundRepeat);m.style.setProperty('--pga',c.backgroundAttachment);
   m.style.setProperty('--cxbg',document.body.classList.contains('m-light')?c.backgroundColor:'#0F0F12');}catch(_){}}
-/* s78: All products = the shop page's own menu list (rows, group heads) when most items have no photo; own shop = view only */
-window.svAllRows=function(v,list,q,sq,cp,cap,sel,tops,X){var own=window.SELLM&&v.id===SHOP,key=function(it){return (it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'');},
-  th=function(it){return it[2]?'<span class="mi-th" style="background-image:url('+it[2]+')"></span>':'<span class="mi-th ic">'+X.S(X.ICON[v.cat])+'</span>';},
-  row=function(x){var it=x[0],k=x[1],n=q[k]||0,hit=!sq||key(it).indexOf(sq)>=0;return '<div class="m-price mi-row sv-alr'+(hit?'':' hide')+'" data-mitem="'+k+'" data-alq="'+key(it)+'">'+th(it)+'<span class="pp">'+it[0]+(it[3]?'<i class="mi-d">'+it[3]+'</i>':'')+'<small>'+X.naira(it[1])+'</small></span>'+(own?'':'<span class="qa">'+(n?'<button type="button" class="qb" data-mdec="'+k+'" aria-label="One less">'+X.MINUS+'</button><span class="qn">'+n+'</span>':'')+'<button type="button" class="qb add" data-madd="'+k+'" aria-label="Add '+esc(it[0])+'">'+X.PLUS+'</button></span>')+'</div>';};
-  var G=(sel||tops.length<2)?[['',list]]:tops.concat(['']).map(function(t){return [t?cap(t):'Other',list.filter(function(x){return cp(x[0])===t;})];}).filter(function(g){return g[1].length;});
-  var any=list.some(function(x){return !sq||key(x[0]).indexOf(sq)>=0;});
-  return '<div class="m-card mi-list sv-all" style="padding:4px 16px"'+(any?'':' hidden')+'>'+G.map(function(g){var vis=g[1].some(function(x){return !sq||key(x[0]).indexOf(sq)>=0;});return '<div class="sv-alg"'+(vis?'':' hidden')+'>'+(g[0]&&G.length>1?'<div class="mi-gl">'+g[0]+'</div>':'')+g[1].map(row).join('')+'</div>';}).join('')+'</div>';};
-document.addEventListener('input',function(e){var i=e.target;if(!i||!i.dataset||!i.dataset.allq)return;var S2=document.querySelector('#mSub .sv-all');if(!S2)return;var sq=String(i.value||'').slice(0,40).toLowerCase(),any=false;
-  S2.querySelectorAll('.sv-alr').forEach(function(c){var h=!sq||c.dataset.alq.indexOf(sq)>=0;c.classList.toggle('hide',!h);any=any||h;});
-  S2.querySelectorAll('.sv-alg').forEach(function(g){g.hidden=!g.querySelector('.sv-alr:not(.hide)');});S2.hidden=!any;var n=document.querySelector('#mSub .al-none');if(n)n.hidden=any;},true);
+/* s79: All products grid, sectioned by category (Search's own m-sh titles + al-c cards); own shop = view only */
+window.svAllGrid=function(list,card,cp,cap,sel,tops){
+  if(sel||tops.length<2)return '<div class="al-grid">'+list.map(function(x){return card(x[0],x[1]);}).join('')+'</div>';
+  return tops.concat(['']).map(function(t){var L=list.filter(function(x){return cp(x[0])===t;});if(!L.length)return '';var h=L.map(function(x){return card(x[0],x[1]);}).join('');
+    return '<div class="sv-als"'+(/class="al-c"/.test(h)?'':' hidden')+'><div class="m-sh"><b>'+(t?cap(t):'Other')+'</b><span></span></div><div class="al-grid">'+h+'</div></div>';}).join('');};
+document.addEventListener('input',function(e){var i=e.target;if(!i||!i.dataset||!i.dataset.allq)return;
+  setTimeout(function(){document.querySelectorAll('#mSub .sv-als').forEach(function(g){g.hidden=!g.querySelector('.al-c:not(.hide)');});},0);},true);
+function ownSync(){var on=!!ownShop();document.body.classList.toggle('sv-ownv',on);
+  if(on){try{var c=JSON.parse(localStorage.getItem('stafly_cart')||'{}');if(c&&c.shop===SHOP)localStorage.removeItem('stafly_cart');}catch(_){}}}
+addEventListener('popstate',function(){setTimeout(ownSync,0);});
 var _sub=m2Sub;m2Sub=function(k,id){if(k==='sTalk'){pgv();}if(SUBS[k])return SUBS[k](id);
-  var h=_sub(k,id);if(window.SELLM&&id===SHOP&&(k==='shop'||k==='all'))h='<i class="sv-ownm" hidden></i>'+h;return h;};
+  var h=_sub(k,id);if(window.SELLM&&id===SHOP&&(k==='shop'||k==='all')){h='<i class="sv-ownm" hidden></i>'+h.replace('<span>Tap + to add</span>','<span></span>');}setTimeout(ownSync,0);return h;};
 function sellTabs(){var n1=todo().length,n2=youChats().length;
   return [['sToday','Today','home'],['sOrders','Orders','receipt'],['sChats','Chats','chat'],['sShop','Shop','store']].map(function(x){var k=x[0];
     return '<button class="m-tab'+(CUR.t===k?' on':'')+'" type="button" data-mtab="'+k+'" aria-label="'+x[1]+'">'+mS(x[2])+'<span>'+x[1]+'</span>'+((k==='sOrders'&&n1)||(k==='sChats'&&n2)?'<i></i>':'')+'</button>';}).join('')+
