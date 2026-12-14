@@ -10230,6 +10230,16 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-trk>.sv-lp1{
 /* s56: stats text on one line, no flash; each post card on its own layer so the slide never repaints photos */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-stc .dl-d{animation:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.m2on #mSub .sv-stc .dl-t b.sv-nb{animation:svSw .3s cubic-bezier(.2,.8,.2,1)}
+
+/* s58: order status as a small label, same shape as the checkout "Cheaper" tag */
+html body.m2on.m2on.m2on .sv-os{display:inline-block;font-style:normal;font-size:11.5px;font-weight:600;line-height:16px;padding:2px 8px;border-radius:99px;color:#fff;letter-spacing:.2px;white-space:nowrap;vertical-align:middle}
+html body.m2on.m2on.m2on .sv-os.claim{background:#B86A00;color:#fff}
+html body.m2on.m2on.m2on .sv-os.paid{background:#7551DC;color:#fff}
+html body.m2on.m2on.m2on .sv-os.prep{background:#C9551E;color:#fff}
+html body.m2on.m2on.m2on .sv-os.ready{background:#1F9D55;color:#fff}
+html body.m2on.m2on.m2on .sv-os.done{background:rgba(255,255,255,.1);color:rgba(244,243,247,.8)}
+html body.m2on.m2on.m2on.m-light .sv-os.done{background:#ECEAF1;color:#55555F}
+html body.m2on #mSub .m-row2 .rt small:has(.sv-os),html body.m2on .m-row2 .rt small:has(.sv-os){margin-top:4px;display:block}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10327,7 +10337,7 @@ function chips(){return '<div class="m-row sv-chips">'+
   '<button class="mc" type="button" data-svsoldgo="1">'+mS('ban')+'Sold out</button></div>';}
 function needRow(o){var c=o.st==='claim';return row('data-svord="'+o.id+'"',face(o.who),o.who,(c?'Says paid':'New order')+'<i></i>'+N(tot(o)),o.m+' min','waiting');}
 function chatRow(c){return row('data-svtalk="'+c.id+'"',face(c.who),c.who,esc(c.short||'Wants to talk'),c.m+' min','waiting');}
-function ordRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,its(cnt(o))+'<i></i>'+(o.how==='Delivery'?'Delivery':'Pick up'),SV.hide?'₦ •••':N(tot(o)),STEP[o.st][0]);}
+function ordRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,its(cnt(o))+'<i></i>'+(o.how==='Delivery'?'Delivery':'Pick up'),SV.hide?'₦ •••':N(tot(o)),oStat(o));}
 function pToday(){
   var nd=needs(),yc=youChats(),n=nd.length+yc.length;
   var rest=SV.orders.filter(function(o){return o.st!=='claim'&&o.st!=='paid';}).slice(0,3);
