@@ -10249,6 +10249,13 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light:not(.sv-on) #mSub:has(.cx-hero:not(.sv-cx)){background:#EFEDE8 url("doodle-l.png?v=1") 0 0/340px 340px repeat!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.sv-on) #mSub .cx-hero:not(.sv-cx){background:linear-gradient(180deg,#0E0E11 0%,#0E0E11 72%,rgba(14,14,17,0) 100%)!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light:not(.sv-on) #mSub .cx-hero:not(.sv-cx){background:linear-gradient(180deg,#EFEDE8 0%,#EFEDE8 72%,rgba(239,237,232,0) 100%)!important}
+/* s61 buyer chat typing box is a textarea now (same look as the old one-line box) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-bar textarea#mMsg{flex:1 1 0%;min-width:0;width:100%;height:54px;margin:0;padding:16px 4px 0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;box-sizing:border-box;font:15.5px/21.7px "DM Sans",ui-sans-serif,system-ui,sans-serif;color:#F1F0F5;caret-color:currentColor;white-space:nowrap;-webkit-appearance:none;appearance:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .wa-bar textarea#mMsg{color:#121215}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-bar textarea#mMsg::placeholder{color:currentColor;opacity:.45}
+html body.m2on #mSub #mThread .msg{position:relative}
+html body.m2on #mSub .bq-bar{margin:0 0 8px}
+html body.m2on:not(.sv-on) #mSub #mThread .msg:not(.typing){touch-action:pan-y;-webkit-user-select:none;user-select:none}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10972,7 +10979,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
     h.style.setProperty('--svkbj',px+'px');h.classList.toggle('sv-kbon',px>0);
     if(m&&near)m.scrollTop=m.scrollHeight;
     els.forEach(function(e,i){glide(e,y1[i]-e.getBoundingClientRect().top);});}
-  function inChat(){return CUR&&CUR.s==='sTalk'&&document.documentElement.classList.contains('sv-vk');}
+  function inChat(){return CUR&&(CUR.s==='sTalk'||CUR.s==='talk')&&document.documentElement.classList.contains('sv-vk');}
   /* s27: move WITH the keyboard (Telegram): the phone only reports the size once, so start rising on the tap with the size we saw last time,
      same length and curve as Android's keyboard slide (285ms, .2,0,0,1); fall when the box loses focus. The wallpaper no longer scrolls, so nothing dark shows under the bar. */
   /* s37: one method for every browser: the page shrinks to the space above the keyboard (interactive-widget=resizes-content, the standard
@@ -10981,9 +10988,9 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var H0=0,lastTop=null;function compTop(){var cp=document.querySelector('#mSub .m-comp');return cp?cp.getBoundingClientRect().top:null;}
   function snap(){if(!inChat())return;lastTop=compTop();if(!document.documentElement.classList.contains('sv-kbon'))H0=Math.max(H0,innerHeight);}
   function early(){}
-  document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
-  document.addEventListener('pointerdown',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
-  document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
+  document.addEventListener('focusin',function(e){if(e.target&&(e.target.id==='svMsg'||e.target.id==='mMsg'))snap();},true);
+  document.addEventListener('pointerdown',function(e){if(e.target&&(e.target.id==='svMsg'||e.target.id==='mMsg'))snap();},true);
+  document.addEventListener('focusout',function(e){if(e.target&&(e.target.id==='svMsg'||e.target.id==='mMsg'))snap();},true);
   var lastH=0;function onResize(){if(!inChat()){H0=0;lastH=0;return;}var h=innerHeight;if(h===lastH)return;lastH=h;if(!H0||h>H0)H0=h;var k=H0-h,on=k>80,root=document.documentElement;
     var m=document.getElementById('mSub'),th=m&&m.querySelector('#mThread'),cp=m&&m.querySelector('.m-comp');if(!m||!cp){root.classList.toggle('sv-kbon',on);return;}
     /* s39: the browser moves the page with the keyboard; we only add a short soft settle (a few px, eased), not a full slide (that felt forced) */
@@ -10996,13 +11003,13 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
     if(k>0){try{localStorage.setItem(KK,String(k));}catch(_){}}lift(k);});
   function root(on){var h=document.documentElement,c='';vk(!!on);
     var lt=document.body.classList.contains('m-light');
-    if(on)c=(SV.wp||'doodle')==='doodle'?(lt?'#EFEDE8':'#0E0E11'):(lt?'#F5F5F6':'#111114');
+    if(on)c=(CUR&&CUR.s==='talk'?'doodle':(SV.wp||'doodle'))==='doodle'?(lt?'#EFEDE8':'#0E0E11'):(lt?'#F5F5F6':'#111114');
     else if(!lt)c='#121215';
     if(h.style.backgroundColor!==c){if(c)h.style.setProperty('background-color',c,'important');else h.style.removeProperty('background-color');}}
   function pop(el,me){if(!el.animate)return;el.style.transformOrigin=me?'100% 100%':'0 100%';
     try{el.animate([{opacity:0,transform:'translateY(18px) scale(.7)'},{opacity:1,transform:'translateY(-3px) scale(1.03)',offset:.65},{opacity:1,transform:'none'}],{duration:me?460:500,easing:'cubic-bezier(.2,.8,.2,1)'});}catch(e){}}
   function check(){var t=document.querySelector('#mSub #mThread');var id=CUR&&CUR.s==='sTalk'?CUR.id:null;
-    root(id&&t);
+    root((id||(CUR&&CUR.s==='talk'&&!window.SELLM))&&t);if(CUR&&CUR.s==='talk')bTa();
     if(!t||!id){lastId=null;lastN=0;lastTyp=false;return;}
     if(id!==lastId)setTimeout(function(){var hb=document.querySelector('#mSub .wa-h');if(hb){var hh=Math.round(hb.offsetHeight);if(hh)document.getElementById('mSub').style.setProperty('--svhh',hh+'px');}},400);
     var all=[].slice.call(t.querySelectorAll('.msg')),B=all.filter(function(e){return !isTyp(e);}),n=B.length,typ=all.filter(isTyp)[0];
@@ -11010,13 +11017,68 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
     if(id===lastId&&typ&&!lastTyp)pop(typ,false);
     lastId=id;lastN=n;lastTyp=!!typ;}
   function start(){var p=document.getElementById('mSub');if(!p)return setTimeout(start,300);new MutationObserver(check).observe(p,{childList:true,subtree:true});check();}
-  if(typeof m2Apply==='function'){var _ap=m2Apply;m2Apply=function(){var r=_ap.apply(this,arguments);var id=CUR&&CUR.s==='sTalk';if(!id)root(false);return r;};}
+  if(typeof m2Apply==='function'){var _ap=m2Apply;m2Apply=function(){var r=_ap.apply(this,arguments);var id=CUR&&(CUR.s==='sTalk'||CUR.s==='talk');if(!id)root(false);return r;};}
   start();
-  function keep(e){var b=e.target.closest&&e.target.closest('#mSub .wa-send,#mSub .m-qs button,#mSub .m-comp .lq-bar');if(!b)return;var i=document.getElementById('svMsg');
+  function keep(e){var b=e.target.closest&&e.target.closest('#mSub .wa-send,#mSub .m-qs button,#mSub .m-comp .lq-bar');if(!b)return;var i=document.getElementById('svMsg')||document.getElementById('mMsg');
     /* s34: keep the keyboard only if it is up; with it down, X must not bring it back */
     if(b.closest('.lq-bar')&&!document.documentElement.classList.contains('sv-kbon')){if(i&&document.activeElement===i)i.blur();e.preventDefault();return;}
     if(i&&document.activeElement===i)e.preventDefault();}
   document.addEventListener('mousedown',keep,true);document.addEventListener('pointerdown',keep,true);
+})();
+/* s61 BUYER CHAT gets the seller chat's features (Peter, 14 Dec): swipe a bubble to reply, the quote shows above the box and inside
+   the sent message, tap a quote to jump to it; typing box is a textarea (no password strip), Enter sends; keyboard handling shared above.
+   Header and shop profile untouched. */
+function bTa(){var i=document.getElementById('mMsg');if(!i||i.tagName!=='INPUT')return;var t=document.createElement('textarea');t.id='mMsg';t.rows=1;
+  t.setAttribute('placeholder',i.getAttribute('placeholder')||'Message');t.setAttribute('autocomplete','off');t.setAttribute('enterkeyhint','send');t.setAttribute('autocapitalize','sentences');
+  t.value=i.value;var f=document.activeElement===i;i.replaceWith(t);if(f)t.focus({preventScroll:true});}
+var BQ=null,BQP=null;
+function bqTx(el){var c=el.cloneNode(true);[].forEach.call(c.querySelectorAll('.meta,.sv-lq,.lq,.sv-rpi,time,svg,img'),function(x){x.remove();});return (c.textContent||'').replace(/\s+/g,' ').trim()||'Photo';}
+function bqH(q,tag){return '<'+tag+' class="lq sv-lq'+(q.me?'':' them')+'" data-bqi="'+q.n+'"><span class="lq-tx"><b>'+esc(q.who)+'</b><span>'+esc(q.t)+'</span></span></'+tag+'>';}
+function bqBar(anim){var cp=$('#mSub .m-comp'),f=$('#mSub #mIn');if(!cp||!f)return;var old=cp.querySelector('.bq-bar');if(old)old.remove();if(!BQ||BQ.id!==CUR.id)return;
+  f.insertAdjacentHTML('beforebegin','<div class="lq-bar sv-rqb bq-bar">'+bqH(BQ,'span')+'<button type="button" class="lq-x" data-bqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>');
+  var bar=cp.querySelector('.bq-bar');if(anim&&bar&&bar.animate)bar.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});}
+(function(){
+  if(typeof mThread==='function'){var _mt=mThread;mThread=function(id){var L=(typeof TALK!=='undefined'&&TALK[id])||[],sv=[];
+    L.forEach(function(m){if(m&&m.rq&&!m.sys){sv.push([m,m.t]);m.t=bqH(m.rq,'span')+m.t;}});try{return _mt.apply(this,arguments);}finally{sv.forEach(function(x){x[0].t=x[1];});}};}
+  if(typeof mTalkSend==='function'){var _ms=mTalkSend;mTalkSend=function(id,t){var q=BQP;BQP=null;if(!q||typeof TALK==='undefined')return _ms.apply(this,arguments);
+    var L=TALK[id]=TALK[id]||[],op=L.push;L.push=function(m){if(q&&m&&m.me){m.rq=q;q=null;}return op.apply(this,arguments);};
+    try{return _ms.apply(this,arguments);}finally{L.push=op;}};}
+  function buyer(){return CUR&&CUR.s==='talk'&&!window.SELLM;}
+  function msgs(){return [].slice.call(document.querySelectorAll('#mSub #mThread .msg:not(.typing)'));}
+  var st=null,TH=56,ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  function setReply(el){var had=!!(BQ&&BQ.id===CUR.id),v=typeof vOf==='function'?vOf(CUR.id):null,me=el.classList.contains('out');
+    BQ={id:CUR.id,n:msgs().indexOf(el),me:me,who:me?'You':(v?v.name:'Shop'),t:bqTx(el)};bqBar(true);
+    var inp=$('#mMsg');if(inp&&!had&&document.activeElement!==inp)inp.focus({preventScroll:true});var sb=$('#mSub');if(sb)sb.scrollTop=sb.scrollHeight;}
+  document.addEventListener('pointerdown',function(e){if(!buyer())return;var el=e.target.closest&&e.target.closest('#mSub #mThread .msg:not(.typing)');if(!el||e.button>0)return;
+    st={el:el,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,tx:0,hit:false};},true);
+  document.addEventListener('pointermove',function(e){if(!st||e.pointerId!==st.id)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!st.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){st=null;return;}
+      if(dx>8&&dx>Math.abs(dy)*1.3){st.on=true;try{st.el.setPointerCapture(e.pointerId);}catch(_){}
+        var ic=st.el.querySelector('.sv-rpi');if(!ic){ic=document.createElement('i');ic.className='sv-rpi';ic.innerHTML=ICO;st.el.appendChild(ic);}st.ic=ic;st.el.style.transition='none';}
+      else return;}
+    e.preventDefault();var t=Math.max(0,dx);t=t<TH?t:TH+(t-TH)*.35;t=Math.min(t,TH+28);st.tx=t;
+    st.el.style.transform='translateX('+t+'px)';st.ic.style.opacity=Math.min(1,t/TH);st.ic.style.transform='scale('+(.6+.4*Math.min(1,t/TH))+')';
+    if(t>=TH&&!st.hit){st.hit=true;try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}st.ic.classList.add('hit');}
+    if(t<TH&&st.hit){st.hit=false;st.ic.classList.remove('hit');}},{capture:true,passive:false});
+  function end(e){if(!st||(e&&e.pointerId!==st.id))return;var s0=st;st=null;if(!s0.on)return;var el=s0.el,from=s0.tx;el.style.transform='';if(s0.ic)s0.ic.style.opacity='0';
+    if(el.animate)el.animate([{transform:'translateX('+from+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+    if(s0.hit)setReply(el);el._svsw=Date.now();}
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+  document.addEventListener('pointerup',function(e){var x=e.target.closest&&e.target.closest('#mSub [data-bqx]');if(!x||x._done)return;x.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));},true);
+  document.addEventListener('click',function(e){if(!buyer())return;
+    var m=e.target.closest&&e.target.closest('#mSub #mThread .msg');if(m&&m._svsw&&Date.now()-m._svsw<400){e.preventDefault();e.stopImmediatePropagation();return;}
+    var x=e.target.closest&&e.target.closest('#mSub [data-bqx]');
+    if(x){e.preventDefault();e.stopImmediatePropagation();if(x._done)return;x._done=1;BQ=null;var bar=x.closest('.bq-bar');
+      if(bar&&bar.animate)bar.animate([{opacity:1},{opacity:0,transform:'translateY(8px)'}],{duration:160}).onfinish=function(){bar.remove();};else if(bar)bar.remove();return;}
+    var q=e.target.closest&&e.target.closest('#mSub #mThread .sv-lq[data-bqi]');
+    if(q){e.preventDefault();e.stopImmediatePropagation();var to=msgs()[+q.dataset.bqi];if(!to)return;
+      to.scrollIntoView({block:'center',behavior:'smooth'});to.classList.remove('sv-flash');void to.offsetWidth;to.classList.add('sv-flash');setTimeout(function(){to.classList.remove('sv-flash');},1300);}
+  },true);
+  /* sending with a reply open: the quote goes with the message */
+  document.addEventListener('submit',function(e){if(!buyer()||!e.target||e.target.id!=='mIn')return;var i=$('#mMsg');if(!i||!i.value.trim())return;
+    if(BQ&&BQ.id===e.target.dataset.id){BQP={n:BQ.n,me:BQ.me,who:BQ.who,t:BQ.t};BQ=null;var bar=$('#mSub .bq-bar');if(bar)bar.remove();}},true);
+  /* reply bar survives a page redraw (keeps the quote if Search rebuilds the chat) */
+  setInterval(function(){if(buyer()&&BQ&&BQ.id===CUR.id&&!$('#mSub .bq-bar'))bqBar(false);if(buyer())bTa();},400);
 })();
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
 (function(){
@@ -11052,9 +11114,9 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   setInterval(f,300);})();
 
 /* s38 chat box is a textarea (Chrome shows no password/card strip over the keyboard for it); Enter sends like before */
-document.addEventListener('keydown',function(e){var t=e.target;if(!t||t.id!=='svMsg'||e.key!=='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();var f=t.closest('form');if(f){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
+document.addEventListener('keydown',function(e){var t=e.target;if(!t||(t.id!=='svMsg'&&t.id!=='mMsg')||e.key!=='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();var f=t.closest('form');if(f){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
 /* s38 fallback: some phone keyboards put a line break in instead of sending a key press */
-document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='svMsg'||t.value.indexOf('\n')<0)return;t.value=t.value.replace(/\n/g,'');var f=t.closest('form');if(f&&t.value.trim()){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
+document.addEventListener('input',function(e){var t=e.target;if(!t||(t.id!=='svMsg'&&t.id!=='mMsg')||t.value.indexOf('\n')<0)return;t.value=t.value.replace(/\n/g,'');var f=t.closest('form');if(f&&t.value.trim()){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
 </script>
 </body>
 </html>
