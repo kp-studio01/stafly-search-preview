@@ -10589,7 +10589,10 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
 (function(){var st=null,TH=56;
   var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
   function chat(){return CUR&&CUR.s==='sTalk'?SV.chats.filter(function(x){return x.id===CUR.id;})[0]:null;}
-  function setReply(c,i){SV.rq={c:c.id,i:i};var inp=$('#svMsg');if(inp){if(document.activeElement===inp&&!document.documentElement.classList.contains('sv-kbon'))inp.blur();inp.focus({preventScroll:true});}var v=inp?inp.value:'';resub();var j=$('#svMsg');if(j){j.value=v;if(document.activeElement!==j)j.focus({preventScroll:true});}
+  function setReply(c,i){var had=!!(SV.rq&&SV.rq.c===c.id);SV.rq={c:c.id,i:i};var inp=$('#svMsg');
+    /* s40: only the first swipe opens the keyboard; swiping another (or the same) message while a reply is open just swaps the quote */
+    if(inp&&!had){if(document.activeElement===inp&&!document.documentElement.classList.contains('sv-kbon'))inp.blur();inp.focus({preventScroll:true});}
+    var f0=inp&&document.activeElement===inp,v=inp?inp.value:'';resub();var j=$('#svMsg');if(j){j.value=v;if(!had&&document.activeElement!==j)j.focus({preventScroll:true});if(had&&!f0&&document.activeElement===j)j.blur();}
     var bar=$('#mSub .sv-rqb');if(bar&&bar.animate)bar.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
     var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var sb=$('#mSub');if(sb)sb.scrollTop=sb.scrollHeight;}
   document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#mSub #mThread .msg[data-svi]');if(!el||e.button>0||!chat())return;
@@ -10720,7 +10723,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;font:11px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(d);
   function pr(css){var p=document.createElement('div');p.style.cssText='position:fixed;left:-9px;top:0;width:1px;visibility:hidden;'+css;document.body.appendChild(p);var h=p.offsetHeight;p.remove();return h;}
   function f(){var VK=navigator.virtualKeyboard,r=VK&&VK.boundingRect,vv=visualViewport,m=document.getElementById('mSub'),cp=m&&m.querySelector('.m-comp'),cr=cp&&cp.getBoundingClientRect(),h=document.documentElement;
-    d.textContent='v39 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
+    d.textContent='v40 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
     '\ninner '+innerWidth+'x'+innerHeight+' html '+h.clientHeight+' screen '+screen.width+'x'+screen.height+
     '\nvv h '+(vv?Math.round(vv.height):'-')+' top '+(vv?Math.round(vv.offsetTop):'-')+' scale '+(vv?vv.scale.toFixed(3):'-')+
     '\nVK '+(VK?('on '+VK.overlaysContent+' rect '+[r.x,r.y,r.width,r.height].map(Math.round).join(',')):'none')+
