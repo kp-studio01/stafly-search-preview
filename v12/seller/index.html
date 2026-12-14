@@ -10621,7 +10621,9 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function isTyp(e){return e.classList.contains('typing');}
   /* keyboard opening: Android paints the page's root colour while it redraws, and ours was empty (black). Give the root the chat colour. */
   /* s19 keyboard: let it slide over the page (no window resize = no black strip) and lift the chat with it */
-  var VK=navigator.virtualKeyboard,pin=0,KK='stafly_kbh',probe=null,guessT=0,TOUCH=matchMedia('(pointer:coarse)').matches;
+  /* s36: Chrome's keyboard API reports the keyboard 56px too tall on a phone with the address bar on top (it counts the bar). Measure what is
+     actually left visible instead (visualViewport, page kept full size with resizes-visual) in every browser. */
+  var VK=null,pin=0,KK='stafly_kbh',probe=null,guessT=0,TOUCH=matchMedia('(pointer:coarse)').matches;
   /* s32: Samsung Browser has no keyboard API and shrinks the page the instant the keyboard starts, painting black under it.
      There, while in chat, ask it to leave the page full size (interactive-widget=resizes-visual) and read the keyboard from visualViewport instead. */
   var VV=window.visualViewport,MV=document.querySelector('meta[name=viewport]'),MV0=MV?MV.getAttribute('content'):'',KK2='stafly_kbh_vv';
@@ -10704,7 +10706,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;font:11px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(d);
   function pr(css){var p=document.createElement('div');p.style.cssText='position:fixed;left:-9px;top:0;width:1px;visibility:hidden;'+css;document.body.appendChild(p);var h=p.offsetHeight;p.remove();return h;}
   function f(){var VK=navigator.virtualKeyboard,r=VK&&VK.boundingRect,vv=visualViewport,m=document.getElementById('mSub'),cp=m&&m.querySelector('.m-comp'),cr=cp&&cp.getBoundingClientRect(),h=document.documentElement;
-    d.textContent='v35 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
+    d.textContent='v36 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
     '\ninner '+innerWidth+'x'+innerHeight+' html '+h.clientHeight+' screen '+screen.width+'x'+screen.height+
     '\nvv h '+(vv?Math.round(vv.height):'-')+' top '+(vv?Math.round(vv.offsetTop):'-')+' scale '+(vv?vv.scale.toFixed(3):'-')+
     '\nVK '+(VK?('on '+VK.overlaysContent+' rect '+[r.x,r.y,r.width,r.height].map(Math.round).join(',')):'none')+
