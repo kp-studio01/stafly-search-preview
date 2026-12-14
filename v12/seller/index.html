@@ -4654,7 +4654,7 @@ function delivery(v){if(CK.mode==='pick')return 0;if(!v.deliv)return 0;if(CK.mod
 function rer(){const p=$('#mSub');if(!p)return;const y=p.scrollTop,a=document.activeElement,aid=a&&a.dataset&&a.dataset.ck,pos=a&&a.selectionStart;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(aid){const i=p.querySelector('[data-ck="'+aid+'"]');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}}}}
 /* ---- shop page: + buttons on the menu, basket bar in place of the footer ---- */
 function miThumb(v,it){return it[2]?`<span class="mi-th" style="background-image:url(${it[2]})"></span>`:`<span class="mi-th ic">${S(ICON[v.cat])}</span>`;}
-function menuHtml(v){const q=cartOf(v.id);
+function menuHtml(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q={};const q=cartOf(v.id);
   const cp=it=>{const p=String(it[4]||'').split(/\s*(?:·|\/|>|-)\s*/).filter(Boolean);return[p[0]||'',p.slice(1).join(' · ')];};
   const tops=[...new Set(v.items.map(it=>cp(it)[0]).filter(Boolean))];
   const cnt={};v.items.forEach(it=>{const t=cp(it)[0];if(t)cnt[t]=(cnt[t]||0)+1;});
@@ -4826,7 +4826,7 @@ const ALLN=5,TOPN=5,ARW='<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 
 const _mhAll=menuHtml;menuHtml=function(v){if(!v.items||v.items.length<=ALLN||CUR.s==='all')return _mhAll(v);
   let h=_mhAll(Object.assign({},v,{items:v.items.slice(0,TOPN)}));h=h.replace(/<div class="mi-cats">[\s\S]*?<\/div>/,'').replace(/<div class="mi-gl">[^<]*<\/div>/g,'');
   return h.replace(/<\/div>$/,`<button type="button" class="mi-all" data-mall="${v.id}"><span>See all ${v.items.length} products</span>${ARW}</button></div>`);};
-function allPage(v){const q=cartOf(v.id);
+function allPage(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q={};const q=cartOf(v.id);
   const cp=it=>{const p=String(it[4]||'').split(/\s*(?:·|\/|>|-)\s*/).filter(Boolean);return p[0]||'';};
   const cap=x=>String(x||'').replace(/^./,m=>m.toUpperCase());
   const tops=[...new Set(v.items.map(cp).filter(Boolean))];const sel=(window.MCAT||{})[v.id]||'';const sq=String(window.ALLQ||'').toLowerCase();
@@ -4837,8 +4837,8 @@ function allPage(v){const q=cartOf(v.id);
   <div class="al-top"><div class="al-sub">${v.name} · ${v.items.length} products</div>
   <label class="al-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-allq="1" placeholder="Search ${v.name.replace(/"/g,'')}" value="${String(window.ALLQ||'').replace(/"/g,'&quot;')}" autocomplete="off"></label>
   ${tops.length>1?`<div class="mi-cats">${['',...tops].map(t=>`<button type="button" data-micat="${t}" class="${sel===t?'on':''}">${cap(t)||'All'}</button>`).join('')}</div>`:''}</div>
-  <div class="al-grid">${list.map(([it,k])=>card(it,k)).join('')}</div><div class="al-none"${list.some(([it])=>!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0)?' hidden':''}>No results.</div>
-  ${count(v)?`<div class="m-foot">${baskHtml(v)}</div>`:''}`;}
+  ${window.svAllRows&&v.items.filter(it=>it[2]).length*2<v.items.length?svAllRows(v,list,q,sq,cp,cap,sel,tops,{S,ICON,naira,PLUS,MINUS}):`<div class="al-grid">${list.map(([it,k])=>card(it,k)).join('')}</div>`}<div class="al-none"${list.some(([it])=>!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0)?' hidden':''}>No results.</div>
+  ${count(v)&&!(window.SELLM&&v.id==='mamatee')?`<div class="m-foot">${baskHtml(v)}</div>`:''}`;}
 const _sAll=m2Sub;m2Sub=function(k,id){if(k==='all'){const v=vOf(id);return v?allPage(v):'';}return _sAll.apply(this,arguments);};
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const a=t.closest('#mSub [data-mall]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.ALLQ='';window.MCAT=window.MCAT||{};MCAT[a.dataset.mall]='';m2Nav({t:CUR.t,s:'all',id:a.dataset.mall});},true);
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!i.dataset.allq)return;window.ALLQ=i.value.slice(0,40);const sq=ALLQ.toLowerCase();let any=false;
@@ -10347,6 +10347,11 @@ html body.m2on .sv-addb .m-cta{width:100%;height:56px;margin:0}
 html body.m2on .sv-addb .m-cta svg{width:20px;height:20px}
 html body.m2on .sv-hl .sv-hd .pp{opacity:.55}
 html body.m2on .sv-hf{margin-top:4px}
+/* s78 own shop as buyers: view only, no + or basket */
+html body.m2on #mSub:has(.sv-ownm) :is(.qa,[data-madd],[data-mdec],.qn){display:none!important}
+html body.m2on #mSub .sv-alr.hide{display:none}
+html body.m2on #mSub .sv-all .sv-alg[hidden]{display:none}
+html body.m2on #mSub .sv-all .sv-alg:last-child .mi-row:last-child{border-bottom:0!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10987,7 +10992,18 @@ function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementB
   m.dataset.pgv='1';PGV.k=lt+'1';
   m.style.setProperty('--pgc',c.backgroundColor);m.style.setProperty('--pgi',c.backgroundImage);m.style.setProperty('--pgs',c.backgroundSize);m.style.setProperty('--pgp',c.backgroundPosition);m.style.setProperty('--pgr',c.backgroundRepeat);m.style.setProperty('--pga',c.backgroundAttachment);
   m.style.setProperty('--cxbg',document.body.classList.contains('m-light')?c.backgroundColor:'#0F0F12');}catch(_){}}
-var _sub=m2Sub;m2Sub=function(k,id){if(k==='sTalk'){pgv();}return SUBS[k]?SUBS[k](id):_sub(k,id);};
+/* s78: All products = the shop page's own menu list (rows, group heads) when most items have no photo; own shop = view only */
+window.svAllRows=function(v,list,q,sq,cp,cap,sel,tops,X){var own=window.SELLM&&v.id===SHOP,key=function(it){return (it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'');},
+  th=function(it){return it[2]?'<span class="mi-th" style="background-image:url('+it[2]+')"></span>':'<span class="mi-th ic">'+X.S(X.ICON[v.cat])+'</span>';},
+  row=function(x){var it=x[0],k=x[1],n=q[k]||0,hit=!sq||key(it).indexOf(sq)>=0;return '<div class="m-price mi-row sv-alr'+(hit?'':' hide')+'" data-mitem="'+k+'" data-alq="'+key(it)+'">'+th(it)+'<span class="pp">'+it[0]+(it[3]?'<i class="mi-d">'+it[3]+'</i>':'')+'<small>'+X.naira(it[1])+'</small></span>'+(own?'':'<span class="qa">'+(n?'<button type="button" class="qb" data-mdec="'+k+'" aria-label="One less">'+X.MINUS+'</button><span class="qn">'+n+'</span>':'')+'<button type="button" class="qb add" data-madd="'+k+'" aria-label="Add '+esc(it[0])+'">'+X.PLUS+'</button></span>')+'</div>';};
+  var G=(sel||tops.length<2)?[['',list]]:tops.concat(['']).map(function(t){return [t?cap(t):'Other',list.filter(function(x){return cp(x[0])===t;})];}).filter(function(g){return g[1].length;});
+  var any=list.some(function(x){return !sq||key(x[0]).indexOf(sq)>=0;});
+  return '<div class="m-card mi-list sv-all" style="padding:4px 16px"'+(any?'':' hidden')+'>'+G.map(function(g){var vis=g[1].some(function(x){return !sq||key(x[0]).indexOf(sq)>=0;});return '<div class="sv-alg"'+(vis?'':' hidden')+'>'+(g[0]&&G.length>1?'<div class="mi-gl">'+g[0]+'</div>':'')+g[1].map(row).join('')+'</div>';}).join('')+'</div>';};
+document.addEventListener('input',function(e){var i=e.target;if(!i||!i.dataset||!i.dataset.allq)return;var S2=document.querySelector('#mSub .sv-all');if(!S2)return;var sq=String(i.value||'').slice(0,40).toLowerCase(),any=false;
+  S2.querySelectorAll('.sv-alr').forEach(function(c){var h=!sq||c.dataset.alq.indexOf(sq)>=0;c.classList.toggle('hide',!h);any=any||h;});
+  S2.querySelectorAll('.sv-alg').forEach(function(g){g.hidden=!g.querySelector('.sv-alr:not(.hide)');});S2.hidden=!any;var n=document.querySelector('#mSub .al-none');if(n)n.hidden=any;},true);
+var _sub=m2Sub;m2Sub=function(k,id){if(k==='sTalk'){pgv();}if(SUBS[k])return SUBS[k](id);
+  var h=_sub(k,id);if(window.SELLM&&id===SHOP&&(k==='shop'||k==='all'))h='<i class="sv-ownm" hidden></i>'+h;return h;};
 function sellTabs(){var n1=todo().length,n2=youChats().length;
   return [['sToday','Today','home'],['sOrders','Orders','receipt'],['sChats','Chats','chat'],['sShop','Shop','store']].map(function(x){var k=x[0];
     return '<button class="m-tab'+(CUR.t===k?' on':'')+'" type="button" data-mtab="'+k+'" aria-label="'+x[1]+'">'+mS(x[2])+'<span>'+x[1]+'</span>'+((k==='sOrders'&&n1)||(k==='sChats'&&n2)?'<i></i>':'')+'</button>';}).join('')+
@@ -11061,7 +11077,7 @@ window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
 window.addEventListener('click',function(e){if(!window.SELLM||!document.body.classList.contains('lv-on'))return;var t=e.target;if(!t.closest)return;
   if(t.closest('[data-lvtalk],[data-lvmap]')){e.preventDefault();e.stopImmediatePropagation();toastS('This is how buyers see your post');}},true);
 /* View as buyers: own shop shows the seller bar, buyer buttons do nothing */
-function ownShop(){return window.SELLM&&CUR&&CUR.s==='shop'&&CUR.id===SHOP;}
+function ownShop(){return window.SELLM&&CUR&&(CUR.s==='shop'||CUR.s==='all')&&CUR.id===SHOP;}
 if(typeof mFoot==='function'){var _foot=mFoot;mFoot=function(v){if(window.SELLM&&v&&v.id===SHOP)return '<button class="m-cta" type="button" data-svedshop="1">'+mS('pen')+'Edit shop</button><p class="m-via">This is how buyers see your shop.</p>';return _foot.apply(this,arguments);};}
 window.addEventListener('click',function(e){if(!ownShop())return;var t=e.target;if(!t.closest)return;
   if(t.closest('[data-svedshop]')){e.preventDefault();e.stopImmediatePropagation();SV.shd=null;m2Nav({t:CUR.t,s:'sDetails',id:null});return;}
