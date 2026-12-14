@@ -10029,6 +10029,11 @@ html body.m2on .sv-wpc em svg{width:16px;height:16px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-wpc.sv-wp-doodle .cx-pat::before{-webkit-mask-size:300px 300px;mask-size:300px 300px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub:has(.sv-cx:not(.sv-wp-plain)) .msg.in{background:#1E1E24!important;box-shadow:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub:has(.sv-cx:not(.sv-wp-plain)) .day{background:#1E1E24!important}
+/* s16 notices = the same pill as Search's map notice (#mLocT, Peter 14 Dec) */
+#svT{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:9100;transform:translate(-50%,6px);opacity:0;pointer-events:none;max-width:calc(100vw - 48px);padding:8px 14px;border-radius:999px;font:500 12.5px/1.3 "DM Sans",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(11,11,14,.86);color:#F4F3F7;-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 0 0 1px rgba(255,255,255,.045),0 10px 30px rgba(0,0,0,.35);transition:opacity .3s,transform .3s}
+#svT.in{opacity:1;transform:translate(-50%,0)}
+body.m-light #svT{background:rgba(18,18,21,.88);box-shadow:0 8px 24px rgba(18,18,21,.18)}
+@media (prefers-reduced-motion:reduce){#svT{transition:opacity .2s}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10386,7 +10391,7 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
     '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
 
-function toastS(t){var o=document.getElementById('cmTo');if(!o){o=document.createElement('div');o.id='cmTo';document.body.appendChild(o);}o.textContent=t;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('on');},2200);}
+function toastS(t){var o=document.getElementById('svT');if(!o){o=document.createElement('div');o.id='svT';o.setAttribute('role','status');document.body.appendChild(o);}o.textContent=t;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('in');},2600);}
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
 function resub(){var s=$('#mSub');if(!s||!CUR.s)return;var y=s.scrollTop;s.innerHTML=m2Sub(CUR.s,CUR.id);s.scrollTop=y;}
 function both(){redraw();resub();}
