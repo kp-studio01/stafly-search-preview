@@ -10064,6 +10064,9 @@ html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){padding-bottom:v
 /* quote hugs the bubble edges like WhatsApp */
 html body.m2on.m2on #mSub #mThread .msg .sv-lq{margin:-6px -10px 7px;border-radius:14px}
 html body.m2on.m2on #mSub #mThread .msg.out:has(>.sv-lq){border-top-right-radius:20px}
+/* s20 chat top bar never moves (Peter: like WhatsApp): no stretch/bounce on the chat scroller, date pill floats below the bar */
+html body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){overscroll-behavior-y:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .day{top:calc(var(--svhh,71px) + 10px)!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10590,6 +10593,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function check(){var t=document.querySelector('#mSub #mThread');var id=CUR&&CUR.s==='sTalk'?CUR.id:null;
     root(id&&t);
     if(!t||!id){lastId=null;lastN=0;lastTyp=false;return;}
+    var hb=document.querySelector('#mSub .wa-h');if(hb&&id!==lastId){var hh=Math.round(hb.offsetHeight);if(hh)document.getElementById('mSub').style.setProperty('--svhh',hh+'px');}
     var all=[].slice.call(t.querySelectorAll('.msg')),B=all.filter(function(e){return !isTyp(e);}),n=B.length,typ=all.filter(isTyp)[0];
     if(id===lastId&&n>lastN&&n-lastN<=3){for(var i=lastN;i<n;i++)pop(B[i],B[i].classList.contains('out'));}
     if(id===lastId&&typ&&!lastTyp)pop(typ,false);
