@@ -10180,6 +10180,22 @@ html body.m2on #mSub .sv-pth.ph{background-size:cover!important;background-posit
 html body.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-allp{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;height:auto!important;font-size:14px;font-weight:600}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mPage,#mSub) .m-row2 .sv-lst .rg>.sv-lph{background-image:var(--ph)!important;background-size:cover!important;background-position:center!important}
 html body.m2on.m-light #mSub .sv-hasph .sv-pby{color:rgba(255,255,255,.85)}
+
+/* s48 several posts on Live: swipe between them, numbers follow the one in view; long text clamps */
+html body.m2on #mSub .sv-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;overscroll-behavior-x:contain}
+html body.m2on #mSub .sv-car::-webkit-scrollbar{display:none}
+html body.m2on #mSub .sv-car>.sv-lp1{flex:0 0 100%;scroll-snap-align:start;margin:0!important}
+html body.m2on #mSub .sv-car.many>.sv-lp1{flex:0 0 calc(100% - 28px)}
+html body.m2on #mSub .sv-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 0}
+html body.m2on #mSub .sv-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:width .25s cubic-bezier(.2,.8,.2,1),background .25s}
+html body.m2on #mSub .sv-dots i.on{width:18px;background:#F4F3F7}
+html body.m2on.m-light #mSub .sv-dots i{background:rgba(18,18,21,.16)}
+html body.m2on.m-light #mSub .sv-dots i.on{background:#121215}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-lp1 .g-cap .nm b.sv-ptx{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;overflow:hidden!important;white-space:normal!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-lp1.sv-full .g-cap .nm b.sv-ptx{-webkit-line-clamp:unset!important;display:block!important}
+html body.m2on.m2on.m2on #mSub .sv-lp1.sv-full .g-media{height:330px!important;transition:height .3s cubic-bezier(.2,.8,.2,1)}
+html body.m2on #mSub .sv-more{all:unset;cursor:pointer;margin-top:4px;font-size:14px;font-weight:600;opacity:.75;text-decoration:underline;text-underline-offset:3px}
+html body.m2on #mSub .sv-cnt{text-align:right;font-size:12.5px;opacity:.55;margin:6px 4px 0;font-variant-numeric:tabular-nums}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10340,10 +10356,17 @@ function pChats(){
    from the menu"). Every menu item and button now opens a page inside Search,
    built from Search's own parts: the chat page, the Sell steps' form pieces,
    Places rows, the Explore card. Made-up data; nothing leaves the phone. */
-SV.live={text:'Smoky grilled chicken just came off the fire. Wedges, coleslaw and egg on the side.',photo:'live-1.jpg?v=1',m:240,views:38,asks:6};
+/* s48: several posts can be on Live at once, each with its own numbers */
+SV.lives=[{text:'Smoky grilled chicken just came off the fire. Wedges, coleslaw and egg on the side.',photo:'live-1.jpg?v=1',m:240,views:38,asks:6},
+ {text:'Jollof is ready again. Chicken or turkey, ₦2,500 a plate.',photo:null,m:410,views:61,asks:9},
+ {text:'Moi moi and pap from 7am tomorrow. Tell us now so we keep yours.',photo:null,m:620,views:24,asks:3}];
+SV.li=0;
+function LV(){return SV.lives;}
+function curL(){var a=SV.lives;if(SV.li>=a.length)SV.li=Math.max(0,a.length-1);return a[SV.li]||null;}
+Object.defineProperty(SV,'live',{get:function(){return curL();},configurable:true});
 /* s47 (Peter, 14 Dec): his test logo on the shop */
 (function(){try{var v0=vOf(SHOP);if(v0)v0.img='shop-logo.jpg?v=1';}catch(_){}})();
-function left(){return 24-Math.floor(((SV.live&&SV.live.m)||0)/60);}
+function left(L){L=L||SV.live;return Math.max(1,24-Math.floor(((L&&L.m)||0)/60));}
 SV.amara=true;SV.tone='warm';SV.rng='7';
 SV.facts=['Delivery is ₦300 to every hall, 20 to 30 minutes','Jollof and fried rice are ready from 11am','We take bank transfer and card','Big orders for a whole room need 2 hours notice'];
 SV.bal=74600;SV.auto=false;
@@ -10374,9 +10397,10 @@ function livePost(){var v=shop(),L=SV.live;
    the full post, Take down and Post new live on their own page. */
 SV.past=[['Suya skewers and chips are ready. ₦3,500 a plate.',52,9,'Yesterday',1500,'live-2.jpg?v=1'],['Fried rice and turkey is ready. Order before 2pm',41,7,'Fri',4300],['Moi moi is back today',31,4,'Wed',7200]];
 function ring(v,ph,on){return '<span class="lv-st sv-lst'+(on?' new':'')+'"><span class="rg">'+(ph?'<span class="logo mlg sv-lph" style="--ph:url(&quot;'+ph+'&quot;)"></span>':mLogo(v))+'</span></span>';}
-function liveRow(){var v=shop(),L=SV.live;
-  if(SV.down||!L)return '<div class="m-lst">'+linkRow('data-svsub="sLive"','radio','Nothing on Live','Post a photo and a line','Post')+'</div>';
-  return '<div class="m-lst">'+row('data-svsub="sLiveP"','<span class="sv-rgt" data-svview="now">'+ring(v,L.photo,1)+'</span>',L.text,(L.views?L.views+' views':'Just posted')+(L.asks?'<i></i>'+L.asks+' orders':''),left()+' h','left')+'</div>';}
+function liveRow(){var v=shop(),A=LV();
+  if(!A.length)return '<div class="m-lst">'+linkRow('data-svsub="sLive"','radio','Nothing on Live','Post a photo and a line','Post')+'</div>';
+  var tv=0,to=0;A.forEach(function(L){tv+=L.views||0;to+=L.asks||0;});var L0=A[0],ph=null;A.some(function(L){if(L.photo){ph=L.photo;return true;}});
+  return '<div class="m-lst">'+row('data-svsub="sLiveP"','<span class="sv-rgt" data-svview="n0">'+ring(v,ph,1)+'</span>',A.length>1?A.length+' posts on Live':L0.text,(tv?tv+' views':'Just posted')+(to?'<i></i>'+to+' orders':''),A.length>1?'':left(L0)+' h',A.length>1?'':'left')+'</div>';}
 /* s42: who saw your Live post. People who asked to order come first; tap to chat */
 var SEEN=['Tolu Adeyemi','Chidera Okafor','Funke Ola','Samuel Kalu','Ifeoluwa Ade','Bisi Lawal','Kunle Bello','Ada Nwosu','Seun Ajayi','Tobi Oyelaran','Damilola Bankole','Emeka Obi','Zainab Musa','Yemi Alade'];
 var HALLOF={};CUS.forEach(function(c){HALLOF[c[0]]=c[1];});
@@ -10387,10 +10411,10 @@ function sSeen(){var L=SV.live;if(!L||SV.down)return subHead('Views')+'<div clas
       :'<div class="m-empty"><span class="ei">'+mS('eye')+'</span><b>No views yet</b></div>')+
     (more>0?'<p class="ck-note">and '+more+' more</p>':'');}
 
-function poster(d,on){var v=shop(),used=on?Math.min(1,(d.m||0)/1440):1;
-  return '<div class="g-card lv-card sv-lv sv-lp1'+(d.photo?' sv-hasph':'')+'"><div class="g-media lv-media g-poster" data-svview="'+(on?'now':d.i)+'"'+(d.photo?' style="background:#000 url(&quot;'+d.photo+'&quot;) center/cover"':'')+'>'+(d.photo?'':gArt(v)+'<div class="cx-pat sv-lp"></div>')+'<span class="g-shade"></span>'+
-    (on?'<span class="g-tag hot"><i class="lvd"></i>Live</span>':'')+'<span class="g-time">'+(on?left()+' h left':d.when)+'</span>'+
-    '<div class="g-cap"><div class="nm lv-q"><b>'+esc(d.text)+'</b></div><div class="sv-pby">'+mLogo(v)+'<span>'+esc(v.name)+'</span><i></i><span>'+(on?ago(d.m):d.when)+'</span></div></div></div></div>';}
+function poster(d,on,i){var v=shop(),lng=String(d.text||'').length>96;
+  return '<div class="g-card lv-card sv-lv sv-lp1'+(d.photo?' sv-hasph':'')+'"><div class="g-media lv-media g-poster" data-svview="'+(on?'n'+(i||0):d.i)+'"'+(d.photo?' style="background:#000 url(&quot;'+d.photo+'&quot;) center/cover"':'')+'>'+(d.photo?'':gArt(v)+'<div class="cx-pat sv-lp"></div>')+'<span class="g-shade"></span>'+
+    (on?'<span class="g-tag hot"><i class="lvd"></i>Live</span>':'')+'<span class="g-time">'+(on?left(d)+' h left':d.when)+'</span>'+
+    '<div class="g-cap"><div class="nm lv-q"><b class="sv-ptx">'+esc(d.text)+'</b>'+(lng?'<button type="button" class="sv-more" data-svmore="1">more</button>':'')+'</div><div class="sv-pby">'+mLogo(v)+'<span>'+esc(v.name)+'</span><i></i><span>'+(on?ago(d.m):d.when)+'</span></div></div></div></div>';}
 /* s43 (Peter: "separate the post, stand alone... I should be able to view that"):
    the post stands alone (tap = full screen, as buyers see it), numbers sit in
    their own bar, the two buttons under it; earlier posts open the same viewer,
@@ -10402,10 +10426,15 @@ function stats(L){var v=L.views||0,c=L.clicks!=null?L.clicks:Math.round(v*.37),o
   var t=function(id,n,lb){return '<button type="button" class="dl-t sv-st'+(k===id?' on':'')+'" data-svst="'+id+'"><b>'+n+'</b><em>'+lb+'</em></button>';};
   var d=k==='v'?(v?v+' people saw your post on Live.':'Nobody has seen it yet.'):k==='c'?(c?c+' opened your shop from it. That is '+Math.round(c/Math.max(1,v)*100)+'% of views.':'Nobody has opened your shop from it yet.'):(o?o+' asked to order from this post. You will find them in Chats.':'No orders from it yet.');
   return '<div class="m-card dl-c sv-stc"><div class="dl-row">'+t('v',v,'Views')+t('c',c,'Clicks')+t('o',o,'Orders')+'</div><p class="dl-d">'+d+'</p></div>';}
-function sLiveP(){var v=shop(),L=SV.live,now=!(SV.down||!L);
+function carGo(){var c=document.getElementById('svCar');if(!c)return;var w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+10:c.clientWidth;c.scrollLeft=SV.li*w;}
+function carSync(c){var w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+10:c.clientWidth,i=Math.max(0,Math.min(LV().length-1,Math.round(c.scrollLeft/w)));if(i===SV.li)return;SV.li=i;
+  var st=document.querySelector('#mSub .sv-stc');if(st)st.outerHTML=stats(curL());[].forEach.call(document.querySelectorAll('#mSub .sv-dots i'),function(d,k){d.classList.toggle('on',k===i);});}
+document.addEventListener('scroll',function(e){var c=e.target;if(c&&c.id==='svCar'){clearTimeout(c._t);c._t=setTimeout(function(){carSync(c);},60);}},true);
+function sLiveP(){var v=shop(),A=LV(),now=A.length>0;if(now)setTimeout(carGo,0);
   return subHead('Live')+
-    (now?poster({text:L.text,photo:L.photo,m:L.m},1)+
-      stats(L)+
+    (now?'<div class="sv-car'+(A.length>1?' many':'')+'" id="svCar">'+A.map(function(L,i){return poster(L,1,i);}).join('')+'</div>'+
+      (A.length>1?'<div class="sv-dots">'+A.map(function(L,i){return '<i'+(i===SV.li?' class="on"':'')+'></i>';}).join('')+'</div>':'')+
+      stats(curL())+
       '<div class="sv-lvbtn"><button class="m-cta" type="button" data-svsub="sLive">'+mS('radio')+'Post new</button><button class="g-ghost" type="button" data-svdown="1">Take down</button></div>'
     :'<div class="m-empty"><span class="ei">'+mS('radio')+'</span><b>Nothing on Live</b></div><div class="sv-lcta"><button class="m-cta" type="button" data-svsub="sLive">'+mS('radio')+'Post on Live</button></div>')+
     (SV.past.length?'<div class="m-sh"><b>Earlier</b></div><div class="m-lst sv-past">'+SV.past.slice(0,SV.allp?999:3).map(function(p,i){return row('data-svview="'+i+'"',p[5]?'<span class="mi-th ph sv-pth" style="background-image:url(&quot;'+p[5]+'&quot;)"></span>':'<span class="mi-th ic sv-pth">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('radio'))+'</span>',p[0],p[1]+' views<i></i>'+p[2]+' orders',p[3],'');}).join('')+
@@ -10519,7 +10548,7 @@ function sAdd(){var d=SV.draft||{};
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svIp" type="text" inputmode="numeric" placeholder="2,500" value="'+esc(d.p||'')+'"></label>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svId" rows="3" maxlength="140" placeholder="e.g. Jollof rice with one chicken and coleslaw">'+esc(d.d||'')+'</textarea>','Add to menu','data-svsave="item"');}
 function sLive(){var d=SV.ldraft||{};
-  return slPage('Post on Live',upBox('svLimg',d.img,'Add a photo')+'<h2 class="sl-h2">What do you want to say?</h2><textarea class="sl-box sv-ta" id="svLt" rows="3" maxlength="120" placeholder="e.g. Fresh jollof just came out of the pot">'+esc(d.t||'')+'</textarea>','Post','data-svsave="live"');}
+  return slPage('Post on Live',upBox('svLimg',d.img,'Add a photo')+'<h2 class="sl-h2">What do you want to say?</h2><textarea class="sl-box sv-ta" id="svLt" rows="3" maxlength="120" placeholder="e.g. Fresh jollof just came out of the pot">'+esc(d.t||'')+'</textarea><div class="sv-cnt" id="svLc">'+String(d.t||'').length+'/120</div>','Post','data-svsave="live"');}
 
 /* Item sheet: the same sheet buyers see, with seller controls */
 var SOLDWK=[18,11,9,24,30,7,14,5];
@@ -10642,18 +10671,20 @@ function send(c,t){var q=SV.rq&&SV.rq.c===c.id?SV.rq.i:null;SV.rq=null;var msg=[
   setTimeout(function(){c.typ=1;if(here(c))chatRedraw();},900);
   setTimeout(function(){c.typ=0;c.L.push(['them','Okay, thank you',now()]);if(here(c))chatRedraw();},2600);}
 
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='svLt'){var c=document.getElementById('svLc');if(c)c.textContent=e.target.value.length+'/120';}});
 /* s43: own posts open in the buyer Live viewer; its buttons become seller buttons */
-function toPast(){var L=SV.live;if(L&&!SV.down)SV.past.unshift([L.text,L.views||0,L.asks||0,'Today',L.m,L.photo]);}
-function takeDown(){toPast();SV.down=1;}
-function svView(k){if(typeof lvOpen!=='function')return;var LP=SV.live,now=k==='now'&&LP&&!SV.down,p=now?null:SV.past[+k];if(!now&&!p)return;
-  window.SVLV=now?'now':String(+k);LVLIST=[now?{id:SHOP,t:LP.text,m:LP.m,img:LP.photo||undefined}:{id:SHOP,t:p[0],m:p[4]||1500,img:p[5]||undefined}];lvOpen(0);}
+function takeDown(i){i=i==null?SV.li:i;var L=SV.lives[i];if(!L)return;SV.lives.splice(i,1);SV.past.unshift([L.text,L.views||0,L.asks||0,'Today',L.m,L.photo]);if(SV.li>=SV.lives.length)SV.li=Math.max(0,SV.lives.length-1);}
+function svView(k){if(typeof lvOpen!=='function')return;var A=LV(),now=String(k).charAt(0)==='n',p=now?null:SV.past[+k];if(now&&!A.length||!now&&!p)return;
+  window.SVLV=now?'now':String(+k);
+  LVLIST=[now?{id:SHOP,t:A[0].text,m:A[0].m,slides:A.map(function(L){return {img:L.photo||undefined,t:esc(L.text),m:L.m};})}:{id:SHOP,t:p[0],m:p[4]||1500,img:p[5]||undefined}];
+  lvOpen(0);if(now){var st=+String(k).slice(1)||0;if(st){try{LVS=st;lvShow();}catch(_){}}}}
 (function(){if(typeof lvShow!=='function')return;var _ls=lvShow;window.lvShow=lvShow=function(){var r=_ls.apply(this,arguments);try{
   if(window.SELLM&&window.SVLV&&LVLIST&&LVLIST[0]&&LVLIST[0].id===SHOP){var g=document.querySelector('#lvView .lv-ft .g-act');if(g){var k=window.SVLV;
     g.innerHTML=k==='now'?'<button type="button" class="g-ghost" data-svlvx="down">Take down</button><button type="button" class="g-go" data-svlvx="seen">Post new<i>'+mS('arrow')+'</i></button>'
       :'<button type="button" class="g-ghost" data-svlvx="del'+k+'">Delete</button><button type="button" class="g-go" data-svlvx="re'+k+'">Post again<i>'+mS('arrow')+'</i></button>';}}}catch(_){}return r;};})();
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('[data-svlvx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
-  var x=b.dataset.svlvx;window.SVLV=0;try{lvClose();}catch(_){}
-  setTimeout(function(){if(x==='down'){takeDown();both();toastS('Your Live post is down');}
+  var x=b.dataset.svlvx,si=0;try{si=LVS;}catch(_){}window.SVLV=0;try{lvClose();}catch(_){}
+  setTimeout(function(){if(x==='down'){takeDown(si);both();toastS('Your Live post is down');}
     else if(x==='seen')goSub('sLive');
     else if(x.indexOf('del')===0){SV.past.splice(+x.slice(3),1);both();toastS('Post deleted');}
     else if(x.indexOf('re')===0){SV.ldraft={t:SV.past[+x.slice(2)][0]};goSub('sLive');}},200);},true);
@@ -10671,15 +10702,17 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svgo]')){halt();return mode(true);}
   if(el=a('[data-svlink]')){halt();location.href=DASH+'#'+el.getAttribute('data-svlink');return;}
   if(!window.SELLM)return;
+  if(el=a('[data-svmore]')){halt();var cd=el.closest('.sv-lp1');if(cd){cd.classList.toggle('sv-full');el.textContent=cd.classList.contains('sv-full')?'less':'more';}return;}
   if(el=a('[data-svview]')){halt();return svView(el.dataset.svview);}
   if(el=a('[data-svallp]')){halt();SV.allp=!SV.allp;return resub();}
-  if(el=a('[data-svst]')){halt();SV.st=el.dataset.svst;return resub();}
+  if(el=a('[data-svst]')){halt();SV.st=el.dataset.svst;var sc=document.querySelector('#mSub .sv-stc');if(sc&&curL())sc.outerHTML=stats(curL());return;}
   if(el=a('[data-svsub]')){halt();return goSub(el.dataset.svsub);}
   if(el=a('[data-svlive]')){halt();return goSub('sLive');}
   if(el=a('[data-svadd]')){halt();return goSub('sAdd');}
   if(el=a('[data-svsoldgo]')){halt();m2Nav({t:'sShop'});setTimeout(function(){var m=document.getElementById('svMenu');if(m)m.scrollIntoView({block:'start',behavior:'smooth'});},120);return;}
   if(el=a('[data-svallm]')){halt();SV.allm=1;return redraw();}
   if(el=a('[data-svdown]')){halt();takeDown();both();return toastS('Your Live post is down');}
+
   if(el=a('[data-svrepost]')){halt();SV.ldraft={t:SV.past[+el.dataset.svrepost][0]};return goSub('sLive');}
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
   if(el=a('[data-svopen]')){halt();SV.open=!SV.open;both();return toastS(SV.open?'Your shop is open':'Your shop is closed');}
@@ -10732,7 +10765,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
       it[0]=en;it[1]=ep;it[3]=val('svEd')||undefined;if(SV.edraft&&SV.edraft.img)it[2]=SV.edraft.img;SV.edraft=null;return done('Saved');}
     if(w==='item'){var n=val('svIn'),p=+val('svIp').replace(/\D/g,'');if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');
       v.items.unshift([n,p,(SV.draft||{}).img||undefined,val('svId')||undefined]);var s2={};Object.keys(SV.sold).forEach(function(k){s2[+k+1]=SV.sold[k];});SV.sold=s2;SV.draft=null;return done('Added to your menu');}
-    if(w==='live'){var tx=val('svLt');if(tx.length<3)return toastS('Write a short line');toPast();SV.live={text:tx,photo:(SV.ldraft||{}).img||null,m:0,views:0,asks:0};SV.down=0;SV.ldraft=null;history.back();setTimeout(function(){m2Nav({t:'sToday'});},80);return toastS('Posted on Live');}
+    if(w==='live'){var tx=val('svLt');if(tx.length<3)return toastS('Write a short line');if(SV.lives.length>=5)return toastS('You can have 5 posts on Live at once');SV.lives.unshift({text:tx,photo:(SV.ldraft||{}).img||null,m:0,views:0,asks:0});SV.li=0;SV.ldraft=null;history.back();setTimeout(function(){m2Nav({t:'sToday'});},80);return toastS('Posted on Live');}
     if(w==='fact'){var f=val('svFact');if(f.length<4)return toastS('Write what Amara should know');SV.facts.push(f);return done('Amara knows that now');}
     if(w==='bank'){var nb=val('svAcc').replace(/\D/g,'');if(nb.length!==10)return toastS('Account number has 10 digits');SV.bank.num=nb;SV.bank.name=val('svAnm')||SV.bank.name;return done('Bank account saved');}
     if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');v.name=nm;v.tag=val('svTg');v.place=val('svSp')||v.place;return done('Saved');}
