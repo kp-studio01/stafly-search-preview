@@ -3436,13 +3436,13 @@ function m2Sub(k,id){if(k==='talk')return mTalk(id);
     <div class="sp-info">${s.k==='na'?'':`<div><b class="${s.k}"><i></i>${s.k==='open'?'Open':s.k==='soon'?'Soon':'Closed'}</b><span>${s.t.replace(/^Open(?!s)\s*/,'').replace(/^’til/,'till').replace(/^'til/,'till')||'today'}</span></div>`}${sKnow(v)?`<div><b>${walk(v)} min</b><span>${dtxt(v)} walk</span></div>`:''}${v.deliv?`<div><b>${sDel(v)}</b><span>delivery</span></div>`:(v.pickup||!v.real)?`<div><b>Pick up</b><span>only</span></div>`:''}</div>
     
     <div class="m-qa"><button type="button" data-mtalk="${id}">${mS('chat')}Chat</button>${sPin(v)?`<button type="button" data-mdir="${id}">${mS('nav')}Directions</button>`:''}</div>
-    ${v.deliv||(v.real&&v.pickup)?`<div class="m-sh"><b>How you want it</b>${g&&v.deliv||(v.deliv&&v.pickup)?`<span>Pick one</span>`:''}</div><div class="m-card od">
+    ${v.deliv||((v.real||v.id==='mamatee')&&v.pickup)?`<div class="m-sh"><b>How you want it</b>${g&&v.deliv||(v.deliv&&v.pickup)?`<span>Pick one</span>`:''}</div><div class="m-card od">
       ${v.deliv?`<button type="button" class="od-opt" data-mtalk="${id}"><span class="od-ic">${mS('user')}</span><div><b>Just me</b><span>Delivered to you${v.deliv.eta?', '+v.deliv.eta:''}</span></div><em>${sDel(v)}</em></button>`:''}
-      ${v.real&&v.pickup?`<button type="button" class="od-opt" data-mtalk="${id}"><span class="od-ic">${mS('store')}</span><div><b>Pick up</b><span>Collect it from the shop</span></div><em>Free</em></button>`:''}
+      ${(v.real||v.id==='mamatee')&&v.pickup?`<button type="button" class="od-opt" data-mtalk="${id}"><span class="od-ic">${mS('store')}</span><div><b>Pick up</b><span>Collect it from the shop</span></div><em>Free</em></button>`:''}
       ${g&&v.deliv?`<button type="button" class="od-opt" data-mjoin="${id}"><span class="od-ic g">${mS('users')}</span><div><b>${joined.has(id)?'You’re in the group':'Group order'}</b><span>${g.n+(joined.has(id)?1:0)} of ${g.need} to ${g.hall} · ${g.closes} min left</span></div><em>${naira(share(v,g.n+1))}<s>${naira(v.deliv.fee)}</s></em></button>`:''}
     </div>`:''}
     <div class="m-sh"><b>Menu</b><span>Prices set by the shop</span></div><div class="m-card" style="padding:4px 16px">${v.items.map(i=>`<div class="m-price"><span>${i[0]}</span><b>${naira(i[1])}</b></div>`).join('')}</div>
-    <div class="m-sh"><b>Where</b><span>${s.k==='na'?'':s.k==='shut'?s.t:hrsTxt(v)}</span></div><div class="m-card"><div class="m-where wh"><span class="wh-ic">${mS('pin')}</span><div><b style="font-size:16px">${v.place||'Location not added yet'}</b><span>${v.deliv?(v.deliv.to?'Delivers to '+v.deliv.to+', '+v.deliv.eta:(v.real&&v.pickup?'Delivers or pick up':'Delivers')):v.real?(v.pickup?'Pick up only':'Ask the shop about delivery'):'Pick up only. Chat first and it will be ready when you arrive'}</span></div></div></div>
+    <div class="m-sh"><b>Where</b><span>${s.k==='na'?'':s.k==='shut'?s.t:hrsTxt(v)}</span></div><div class="m-card"><div class="m-where wh"><span class="wh-ic">${mS('pin')}</span><div><b style="font-size:16px">${v.place||'Location not added yet'}</b><span>${v.deliv?(v.deliv.to?'Delivers to '+v.deliv.to+', '+v.deliv.eta:((v.real||v.id==='mamatee')&&v.pickup?'Delivers or pick up':'Delivers')):v.real?(v.pickup?'Pick up only':'Ask the shop about delivery'):'Pick up only. Chat first and it will be ready when you arrive'}</span></div></div></div>
     <div class="m-sh"><b>Reviews</b><span>${v.reviews?'From paid orders':'None yet'}</span></div><div class="m-card rv2">${v.reviews?`<div class="rv-sum"><div class="rv-big"><b>${v.rating.toFixed(1)}</b>${stz(Math.round(v.rating))}<span>${v.reviews} review${v.reviews===1?'':'s'}</span></div><div class="rv-bars">${(v.dist||rvDist(v.rating)).map((x,i)=>`<div><span>${5-i}</span><i><u style="width:${x}%"></u></i></div>`).join('')}</div></div>`:''}${v.rev.length?v.rev.map(r=>`<div class="rv-it"><div class="rv-h"><span class="rv-av">${sfFace(r[0])}</span><div><b>${r[0]}</b><div class="rv-s">${stz(r[1])}<span>${r[3]}</span></div></div></div><p>${r[2]}</p>${r[4]?`<div class="rv-rp"><b>${v.name}</b>${r[4]}</div>`:''}</div>`).join(''):`<div class="rv-it"><p>${v.real?'Buyers who pay can leave a review.':`New on Stafly with ${v.orders} completed orders. Stars show after 3 reviews from real buyers.`}</p></div>`}</div>
     <p class="m-note">${v.tier==='trusted'?'ID and stall checked. Top rated by buyers.':v.tier==='verified'?'ID and stall checked by Stafly.':v.real?'':'Phone number confirmed.'} Only buyers who paid can review.</p>
     <div class="m-foot">${mFoot(v)}</div>`;}
@@ -4678,10 +4678,10 @@ function dlvHtml(v,G){const f=fee(v),m=CK.mode||'solo',gs=G.find(g=>g.id===m),lo
   if(m==='solo')det=`<p class="dl-d">Straight to your door${v.deliv.eta?', '+v.deliv.eta:''}.</p>`;
   else if(isG)det=`<p class="dl-d">${gs.joined} of ${gs.size} joined, going to ${gs.hall}. One rider, you pay a share.</p>${G.length>1?`<div class="dl-gs">${G.map(g=>`<button type="button" class="${g.id===m?'on':''}" data-ckmode="${g.id}">${g.hall}<small>${naira(g.share)}</small></button>`).join('')}</div>`:''}`;
   else if(m==='new')det=`<p class="dl-d">${hs?'You start a group to '+hs+'. ':''}Cheaper as more join.</p>`;
-  const pk=!!(v.real&&v.pickup);if(m==='pick')det=`<p class="dl-d">No delivery fee.</p>`;
+  const pk=!!((v.real||v.id==='mamatee')&&v.pickup);if(m==='pick')det=`<p class="dl-d">${v.pickAt||v.place?'Collect it at '+(v.pickAt||v.place)+'. ':''}No delivery fee.</p>`;
   return`<div class="m-sh"><b>Delivery</b></div><div class="m-card dl-c"><div class="dl-row${G.length||pk?'':' two'}">${tile('solo',m==='solo','Just me',f?naira(f):'Free')}${pk?tile('pick',m==='pick','Pick up','Free'):''}${low?tile(isG?gs.id:low.id,isG,'Join group',(isG?naira(gs.share):'from '+naira(low.share)),'Cheaper'):''}${tile('new',m==='new','New group',naira(f))}</div>${det}</div>`;}
 /* ---- checkout ---- */
-function ckFix(v){const pk=!!(v&&v.real&&v.pickup);if(pk&&!v.deliv)CK.mode='pick';else if(CK.mode==='pick'&&!pk)CK.mode='solo';}
+function ckFix(v){const pk=!!(v&&(v.real||v.id==='mamatee')&&v.pickup);if(pk&&!v.deliv)CK.mode='pick';else if(CK.mode==='pick'&&!pk)CK.mode='solo';}
 window.ckNone=v=>!!(v&&isReal(v)&&v.real&&!v.deliv&&!v.pickup);
 function ckPage(v){ckFix(v);const L=lines(v),G=groupsFor(v),d=delivery(v),tot=sub(v)+d;
   if(!L.length)return`<div class="m-h c">${back()}<h1>Basket</h1><span style="width:46px"></span></div><div class="m-empty"><span class="ei">${S('<path d="M6 8h12l-1 11.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>')}</span><b>Your basket is empty</b>Add something from ${v.name}.<button type="button" class="m-pay ck-browse" data-mall="${v.id}">Browse products</button></div>`;
@@ -4690,7 +4690,7 @@ function ckPage(v){ckFix(v);const L=lines(v),G=groupsFor(v),d=delivery(v),tot=su
   return`<div class="m-h c">${back()}<h1>Checkout</h1><span style="width:46px"></span></div>
   <div class="m-sh" style="margin-top:0"><b>${v.name}</b><button type="button" class="ck-clr" data-ckclear="${v.id}">Clear basket</button></div>
   <div class="m-card" style="padding:2px 16px">${L.map(l=>`<div class="ck-l"><div><b>${l.name}</b><span>${naira(l.price)} each</span></div><span class="qa"><button type="button" class="qb" data-mdec="${l.i}" aria-label="One less">${MINUS}</button><span class="qn">${l.qty}</span><button type="button" class="qb" data-madd="${l.i}" aria-label="One more">${PLUS}</button></span></div>`).join('')}</div>
-  ${v.deliv?dlvHtml(v,G):(v.real&&v.pickup)?`<div class="m-sh"><b>Pick up</b></div><div class="m-card dl-c"><p class="dl-d" style="margin:0">No delivery fee.</p></div>`:''}
+  ${v.deliv?dlvHtml(v,G):((v.real||v.id==='mamatee')&&v.pickup)?`<div class="m-sh"><b>Pick up</b></div><div class="m-card dl-c"><p class="dl-d" style="margin:0">No delivery fee.</p></div>`:''}
   <div class="m-sh"><b>Your details</b><span></span></div>
   <div class="m-card" style="padding:4px 16px">
     ${CK.mode==='pick'||ckNone(v)?'':`<label class="ck-f"><span>Where to bring it</span><input data-ck="hall" type="text" placeholder="${(window.ckOff&&ckOff())?'Area and street, like Asherifa':'Hall, room or area'}" value="${(/^\s*off[ -]?campus\s*$/i.test(CK.hall||'')?'':(CK.hall||'')).replace(/"/g,'&quot;')}" autocomplete="off"><div class="ck-hl"><button type="button" data-ckpin="1" class="${CK.pin?'on':''}">${CK.pin?'Pin dropped ✓':'Drop a pin'}</button><button type="button" data-ckloc="1">Use my location</button>${((window.ckOff&&ckOff())?PLACES_EXTRA.slice(4).concat(hallKeys.filter(x=>PLACES_EXTRA.slice(4).indexOf(x)<0)):hallKeys).map(h=>`<button type="button" class="${CK.hall&&CK.hall.indexOf(h)===0?'on':''}" data-ckhall="${h}">${h}</button>`).join('')}</div></label>${window.spotsHtml?spotsHtml():''}`}
@@ -10256,6 +10256,15 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub
 html body.m2on #mSub #mThread .msg{position:relative}
 html body.m2on #mSub .bq-bar{margin:0 0 8px}
 html body.m2on:not(.sv-on) #mSub #mThread .msg:not(.typing){touch-action:pan-y;-webkit-user-select:none;user-select:none}
+/* s62: delivery and pick up as two switches; details open smoothly */
+html body.m2on .sv-sl .sv-dvl{margin:0 0 4px}
+html body.m2on .sv-sl .sv-dvl+.sv-dvx>div>.sl-h2:first-child{margin-top:18px}
+html body.m2on .sv-dvx{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease;margin-bottom:22px}
+html body.m2on .sv-dvx.on{grid-template-rows:1fr;opacity:1}
+html body.m2on .sv-dvx>div{overflow:hidden;min-height:0;padding:0 2px 2px;margin:0 -2px}
+html body.m2on .sv-dvx:not(.on){visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility 0s .3s}
+html body.m2on .sv-of{margin-top:12px}
+@media (prefers-reduced-motion:reduce){html body.m2on .sv-dvx{transition:none}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10303,13 +10312,16 @@ var SV={open:true,tab:'todo',ctab:'all',sold:{},
 function tot(o){var s=0;o.items.forEach(function(i){s+=i[1]*i[2];});return s+(o.how==='Delivery'?300:0);}
 function what(o){return o.items.map(function(i){return (i[1]>1?i[1]+' × ':'')+i[0];}).join(', ');}
 var STEP={claim:['Says paid','Payment received'],paid:['New order','Accept'],prep:['Cooking','Mark ready'],ready:['Ready',''],done:['Done','']};
+/* s62: the step word follows the shop type */
+var KIND={food:['Cooking','Accept it to start cooking','Mark it ready when it is packed'],fashion:['Making','Accept it to start making it','Mark it ready when it is done'],beauty:['Making','Accept it to start','Mark it ready when it is done'],printing:['Printing','Accept it to start printing','Mark it ready when it is printed'],gadgets:['Packing','Accept it to start packing','Mark it ready when it is packed'],services:['Booked','Accept it to book them in','Mark it ready when it is done']};
+function kindSet(){var k=KIND[(shop()||{}).cat]||KIND.food;STEP.prep[0]=k[0];if(typeof HEAD!=='undefined'){HEAD.prep=k[0];OSUB.paid=k[1];OSUB.prep=k[2];}}
 function act(o){return o.st==='ready'?(o.how==='Delivery'?'Delivered':'Picked up'):STEP[o.st][1];}
 function next(o){o.st=o.st==='claim'||o.st==='paid'?'prep':o.st==='prep'?'ready':'done';}
 function todo(){return SV.orders.filter(function(o){return o.st!=='done';});}
 function needs(){return SV.orders.filter(function(o){return o.st==='claim'||o.st==='paid';});}
 function youChats(){return SV.chats.filter(function(c){return c.you;});}
 function av(n){return '<span class="sv-av">'+esc(ini(n))+'</span>';}
-function shop(){return vOf(SHOP);}
+function shop(){var v=vOf(SHOP);if(v&&v.pickup===undefined)v.pickup=1;return v;}
 
 /* s2 Today redesign: shop row with Open switch, sales card with a line for
    today against last Sunday, round quick buttons, short "Needs you" rows. */
@@ -10372,20 +10384,23 @@ var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
    like the buyer's "Your orders"; tapping a row opens the order on its own
    page, drawn with the buyer's order ticket (tkx). */
 var OSUB={claim:'Check your bank app first',paid:'Accept it to start cooking',prep:'Mark it ready when it is packed',ready:'',done:'Handed over'};
-function oStat(o){return '<em class="sv-os '+o.st+'">'+STEP[o.st][0]+'</em>';}
+function oStat(o){kindSet();return '<em class="sv-os '+o.st+'">'+STEP[o.st][0]+'</em>';}
 function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,'#'+o.id+'<i></i>'+its(cnt(o))+'<i></i>'+(o.how==='Delivery'?'Delivery':'Pick up'),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):oStat(o));}
 function pOrders(){
-  var td=todo(),dn=SV.orders.filter(function(o){return o.st==='done';}),nd=needs(),go=td.filter(function(o){return o.st==='prep'||o.st==='ready';});
-  var lst=function(L){return '<div class="m-lst">'+L.map(oRow).join('')+'</div>';};
+  var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
+  var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep';}),rd=td.filter(function(o){return o.st==='ready';});
+  var lst=function(L){return '<div class="m-lst">'+L.map(oRow).join('')+'</div>';},grp=function(t,L){return L.length?'<div class="m-sh"><b>'+t+'</b></div>'+lst(L):'';};
+  var ch=function(k,ic,t){return '<button class="mc'+(f===k?' on':'')+'" type="button" data-svof="'+k+'">'+mS(ic)+t+'</button>';};
   return '<div class="m-h"><h1>Orders</h1><button class="m-circ" type="button" data-svsub="sCus" aria-label="Customers">'+mS('users')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do'+(td.length?' '+td.length:'')+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done'+(dn.length?' '+dn.length:'')+'</button></div>'+
+    (two?'<div class="m-row sv-chips sv-of">'+ch('all','grid','All')+ch('Delivery','bike','Delivery')+ch('Pick up','store','Pick up')+'</div>':'')+
     (SV.tab==='todo'?
-      (td.length?(nd.length?'<div class="m-sh"><b>Needs you</b></div>'+lst(nd):'')+(go.length?'<div class="m-sh"><b>Getting ready</b></div>'+lst(go):''):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
+      (td.length?grp('Needs you',nd)+grp('Getting ready',go)+grp('Ready',rd):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
       :(dn.length?'<div class="sv-gap"></div>'+lst(dn):'<div class="m-empty"><span class="ei">'+mS('receipt')+'</span><b>No orders yet</b></div>'));
 }
 SV.oseen={};
 function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!o)return subHead('Order')+'<div class="m-empty"><b>We couldn\'t find that order</b></div>';
-  var v=shop(),cat=v.cat||'food',k=STAGE[o.st],done=o.st==='done',a=act(o),wm='';
+  kindSet();var v=shop(),cat=v.cat||'food',k=STAGE[o.st],done=o.st==='done',a=act(o),wm='';
   try{var t=document.createElement('div');t.innerHTML=lvPh(v);var q=t.querySelector('i svg');wm=q?q.outerHTML:'';}catch(_){}
   var prev=SV.oseen[id],onIt=!!document.querySelector('#mSub .tkx[data-ref="'+id+'"]'),fresh=prev===undefined||!onIt,moved=!fresh&&prev!==o.st;SV.oseen[id]=o.st;
   var sub=o.st==='ready'?(o.how==='Delivery'?'Waiting for the rider':'Waiting for '+esc(o.who.split(' ')[0])):OSUB[o.st];
@@ -10561,7 +10576,7 @@ function pShop(){var v=shop();
     '<div class="m-lst">'+row('data-mshop="'+SHOP+'"',mLogo(v),v.name,'<span class="r">'+v.rating+'</span><i></i>'+v.reviews+' reviews<i></i>1.1k followers','View','as buyers')+'</div>'+
     '<div class="sp-info sptk food sv-info" data-cat="food"><div data-svopen="1"><em class="sp-ic"></em><b class="'+(SV.open?'open':'')+'"><i></i>'+(SV.open?'Open':'Closed')+'</b><span>tap to '+(SV.open?'close':'open')+'</span></div>'+
       '<div data-svsub="sHours"><em class="sp-ic"></em><b>'+tfmt(v.hours[0])+' to '+tfmt(v.hours[1])+'</b><span>every day</span></div>'+
-      '<div data-svsub="sDeliv"><em class="sp-ic"></em><b>'+(v.deliv?N(v.deliv.fee):'Pick up')+'</b><span>'+(v.deliv?'delivery':'only')+'</span></div></div>'+
+      '<div data-svsub="sDeliv"><em class="sp-ic"></em><b>'+(v.deliv?N(v.deliv.fee):'Pick up')+'</b><span>'+(v.deliv?(v.pickup?'or pick up':'delivery'):'only')+'</span></div></div>'+
     '<div class="m-sh" id="svMenu"><b>Menu</b><span><button type="button" class="sv-all" data-svsub="sAdd">Add item</button></span></div>'+
     '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,SV.allm?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
       (SV.allm||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';
@@ -10635,7 +10650,7 @@ function sSet(){var v=shop();
   return subHead('Settings')+
     '<div class="m-sh"><b>Your shop</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Name and line',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',tfmt(v.hours[0])+' to '+tfmt(v.hours[1]),'')+
-      linkRow('data-svsub="sDeliv"','bike','Delivery',v.deliv?N(v.deliv.fee)+' to '+esc(v.deliv.to):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
+      linkRow('data-svsub="sDeliv"','bike','Delivery and pick up',v.deliv?N(v.deliv.fee)+(v.pickup?' delivery, pick up':' to '+esc(v.deliv.to)):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
     '<div class="m-sh"><b>Chats</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sWall"','chat','Chat wallpaper',({doodle:'Doodles',adire:'Adire',plain:'Plain'})[SV.wp||'doodle'],'')+'</div>'+
     '<div class="m-sh"><b>Tell me when</b><span></span></div>'+
@@ -10649,13 +10664,17 @@ function sWall(){var w=SV.wp||'doodle';
 function sDetails(){var v=shop();
   return slPage('Your shop','<h2 class="sl-h2">Shop name</h2><input class="sl-box" id="svNm" type="text" value="'+esc(v.name)+'">'+
     '<h2 class="sl-h2">One line about it</h2><input class="sl-box" id="svTg" type="text" maxlength="60" value="'+esc(v.tag||'')+'">'+
-    '<h2 class="sl-h2">Exact spot</h2><input class="sl-box" id="svSp" type="text" value="'+esc(v.place||'')+'">','Save','data-svsave="details"');}
+    '<h2 class="sl-h2">Exact spot</h2><input class="sl-box" id="svSp" type="text" value="'+esc(v.place||'')+'">'+
+    '<h2 class="sl-h2">What you sell</h2><div class="sl-tags" id="svCat">'+[['food','Food'],['fashion','Fashion'],['beauty','Beauty'],['printing','Printing'],['gadgets','Gadgets'],['services','Services']].map(function(c){return '<button type="button" class="'+((v.cat||'food')===c[0]?'on':'')+'" data-svcat="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>','Save','data-svsave="details"');}
 function sHours(){var v=shop(),o=function(id,val){return '<select id="'+id+'">'+HRS.map(function(m){return '<option value="'+m+'"'+(m===val?' selected':'')+'>'+tfmt(m)+'</option>';}).join('')+'</select>';};
   return slPage('Opening hours','<div class="sl-hrs"><label><small>Opens</small>'+o('svOp',v.hours[0])+'</label><label><small>Closes</small>'+o('svCl',v.hours[1])+'</label></div>','Save','data-svsave="hours"');}
-function sDeliv(){var v=shop(),d=v.deliv,on=SV.dv===undefined?!!d:SV.dv,fee=SV.df||(d?d.fee:300);
-  return slPage('Delivery or pick up','<div class="sl-rad"><button type="button" class="'+(on?'on':'')+'" data-svdv="1"><span><b>I deliver</b>Buyers pay a delivery fee</span><i></i></button><button type="button" class="'+(on?'':'on')+'" data-svdv="0"><span><b>Pick up only</b></span><i></i></button></div>'+
-    (on?'<h2 class="sl-h2">Delivery fee</h2><div class="sl-tags">'+[200,300,500,800,1000].map(function(f){return '<button type="button" class="'+(fee===f?'on':'')+'" data-svdf="'+f+'">'+N(f)+'</button>';}).join('')+'</div>'+
-      '<h2 class="sl-h2">How long it takes</h2><input class="sl-box" id="svEta" type="text" value="'+esc(d?d.eta:'20 to 30 min')+'">':''),'Save','data-svsave="deliv"');}
+function sDeliv(){var v=shop(),d=v.deliv,on=!!d,pk=!!v.pickup,fee=d?d.fee:300;
+  return slPage('Delivery and pick up',
+    '<div class="m-lst sv-dvl">'+swRow('Delivery','Buyers pay a fee',on,'data-svdv="1"')+'</div>'+
+    '<div class="sv-dvx'+(on?' on':'')+'" id="svDvX"><div><h2 class="sl-h2">Delivery fee</h2><div class="sl-tags" id="svDf">'+[200,300,500,800,1000].map(function(f){return '<button type="button" class="'+(fee===f?'on':'')+'" data-svdf="'+f+'">'+N(f)+'</button>';}).join('')+'</div>'+
+      '<h2 class="sl-h2">How long it takes</h2><input class="sl-box" id="svEta" type="text" value="'+esc(d?d.eta:'20 to 30 min')+'"></div></div>'+
+    '<div class="m-lst sv-dvl">'+swRow('Pick up','Free for buyers',pk,'data-svpk="1"')+'</div>'+
+    '<div class="sv-dvx'+(pk?' on':'')+'" id="svPkX"><div><h2 class="sl-h2">Where buyers collect it</h2><input class="sl-box" id="svPkAt" type="text" value="'+esc(v.pickAt||v.place||'')+'"></div></div>','Save','data-svsave="deliv"');}
 
 /* Add an item, post on Live */
 function upBox(id,img,label){return '<label class="sl-up'+(img?' has':'')+'"'+(img?' style="background-image:url(&quot;'+img+'&quot;)"':'')+'><input type="file" accept="image/*" id="'+id+'" hidden>'+(img?'<em>Change photo</em>':mS('plus')+'<b>'+label+'</b><span>Optional</span>')+'</label>';}
@@ -10846,8 +10865,12 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svnot]')){halt();var k=el.dataset.svnot;SV.notif[k]=!SV.notif[k];return resub();}
   if(el=a('[data-svfdel]')){halt();SV.facts.splice(+el.dataset.svfdel,1);resub();return toastS('Removed');}
   if(el=a('[data-svbank]')){halt();SV.bank.bank=el.dataset.svbank;var y1=$('#mSub').scrollTop,n1=val('svAcc'),m1=val('svAnm');resub();$('#svAcc').value=n1;$('#svAnm').value=m1;$('#mSub').scrollTop=y1;return;}
-  if(el=a('[data-svdv]')){halt();SV.dv=el.dataset.svdv==='1';return resub();}
-  if(el=a('[data-svdf]')){halt();SV.df=+el.dataset.svdf;return resub();}
+  if(el=a('[data-svdv],[data-svpk]')){halt();var isD=el.hasAttribute('data-svdv'),oth=document.querySelector('#mSub '+(isD?'[data-svpk]':'[data-svdv]')),nv=!el.classList.contains('on');
+    if(!nv&&oth&&!oth.classList.contains('on'))return toastS('Keep one of them on');
+    el.classList.toggle('on',nv);el.setAttribute('aria-checked',nv);var bx=document.getElementById(isD?'svDvX':'svPkX');if(bx)bx.classList.toggle('on',nv);return;}
+  if(el=a('[data-svdf]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
+  if(el=a('[data-svof]')){halt();SV.of=el.dataset.svof;return redraw();}
+  if(el=a('[data-svcat]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
   if(el=a('[data-svord]')){halt();return goSub('sOrd',el.dataset.svord);}
   if(el=a('[data-svtalk]')){halt();return goSub('sTalk',el.dataset.svtalk);}
   if(el=a('[data-svtalkp]')){halt();return goSub('sTalk',chatFor(el.dataset.svtalkp).id);}
@@ -10887,9 +10910,10 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
     if(w==='live'){var tx=val('svLt');if(tx.length<3)return toastS('Write a short line');if(SV.lives.length>=5)return toastS('You can have 5 posts on Live at once');SV.lives.unshift({text:tx,photo:(SV.ldraft||{}).img||null,m:0,views:0,asks:0});SV.li=0;SV.ldraft=null;history.back();setTimeout(function(){m2Nav({t:'sToday'});},80);return toastS('Posted on Live');}
     if(w==='fact'){var f=val('svFact');if(f.length<4)return toastS('Write what Amara should know');SV.facts.push(f);return done('Amara knows that now');}
     if(w==='bank'){var nb=val('svAcc').replace(/\D/g,'');if(nb.length!==10)return toastS('Account number has 10 digits');SV.bank.num=nb;SV.bank.name=val('svAnm')||SV.bank.name;return done('Bank account saved');}
-    if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');v.name=nm;v.tag=val('svTg');v.place=val('svSp')||v.place;return done('Saved');}
+    if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');v.name=nm;v.tag=val('svTg');v.place=val('svSp')||v.place;var cb=document.querySelector('#svCat .on');if(cb)v.cat=cb.dataset.svcat;return done('Saved');}
     if(w==='hours'){var op=+val('svOp'),cl=+val('svCl');if(cl<=op)return toastS('Pick a later closing time');v.hours=[op,cl];return done('Hours saved');}
-    if(w==='deliv'){var on=SV.dv===undefined?!!v.deliv:SV.dv;v.deliv=on?{fee:SV.df||(v.deliv?v.deliv.fee:300),eta:val('svEta')||'20 to 30 min',to:(v.deliv&&v.deliv.to)||'all halls'}:null;SV.dv=undefined;SV.df=0;return done('Delivery saved');}
+    if(w==='deliv'){var q=function(x){var b=document.querySelector('#mSub '+x);return !!(b&&b.classList.contains('on'));},on=q('[data-svdv]'),pk=q('[data-svpk]'),fb=document.querySelector('#svDf .on');if(!on&&!pk)return toastS('Keep one of them on');
+      v.deliv=on?{fee:fb?+fb.dataset.svdf:(v.deliv?v.deliv.fee:300),eta:val('svEta')||'20 to 30 min',to:(v.deliv&&v.deliv.to)||'all halls'}:null;v.pickup=pk?1:0;if(pk)v.pickAt=val('svPkAt')||v.place;if(!(on&&pk))SV.of='all';return done('Saved');}
   }
 },true);
 document.addEventListener('change',function(e){if(!window.SELLM)return;var t=e.target;
