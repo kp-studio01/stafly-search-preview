@@ -9804,9 +9804,6 @@ html body.m2on .sv-mi .mi-row{display:flex;align-items:center;gap:12px}
 html body.m2on .sv-mi .pp{flex:1;min-width:0}
 html body.m2on .sv-mi .sv-so .pp{opacity:.55}
 html body.m2on .sv-info .sp-ic{display:none!important}
-html body.m2on .sv-mi .mi-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;margin:6px 0 12px;border-radius:24px;background:#F1F1F3;color:#121215;font-size:14px;font-weight:600}
-html body.m2on:not(.m-light) .sv-mi .mi-all{background:rgba(255,255,255,.06);color:#F4F3F7}
-html body.m2on .sv-mi .mi-all svg{width:16px;height:16px}
 html body:not(.m-walk) #mWalk,html body:not(.m-walk) #mWalk *{pointer-events:none!important}
 
 /* s4: pages behind the menu, chat, forms */
@@ -10340,6 +10337,10 @@ html body.m2on .sv-mso{font-style:normal;font-size:13px;font-weight:500;color:va
 html body.m2on .sv-tk{transition:background-color .25s ease,color .25s ease}
 /* s73 no divider line above "See all" */
 html body.m2on.m2on :is(#mPage,#mSub) .sv-mi .mi-row:has(+ .mi-all){border-bottom:0!important;box-shadow:none!important}
+/* s74 See all = the buyer shop's own button (same corners 16, height 52, colours) on seller pages too */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-mi .mi-all{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;margin:6px 0 12px!important;border-radius:16px;cursor:pointer;font-size:15px;font-weight:600;color:#F4F3F7;background:rgba(255,255,255,.06);transition:background .2s ease}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-mi .mi-all svg{width:18px;height:18px;opacity:.7;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mPage .sv-mi .mi-all{color:#121215;background:#F1F1F3}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
