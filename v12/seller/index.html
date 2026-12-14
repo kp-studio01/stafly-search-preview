@@ -10191,11 +10191,12 @@ html body.m2on #mSub .sv-dots i{width:6px;height:6px;border-radius:3px;backgroun
 html body.m2on #mSub .sv-dots i.on{width:18px;background:#F4F3F7}
 html body.m2on.m-light #mSub .sv-dots i{background:rgba(18,18,21,.16)}
 html body.m2on.m-light #mSub .sv-dots i.on{background:#121215}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-lp1 .g-cap .nm b.sv-ptx{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;overflow:hidden!important;white-space:normal!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-lp1 .g-cap .nm b.sv-ptx{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2!important;overflow:hidden!important;white-space:normal!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-lp1.sv-full .g-cap .nm b.sv-ptx{-webkit-line-clamp:unset!important;display:block!important}
 html body.m2on.m2on.m2on #mSub .sv-lp1.sv-full .g-media{height:330px!important;transition:height .3s cubic-bezier(.2,.8,.2,1)}
 html body.m2on #mSub .sv-more{all:unset;cursor:pointer;margin-top:4px;font-size:14px;font-weight:600;opacity:.75;text-decoration:underline;text-underline-offset:3px}
 html body.m2on #mSub .sv-cnt{text-align:right;font-size:12.5px;opacity:.55;margin:6px 4px 0;font-variant-numeric:tabular-nums}
+html body.m2on #mSub .sv-more[hidden]{display:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10414,7 +10415,7 @@ function sSeen(){var L=SV.live;if(!L||SV.down)return subHead('Views')+'<div clas
 function poster(d,on,i){var v=shop(),lng=String(d.text||'').length>96;
   return '<div class="g-card lv-card sv-lv sv-lp1'+(d.photo?' sv-hasph':'')+'"><div class="g-media lv-media g-poster" data-svview="'+(on?'n'+(i||0):d.i)+'"'+(d.photo?' style="background:#000 url(&quot;'+d.photo+'&quot;) center/cover"':'')+'>'+(d.photo?'':gArt(v)+'<div class="cx-pat sv-lp"></div>')+'<span class="g-shade"></span>'+
     (on?'<span class="g-tag hot"><i class="lvd"></i>Live</span>':'')+'<span class="g-time">'+(on?left(d)+' h left':d.when)+'</span>'+
-    '<div class="g-cap"><div class="nm lv-q"><b class="sv-ptx">'+esc(d.text)+'</b>'+(lng?'<button type="button" class="sv-more" data-svmore="1">more</button>':'')+'</div><div class="sv-pby">'+mLogo(v)+'<span>'+esc(v.name)+'</span><i></i><span>'+(on?ago(d.m):d.when)+'</span></div></div></div></div>';}
+    '<div class="g-cap"><div class="nm lv-q"><b class="sv-ptx">'+esc(d.text)+'</b>'+'<button type="button" class="sv-more" data-svmore="1" hidden>more</button>'+'</div><div class="sv-pby">'+mLogo(v)+'<span>'+esc(v.name)+'</span><i></i><span>'+(on?ago(d.m):d.when)+'</span></div></div></div></div>';}
 /* s43 (Peter: "separate the post, stand alone... I should be able to view that"):
    the post stands alone (tap = full screen, as buyers see it), numbers sit in
    their own bar, the two buttons under it; earlier posts open the same viewer,
@@ -10426,7 +10427,8 @@ function stats(L){var v=L.views||0,c=L.clicks!=null?L.clicks:Math.round(v*.37),o
   var t=function(id,n,lb){return '<button type="button" class="dl-t sv-st'+(k===id?' on':'')+'" data-svst="'+id+'"><b>'+n+'</b><em>'+lb+'</em></button>';};
   var d=k==='v'?(v?v+' people saw your post on Live.':'Nobody has seen it yet.'):k==='c'?(c?c+' opened your shop from it. That is '+Math.round(c/Math.max(1,v)*100)+'% of views.':'Nobody has opened your shop from it yet.'):(o?o+' asked to order from this post. You will find them in Chats.':'No orders from it yet.');
   return '<div class="m-card dl-c sv-stc"><div class="dl-row">'+t('v',v,'Views')+t('c',c,'Clicks')+t('o',o,'Orders')+'</div><p class="dl-d">'+d+'</p></div>';}
-function carGo(){var c=document.getElementById('svCar');if(!c)return;var w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+10:c.clientWidth;c.scrollLeft=SV.li*w;}
+function carGo(){var c=document.getElementById('svCar');if(!c)return;
+  [].forEach.call(c.querySelectorAll('.sv-lp1'),function(cd){var b=cd.querySelector('.sv-ptx'),m=cd.querySelector('.sv-more');if(b&&m)m.hidden=!(b.scrollHeight>b.clientHeight+2);});var w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+10:c.clientWidth;c.scrollLeft=SV.li*w;}
 function carSync(c){var w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+10:c.clientWidth,i=Math.max(0,Math.min(LV().length-1,Math.round(c.scrollLeft/w)));if(i===SV.li)return;SV.li=i;
   var st=document.querySelector('#mSub .sv-stc');if(st)st.outerHTML=stats(curL());[].forEach.call(document.querySelectorAll('#mSub .sv-dots i'),function(d,k){d.classList.toggle('on',k===i);});}
 document.addEventListener('scroll',function(e){var c=e.target;if(c&&c.id==='svCar'){clearTimeout(c._t);c._t=setTimeout(function(){carSync(c);},60);}},true);
