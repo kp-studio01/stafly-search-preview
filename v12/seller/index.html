@@ -9920,6 +9920,8 @@ html body.m2on.m-light .sv-wbl{color:#66666F}
 html body.m2on .sv-sl .sl-tags+.sl-h2{margin-top:26px}
 /* s8: space under page titles, like the Sell steps */
 html body.m2on .sv-sl .sl-h{margin-bottom:26px}
+/* s9: notices use Search's own pill (#cmTo) */
+#cmTo{max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10248,8 +10250,7 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
     '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
 
-function toastS(t){var el=document.getElementById('svToast');if(!el){el=document.createElement('div');el.id='svToast';el.className='sv-toast';document.body.appendChild(el);}
-  el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on');},2200);}
+function toastS(t){var o=document.getElementById('cmTo');if(!o){o=document.createElement('div');o.id='cmTo';document.body.appendChild(o);}o.textContent=t;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('on');},2200);}
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
 function resub(){var s=$('#mSub');if(!s||!CUR.s)return;var y=s.scrollTop;s.innerHTML=m2Sub(CUR.s,CUR.id);s.scrollTop=y;}
 function both(){redraw();resub();}
@@ -10267,7 +10268,7 @@ function ownShop(){return window.SELLM&&CUR&&CUR.s==='shop'&&CUR.id===SHOP;}
 if(typeof mFoot==='function'){var _foot=mFoot;mFoot=function(v){if(window.SELLM&&v&&v.id===SHOP)return '<button class="m-cta" type="button" data-svedshop="1">'+mS('pen')+'Edit shop</button><p class="m-via">This is how buyers see your shop.</p>';return _foot.apply(this,arguments);};}
 window.addEventListener('click',function(e){if(!ownShop())return;var t=e.target;if(!t.closest)return;
   if(t.closest('[data-svedshop]')){e.preventDefault();e.stopImmediatePropagation();if(history.length>1&&CUR.t==='sShop')history.back();else m2Nav({t:'sShop'});return;}
-  if(t.closest('[data-msave],[data-mfollow],[data-mtalk],[data-mjoin],[data-madd],[data-mdec],[data-chat],#miSh .ad,#miSh [data-miq],#miSh .mi-qb')){e.preventDefault();e.stopImmediatePropagation();toastS('This is how buyers see your shop');}},true);
+  if(t.closest('[data-msave],[data-mfollow],[data-mtalk],[data-mjoin],[data-madd],[data-mdec],[data-chat],#miSh .ad,#miSh [data-miq],#miSh .mi-qb')){e.preventDefault();e.stopImmediatePropagation();toastS('Only buyers can do this');}},true);
 document.addEventListener('click',function(e){var t=e.target,a=function(q){return t.closest&&t.closest(q);},el,halt=function(){e.stopImmediatePropagation();e.preventDefault();};
   if(el=a('[data-svmode]')){halt();return mode(el.dataset.svmode==='1');}
   if(el=a('[data-svgo]')){halt();return mode(true);}
@@ -10280,14 +10281,14 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svallm]')){halt();SV.allm=1;return redraw();}
   if(el=a('[data-svdown]')){halt();SV.down=1;redraw();return toastS('Your Live post is down');}
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
-  if(el=a('[data-svopen]')){halt();SV.open=!SV.open;both();return toastS(SV.open?'Your shop is open':'Your shop is closed. Buyers see it as closed');}
+  if(el=a('[data-svopen]')){halt();SV.open=!SV.open;both();return toastS(SV.open?'Your shop is open':'Your shop is closed');}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);redraw();
-    return toastS(was==='claim'?'Payment confirmed. '+o.who.split(' ')[0]+' gets a receipt':was==='paid'?'Order accepted':o.st==='ready'?(o.how==='Delivery'?'Ready. Your rider is told':'Ready. '+o.who.split(' ')[0]+' is told to come'):'Order done');}
+    return toastS(was==='claim'?'Payment confirmed':was==='paid'?'Order accepted':o.st==='ready'?(o.how==='Delivery'?'Your rider is told':o.who.split(' ')[0]+' is told to come'):'Order done');}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
   if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
   if(el=a('[data-svtone]')){halt();SV.tone=el.dataset.svtone;return resub();}
-  if(el=a('[data-svamara]')){halt();SV.amara=!SV.amara;resub();return toastS(SV.amara?'Amara is answering again':'Amara is off. You answer every chat');}
+  if(el=a('[data-svamara]')){halt();SV.amara=!SV.amara;resub();return toastS(SV.amara?'Amara is answering again':'Amara is off');}
   if(el=a('[data-svnot]')){halt();var k=el.dataset.svnot;SV.notif[k]=!SV.notif[k];return resub();}
   if(el=a('[data-svfdel]')){halt();SV.facts.splice(+el.dataset.svfdel,1);resub();return toastS('Removed');}
   if(el=a('[data-svbank]')){halt();SV.bank.bank=el.dataset.svbank;var y1=$('#mSub').scrollTop,n1=val('svAcc'),m1=val('svAnm');resub();$('#svAcc').value=n1;$('#svAnm').value=m1;$('#mSub').scrollTop=y1;return;}
@@ -10299,29 +10300,29 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svchat]')){halt();return goSub('sTalk',chatFor(el.dataset.svchat).id);}
   if(el=a('[data-svhand]')){halt();var c=SV.chats.filter(function(x){return x.id===el.dataset.svhand;})[0];if(!c)return;
     if(c.mine||c.you){c.mine=0;c.you=0;resub();m2Tabs();redraw();return toastS('Amara is answering '+c.who.split(' ')[0]+' again');}
-    c.mine=1;resub();return toastS('You took over. Amara is paused');}
+    c.mine=1;resub();return toastS('Amara is paused');}
   if(el=a('[data-svq]')){halt();var c2=SV.chats.filter(function(x){return x.id===CUR.id;})[0];if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svshx]')){halt();return shClose();}
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
-  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out. Amara will offer something else':' is back on sale'));}
+  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
   if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
   if(el=a('[data-svwa]')){halt();SV.wa=+el.dataset.svwa;return resub();}
   if(el=a('[data-svwgo]')){halt();return wdAsk();}
   if(el=a('[data-svwok]')){halt();return wdDo();}
   if(el=a('[data-svcmx]')){halt();return cmClose();}
   if(el=a('[data-svwend]')){halt();cmClose();return done();}
-  if(el=a('[data-svauto]')){halt();SV.auto=!SV.auto;resub();return toastS(SV.auto?'Your balance goes to '+SV.bank.bank+' every night at 9pm':'Auto send is off');}
-  if(el=a('[data-svidel]')){halt();var di=+el.dataset.svidel,dv=shop(),dn=dv.items[di][0];dv.items.splice(di,1);var s3={};Object.keys(SV.sold).forEach(function(k){k=+k;if(k<di)s3[k]=SV.sold[k];else if(k>di)s3[k-1]=SV.sold[k];});SV.sold=s3;SV.edraft=null;return done(dn+' is off your menu');}
+  if(el=a('[data-svauto]')){halt();SV.auto=!SV.auto;resub();return toastS(SV.auto?'Sends to '+SV.bank.bank+' at 9pm':'Auto send is off');}
+  if(el=a('[data-svidel]')){halt();var di=+el.dataset.svidel,dv=shop(),dn=dv.items[di][0];dv.items.splice(di,1);var s3={};Object.keys(SV.sold).forEach(function(k){k=+k;if(k<di)s3[k]=SV.sold[k];else if(k>di)s3[k-1]=SV.sold[k];});SV.sold=s3;SV.edraft=null;return done('Removed from your menu');}
   if(el=a('[data-svsave]')){halt();var v=shop(),w=el.dataset.svsave;
     if(w==='edit'){var ii=+el.dataset.i,it=v.items[ii],en=val('svEn'),ep=+val('svEp').replace(/\D/g,'');if(!it)return;if(en.length<2)return toastS('Add a name');if(!ep)return toastS('Add a price');
       it[0]=en;it[1]=ep;it[3]=val('svEd')||undefined;if(SV.edraft&&SV.edraft.img)it[2]=SV.edraft.img;SV.edraft=null;return done('Saved');}
     if(w==='item'){var n=val('svIn'),p=+val('svIp').replace(/\D/g,'');if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');
-      v.items.unshift([n,p,(SV.draft||{}).img||undefined,val('svId')||undefined]);var s2={};Object.keys(SV.sold).forEach(function(k){s2[+k+1]=SV.sold[k];});SV.sold=s2;SV.draft=null;return done(n+' is on your menu');}
-    if(w==='live'){var tx=val('svLt');if(tx.length<3)return toastS('Write a short line');SV.live={text:tx,photo:(SV.ldraft||{}).img||null,m:0,views:0,asks:0};SV.down=0;SV.ldraft=null;history.back();setTimeout(function(){m2Nav({t:'sToday'});},80);return toastS('Posted on Live for 24 hours');}
+      v.items.unshift([n,p,(SV.draft||{}).img||undefined,val('svId')||undefined]);var s2={};Object.keys(SV.sold).forEach(function(k){s2[+k+1]=SV.sold[k];});SV.sold=s2;SV.draft=null;return done('Added to your menu');}
+    if(w==='live'){var tx=val('svLt');if(tx.length<3)return toastS('Write a short line');SV.live={text:tx,photo:(SV.ldraft||{}).img||null,m:0,views:0,asks:0};SV.down=0;SV.ldraft=null;history.back();setTimeout(function(){m2Nav({t:'sToday'});},80);return toastS('Posted on Live');}
     if(w==='fact'){var f=val('svFact');if(f.length<4)return toastS('Write what Amara should know');SV.facts.push(f);return done('Amara knows that now');}
     if(w==='bank'){var nb=val('svAcc').replace(/\D/g,'');if(nb.length!==10)return toastS('Account number has 10 digits');SV.bank.num=nb;SV.bank.name=val('svAnm')||SV.bank.name;return done('Bank account saved');}
     if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');v.name=nm;v.tag=val('svTg');v.place=val('svSp')||v.place;return done('Saved');}
-    if(w==='hours'){var op=+val('svOp'),cl=+val('svCl');if(cl<=op)return toastS('Closing time must be after opening');v.hours=[op,cl];return done('Hours saved');}
+    if(w==='hours'){var op=+val('svOp'),cl=+val('svCl');if(cl<=op)return toastS('Pick a later closing time');v.hours=[op,cl];return done('Hours saved');}
     if(w==='deliv'){var on=SV.dv===undefined?!!v.deliv:SV.dv;v.deliv=on?{fee:SV.df||(v.deliv?v.deliv.fee:300),eta:val('svEta')||'20 to 30 min',to:(v.deliv&&v.deliv.to)||'all halls'}:null;SV.dv=undefined;SV.df=0;return done('Delivery saved');}
   }
 },true);
