@@ -9938,6 +9938,7 @@ MI.ban='<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>';
 MI.swap='<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>';
 MI.wd='<path d="M7 17 17 7"/><path d="M7 7h10v10"/>';
 MI.bank='<path d="M10 18v-7"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>';
+MI.pen='<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>';
 MI.ext='<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>';
 
 var SHOP='mamatee';
@@ -10261,6 +10262,12 @@ function readImg(inp,cb){var f=inp.files&&inp.files[0];if(!f)return;var r=new Fi
 function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 function send(c,t){c.L.push(['you',t,now()]);c.you=0;c.mine=1;c.m=0;resub();var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var s=$('#mSub');s.scrollTop=s.scrollHeight;m2Tabs();}
 
+/* View as buyers: own shop shows the seller bar, buyer buttons do nothing */
+function ownShop(){return window.SELLM&&CUR&&CUR.s==='shop'&&CUR.id===SHOP;}
+if(typeof mFoot==='function'){var _foot=mFoot;mFoot=function(v){if(window.SELLM&&v&&v.id===SHOP)return '<button class="m-cta" type="button" data-svedshop="1">'+mS('pen')+'Edit shop</button><p class="m-via">This is how buyers see your shop.</p>';return _foot.apply(this,arguments);};}
+window.addEventListener('click',function(e){if(!ownShop())return;var t=e.target;if(!t.closest)return;
+  if(t.closest('[data-svedshop]')){e.preventDefault();e.stopImmediatePropagation();if(history.length>1&&CUR.t==='sShop')history.back();else m2Nav({t:'sShop'});return;}
+  if(t.closest('[data-msave],[data-mfollow],[data-mtalk],[data-mjoin],[data-madd],[data-mdec],[data-chat],#miSh .ad,#miSh [data-miq],#miSh .mi-qb')){e.preventDefault();e.stopImmediatePropagation();toastS('This is how buyers see your shop');}},true);
 document.addEventListener('click',function(e){var t=e.target,a=function(q){return t.closest&&t.closest(q);},el,halt=function(){e.stopImmediatePropagation();e.preventDefault();};
   if(el=a('[data-svmode]')){halt();return mode(el.dataset.svmode==='1');}
   if(el=a('[data-svgo]')){halt();return mode(true);}
