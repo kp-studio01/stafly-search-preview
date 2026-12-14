@@ -9911,6 +9911,13 @@ html body.m2on.m-light .sv-del{background:#FDECEC;color:#C62828}
 html body.m2on #svSh{--sv-line:rgba(255,255,255,.10);--sv-av:#34343C}
 html body.m2on.m-light #svSh{--sv-line:rgba(18,18,21,.08);--sv-av:#E2E2E7}
 html body.m2on .sv-sl .sv-wb{margin:10px 0 8px}
+/* s7 withdraw: amount is the main thing */
+html body.m2on .sv-sl .sv-amtin{height:84px;border-radius:16px;margin-top:22px;padding:0 20px;gap:10px}
+html body.m2on .sv-sl .sv-amtin span{font-size:30px;font-weight:500}
+html body.m2on .sv-sl .sv-amtin input{font-size:38px;font-weight:600;letter-spacing:-.02em}
+html body.m2on .sv-wbl{margin:10px 2px 16px;font-size:14px;color:rgba(255,255,255,.6)}
+html body.m2on.m-light .sv-wbl{color:#66666F}
+html body.m2on .sv-sl .sl-tags+.sl-h2{margin-top:26px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10191,11 +10198,23 @@ function shClose(){shRaw();if(SHP){SHP=false;SHSKIP=true;history.back();}}
 
 /* Withdraw from balance */
 function sWd(){var b=SV.bank,a=SV.wa===undefined?SV.bal:SV.wa;
-  return slPage('Withdraw','<div class="sv-wb"><small>Balance</small><b>'+N(SV.bal)+'</b></div>'+
-    '<h2 class="sl-h2">How much?</h2><label class="sl-box sl-ph"><span>₦</span><input id="svWa" type="text" inputmode="numeric" value="'+(a||'')+'"></label>'+
-    '<div class="sl-tags">'+[['All',SV.bal],[N(50000),50000],[N(20000),20000]].filter(function(x){return x[1]<=SV.bal;}).map(function(x){return '<button type="button" class="'+(a===x[1]?'on':'')+'" data-svwa="'+x[1]+'">'+x[0]+'</button>';}).join('')+'</div>'+
+  return slPage('Withdraw','<label class="sl-box sl-ph sv-amtin"><span>₦</span><input id="svWa" type="text" inputmode="numeric" autocomplete="off" value="'+(a?a.toLocaleString('en-NG'):'')+'" placeholder="0"></label>'+
+    '<div class="sv-wbl">Balance '+N(SV.bal)+'</div>'+
+    '<div class="sl-tags">'+[['All',SV.bal],[N(50000),50000],[N(20000),20000]].filter(function(x){return x[1]<SV.bal||x[0]==='All';}).map(function(x){return '<button type="button" class="'+(a===x[1]?'on':'')+'" data-svwa="'+x[1]+'">'+x[0]+'</button>';}).join('')+'</div>'+
     '<h2 class="sl-h2">To</h2><div class="m-lst sv-wto">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4))+'<i></i>'+esc(b.name),'Change')+'</div>',
-    'Send to '+esc(b.bank),'data-svsave="wd"');}
+    a?'Send '+N(a):'Send','data-svwgo="1"');}
+/* the confirm sheet Search already uses (#cmS), copied as #svCm */
+var CM=null;
+function cmEl(){if(CM)return CM;var css='';try{[].forEach.call(document.styleSheets,function(sh){var R;try{R=sh.cssRules;}catch(_){return;}[].forEach.call(R||[],function(r){if(r.selectorText&&r.selectorText.indexOf('#cmS')>-1)css+=r.cssText.replace(/#cmS/g,'#svCm')+'\n';});});}catch(_){}
+  var st=document.createElement('style');st.id='svCmCss';st.textContent=css;document.head.appendChild(st);
+  CM=document.createElement('div');CM.id='svCm';CM.innerHTML='<div class="cm-bg" data-svcmx="1"></div><div class="cm-p"></div>';document.body.appendChild(CM);return CM;}
+function cmShow(h){var b=cmEl();b.querySelector('.cm-p').innerHTML='<div class="cm-gr"></div>'+h;requestAnimationFrame(function(){b.classList.add('on');});}
+function cmClose(){if(CM)CM.classList.remove('on');}
+function wdAmt(){return +val('svWa').replace(/\D/g,'');}
+function wdAsk(){var wa=wdAmt(),b=SV.bank;if(!wa)return toastS('Type an amount');if(wa>SV.bal)return toastS('You have '+N(SV.bal));SV.wa=wa;
+  cmShow('<h3>Send '+N(wa)+'?</h3><p class="cm-sub">To '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+', '+esc(b.name)+'.</p><div class="cm-bt"><button type="button" class="cm-no" data-svcmx="1">Cancel</button><button type="button" class="cm-go" data-svwok="1">Send</button></div>');}
+function wdDo(){var wa=SV.wa,b=SV.bank;SV.bal-=wa;SV.pays.unshift(['p','Sent to '+b.bank,wa,'Just now']);SV.wa=undefined;
+  cmShow('<div class="cm-c"><div class="cm-ok">'+mS('check')+'</div><h3>'+N(wa)+' is on its way</h3><p class="cm-sub">To '+esc(b.bank)+' •••• '+esc(b.num.slice(-4))+'. It lands in a few minutes.</p></div><div class="cm-bt"><button type="button" class="cm-go" data-svwend="1">Done</button></div>');}
 /* Edit an item */
 function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV.edraft&&SV.edraft.i===+i?SV.edraft:{i:+i,n:it[0],p:it[1],d:it[3]||'',img:it[2]};
   return slPage('Edit item',upBox('svEimg',d.img,'Add a photo')+'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svEn" type="text" value="'+esc(d.n)+'">'+
@@ -10277,10 +10296,13 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out. Amara will offer something else':' is back on sale'));}
   if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
   if(el=a('[data-svwa]')){halt();SV.wa=+el.dataset.svwa;return resub();}
+  if(el=a('[data-svwgo]')){halt();return wdAsk();}
+  if(el=a('[data-svwok]')){halt();return wdDo();}
+  if(el=a('[data-svcmx]')){halt();return cmClose();}
+  if(el=a('[data-svwend]')){halt();cmClose();return done();}
   if(el=a('[data-svauto]')){halt();SV.auto=!SV.auto;resub();return toastS(SV.auto?'Your balance goes to '+SV.bank.bank+' every night at 9pm':'Auto send is off');}
   if(el=a('[data-svidel]')){halt();var di=+el.dataset.svidel,dv=shop(),dn=dv.items[di][0];dv.items.splice(di,1);var s3={};Object.keys(SV.sold).forEach(function(k){k=+k;if(k<di)s3[k]=SV.sold[k];else if(k>di)s3[k-1]=SV.sold[k];});SV.sold=s3;SV.edraft=null;return done(dn+' is off your menu');}
   if(el=a('[data-svsave]')){halt();var v=shop(),w=el.dataset.svsave;
-    if(w==='wd'){var wa=+val('svWa').replace(/\D/g,'');if(!wa)return toastS('Type an amount');if(wa>SV.bal)return toastS('You have '+N(SV.bal));SV.bal-=wa;SV.wa=undefined;SV.pays.unshift(['p','Sent to '+SV.bank.bank,wa,'Just now']);return done(N(wa)+' is on its way to '+SV.bank.bank);}
     if(w==='edit'){var ii=+el.dataset.i,it=v.items[ii],en=val('svEn'),ep=+val('svEp').replace(/\D/g,'');if(!it)return;if(en.length<2)return toastS('Add a name');if(!ep)return toastS('Add a price');
       it[0]=en;it[1]=ep;it[3]=val('svEd')||undefined;if(SV.edraft&&SV.edraft.img)it[2]=SV.edraft.img;SV.edraft=null;return done('Saved');}
     if(w==='item'){var n=val('svIn'),p=+val('svIp').replace(/\D/g,'');if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');
@@ -10298,6 +10320,8 @@ document.addEventListener('change',function(e){if(!window.SELLM)return;var t=e.t
   if(t.id==='svEimg'){var ei2=+CUR.id;SV.edraft={i:ei2,n:val('svEn'),p:val('svEp'),d:val('svEd')};readImg(t,function(u){SV.edraft.img=u;resub();});}
   if(t.id==='svLimg'){SV.ldraft={t:val('svLt')};readImg(t,function(u){SV.ldraft.img=u;resub();});}},true);
 document.addEventListener('input',function(e){if(!window.SELLM)return;var t=e.target;
+  if(t.id==='svWa'){var d=t.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9),n=d?(+d).toLocaleString('en-NG'):'';if(t.value!==n){t.value=n;try{t.setSelectionRange(n.length,n.length);}catch(_){}}
+    var on=document.querySelectorAll('[data-svwa]');[].forEach.call(on,function(x){x.classList.toggle('on',+x.dataset.svwa===+d);});var bt=document.querySelector('[data-svwgo]');if(bt)bt.textContent=d?'Send '+N(+d):'Send';SV.wa=d?+d:0;return;}
   if(t.id==='svCq'){SV.cq=t.value;var p=t.selectionStart;resub();var i=$('#svCq');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}},true);
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('[data-svform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   var t=f.querySelector('input').value.trim();if(!t)return;var c=SV.chats.filter(function(x){return x.id===f.dataset.svform;})[0];if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
