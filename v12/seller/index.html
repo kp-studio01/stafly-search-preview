@@ -10152,6 +10152,28 @@ html body.m2on #mSub .sv-lvbtn{display:flex;flex-direction:column;gap:10px;margi
 html body.m2on #mSub .sv-lvbtn .m-cta{flex:none;margin:0;width:100%;height:56px}
 html body.m2on #mSub .sv-lvbtn .m-cta svg{width:20px;height:20px}
 html body.m2on #mSub .sv-lvbtn .g-ghost{width:100%;height:56px;border-radius:28px;font-size:16px}
+
+/* s45 Live: checkout-style number boxes, richer post box */
+html body.m2on #mSub .sv-stc{margin:12px 0 0}
+html body.m2on #mSub .sv-st b{font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html body.m2on #mSub .sv-st em{font-size:13px}
+html body.m2on #mSub .sv-pbar{position:absolute;top:12px;left:16px;right:16px;z-index:3;display:flex}
+html body.m2on #mSub .sv-pbar i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;display:block}
+html body.m2on #mSub .sv-pbar b{display:block;height:100%;border-radius:3px;background:#fff}
+html body.m2on.m-light #mSub .sv-pbar i{background:rgba(18,18,21,.14)}
+html body.m2on.m-light #mSub .sv-pbar b{background:#121215}
+html body.m2on #mSub .sv-lp1 .g-tag,html body.m2on #mSub .sv-lp1 .g-time{top:26px!important}
+html body.m2on #mSub .sv-lp1 .g-media{height:240px!important}
+html body.m2on #mSub .sv-pby{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:rgba(255,255,255,.75)}
+html body.m2on #mSub .sv-pby .mlg{width:24px!important;height:24px!important;flex:none!important;border-radius:8px!important;position:static!important;margin:0!important}
+html body.m2on #mSub .sv-pby .mlg svg{width:14px!important;height:14px!important}
+html body.m2on #mSub .sv-pby i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.6}
+html body.m2on.m-light #mSub .sv-pby{color:#4E4E58}
+html body.m2on #mSub .sv-lp1 .g-cap{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important}
+html body.m2on #mSub .sv-lp1 .g-cap .nm{width:100%!important;max-width:none!important}
+html body.m2on #mSub .sv-lp1 .g-cap .nm b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-st b{font-size:24px!important;line-height:28px!important;font-weight:700!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-st em{font-size:13px!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10357,21 +10379,29 @@ function sSeen(){var L=SV.live;if(!L||SV.down)return subHead('Views')+'<div clas
       :'<div class="m-empty"><span class="ei">'+mS('eye')+'</span><b>No views yet</b></div>')+
     (more>0?'<p class="ck-note">and '+more+' more</p>':'');}
 
-function poster(d,on){var v=shop();
+function poster(d,on){var v=shop(),used=on?Math.min(1,(d.m||0)/1440):1;
   return '<div class="g-card lv-card sv-lv sv-lp1"><div class="g-media lv-media g-poster" data-svview="'+(on?'now':d.i)+'"'+(d.photo?' style="background:#000 url(&quot;'+d.photo+'&quot;) center/cover"':'')+'>'+(d.photo?'':gArt(v)+'<div class="cx-pat sv-lp"></div>')+'<span class="g-shade"></span>'+
-    (on?'<span class="g-tag hot"><i class="lvd"></i>Live</span>':'')+'<span class="g-time">'+(on?ago(d.m):d.when)+'</span>'+
-    '<div class="g-cap"><div class="nm lv-q"><b>'+esc(d.text)+'</b></div></div></div></div>';}
+    (on?'<div class="lv-bars sv-pbar"><i><b style="width:'+(used*100).toFixed(1)+'%"></b></i></div>':'')+
+    (on?'<span class="g-tag hot"><i class="lvd"></i>Live</span>':'')+'<span class="g-time">'+(on?left()+' h left':d.when)+'</span>'+
+    '<div class="g-cap"><div class="nm lv-q"><b>'+esc(d.text)+'</b></div><div class="sv-pby">'+mLogo(v)+'<span>'+esc(v.name)+'</span><i></i><span>'+(on?ago(d.m):d.when)+'</span></div></div></div></div>';}
 /* s43 (Peter: "separate the post, stand alone... I should be able to view that"):
    the post stands alone (tap = full screen, as buyers see it), numbers sit in
    their own bar, the two buttons under it; earlier posts open the same viewer,
    where Post again lives. */
+/* s45 (Peter liked the checkout delivery boxes): views, clicks and orders as
+   those same boxes; tap one to read the line under it. Numbers only, no names. */
+SV.st='v';
+function stats(L){var v=L.views||0,c=L.clicks!=null?L.clicks:Math.round(v*.37),o=L.asks||0,k=SV.st;
+  var t=function(id,n,lb){return '<button type="button" class="dl-t sv-st'+(k===id?' on':'')+'" data-svst="'+id+'"><b>'+n+'</b><em>'+lb+'</em></button>';};
+  var d=k==='v'?(v?v+' people saw your post on Live.':'Nobody has seen it yet.'):k==='c'?(c?c+' opened your shop from it. That is '+Math.round(c/Math.max(1,v)*100)+'% of views.':'Nobody has opened your shop from it yet.'):(o?o+' asked to order from this post. You will find them in Chats.':'No orders from it yet.');
+  return '<div class="m-card dl-c sv-stc"><div class="dl-row">'+t('v',v,'Views')+t('c',c,'Clicks')+t('o',o,'Orders')+'</div><p class="dl-d">'+d+'</p></div>';}
 function sLiveP(){var v=shop(),L=SV.live,now=!(SV.down||!L);
   return subHead('Live')+
     (now?poster({text:L.text,photo:L.photo,m:L.m},1)+
-      '<div class="m-lst sv-lvst">'+linkRow('data-svsub="sSeen"','eye',(L.views||0)+' views',(L.asks?L.asks+' asked to order · ':'')+'ends in '+left()+' h','')+'</div>'+
+      stats(L)+
       '<div class="sv-lvbtn"><button class="m-cta" type="button" data-svsub="sLive">'+mS('radio')+'Post new</button><button class="g-ghost" type="button" data-svdown="1">Take down</button></div>'
     :'<div class="m-empty"><span class="ei">'+mS('radio')+'</span><b>Nothing on Live</b></div><div class="sv-lcta"><button class="m-cta" type="button" data-svsub="sLive">'+mS('radio')+'Post on Live</button></div>')+
-    (SV.past.length?'<div class="m-sh"><b>Earlier</b><span>'+SV.past.length+'</span></div><div class="m-lst">'+SV.past.map(function(p,i){return row('data-svview="'+i+'"','<span class="mi-th ic sv-pth">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('radio'))+'</span>',p[0],p[1]+' views<i></i>'+p[2]+' asked to order',p[3],'');}).join('')+'</div>':'');}
+    (SV.past.length?'<div class="m-sh"><b>Earlier</b><span>'+SV.past.length+'</span></div><div class="m-lst">'+SV.past.map(function(p,i){return row('data-svview="'+i+'"','<span class="mi-th ic sv-pth">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('radio'))+'</span>',p[0],p[1]+' views<i></i>'+p[2]+' orders',p[3],'');}).join('')+'</div>':'');}
 
 function pShop(){var v=shop();
   return '<div class="m-h"><h1>Shop</h1><button class="m-circ" type="button" data-svsub="sSet" aria-label="Settings">'+mS('sliders')+'</button></div>'+
@@ -10611,12 +10641,12 @@ function svView(k){if(typeof lvOpen!=='function')return;var LP=SV.live,now=k==='
   window.SVLV=now?'now':String(+k);LVLIST=[now?{id:SHOP,t:LP.text,m:LP.m,img:LP.photo||undefined}:{id:SHOP,t:p[0],m:p[4]||1500,img:p[5]||undefined}];lvOpen(0);}
 (function(){if(typeof lvShow!=='function')return;var _ls=lvShow;window.lvShow=lvShow=function(){var r=_ls.apply(this,arguments);try{
   if(window.SELLM&&window.SVLV&&LVLIST&&LVLIST[0]&&LVLIST[0].id===SHOP){var g=document.querySelector('#lvView .lv-ft .g-act');if(g){var k=window.SVLV;
-    g.innerHTML=k==='now'?'<button type="button" class="g-ghost" data-svlvx="down">Take down</button><button type="button" class="g-go" data-svlvx="seen">Seen by '+(SV.live.views||0)+'<i>'+mS('arrow')+'</i></button>'
+    g.innerHTML=k==='now'?'<button type="button" class="g-ghost" data-svlvx="down">Take down</button><button type="button" class="g-go" data-svlvx="seen">Post new<i>'+mS('arrow')+'</i></button>'
       :'<button type="button" class="g-ghost" data-svlvx="del'+k+'">Delete</button><button type="button" class="g-go" data-svlvx="re'+k+'">Post again<i>'+mS('arrow')+'</i></button>';}}}catch(_){}return r;};})();
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('[data-svlvx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   var x=b.dataset.svlvx;window.SVLV=0;try{lvClose();}catch(_){}
   setTimeout(function(){if(x==='down'){takeDown();both();toastS('Your Live post is down');}
-    else if(x==='seen')goSub('sSeen');
+    else if(x==='seen')goSub('sLive');
     else if(x.indexOf('del')===0){SV.past.splice(+x.slice(3),1);both();toastS('Post deleted');}
     else if(x.indexOf('re')===0){SV.ldraft={t:SV.past[+x.slice(2)][0]};goSub('sLive');}},200);},true);
 /* s42: your own Live post opened in the buyer viewer: buyer buttons only say so */
@@ -10634,6 +10664,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svlink]')){halt();location.href=DASH+'#'+el.getAttribute('data-svlink');return;}
   if(!window.SELLM)return;
   if(el=a('[data-svview]')){halt();return svView(el.dataset.svview);}
+  if(el=a('[data-svst]')){halt();SV.st=el.dataset.svst;return resub();}
   if(el=a('[data-svsub]')){halt();return goSub(el.dataset.svsub);}
   if(el=a('[data-svlive]')){halt();return goSub('sLive');}
   if(el=a('[data-svadd]')){halt();return goSub('sAdd');}
