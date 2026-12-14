@@ -10281,7 +10281,7 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
       '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
       '</div>'+
-    '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
+    '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" autocomplete="off" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
 
 /* Insights */
 var RNG={'1':[53100,13,'today'],'7':[214600,52,'this week'],'30':[861300,207,'this month']};
@@ -10627,7 +10627,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   /* s32: Samsung Browser has no keyboard API and shrinks the page the instant the keyboard starts, painting black under it.
      There, while in chat, ask it to leave the page full size (interactive-widget=resizes-visual) and read the keyboard from visualViewport instead. */
   var VV=window.visualViewport,MV=document.querySelector('meta[name=viewport]'),MV0=MV?MV.getAttribute('content'):'',KK2='stafly_kbh_vv';
-  function mv(on){if(VK||!MV)return;var c=on?MV0.replace(/,?\s*interactive-widget=[^,]*/,'')+',interactive-widget=resizes-visual':MV0;if(MV.getAttribute('content')!==c)MV.setAttribute('content',c);}
+  function mv(on){if(VK||!MV)return;var c=on?MV0.replace(/,?\s*interactive-widget=[^,]*/,'')+',interactive-widget=resizes-content':MV0;if(MV.getAttribute('content')!==c)MV.setAttribute('content',c);}
   function vvKb(){if(!VV)return 0;var ref=Math.max(innerHeight,document.documentElement.clientHeight),k=Math.round(ref-VV.height-VV.offsetTop);return k>80?k:0;}
   function kbNow(){return VK?envKb():vvKb();}
   function vk(on){var h=document.documentElement;mv(on);if(VK){try{if(VK.overlaysContent!==on)VK.overlaysContent=on;}catch(_){}}h.classList.toggle('sv-vk',on);if(!on){h.style.removeProperty('--svkbj');h.classList.remove('sv-kbon');}}
@@ -10645,16 +10645,23 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function inChat(){return CUR&&CUR.s==='sTalk'&&document.documentElement.classList.contains('sv-vk');}
   /* s27: move WITH the keyboard (Telegram): the phone only reports the size once, so start rising on the tap with the size we saw last time,
      same length and curve as Android's keyboard slide (285ms, .2,0,0,1); fall when the box loses focus. The wallpaper no longer scrolls, so nothing dark shows under the bar. */
-  var gT=0;function early(){if(!TOUCH||!inChat())return;if(document.documentElement.classList.contains('sv-kbon'))return;
-    var g=0;try{g=+localStorage.getItem(VK?KK:KK2)||0;}catch(_){}if(!g){if(!VK)return;g=Math.round(innerHeight*.4);}gT=Date.now();lift(g);
-    clearTimeout(guessT);guessT=setTimeout(function(){if(inChat()){lift(kbNow());}},1100);}
-  document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='svMsg')early();},true);
-  /* s28: the box is already focused (keyboard closed with Back): rise only after the tap has landed, or the bar slides away from the finger and the tap misses */
-  document.addEventListener('click',function(e){if(e.target&&e.target.id==='svMsg'&&document.activeElement===e.target)early();},true);
-  document.addEventListener('focusout',function(e){if(!e.target||e.target.id!=='svMsg'||!inChat())return;setTimeout(function(){var a=document.activeElement;if(a&&a.id==='svMsg')return;if(!inChat())return;clearTimeout(guessT);lift(0);},0);},true);
-  if(!VK&&VV){var vvT=0;VV.addEventListener('resize',function(){if(!inChat())return;clearTimeout(vvT);vvT=setTimeout(function(){var k=vvKb();
-      if(k>0){try{localStorage.setItem(KK2,String(k));}catch(_){}}clearTimeout(guessT);lift(k);if(VV.offsetTop>0)try{scrollTo(0,0);}catch(_){} },30);});
-    VV.addEventListener('scroll',function(){if(inChat()&&VV.offsetTop>0)try{scrollTo(0,0);}catch(_){} });}
+  /* s37: one method for every browser: the page shrinks to the space above the keyboard (interactive-widget=resizes-content, the standard
+     behaviour), so the typing bar always sits right on the keyboard and the header never scrolls away. To keep it smooth, the bar and the
+     messages glide from where they were to their new place (measured before the keyboard came, slid on the GPU). */
+  var H0=0,lastTop=null;function compTop(){var cp=document.querySelector('#mSub .m-comp');return cp?cp.getBoundingClientRect().top:null;}
+  function snap(){if(!inChat())return;lastTop=compTop();if(!document.documentElement.classList.contains('sv-kbon'))H0=Math.max(H0,innerHeight);}
+  function early(){}
+  document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
+  document.addEventListener('pointerdown',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
+  document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
+  var lastH=0;function onResize(){if(!inChat()){H0=0;lastH=0;return;}var h=innerHeight;if(h===lastH)return;lastH=h;if(!H0||h>H0)H0=h;var k=H0-h,on=k>80,root=document.documentElement;
+    var m=document.getElementById('mSub'),th=m&&m.querySelector('#mThread'),cp=m&&m.querySelector('.m-comp');if(!m||!cp){root.classList.toggle('sv-kbon',on);return;}
+    var els=(th?[].slice.call(th.children):[]).concat([cp]);els.forEach(function(e){if(e.__g){try{e.__g.cancel();}catch(_){}e.__g=null;}});
+    var near=m.scrollHeight-m.scrollTop-m.clientHeight<260;root.classList.toggle('sv-kbon',on);if(near)m.scrollTop=m.scrollHeight;
+    var nt=cp.getBoundingClientRect().top,d=lastTop==null?0:lastTop-nt;
+    if(Math.abs(d)>2){glide(cp,d);if(near&&th)[].forEach.call(th.children,function(e){glide(e,d);});}
+    lastTop=nt;}
+  addEventListener('resize',onResize);if(VV)VV.addEventListener('resize',onResize);
   if(VK)VK.addEventListener('geometrychange',function(){if(!inChat())return;clearTimeout(guessT);var k=envKb();
     if(k>0){try{localStorage.setItem(KK,String(k));}catch(_){}}lift(k);});
   function root(on){var h=document.documentElement,c='';vk(!!on);
@@ -10706,7 +10713,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;font:11px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(d);
   function pr(css){var p=document.createElement('div');p.style.cssText='position:fixed;left:-9px;top:0;width:1px;visibility:hidden;'+css;document.body.appendChild(p);var h=p.offsetHeight;p.remove();return h;}
   function f(){var VK=navigator.virtualKeyboard,r=VK&&VK.boundingRect,vv=visualViewport,m=document.getElementById('mSub'),cp=m&&m.querySelector('.m-comp'),cr=cp&&cp.getBoundingClientRect(),h=document.documentElement;
-    d.textContent='v36 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
+    d.textContent='v37 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
     '\ninner '+innerWidth+'x'+innerHeight+' html '+h.clientHeight+' screen '+screen.width+'x'+screen.height+
     '\nvv h '+(vv?Math.round(vv.height):'-')+' top '+(vv?Math.round(vv.offsetTop):'-')+' scale '+(vv?vv.scale.toFixed(3):'-')+
     '\nVK '+(VK?('on '+VK.overlaysContent+' rect '+[r.x,r.y,r.width,r.height].map(Math.round).join(',')):'none')+
