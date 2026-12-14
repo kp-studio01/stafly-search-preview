@@ -10093,6 +10093,10 @@ html.sv-kbon body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2
 /* s38 textarea chat box, same look as the old one-line box */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-bar textarea#svMsg{flex:1 1 0%;min-width:0;width:100%;height:54px;margin:0;padding:16px 0 0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;box-sizing:border-box;font:15.5px/21.7px "DM Sans",ui-sans-serif,system-ui,sans-serif;color:inherit;caret-color:currentColor;white-space:nowrap;-webkit-appearance:none;appearance:none}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-bar textarea#svMsg::placeholder{color:currentColor;opacity:.5}
+/* s39 typing bar wakes up softly when you tap it */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .m-comp .wa-bar{transition:box-shadow .25s ease,background-color .25s ease}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .m-comp .wa-bar:focus-within{box-shadow:0 0 0 1px rgba(156,130,240,.45)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .m-comp .wa-bar:focus-within{box-shadow:0 0 0 1px rgba(117,81,220,.35),0 6px 18px rgba(18,18,21,.06)!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10659,8 +10663,11 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
   var lastH=0;function onResize(){if(!inChat()){H0=0;lastH=0;return;}var h=innerHeight;if(h===lastH)return;lastH=h;if(!H0||h>H0)H0=h;var k=H0-h,on=k>80,root=document.documentElement;
     var m=document.getElementById('mSub'),th=m&&m.querySelector('#mThread'),cp=m&&m.querySelector('.m-comp');if(!m||!cp){root.classList.toggle('sv-kbon',on);return;}
-    /* s38: no extra animation here: the browser moves the page with the keyboard itself (it felt forced when I slid it again) */
-    var near=m.scrollHeight-m.scrollTop-m.clientHeight<260;root.classList.toggle('sv-kbon',on);if(near)m.scrollTop=m.scrollHeight;}
+    /* s39: the browser moves the page with the keyboard; we only add a short soft settle (a few px, eased), not a full slide (that felt forced) */
+    var near=m.scrollHeight-m.scrollTop-m.clientHeight<260;root.classList.toggle('sv-kbon',on);if(near)m.scrollTop=m.scrollHeight;
+    var nt=cp.getBoundingClientRect().top,d=lastTop==null?0:lastTop-nt;lastTop=nt;if(Math.abs(d)<40||!cp.animate)return;
+    var off=(d>0?1:-1)*Math.min(22,Math.abs(d)*.12),els=[cp].concat(near&&th?[].slice.call(th.children):[]);
+    els.forEach(function(e){if(e.__g){try{e.__g.cancel();}catch(_){}}try{e.__g=e.animate([{transform:'translateY('+off+'px)',opacity:.85},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});}catch(_){}});}
   addEventListener('resize',onResize);if(VV)VV.addEventListener('resize',onResize);
   if(VK)VK.addEventListener('geometrychange',function(){if(!inChat())return;clearTimeout(guessT);var k=envKb();
     if(k>0){try{localStorage.setItem(KK,String(k));}catch(_){}}lift(k);});
@@ -10713,7 +10720,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;font:11px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(d);
   function pr(css){var p=document.createElement('div');p.style.cssText='position:fixed;left:-9px;top:0;width:1px;visibility:hidden;'+css;document.body.appendChild(p);var h=p.offsetHeight;p.remove();return h;}
   function f(){var VK=navigator.virtualKeyboard,r=VK&&VK.boundingRect,vv=visualViewport,m=document.getElementById('mSub'),cp=m&&m.querySelector('.m-comp'),cr=cp&&cp.getBoundingClientRect(),h=document.documentElement;
-    d.textContent='v38 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
+    d.textContent='v39 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
     '\ninner '+innerWidth+'x'+innerHeight+' html '+h.clientHeight+' screen '+screen.width+'x'+screen.height+
     '\nvv h '+(vv?Math.round(vv.height):'-')+' top '+(vv?Math.round(vv.offsetTop):'-')+' scale '+(vv?vv.scale.toFixed(3):'-')+
     '\nVK '+(VK?('on '+VK.overlaysContent+' rect '+[r.x,r.y,r.width,r.height].map(Math.round).join(',')):'none')+
