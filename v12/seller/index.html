@@ -10068,6 +10068,12 @@ html body.m2on.m2on #mSub #mThread .msg.out:has(>.sv-lq){border-top-right-radius
 html body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){overscroll-behavior-y:none}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .day{top:calc(var(--svhh,71px) + 10px)!important}
 html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){transition:transform .36s cubic-bezier(.32,.72,0,1),padding-bottom .3s cubic-bezier(.2,0,0,1)!important}
+/* s22 chat menu sheet (Search's own #cmS action list) */
+#svCm .cm-hd .sf,#svCm .cm-hd>span:first-child{flex:none}
+#svCm .cm-hd>span:first-child{width:44px;height:44px}
+#svCm .cm-it>span:last-child{display:block;min-width:0}
+#svCm .cm-it>span:last-child b{display:block;font-size:15.5px;font-weight:600}
+#svCm .cm-it>span:last-child small{display:block;margin-top:2px;font-size:13px;opacity:.6}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10078,6 +10084,7 @@ function on(){try{return localStorage.getItem(LS)==='1';}catch(_){return false;}
 function setOn(x){try{x?localStorage.setItem(LS,'1'):localStorage.removeItem(LS);}catch(_){}}
 window.SELLM=on();
 MI.home='<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+MI.dots='<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>';
 MI.receipt='<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 MI.eye='<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>';
 MI.eyeoff='<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>';
@@ -10252,10 +10259,10 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
   var st=c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
   var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
-      '<button type="button" class="wa-i wa-pf" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'user')+'</button></div>'+
+      '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button></div>'+
     '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
-      '<div class="sv-hand"><span>'+(c.mine||c.you?'Amara is paused':'Amara is answering '+esc(first))+'</span><button type="button" data-svhand="'+id+'">'+(c.mine||c.you?'Let Amara reply':'Take over')+'</button></div></div>'+
+      '</div>'+
     '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
 
 /* Insights */
@@ -10493,7 +10500,15 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svtalk]')){halt();return goSub('sTalk',el.dataset.svtalk);}
   if(el=a('[data-svtalkp]')){halt();return goSub('sTalk',chatFor(el.dataset.svtalkp).id);}
   if(el=a('[data-svchat]')){halt();return goSub('sTalk',chatFor(el.dataset.svchat).id);}
-  if(el=a('[data-svhand]')){halt();var c=SV.chats.filter(function(x){return x.id===el.dataset.svhand;})[0];if(!c)return;
+  if(el=a('[data-svcmenu]')){halt();var cc=SV.chats.filter(function(x){return x.id===el.dataset.svcmenu;})[0];if(!cc)return;
+    var cu=CUS.filter(function(x){return x[0]===cc.who;})[0],paused=cc.mine||cc.you;
+    var it=function(attr,ic,b,sm){return '<button type="button" class="cm-it" '+attr+'><span class="cm-ic">'+mS(ic)+'</span><span><b>'+b+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</span></button>';};
+    return cmShow('<div class="cm-hd">'+face(cc.who)+'<span><b>'+esc(cc.who)+'</b><small>'+(cu?esc(cu[1])+' · '+cu[2]+' orders':'New customer')+'</small></span></div>'+
+      it('data-svhand="'+cc.id+'"','zap',paused?'Let Amara reply':'Take over',paused?'Amara answers '+esc(cc.who.split(' ')[0])+' for you':'You answer this chat yourself')+
+      it('data-svcgo="orders"','receipt','Orders',cu?N(cu[3])+' spent':'')+
+      it('data-svcgo="wall"','chat','Chat wallpaper',''));}
+  if(el=a('[data-svcgo]')){halt();cmClose();var g=el.dataset.svcgo;setTimeout(function(){if(g==='orders')m2Nav({t:'sOrders'});else goSub('sWall');},180);return;}
+  if(el=a('[data-svhand]')){halt();cmClose();var c=SV.chats.filter(function(x){return x.id===el.dataset.svhand;})[0];if(!c)return;
     if(c.mine||c.you){c.mine=0;c.you=0;resub();m2Tabs();redraw();return toastS('Amara is answering '+c.who.split(' ')[0]+' again');}
     c.mine=1;resub();return toastS('Amara is paused');}
   if(el=a('[data-svq]')){halt();var c2=SV.chats.filter(function(x){return x.id===CUR.id;})[0];if(c2)send(c2,el.dataset.svq);return;}
