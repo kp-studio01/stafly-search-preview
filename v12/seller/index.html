@@ -4675,11 +4675,11 @@ function dlvHtml(v,G){const f=fee(v),m=CK.mode||'solo',gs=G.find(g=>g.id===m),lo
   const isG=!!gs,hs=CK.hall&&!/^\s*off[ -]?campus\s*$/i.test(CK.hall)?String(CK.hall).split(',')[0].trim().slice(0,24):'';
   const tile=(id,on,b,p,tag)=>`<button type="button" class="dl-t${on?' on':''}" data-ckmode="${id}"><b>${b}</b><em>${p}</em>${tag?`<i>${tag}</i>`:''}</button>`;
   let det='';
-  if(m==='solo')det=`<p class="dl-d">Straight to your door${v.deliv.eta?', '+v.deliv.eta:''}.</p>`;
+  if(m==='solo')det=window.svAsk&&svAsk(v,CK.hall)?`<p class="dl-d">${v.name} will send you the delivery fee for ${String(CK.hall).split(',')[0]} in chat.</p>`:`<p class="dl-d">Straight to your door${(window.svZoneEta&&svZoneEta(v,CK.hall))||v.deliv.eta?', '+((window.svZoneEta&&svZoneEta(v,CK.hall))||v.deliv.eta):''}.</p>`;
   else if(isG)det=`<p class="dl-d">${gs.joined} of ${gs.size} joined, going to ${gs.hall}. One rider, you pay a share.</p>${G.length>1?`<div class="dl-gs">${G.map(g=>`<button type="button" class="${g.id===m?'on':''}" data-ckmode="${g.id}">${g.hall}<small>${naira(g.share)}</small></button>`).join('')}</div>`:''}`;
   else if(m==='new')det=`<p class="dl-d">${hs?'You start a group to '+hs+'. ':''}Cheaper as more join.</p>`;
   const pk=!!((v.real||v.id==='mamatee')&&v.pickup);if(m==='pick')det=`<p class="dl-d">${v.pickAt||v.place?'Collect it at '+(v.pickAt||v.place)+'. ':''}No delivery fee.</p>`;
-  return`<div class="m-sh"><b>Delivery</b></div><div class="m-card dl-c"><div class="dl-row${G.length||pk?'':' two'}">${tile('solo',m==='solo','Just me',f?naira(f):'Free')}${pk?tile('pick',m==='pick','Pick up','Free'):''}${low?tile(isG?gs.id:low.id,isG,'Join group',(isG?naira(gs.share):'from '+naira(low.share)),'Cheaper'):''}${tile('new',m==='new','New group',naira(f))}</div>${det}</div>`;}
+  return`<div class="m-sh"><b>Delivery</b></div><div class="m-card dl-c"><div class="dl-row${G.length||pk?'':' two'}">${tile('solo',m==='solo','Just me',window.svAsk&&svAsk(v,CK.hall)?'Shop sets it':f?naira(f):'Free')}${pk?tile('pick',m==='pick','Pick up','Free'):''}${low?tile(isG?gs.id:low.id,isG,'Join group',(isG?naira(gs.share):'from '+naira(low.share)),'Cheaper'):''}${tile('new',m==='new','New group',window.svAsk&&svAsk(v,CK.hall)?'Shop sets it':naira(f))}</div>${det}</div>`;}
 /* ---- checkout ---- */
 function ckFix(v){const pk=!!(v&&(v.real||v.id==='mamatee')&&v.pickup);if(pk&&!v.deliv)CK.mode='pick';else if(CK.mode==='pick'&&!pk)CK.mode='solo';}
 window.ckNone=v=>!!(v&&isReal(v)&&v.real&&!v.deliv&&!v.pickup);
@@ -4699,7 +4699,7 @@ function ckPage(v){ckFix(v);const L=lines(v),G=groupsFor(v),d=delivery(v),tot=su
     <label class="ck-f"><span>Note for the shop</span><input data-ck="note" type="text" placeholder="Optional, like extra pepper" value="${(CK.note||'').replace(/"/g,'&quot;')}"></label>
   </div>
   <div class="m-sh"><b>Summary</b></div>
-  <div class="m-card ck-sum" style="padding:10px 18px"><div><span>Items</span><b>${naira(sub(v))}</b></div>${CK.mode==='pick'?'<div><span>Pick up</span><b>Free</b></div>':ckNone(v)?'':`<div><span>Delivery${CK.mode!=='solo'?' (your share)':''}</span><b>${naira(d)}</b></div>`}<div class="tot"><span>Total</span><b>${naira(tot)}</b></div></div>
+  <div class="m-card ck-sum" style="padding:10px 18px"><div><span>Items</span><b>${naira(sub(v))}</b></div>${CK.mode==='pick'?'<div><span>Pick up</span><b>Free</b></div>':ckNone(v)?'':`<div><span>Delivery${CK.mode!=='solo'?' (your share)':''}</span><b>${CK.mode==='solo'&&window.svAsk&&svAsk(v,CK.hall)?'Shop sets it':naira(d)}</b></div>`}<div class="tot"><span>Total</span><b>${naira(tot)}</b></div></div>
   <p class="ck-note">${isReal(v)?'You pay securely with Paystack. The money goes to '+v.name+'.':'Preview shop. No real payment.'} </p>
   ${ERR?`<div class="ck-err">${ERR}</div>`:''}
   <div class="m-foot">${ckNone(v)?`<button type="button" class="m-pay" data-mtalk="${v.id}">Chat to order</button>`:`<button type="button" class="m-pay" data-mpay="${v.id}"${BUSY?' disabled':''}>${BUSY?'Getting your payment ready…':'Pay '+naira(tot)}</button>`}</div>`;}
@@ -10276,6 +10276,17 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sl 
 html body.m2on .sv-zin input{text-align:left;font-weight:600}
 html body.m2on .sv-zin input::placeholder{font-weight:500}
 html body.m2on .sv-sl .sv-del{margin-top:22px}
+/* s65: add your own place chip */
+html body.m2on .sl-tags .sv-zpa{display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);background:none}
+html body.m2on .sl-tags .sv-zpa svg{width:16px;height:16px;flex:none}
+html body.m2on.m-light .sl-tags .sv-zpa{border-color:rgba(18,18,21,.22)}
+html body.m2on .sl-tags .sv-zpi{height:42px;width:156px;border-radius:21px;border:0;outline:0;padding:0 16px;background:transparent;color:inherit;font:inherit;font-size:14.5px;box-shadow:inset 0 0 0 2px #F4F3F7}
+html body.m2on.m-light .sl-tags .sv-zpi{box-shadow:inset 0 0 0 2px #121215}
+html body.m2on .sl-tags .sv-zpi::placeholder{color:rgba(255,255,255,.35)}
+html body.m2on.m-light .sl-tags .sv-zpi::placeholder{color:#A3A3AB}
+html body.m2on .sl-tags .sv-zpn{animation:svPop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes svPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+html body.m2on .sv-sl #svEm+.sv-dvx>div>.sl-h2:first-child{margin-top:22px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10685,17 +10696,22 @@ function zKeep(){[].forEach.call(document.querySelectorAll('#mSub [data-svzf]'),
 var ZPRE=[{id:'halls',n:'Halls on campus',all:['Moremi','Awo','Fajuyi','Angola','Mozambique','ETF','Alumni','PG Hall'],f:300,t:'20 to 30 min'},
   {id:'around',n:'Around campus',all:['SUB','Faculty of Tech','Library','Sports Complex'],f:300,t:'20 to 30 min'},
   {id:'off',n:'Off campus',all:['Asherifa','Mayfair','Fasina','Lagere','Parakin','Damico'],f:700,t:'40 to 60 min'}];
-function zones(){var v=shop();if(!v.zones)v.zones=ZPRE.map(function(z){return {id:z.id,n:z.n,all:z.all.slice(),p:z.all.slice(),f:z.f,t:z.t};});return v.zones;}
-function zSub(z){var p=z.p||[];if(!z.all)return z.t||'Your own place';return p.length?p.slice(0,2).join(', ')+(p.length>2?' +'+(p.length-2):''):'No places picked';}
+function zones(){var v=shop();if(!v.zones)v.zones=ZPRE.map(function(z){return {id:z.id,n:z.n,all:z.all.slice(),p:z.all.slice(),f:z.f,t:z.t};});v.zones.forEach(function(z){if(!z.all)z.all=(z.p||[]).slice();});return v.zones;}
+function zElse(){var v=shop();if(!v.zElse)v.zElse={mode:'ask',f:0};return v.zElse;}
+function zSub(z){var p=z.p||[];return p.length?p.slice(0,2).join(', ')+(p.length>2?' +'+(p.length-2):''):'No places picked';}
 function zFee(z){return z.f>0&&(z.p||[]).length?N(z.f):'Off';}
 function fmtA(n){return n?(+n).toLocaleString('en-NG'):'';}
-window.svZoneFee=function(v,hall){if(!v||v.id!==SHOP||!v.deliv||!hall)return null;var h=String(hall).toLowerCase(),hit=null;
-  (v.zones||zones()).forEach(function(z){if(hit||!(z.f>0))return;(z.p||[]).some(function(p){if(h.indexOf(String(p).toLowerCase())>=0){hit=z;return true;}});});return hit?hit.f:null;};
+function zMatch(v,hall){var h=String(hall||'').toLowerCase().trim(),hit=null;if(!h)return null;
+  (v.zones||zones()).forEach(function(z){if(hit||!(z.f>0))return;(z.p||[]).some(function(p){if(h.indexOf(String(p).toLowerCase())>=0){hit=z;return true;}});});return hit;}
+window.svZoneFee=function(v,hall){if(!v||v.id!==SHOP||!v.deliv||!hall)return null;var z=zMatch(v,hall);if(z)return z.f;var e=v.zElse||zElse();return e.mode==='fee'&&e.f>0?e.f:e.mode==='ask'?0:null;};
+window.svZoneEta=function(v,hall){if(!v||v.id!==SHOP||!v.deliv)return '';var z=zMatch(v,hall);return z&&z.t||'';};
+window.svAsk=function(v,hall){if(!v||v.id!==SHOP||!v.deliv||!String(hall||'').trim())return false;if(zMatch(v,hall))return false;return (v.zElse||zElse()).mode==='ask';};
 function sDeliv(){var v=shop(),d=v.deliv,on=!!d,pk=!!v.pickup,Z=zones(),look=SV.dz||'a';
   var tabs='<div class="lv-tabs sv-dzt"><button type="button" data-svdz="a" class="'+(look==='a'?'on':'')+'">Look 1</button><button type="button" data-svdz="b" class="'+(look==='b'?'on':'')+'">Look 2</button></div>';
   var add='<button type="button" class="m-row2 sv-zadd" data-svzone="new"><span class="logo mlg">'+mS('plus')+'</span><span class="tx"><b>Add a place</b></span></button>';
   var A='<h2 class="sl-h2">Where you deliver</h2><div class="m-lst sv-zl">'+Z.map(function(z,i){var off=zFee(z)==='Off';
-      return '<button type="button" class="m-row2" data-svzone="'+i+'"><span class="logo mlg">'+mS(z.id==='off'?'nav':'pin')+'</span><span class="tx"><b>'+esc(z.n)+'</b><span class="sb">'+esc(zSub(z))+'</span></span><span class="rt sv-chev"><small class="sv-zf'+(off?' off':'')+'">'+zFee(z)+'</small>'+mS('chev')+'</span></button>';}).join('')+add+'</div>';
+      return '<button type="button" class="m-row2" data-svzone="'+i+'"><span class="logo mlg">'+mS(z.id==='off'?'nav':'pin')+'</span><span class="tx"><b>'+esc(z.n)+'</b><span class="sb">'+esc(zSub(z))+'</span></span><span class="rt sv-chev"><small class="sv-zf'+(off?' off':'')+'">'+zFee(z)+'</small>'+mS('chev')+'</span></button>';}).join('')+
+      (function(){var e=zElse(),r=e.mode==='fee'&&e.f>0?N(e.f):'Ask me';return '<button type="button" class="m-row2" data-svsub="sElse"><span class="logo mlg">'+mS('compass')+'</span><span class="tx"><b>Everywhere else</b><span class="sb">'+(e.mode==='fee'?'Places not on your list':'You tell the buyer the fee')+'</span></span><span class="rt sv-chev"><small class="sv-zf">'+r+'</small>'+mS('chev')+'</span></button>';})()+add+'</div>';
   var B='<h2 class="sl-h2">Fee for each place</h2><div class="m-lst sv-zl sv-zb">'+Z.map(function(z,i){
       return '<div class="m-row2"><button type="button" class="tx" data-svzone="'+i+'"><b>'+esc(z.n)+'</b><span class="sb">'+esc(zSub(z))+'</span></button><label class="sl-box sl-ph sv-zin"><span>₦</span><input class="sv-amt" data-svzf="'+i+'" type="text" inputmode="numeric" placeholder="Off" value="'+fmtA(z.f)+'"></label></div>';}).join('')+add+'</div>'+
       '<h2 class="sl-h2">How long it takes</h2><input class="sl-box" id="svEta" type="text" value="'+esc(d?d.eta:'20 to 30 min')+'">';
@@ -10704,14 +10720,21 @@ function sDeliv(){var v=shop(),d=v.deliv,on=!!d,pk=!!v.pickup,Z=zones(),look=SV.
     '<div class="sv-dvx'+(on?' on':'')+'" id="svDvX"><div>'+A+'</div></div>'+
     '<div class="m-lst sv-dvl">'+swRow('Pick up','Free for buyers',pk,'data-svpk="1"')+'</div>'+
     '<div class="sv-dvx'+(pk?' on':'')+'" id="svPkX"><div><h2 class="sl-h2">Where buyers collect it</h2><input class="sl-box" id="svPkAt" type="text" value="'+esc(v.pickAt||v.place||'')+'"></div></div>','Save','data-svsave="deliv"');}
-function sZone(id){var Z=zones(),nw=id==='new',z=nw?{n:'',p:[],f:0,t:'30 to 45 min'}:Z[+id];if(!z)return subHead('Place')+'<div class="m-empty"><b>We couldn\'t find that place</b></div>';
+function sZone(id){var Z=zones(),nw=id==='new',z=nw?{n:'',all:[],p:[],f:0,t:'30 to 45 min'}:Z[+id];if(!z)return subHead('Place')+'<div class="m-empty"><b>We couldn\'t find that place</b></div>';
   return slPage(nw?'Add a place':esc(z.n),
-    (z.all?'':'<h2 class="sl-h2">Place name</h2><input class="sl-box" id="svZn" type="text" maxlength="30" placeholder="e.g. Ife town" value="'+esc(z.n)+'">')+
+    (z.id?'':'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svZn" type="text" maxlength="30" placeholder="e.g. Ife town" value="'+esc(z.n)+'">')+
     '<h2 class="sl-h2">Delivery fee</h2><label class="sl-box sl-ph"><span>₦</span><input class="sv-amt" id="svZf" type="text" inputmode="numeric" placeholder="e.g. 500" value="'+fmtA(z.f)+'"></label>'+
     '<h2 class="sl-h2">How long it takes</h2><input class="sl-box" id="svZt" type="text" value="'+esc(z.t||'')+'">'+
-    (z.all?'<h2 class="sl-h2">Places</h2><div class="sl-tags" id="svZp">'+z.all.map(function(p){return '<button type="button" class="'+((z.p||[]).indexOf(p)>=0?'on':'')+'" data-svzp="1">'+esc(p)+'</button>';}).join('')+'</div>'
-      :(nw?'':'<button type="button" class="sv-del" data-svzdel="'+id+'">Remove this place</button>')),
+    '<h2 class="sl-h2">Places '+(z.id?'':'<em>Optional</em>')+'</h2><div class="sl-tags" id="svZp">'+(z.all||[]).map(function(p){return '<button type="button" class="'+((z.p||[]).indexOf(p)>=0?'on':'')+'" data-svzp="1">'+esc(p)+'</button>';}).join('')+zAddBtn()+'</div>'+
+    (z.id||nw?'':'<button type="button" class="sv-del" data-svzdel="'+id+'">Remove this place</button>'),
     'Save','data-svsave="zone" data-i="'+id+'"');}
+function zAddBtn(){return '<button type="button" class="sv-zpa" data-svzpa="1">'+mS('plus')+'Add</button>';}
+function zAddDone(inp){var t=inp.value.trim().replace(/\s+/g,' ').slice(0,24),box=inp.parentNode;if(!box)return;
+  if(t&&![].some.call(box.querySelectorAll('[data-svzp]'),function(b){return b.textContent.toLowerCase()===t.toLowerCase();})){var b=document.createElement('button');b.type='button';b.className='on sv-zpn';b.setAttribute('data-svzp','1');b.textContent=t;box.insertBefore(b,inp);}
+  var w=document.createElement('span');w.innerHTML=zAddBtn();box.replaceChild(w.firstChild,inp);}
+function sElse(){var e=zElse(),fee=e.mode==='fee';
+  return slPage('Everywhere else','<div class="sl-rad" id="svEm"><button type="button" class="'+(fee?'':'on')+'" data-svem="ask"><span><b>Ask me first</b>You send the fee in chat</span><i></i></button><button type="button" class="'+(fee?'on':'')+'" data-svem="fee"><span><b>One fee</b>For any place not on your list</span><i></i></button></div>'+
+    '<div class="sv-dvx'+(fee?' on':'')+'" id="svEfX"><div><h2 class="sl-h2">Delivery fee</h2><label class="sl-box sl-ph"><span>₦</span><input class="sv-amt" id="svEf" type="text" inputmode="numeric" placeholder="e.g. 1,500" value="'+fmtA(e.f)+'"></label></div></div>','Save','data-svsave="else"');}
 
 /* Add an item, post on Live */
 function upBox(id,img,label){return '<label class="sl-up'+(img?' has':'')+'"'+(img?' style="background-image:url(&quot;'+img+'&quot;)"':'')+'><input type="file" accept="image/*" id="'+id+'" hidden>'+(img?'<em>Change photo</em>':mS('plus')+'<b>'+label+'</b><span>Optional</span>')+'</label>';}
@@ -10786,7 +10809,7 @@ function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svEp" type="text" inputmode="numeric" value="'+esc(d.p?(+String(d.p).replace(/\D/g,'')).toLocaleString('en-NG'):'')+'"></label>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svEd" rows="3" maxlength="140" placeholder="e.g. Jollof rice with one chicken and coleslaw">'+esc(d.d)+'</textarea>'+
     '<button type="button" class="sv-del" data-svidel="'+i+'">Remove from menu</button>','Save','data-svsave="edit" data-i="'+i+'"');}
-var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
+var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
 /* s17: page colours only change with the theme, so read them once per theme (reading them forces a full style pass on every chat open) */
@@ -10909,6 +10932,8 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svdz]')){halt();zKeep();SV.dz=el.dataset.svdz;return resub();}
   if(el=a('[data-svzone]')){halt();zKeep();return goSub('sZone',el.dataset.svzone);}
   if(el=a('[data-svzp]')){halt();el.classList.toggle('on');return;}
+  if(el=a('[data-svzpa]')){halt();var zi2=document.createElement('input');zi2.className='sv-zpi';zi2.type='text';zi2.maxLength=24;zi2.placeholder='Type a place';zi2.setAttribute('enterkeyhint','done');el.parentNode.replaceChild(zi2,el);zi2.focus();return;}
+  if(el=a('[data-svem]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});var fx=document.getElementById('svEfX');if(fx)fx.classList.toggle('on',el.dataset.svem==='fee');return;}
   if(el=a('[data-svzdel]')){halt();var zd=zones(),zn=zd[+el.dataset.svzdel];zd.splice(+el.dataset.svzdel,1);return done((zn?zn.n:'Place')+' removed');}
   if(el=a('[data-svof]')){halt();SV.of=el.dataset.svof;return redraw();}
   if(el=a('[data-svcat]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
@@ -10953,10 +10978,13 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
     if(w==='bank'){var nb=val('svAcc').replace(/\D/g,'');if(nb.length!==10)return toastS('Account number has 10 digits');SV.bank.num=nb;SV.bank.name=val('svAnm')||SV.bank.name;return done('Bank account saved');}
     if(w==='details'){var nm=val('svNm');if(nm.length<2)return toastS('Add your shop name');v.name=nm;v.tag=val('svTg');v.place=val('svSp')||v.place;var cb=document.querySelector('#svCat .on');if(cb)v.cat=cb.dataset.svcat;return done('Saved');}
     if(w==='hours'){var op=+val('svOp'),cl=+val('svCl');if(cl<=op)return toastS('Pick a later closing time');v.hours=[op,cl];return done('Hours saved');}
-    if(w==='zone'){var Zs=zones(),zi=el.dataset.i,zz=zi==='new'?null:Zs[+zi],zf=+val('svZf').replace(/\D/g,''),zt=val('svZt');
-      if(!zz||!zz.all){var zn2=val('svZn');if(zn2.length<2)return toastS('Add the place name');if(!zf)return toastS('Add a fee');if(!zz){zz={n:zn2,p:[zn2],f:zf,t:zt||'30 to 45 min'};Zs.push(zz);}else{zz.n=zn2;zz.p=[zn2];}}
-      else{var pp=[].map.call(document.querySelectorAll('#svZp .on'),function(b){return b.textContent;});zz.p=pp;}
-      zz.f=zf;zz.t=zt||zz.t;return done(zf&&zz.p.length?'Saved':zz.n+' is off');}
+    if(w==='else'){var em=document.querySelector('#svEm .on'),ef=+val('svEf').replace(/\D/g,''),E=zElse();if(em&&em.dataset.svem==='fee'&&!ef)return toastS('Add a fee');E.mode=em?em.dataset.svem:'ask';if(ef)E.f=ef;return done('Saved');}
+    if(w==='zone'){var pin=document.querySelector('#svZp .sv-zpi');if(pin)zAddDone(pin);
+      var Zs=zones(),zi=el.dataset.i,zz=zi==='new'?null:Zs[+zi],zf=+val('svZf').replace(/\D/g,''),zt=val('svZt'),
+        ch=[].slice.call(document.querySelectorAll('#svZp [data-svzp]')),all=ch.map(function(b){return b.textContent;}),pp=ch.filter(function(b){return b.classList.contains('on');}).map(function(b){return b.textContent;});
+      if(!zz||!zz.id){var zn2=val('svZn');if(zn2.length<2)return toastS('Add a name');if(!zf)return toastS('Add a fee');if(!pp.length){pp=[zn2];if(all.indexOf(zn2)<0)all.unshift(zn2);}
+        if(!zz){zz={n:zn2};Zs.push(zz);}zz.n=zn2;}
+      zz.all=all;zz.p=pp;zz.f=zf;zz.t=zt||zz.t||'30 to 45 min';return done(zf&&pp.length?'Saved':zz.n+' is off');}
     if(w==='deliv'){zKeep();var q=function(x){var b=document.querySelector('#mSub '+x);return !!(b&&b.classList.contains('on'));},on=q('[data-svdv]'),pk=q('[data-svpk]'),fb=document.querySelector('#svDf .on');if(!on&&!pk)return toastS('Keep one of them on');
       var zl=zones().filter(function(z){return z.f>0&&(z.p||[]).length;});if(on&&!zl.length)return toastS('Add a fee for one place');
       if(document.getElementById('svEta'))zones().forEach(function(z){z.t=val('svEta')||z.t;});
@@ -11151,6 +11179,9 @@ function bqBar(anim){var cp=$('#mSub .m-comp'),f=$('#mSub #mIn');if(!cp||!f)retu
   /* reply bar survives a page redraw (keeps the quote if Search rebuilds the chat) */
   setInterval(function(){if(buyer()&&BQ&&BQ.id===CUR.id&&!$('#mSub .bq-bar'))bqBar(false);if(buyer())bTa();},400);
 })();
+/* s65: typed place chips */
+document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-zpi')&&e.key==='Enter'){e.preventDefault();zAddDone(t);var b=document.querySelector('#svZp [data-svzpa]');if(b)b.click();}},true);
+document.addEventListener('focusout',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-zpi')){setTimeout(function(){if(t.isConnected&&document.activeElement!==t)zAddDone(t);},120);}},true);
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
 (function(){
   var WK='stafly_sell_wp';
