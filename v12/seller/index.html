@@ -10659,7 +10659,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function start(){var p=document.getElementById('mSub');if(!p)return setTimeout(start,300);new MutationObserver(check).observe(p,{childList:true,subtree:true});check();}
   if(typeof m2Apply==='function'){var _ap=m2Apply;m2Apply=function(){var r=_ap.apply(this,arguments);var id=CUR&&CUR.s==='sTalk';if(!id)root(false);return r;};}
   start();
-  function keep(e){var b=e.target.closest&&e.target.closest('#mSub .wa-send,#mSub .m-qs button');if(!b)return;var i=document.getElementById('svMsg');if(i&&document.activeElement===i)e.preventDefault();}
+  function keep(e){var b=e.target.closest&&e.target.closest('#mSub .wa-send,#mSub .m-qs button,#mSub .m-comp .lq-bar');if(!b)return;var i=document.getElementById('svMsg');if(i&&document.activeElement===i)e.preventDefault();}
   document.addEventListener('mousedown',keep,true);document.addEventListener('pointerdown',keep,true);
 })();
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
