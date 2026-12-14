@@ -10026,7 +10026,7 @@ html body.m2on .sv-wpc .b2{right:10%;top:34%;width:52%;background:#7551DC}
 html body.m2on .sv-wpc em{position:absolute;left:50%;bottom:12%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#F4F3F7;color:#121215;display:grid;place-items:center}
 html body.m2on.m-light .sv-wpc em{background:#121215;color:#fff}
 html body.m2on .sv-wpc em svg{width:16px;height:16px}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-wpc.sv-wp-doodle .cx-pat::before{-webkit-mask-size:300px 300px;mask-size:300px 300px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-wpc.sv-wp-doodle .cx-pat::before{-webkit-mask-size:210px 210px;mask-size:210px 210px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub:has(.sv-cx:not(.sv-wp-plain)) .msg.in{background:#1E1E24!important;box-shadow:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub:has(.sv-cx:not(.sv-wp-plain)) .day{background:#1E1E24!important}
 /* s16 notices = the same pill as Search's map notice (#mLocT, Peter 14 Dec) */
@@ -10034,6 +10034,30 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 #svT.in{opacity:1;transform:translate(-50%,0)}
 body.m-light #svT{background:rgba(18,18,21,.88);box-shadow:0 8px 24px rgba(18,18,21,.18)}
 @media (prefers-reduced-motion:reduce){#svT{transition:opacity .2s}}
+/* s18 swipe to reply */
+html body.m2on #mSub #mThread .msg[data-svi]{touch-action:pan-y;position:relative;-webkit-user-select:none;user-select:none}
+html body.m2on #mSub #mThread .msg .sv-rpi{position:absolute;left:-40px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#F4F3F7;opacity:0;pointer-events:none;transition:background-color .15s}
+html body.m2on.m-light #mSub #mThread .msg .sv-rpi{background:rgba(18,18,21,.07);color:#121215}
+html body.m2on #mSub #mThread .msg .sv-rpi svg{width:16px;height:16px}
+html body.m2on #mSub #mThread .msg .sv-rpi.hit{background:#7551DC;color:#fff}
+html body.m2on #mSub #mThread .msg.out .sv-rpi{left:-40px}
+html body.m2on #mSub #mThread .msg .sv-lq{display:flex;min-height:0;margin:0 0 6px;padding:0;border-radius:10px;background:rgba(0,0,0,.18);cursor:pointer}
+html body.m2on #mSub #mThread .msg .sv-lq .lq-tx{padding:6px 10px 7px 12px;gap:1px}
+html body.m2on #mSub #mThread .msg .sv-lq .lq-tx b{font-size:13px}
+html body.m2on #mSub #mThread .msg .sv-lq .lq-tx>span{font-size:13px;-webkit-line-clamp:2}
+html body.m2on #mSub #mThread .msg.in .sv-lq{background:rgba(255,255,255,.06)}
+html body.m2on #mSub #mThread .msg.in .sv-lq::before{background:#9C82F0}
+html body.m2on.m-light #mSub #mThread .msg.in .sv-lq{background:#F2F0F7}
+html body.m2on.m-light #mSub #mThread .msg.in .sv-lq::before{background:#7551DC}
+html body.m2on.m-light #mSub #mThread .msg.in .sv-lq .lq-tx b{color:#7551DC}
+html body.m2on #mSub #mThread .msg.in .sv-lq .lq-tx b{color:#B9A6F5}
+html body.m2on #mSub .sv-rqb .lq{min-height:52px}
+html body.m2on #mSub .sv-rqb .lq-tx b{color:#B9A6F5!important}
+html body.m2on.m-light #mSub .sv-rqb .lq-tx b{color:#7551DC!important}
+html body.m2on #mSub .sv-rqb .lq::before{background:#9C82F0!important}
+html body.m2on.m-light #mSub .sv-rqb .lq::before{background:#7551DC!important}
+@keyframes svFlash{0%,100%{box-shadow:0 0 0 0 rgba(117,81,220,0)}20%,60%{box-shadow:0 0 0 4px rgba(117,81,220,.45)}}
+html body.m2on #mSub #mThread .msg.sv-flash{animation:svFlash 1.2s ease both}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10209,18 +10233,20 @@ function pShop(){var v=shop();
 }
 
 /* chat page: the same page buyers chat on (header, bubbles, ticks, bar) */
+function qWho(c,m){return m[0]==='them'?c.who:m[0]==='amara'?'Amara':'You';}
+function qHtml(c,i,tag){var m=c.L[i];if(!m)return '';return '<'+tag+' class="lq sv-lq'+(m[0]==='them'?' them':'')+'" data-svqi="'+i+'"><span class="lq-tx"><b>'+esc(qWho(c,m))+'</b><span>'+esc(m[1])+'</span></span></'+tag+'>';}
 function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!c)return subHead('Chat')+'<div class="m-empty"><b>Chat not found</b></div>';
   var prev='',first=c.who.split(' ')[0];
-  var msgs=c.L.map(function(m){var role=m[0]==='them'?'in':'out',g=prev&&prev!==role?' gap':'';prev=role;
-    return '<div class="msg '+role+g+'">'+(m[0]==='amara'?'<small class="sv-by">Amara</small>':m[0]==='you'?'<small class="sv-by">You</small>':'')+esc(m[1])+'<div class="meta">'+m[2]+(role==='out'?'<svg class="ticks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3 6-7"/><path d="M6.5 8.2 7.5 9l6-7"/></svg>':'')+'</div></div>';}).join('');
+  var msgs=c.L.map(function(m,i){var role=m[0]==='them'?'in':'out',g=prev&&prev!==role?' gap':'';prev=role;
+    return '<div class="msg '+role+g+'" data-svi="'+i+'">'+(m[0]==='amara'?'<small class="sv-by">Amara</small>':m[0]==='you'?'<small class="sv-by">You</small>':'')+(m[3]!=null?qHtml(c,m[3],'span'):'')+esc(m[1])+'<div class="meta">'+m[2]+(role==='out'?'<svg class="ticks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3 6-7"/><path d="M6.5 8.2 7.5 9l6-7"/></svg>':'')+'</div></div>';}).join('');
   var st=c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
   var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
       '<button type="button" class="wa-i wa-pf" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'user')+'</button></div>'+
     '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
-      '<div class="sv-hand"><span>'+(c.mine||c.you?'Amara is paused in this chat':'Amara is answering '+esc(first))+'</span><button type="button" data-svhand="'+id+'">'+(c.mine||c.you?'Let Amara reply':'Take over')+'</button></div></div>'+
-    '<div class="m-comp">'+qs+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
+      '<div class="sv-hand"><span>'+(c.mine||c.you?'Amara is paused':'Amara is answering '+esc(first))+'</span><button type="button" data-svhand="'+id+'">'+(c.mine||c.you?'Let Amara reply':'Take over')+'</button></div></div>'+
+    '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
 
 /* Insights */
 var RNG={'1':[53100,13,'today'],'7':[214600,52,'this week'],'30':[861300,207,'this month']};
@@ -10371,10 +10397,15 @@ function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV
 var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sAdd:sAdd,sLive:sLive,sWall:sWall};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
-function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementById('mPage');if(!m||!pg)return;var c=getComputedStyle(pg);
+/* s17: page colours only change with the theme, so read them once per theme (reading them forces a full style pass on every chat open) */
+var PGV={};
+function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementById('mPage');if(!m||!pg)return;var lt=document.body.classList.contains('m-light')?'l':'d';
+  if(PGV.k===lt+(m.dataset.pgv||''))return;
+  var c=PGV[lt]||(PGV[lt]=(function(x){return {backgroundColor:x.backgroundColor,backgroundImage:x.backgroundImage,backgroundSize:x.backgroundSize,backgroundPosition:x.backgroundPosition,backgroundRepeat:x.backgroundRepeat,backgroundAttachment:x.backgroundAttachment};})(getComputedStyle(pg)));
+  m.dataset.pgv='1';PGV.k=lt+'1';
   m.style.setProperty('--pgc',c.backgroundColor);m.style.setProperty('--pgi',c.backgroundImage);m.style.setProperty('--pgs',c.backgroundSize);m.style.setProperty('--pgp',c.backgroundPosition);m.style.setProperty('--pgr',c.backgroundRepeat);m.style.setProperty('--pga',c.backgroundAttachment);
   m.style.setProperty('--cxbg',document.body.classList.contains('m-light')?c.backgroundColor:'#0F0F12');}catch(_){}}
-var _sub=m2Sub;m2Sub=function(k,id){if(k==='sTalk'){pgv();setTimeout(pgv,0);}return SUBS[k]?SUBS[k](id):_sub(k,id);};
+var _sub=m2Sub;m2Sub=function(k,id){if(k==='sTalk'){pgv();}return SUBS[k]?SUBS[k](id):_sub(k,id);};
 function sellTabs(){var n1=todo().length,n2=youChats().length;
   return [['sToday','Today','home'],['sOrders','Orders','receipt'],['sChats','Chats','chat'],['sShop','Shop','store']].map(function(x){var k=x[0];
     return '<button class="m-tab'+(CUR.t===k?' on':'')+'" type="button" data-mtab="'+k+'" aria-label="'+x[1]+'">'+mS(x[2])+'<span>'+x[1]+'</span>'+((k==='sOrders'&&n1)||(k==='sChats'&&n2)?'<i></i>':'')+'</button>';}).join('')+
@@ -10395,7 +10426,7 @@ function toastS(t){var o=document.getElementById('svT');if(!o){o=document.create
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
 function resub(){var s=$('#mSub');if(!s||!CUR.s)return;var y=s.scrollTop;s.innerHTML=m2Sub(CUR.s,CUR.id);s.scrollTop=y;}
 function both(){redraw();resub();}
-function goSub(k,id){document.body.classList.remove('m-drw');m2Nav({t:CUR.t,s:k,id:id||null});var s=$('#mSub');if(s)s.scrollTop=0;}
+function goSub(k,id){var s=$('#mSub'),y=s?s.scrollTop:0;document.body.classList.remove('m-drw');m2Nav({t:CUR.t,s:k,id:id||null});if(s&&y)s.scrollTop=0;}
 function done(msg){history.back();setTimeout(function(){redraw();resub();},60);if(msg)toastS(msg);}
 function mode(x){window.SELLM=x;setOn(x);document.body.classList.toggle('sv-on',x);document.body.classList.remove('m-drw');m2Nav({t:x?'sToday':'explore'});toastS(x?'You are selling now':'Back to buying');}
 window.svMode=mode;
@@ -10405,7 +10436,7 @@ function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 function toEnd(){var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var s=$('#mSub');if(s)s.scrollTop=s.scrollHeight;}
 function here(c){return CUR&&CUR.s==='sTalk'&&CUR.id===c.id;}
 function chatRedraw(){var i=$('#svMsg'),f=i&&document.activeElement===i,v=i?i.value:'';resub();var j=$('#svMsg');if(j){j.value=v;if(f)j.focus();}toEnd();}
-function send(c,t){c.L.push(['you',t,now()]);c.you=0;c.mine=1;c.m=0;var i=$('#svMsg'),f=i&&document.activeElement===i;resub();toEnd();m2Tabs();if(f){var j=$('#svMsg');if(j)j.focus();}
+function send(c,t){var q=SV.rq&&SV.rq.c===c.id?SV.rq.i:null;SV.rq=null;var msg=['you',t,now()];if(q!=null)msg[3]=q;c.L.push(msg);c.you=0;c.mine=1;c.m=0;var i=$('#svMsg'),f=i&&document.activeElement===i;resub();toEnd();m2Tabs();if(f){var j=$('#svMsg');if(j)j.focus();}
   if(c.rep)return;c.rep=1;
   setTimeout(function(){c.typ=1;if(here(c))chatRedraw();},900);
   setTimeout(function(){c.typ=0;c.L.push(['them','Okay, thank you',now()]);if(here(c))chatRedraw();},2600);}
@@ -10494,13 +10525,49 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   document.body.classList.toggle('sv-on',window.SELLM);
   if(window.SELLM){var k=(location.hash||'').slice(1);CUR={t:PAGES[k]?k:'sToday',s:null,id:null,sel:null};history.replaceState(CUR,'','#'+CUR.t);m2Apply();}
   else m2Tabs();})(0);
+/* s18 swipe a bubble to reply, like WhatsApp; tap a quote to jump to that message */
+(function(){var st=null,TH=56;
+  var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  function chat(){return CUR&&CUR.s==='sTalk'?SV.chats.filter(function(x){return x.id===CUR.id;})[0]:null;}
+  function setReply(c,i){SV.rq={c:c.id,i:i};var inp=$('#svMsg'),v=inp?inp.value:'';resub();var j=$('#svMsg');if(j){j.value=v;j.focus();}
+    var bar=$('#mSub .sv-rqb');if(bar&&bar.animate)bar.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+    var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var sb=$('#mSub');if(sb)sb.scrollTop=sb.scrollHeight;}
+  document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#mSub #mThread .msg[data-svi]');if(!el||e.button>0||!chat())return;
+    st={el:el,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,tx:0,hit:false};},true);
+  document.addEventListener('pointermove',function(e){if(!st||e.pointerId!==st.id)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!st.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){st=null;return;}
+      if(dx>8&&dx>Math.abs(dy)*1.3){st.on=true;try{st.el.setPointerCapture(e.pointerId);}catch(_){}
+        var ic=st.el.querySelector('.sv-rpi');if(!ic){ic=document.createElement('i');ic.className='sv-rpi';ic.innerHTML=ICO;st.el.appendChild(ic);}st.ic=ic;st.el.style.transition='none';}
+      else return;}
+    e.preventDefault();var t=Math.max(0,dx);t=t<TH?t:TH+(t-TH)*.35;t=Math.min(t,TH+28);st.tx=t;
+    st.el.style.transform='translateX('+t+'px)';st.ic.style.opacity=Math.min(1,t/TH);st.ic.style.transform='scale('+(.6+.4*Math.min(1,t/TH))+')';
+    if(t>=TH&&!st.hit){st.hit=true;try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}st.ic.classList.add('hit');}
+    if(t<TH&&st.hit){st.hit=false;st.ic.classList.remove('hit');}},{capture:true,passive:false});
+  function end(e){if(!st||(e&&e.pointerId!==st.id))return;var s0=st;st=null;if(!s0.on)return;
+    var el=s0.el,from=s0.tx;el.style.transform='';if(s0.ic)s0.ic.style.opacity='0';
+    if(el.animate)el.animate([{transform:'translateX('+from+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+    if(s0.hit){var c=chat();if(c)setTimeout(function(){setReply(c,+el.dataset.svi);},120);}
+    el._svsw=Date.now();}
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+  document.addEventListener('click',function(e){
+    var m=e.target.closest&&e.target.closest('#mSub #mThread .msg[data-svi]');if(m&&m._svsw&&Date.now()-m._svsw<400){e.preventDefault();e.stopImmediatePropagation();return;}
+    var x=e.target.closest&&e.target.closest('#mSub [data-svrqx]');
+    if(x){e.preventDefault();e.stopImmediatePropagation();var bar=x.closest('.lq-bar');SV.rq=null;
+      var done=function(){var inp=$('#svMsg'),v=inp?inp.value:'',f=inp&&document.activeElement===inp;resub();var j=$('#svMsg');if(j){j.value=v;if(f)j.focus();}};
+      if(bar&&bar.animate){bar.animate([{opacity:1},{opacity:0,transform:'translateY(8px)'}],{duration:160}).onfinish=done;}else done();return;}
+    var q=e.target.closest&&e.target.closest('#mSub #mThread .sv-lq[data-svqi]');
+    if(q){e.preventDefault();e.stopImmediatePropagation();var to=$('#mThread .msg[data-svi="'+q.dataset.svqi+'"]');if(!to)return;
+      to.scrollIntoView({block:'center',behavior:'smooth'});to.classList.remove('sv-flash');void to.offsetWidth;to.classList.add('sv-flash');setTimeout(function(){to.classList.remove('sv-flash');},1300);}
+  },true);
+})();
 /* s15 chat bubbles pop in like the buyer chat (same motion as m282) */
 (function(){var lastId=null,lastN=0,lastTyp=false;
   function isTyp(e){return e.classList.contains('typing');}
   /* keyboard opening: Android paints the page's root colour while it redraws, and ours was empty (black). Give the root the chat colour. */
   function root(on){var h=document.documentElement,c='';
-    if(on){var pat=document.querySelector('#mSub .sv-cx.sv-wp-doodle .cx-pat');c=getComputedStyle(pat||document.getElementById('mSub')).backgroundColor;}
-    else if(!document.body.classList.contains('m-light'))c='#121215';
+    var lt=document.body.classList.contains('m-light');
+    if(on)c=(SV.wp||'doodle')==='doodle'?(lt?'#EFEDE8':'#0E0E11'):(lt?'#F5F5F6':'#111114');
+    else if(!lt)c='#121215';
     if(h.style.backgroundColor!==c){if(c)h.style.setProperty('background-color',c,'important');else h.style.removeProperty('background-color');}}
   function pop(el,me){if(!el.animate)return;el.style.transformOrigin=me?'100% 100%':'0 100%';
     try{el.animate([{opacity:0,transform:'translateY(18px) scale(.7)'},{opacity:1,transform:'translateY(-3px) scale(1.03)',offset:.65},{opacity:1,transform:'none'}],{duration:me?460:500,easing:'cubic-bezier(.2,.8,.2,1)'});}catch(e){}}
@@ -10522,7 +10589,9 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var WK='stafly_sell_wp';
   SV.wp=(function(){try{return localStorage.getItem(WK)||'doodle';}catch(_){return 'doodle';}})();
   var B='html body'+'.m2on'.repeat(17);
-  var D='url("doodle.svg?v=1") 0 0/520px 520px repeat';
+  var D='url("doodle.png?v=2") 0 0/340px 340px repeat';
+  /* load and decode the wallpaper early so the first chat opens without drawing it */
+  try{var im=new Image();im.src='doodle.png?v=2';if(im.decode)im.decode().catch(function(){});}catch(_){}
   var css=B+' #mSub .cx-hero.sv-cx.sv-wp-doodle{opacity:1}'+
     B+' :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat{background:#0E0E11!important}'+
     B+'.m-light :is(#mSub .cx-hero.sv-cx,.sv-wpc).sv-wp-doodle .cx-pat{background:#EFEDE8!important}'+
