@@ -10492,15 +10492,22 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
 /* s15 chat bubbles pop in like the buyer chat (same motion as m282) */
 (function(){var lastId=null,lastN=0,lastTyp=false;
   function isTyp(e){return e.classList.contains('typing');}
+  /* keyboard opening: Android paints the page's root colour while it redraws, and ours was empty (black). Give the root the chat colour. */
+  function root(on){var h=document.documentElement,c='';
+    if(on){var pat=document.querySelector('#mSub .sv-cx.sv-wp-doodle .cx-pat');c=getComputedStyle(pat||document.getElementById('mSub')).backgroundColor;}
+    else if(!document.body.classList.contains('m-light'))c='#121215';
+    if(h.style.backgroundColor!==c){if(c)h.style.setProperty('background-color',c,'important');else h.style.removeProperty('background-color');}}
   function pop(el,me){if(!el.animate)return;el.style.transformOrigin=me?'100% 100%':'0 100%';
     try{el.animate([{opacity:0,transform:'translateY(18px) scale(.7)'},{opacity:1,transform:'translateY(-3px) scale(1.03)',offset:.65},{opacity:1,transform:'none'}],{duration:me?460:500,easing:'cubic-bezier(.2,.8,.2,1)'});}catch(e){}}
   function check(){var t=document.querySelector('#mSub #mThread');var id=CUR&&CUR.s==='sTalk'?CUR.id:null;
+    root(id&&t);
     if(!t||!id){lastId=null;lastN=0;lastTyp=false;return;}
     var all=[].slice.call(t.querySelectorAll('.msg')),B=all.filter(function(e){return !isTyp(e);}),n=B.length,typ=all.filter(isTyp)[0];
     if(id===lastId&&n>lastN&&n-lastN<=3){for(var i=lastN;i<n;i++)pop(B[i],B[i].classList.contains('out'));}
     if(id===lastId&&typ&&!lastTyp)pop(typ,false);
     lastId=id;lastN=n;lastTyp=!!typ;}
   function start(){var p=document.getElementById('mSub');if(!p)return setTimeout(start,300);new MutationObserver(check).observe(p,{childList:true,subtree:true});check();}
+  if(typeof m2Apply==='function'){var _ap=m2Apply;m2Apply=function(){var r=_ap.apply(this,arguments);var id=CUR&&CUR.s==='sTalk';if(!id)root(false);return r;};}
   start();
   function keep(e){var b=e.target.closest&&e.target.closest('#mSub .wa-send,#mSub .m-qs button');if(!b)return;var i=document.getElementById('svMsg');if(i&&document.activeElement===i)e.preventDefault();}
   document.addEventListener('mousedown',keep,true);document.addEventListener('pointerdown',keep,true);
