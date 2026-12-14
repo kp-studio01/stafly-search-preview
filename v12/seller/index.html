@@ -4831,11 +4831,11 @@ function allPage(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q={
   const cap=x=>String(x||'').replace(/^./,m=>m.toUpperCase());
   const tops=[...new Set(v.items.map(cp).filter(Boolean))];const sel=(window.MCAT||{})[v.id]||'';const sq=String(window.ALLQ||'').toLowerCase();
   const card=(it,k)=>{const n=q[k]||0,hit=!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0;
-    return`<div class="al-c${hit?'':' hide'}${n?' in':''}" data-mitem="${k}" data-alq="${String(it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'')}"><span class="al-ph${it[2]?'':' ic '+(v.cat||'')}"${it[2]?` style="background-image:url(${it[2]})"`:''}>${it[2]?'':S(ICON[v.cat])}<span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></span><span class="pp"><b>${it[0]}</b><small>${naira(it[1])}</small></span></div>`;};
+    return`<div class="al-c${hit?'':' hide'}${n?' in':''}" data-mitem="${k}" data-alq="${String(it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'')}"><span class="al-ph${it[2]?'':' ic '+(v.cat||'')}"${it[2]?` style="background-image:url(${it[2]})"`:''}>${it[2]?'':(window.svAlPh?svAlPh(v):S(ICON[v.cat]))}<span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></span><span class="pp"><b>${it[0]}</b><small>${naira(it[1])}</small></span></div>`;};
   const list=v.items.map((it,k)=>[it,k]).filter(([it])=>!sel||cp(it)===sel);
   return`<div class="m-h c">${back()}<h1>All products</h1><span style="width:46px"></span></div>
-  <div class="al-top"><div class="al-sub">${v.name} · ${v.items.length} products</div>
-  <label class="al-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-allq="1" placeholder="Search ${v.name.replace(/"/g,'')}" value="${String(window.ALLQ||'').replace(/"/g,'&quot;')}" autocomplete="off"></label>
+  <div class="al-top">${window.svAlHead?svAlHead(v):`<div class="al-sub">${v.name} · ${v.items.length} products</div>`}
+  <label class="al-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-allq="1" placeholder="Search ${v.name.replace(/"/g,'')}" value="${String(window.ALLQ||'').replace(/"/g,'&quot;')}" autocomplete="off"></label>${window.svAlFilt?svAlFilt(v):''}
   ${tops.length>1?`<div class="mi-cats">${['',...tops].map(t=>`<button type="button" data-micat="${t}" class="${sel===t?'on':''}">${cap(t)||'All'}</button>`).join('')}</div>`:''}</div>
   ${window.svAllGrid?svAllGrid(list,card,cp,cap,sel,tops):`<div class="al-grid">${list.map(([it,k])=>card(it,k)).join('')}</div>`}<div class="al-none"${list.some(([it])=>!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0)?' hidden':''}>No results.</div>
   ${count(v)&&!(window.SELLM&&v.id==='mamatee')?`<div class="m-foot">${baskHtml(v)}</div>`:''}`;}
@@ -10354,7 +10354,6 @@ html body.m2on #mSub .sv-all .sv-alg[hidden]{display:none}
 html body.m2on #mSub .sv-all .sv-alg:last-child .mi-row:last-child{border-bottom:0!important}
 /* s79 All products grid: shorter photo tiles, names on two lines, sections per category; own shop sheet has no basket/add */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-ph{aspect-ratio:4/3!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-ph.ic>svg{width:22%!important;height:auto!important;opacity:.55!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp b{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;white-space:normal!important;text-overflow:clip!important;overflow:hidden!important;min-height:2.6em}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als[hidden]{display:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .m-sh{margin-top:10px}
@@ -10365,28 +10364,51 @@ html body.sv-ownv .mi-sh :is(.mi-bk,.mi-ft){display:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top{position:sticky;z-index:4;margin:0 -16px;padding:2px 16px 10px;background:#111114}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top .al-q{margin-bottom:18px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub:has(.sv-als) .al-top{background:#F5F5F6}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic{overflow:hidden;background:var(--ph,#22222A)!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic.food{--ph:#3A2B22}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic.fashion{--ph:#2C2A38}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic.beauty{--ph:#3A2A31}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic.printing{--ph:#24303B}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic.gadgets{--ph:#22313A}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic.services{--ph:#2F3227}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic.food{--ph:#EADBCB}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic.fashion{--ph:#DEDBEA}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic.beauty{--ph:#EBDADF}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic.printing{--ph:#D9E2EA}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic.gadgets{--ph:#D8E4E9}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic.services{--ph:#E1E3D6}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.6px);background-size:14px 14px}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic::before{background-image:radial-gradient(rgba(0,0,0,.06) 1.2px,transparent 1.6px)}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic>svg{position:absolute;left:-8%;bottom:-30%;top:auto;width:70%!important;height:auto!important;opacity:1!important;color:rgba(255,255,255,.09);transform:rotate(-12deg)}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic>svg{color:rgba(0,0,0,.07)}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c.in{box-shadow:inset 0 0 0 2px #7551DC!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn){background:#fff!important;padding:3px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb:not(.add){color:#121215!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qn{color:#121215!important;font-weight:600;min-width:14px;text-align:center}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb.add{background:#121215!important;color:#fff!important;box-shadow:none!important}
+/* s81 All products: shop logo header + on photo-less tiles, filter button + sheet, + and basket in Search's own colours */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top>:is(.sv-alh,.al-sub,.mi-cats){grid-column:1 / -1}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .al-q{margin-bottom:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top .al-q{margin-bottom:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:12px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alf{width:48px;height:48px;position:relative}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alf svg{width:20px;height:20px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alf.on::after{content:"";position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:#7551DC;box-shadow:0 0 0 2px #111114}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-alf.on::after{box-shadow:0 0 0 2px #fff}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh{display:flex;align-items:center;gap:12px;margin:-4px 0 14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh-l{width:44px;height:44px;flex:none;border-radius:12px;background:#232326 center/cover no-repeat;display:grid;place-items:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh-l.ic svg{width:22px;height:22px;opacity:.7}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh b{font-size:16px;font-weight:600;color:#F4F3F7}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-alh b{color:#121215}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh small{font-size:13px;color:rgba(255,255,255,.55);display:flex;align-items:center;gap:6px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-alh small{color:#6B6B75}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh small i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.6}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic{background:#1C1C20!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic{background:#F1F1F3!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic>svg{width:22%!important;height:auto!important;opacity:.45!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph .sv-alpl{width:34%;aspect-ratio:1;border-radius:14px;background:center/cover no-repeat;opacity:.92;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.add{background:#232326!important;color:#fff!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn){background:#232326!important;padding:3px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb{color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb.add{box-shadow:none!important;background:rgba(255,255,255,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qn{color:#fff!important;font-weight:600;min-width:14px;text-align:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.add{background:#fff!important;color:#121215!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 8px rgba(18,18,21,.12)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn){background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 8px rgba(18,18,21,.12)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qn{color:#121215!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb.add{background:#F1F1F3!important}
+html body.m2on.m2on.m2on.m2on.m2on .m-bask,html body.m2on.m2on.m2on.m2on.m2on:not(.m-light) .m-bask{background:#7551DC!important;color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on .m-bask em i{background:rgba(255,255,255,.16)!important;color:#fff!important}
+/* filter sheet */
+#svCm .sv-alfh h3{margin:0 0 4px}
+#svCm .sv-alfs{padding:4px 0 6px}
+#svCm .sv-alfs>b{display:block;font-size:14px;font-weight:600;margin:14px 0 10px;opacity:.7}
+#svCm .sv-alfc{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;overflow:visible}
+#svCm .sv-alfb{display:flex;gap:10px;margin-top:20px}
+#svCm .sv-alfb .g-ghost{flex:0 0 auto;padding:0 22px;height:52px;border-radius:26px}
+#svCm .sv-alfb .m-cta{flex:1;height:52px;margin:0}
+#svCm .sv-alfb .m-cta[disabled]{opacity:.5}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .al-grid{min-height:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:last-child{min-height:calc(100dvh - 300px)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11028,7 +11050,34 @@ function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementB
   m.style.setProperty('--pgc',c.backgroundColor);m.style.setProperty('--pgi',c.backgroundImage);m.style.setProperty('--pgs',c.backgroundSize);m.style.setProperty('--pgp',c.backgroundPosition);m.style.setProperty('--pgr',c.backgroundRepeat);m.style.setProperty('--pga',c.backgroundAttachment);
   m.style.setProperty('--cxbg',document.body.classList.contains('m-light')?c.backgroundColor:'#0F0F12');}catch(_){}}
 /* s79: All products grid, sectioned by category (Search's own m-sh titles + al-c cards); own shop = view only */
-window.svAllGrid=function(list,card,cp,cap,sel,tops){
+/* s81: shop logo in the header and on photo-less tiles; filter (sort + price) beside search */
+window.svAlHead=function(v){var lg=v.img?'<span class="sv-alh-l" style="background-image:url(&quot;'+v.img+'&quot;)"></span>':'<span class="sv-alh-l ic">'+S(ICON[v.cat])+'</span>';
+  return '<div class="sv-alh">'+lg+'<span class="tx"><b>'+esc(v.name)+'</b><small>'+v.items.length+' products'+(v.rating&&v.reviews>=3?'<i></i>★ '+Number(v.rating).toFixed(1):'')+'</small></span></div>';};
+window.svAlPh=function(v){return v.img?'<span class="sv-alpl" style="background-image:url(&quot;'+v.img+'&quot;)"></span>':S(ICON[v.cat]);};
+window.ALF=window.ALF||{s:'pop',p:''};
+function alOn(){return ALF.s!=='pop'||!!ALF.p;}
+window.svAlFilt=function(v){return '<button type="button" class="m-circ sv-alf'+(alOn()?' on':'')+'" data-svalf="1" aria-label="Filter">'+mS('sliders')+'</button>';};
+var ALP={'':'Any price',u:'Under ₦1,500',m:'₦1,500 to ₦3,000',o:'Over ₦3,000'},ALS={pop:'Popular',lo:'Lowest price',hi:'Highest price'};
+function alPr(it){return typeof it[1]==='string'?Number(String(it[1]).replace(/[^\d.]/g,''))||0:Number(it[1])||0;}
+function alKeep(it,p){var x=alPr(it);return !p||(p==='u'&&x<1500)||(p==='m'&&x>=1500&&x<=3000)||(p==='o'&&x>3000);}
+function alApply(list,f){f=f||ALF;var L=list.filter(function(x){return alKeep(x[0],f.p);});if(f.s!=='pop')L=L.slice().sort(function(a,b){return f.s==='lo'?alPr(a[0])-alPr(b[0]):alPr(b[0])-alPr(a[0]);});return L;}
+var ALD=null;
+function alSheet(){var v=vOf(CUR.id);if(!v)return;var n=alApply(v.items.map(function(it,k){return [it,k];}),ALD).length;
+  var ch=function(g,k,t){return '<button class="mc'+(ALD[g]===k?' on':'')+'" type="button" data-svalc="'+g+':'+k+'">'+t+'</button>';};
+  return '<div class="cm-hd sv-alfh"><h3>Filter</h3></div>'+
+    '<div class="sv-alfs"><b>Sort</b><div class="sv-chips sv-alfc">'+Object.keys(ALS).map(function(k){return ch('s',k,ALS[k]);}).join('')+'</div>'+
+    '<b>Price</b><div class="sv-chips sv-alfc">'+Object.keys(ALP).map(function(k){return ch('p',k,ALP[k]);}).join('')+'</div></div>'+
+    '<div class="sv-alfb"><button type="button" class="g-ghost" data-svalx="1">Clear</button><button type="button" class="m-cta" data-svaly="1"'+(n?'':' disabled')+'>'+(n?'Show '+n+' product'+(n===1?'':'s'):'Nothing matches')+'</button></div>';}
+function alRe(){var p=document.getElementById('mSub');if(!p)return;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=0;}
+window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el,halt=function(){e.preventDefault();e.stopImmediatePropagation();};
+  if(el=t.closest('#mSub [data-svalf]')){halt();ALD={s:ALF.s,p:ALF.p};return cmShow(alSheet());}
+  if(!document.querySelector('#svCm.on .sv-alfs'))return;
+  if(el=t.closest('[data-svalc]')){halt();var kv=el.dataset.svalc.split(':');ALD[kv[0]]=kv[1];return cmSwap(alSheet());}
+  if(el=t.closest('[data-svalx]')){halt();ALF={s:'pop',p:''};cmClose();return alRe();}
+  if(el=t.closest('[data-svaly]')){halt();ALF={s:ALD.s,p:ALD.p};cmClose();return alRe();}
+  if(el=t.closest('[data-svcmx]')){halt();return cmClose();}},true);
+window.svAllGrid=function(list,card,cp,cap,sel,tops){list=alApply(list);
+  if(!list.length)return '<div class="m-empty"><span class="ei">'+mS('sliders')+'</span><b>Nothing in this price</b></div>';
   if(sel||tops.length<2)return '<div class="al-grid">'+list.map(function(x){return card(x[0],x[1]);}).join('')+'</div>';
   return tops.concat(['']).map(function(t){var L=list.filter(function(x){return cp(x[0])===t;});if(!L.length)return '';var h=L.map(function(x){return card(x[0],x[1]);}).join('');
     return '<div class="sv-als" data-svcat="'+t+'"'+(/class="al-c[" ]/.test(h.replace(/al-c hide/g,''))?'':' hidden')+'><div class="m-sh"><b>'+(t?cap(t):'Other')+'</b><span></span></div><div class="al-grid">'+h+'</div></div>';}).join('');};
