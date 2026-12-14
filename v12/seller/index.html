@@ -9975,6 +9975,24 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .wa-h .wa-who{opacity:1!important;transform:none!important;pointer-events:auto!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .wa-h .wa-i{background:transparent!important;color:inherit!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .m-thread{padding-top:14px}
+/* s13 chat wallpaper: the bar under the chat sits on its own solid colour */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .sv-hand{background:#1C1C22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub:has(.sv-cx) .sv-hand{background:#fff;box-shadow:0 0 0 1px rgba(18,18,21,.05)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .sv-hand span{opacity:.8}
+html body.m2on .sv-wpt{margin:4px 0 16px}
+html body.m2on .sv-wpv{position:relative;height:340px;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+html body.m2on.m-light .sv-wpv{box-shadow:0 0 0 1px rgba(18,18,21,.05)}
+html body.m2on.m2on.m2on.m2on .sv-wpv .cx-pat{-webkit-mask-image:none!important;mask-image:none!important;border-radius:0!important;opacity:.12}
+html body.m2on.m2on.m2on.m2on.m-light .sv-wpv .cx-pat{opacity:.14}
+html body.m2on.m2on.m2on.m2on .sv-wpv .cx-pat::after{display:none!important}
+html body.m2on.m2on.m2on.m2on .sv-wpv.sv-wp-doodle .cx-pat{opacity:1}
+html body.m2on.m2on.m2on.m2on .sv-wpv.sv-wp-plain .cx-pat{display:none}
+html body.m2on .sv-wpv.sv-wp-plain{background:#121215}
+html body.m2on.m-light .sv-wpv.sv-wp-plain{background:#F8F8F7}
+html body.m2on .sv-wpb{position:relative;max-width:78%;padding:9px 13px;border-radius:18px;font-size:14px;line-height:1.4}
+html body.m2on .sv-wpb.in{align-self:flex-start;background:#18181D;color:#F4F3F7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html body.m2on.m-light .sv-wpb.in{background:#fff;color:#121215;box-shadow:0 0 0 1px rgba(18,18,21,.04)}
+html body.m2on .sv-wpb.out{align-self:flex-end;background:#7551DC;color:#fff}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10158,7 +10176,7 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
   var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
       '<button type="button" class="wa-i wa-pf" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'user')+'</button></div>'+
-    '<div class="cx-hero sv-cx" aria-hidden="true"><div class="cx-pat"></div></div>'+
+    '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+'</section>'+
       '<div class="sv-hand"><span>'+(c.mine||c.you?'Amara is paused in this chat':'Amara is answering '+esc(first))+'</span><button type="button" data-svhand="'+id+'">'+(c.mine||c.you?'Let Amara reply':'Take over')+'</button></div></div>'+
     '<div class="m-comp">'+qs+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
@@ -10215,10 +10233,16 @@ function sSet(){var v=shop();
     '<div class="m-sh"><b>Your shop</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Name and line',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',tfmt(v.hours[0])+' to '+tfmt(v.hours[1]),'')+
       linkRow('data-svsub="sDeliv"','bike','Delivery',v.deliv?N(v.deliv.fee)+' to '+esc(v.deliv.to):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
+    '<div class="m-sh"><b>Chats</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sWall"','chat','Chat wallpaper',({doodle:'Doodles',adire:'Adire',plain:'Plain'})[SV.wp||'doodle'],'')+'</div>'+
     '<div class="m-sh"><b>Tell me when</b><span></span></div>'+
     '<div class="m-lst">'+swRow('New orders','On WhatsApp',SV.notif.orders,'data-svnot="orders"')+swRow('A chat needs you','On WhatsApp',SV.notif.chats,'data-svnot="chats"')+swRow('Daily summary','Every night at 9pm',SV.notif.daily,'data-svnot="daily"')+'</div>'+
     '<div class="m-sh"><b>More</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svlink="settings"','ext','Full dashboard','Everything else','')+linkRow('data-svmode="0"','swap','Switch to buying','','')+'</div>';}
+function sWall(){var w=SV.wp||'doodle';
+  return subHead('Chat wallpaper')+
+    '<div class="lv-tabs sv-wpt">'+[['doodle','Doodles'],['adire','Adire'],['plain','Plain']].map(function(t){return '<button type="button" data-svwp="'+t[0]+'" class="'+(w===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>'+
+    '<div class="sv-wpv sv-wp-'+w+'"><div class="cx-pat"></div><div class="sv-wpb in">Ofada and moi moi to Fajuyi please</div><div class="sv-wpb out">Done! That is ₦3,600 with delivery.</div></div>';}
 function sDetails(){var v=shop();
   return slPage('Your shop','<h2 class="sl-h2">Shop name</h2><input class="sl-box" id="svNm" type="text" value="'+esc(v.name)+'">'+
     '<h2 class="sl-h2">One line about it</h2><input class="sl-box" id="svTg" type="text" maxlength="60" value="'+esc(v.tag||'')+'">'+
@@ -10303,7 +10327,7 @@ function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svEp" type="text" inputmode="numeric" value="'+esc(d.p?(+String(d.p).replace(/\D/g,'')).toLocaleString('en-NG'):'')+'"></label>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svEd" rows="3" maxlength="140" placeholder="e.g. Jollof rice with one chicken and coleslaw">'+esc(d.d)+'</textarea>'+
     '<button type="button" class="sv-del" data-svidel="'+i+'">Remove from menu</button>','Save','data-svsave="edit" data-i="'+i+'"');}
-var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sAdd:sAdd,sLive:sLive};
+var SUBS={sWd:sWd,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sAdd:sAdd,sLive:sLive,sWall:sWall};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
 function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementById('mPage');if(!m||!pg)return;var c=getComputedStyle(pg);
@@ -10363,6 +10387,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
   if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
+  if(el=a('[data-svwp]')){halt();window.svWpSet(el.dataset.svwp);return resub();}
   if(el=a('[data-svtone]')){halt();SV.tone=el.dataset.svtone;return resub();}
   if(el=a('[data-svamara]')){halt();SV.amara=!SV.amara;resub();return toastS(SV.amara?'Amara is answering again':'Amara is off');}
   if(el=a('[data-svnot]')){halt();var k=el.dataset.svnot;SV.notif[k]=!SV.notif[k];return resub();}
@@ -10422,6 +10447,37 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   document.body.classList.toggle('sv-on',window.SELLM);
   if(window.SELLM){var k=(location.hash||'').slice(1);CUR={t:PAGES[k]?k:'sToday',s:null,id:null,sel:null};history.replaceState(CUR,'','#'+CUR.t);m2Apply();}
   else m2Tabs();})(0);
+/* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
+(function(){
+  var WK='stafly_sell_wp';
+  SV.wp=(function(){try{return localStorage.getItem(WK)||'doodle';}catch(_){return 'doodle';}})();
+  function pick(n){return (typeof MI!=='undefined'&&MI[n])||(typeof ICON!=='undefined'&&ICON[n])||'';}
+  var NAMES=['food','bike','chat','star','heart','store','tag','pin','clock','phone','study','fashion','beauty','gadgets','printing','receipt','check','zap','bell','shield','compass','users'];
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
+  var cells=[],G=8,S=44,T=G*S,k=0;
+  for(var r=0;r<G;r++)for(var c=0;c<G;c++){
+    var nm=NAMES[(k++*7+r*3)%NAMES.length],cx=c*S+S/2+(r%2?S/2:0)+(rnd()-.5)*12,cy=r*S+S/2+(rnd()-.5)*12,rot=Math.round((rnd()-.5)*50),sc=(.68+rnd()*.2).toFixed(2);
+    cells.push([nm,cx%T,cy,rot,sc]);
+  }
+  function tile(col){
+    var g=cells.map(function(x){var p=pick(x[0]).replace(/<path[^>]*opacity="0?\.2"[^>]*\/>/g,'');if(!p)return '';p=/stroke="none"/.test(p)?'<g fill="'+col+'" stroke="none">'+p+'</g>':p;
+      var put=function(dx,dy){return '<g transform="translate('+(x[1]+dx).toFixed(1)+' '+(x[2]+dy).toFixed(1)+') rotate('+x[3]+') scale('+x[4]+') translate(-12 -12)">'+p+'</g>';};
+      var o=put(0,0),ex=x[1]>T-16?-T:x[1]<16?T:0,ey=x[2]>T-16?-T:x[2]<16?T:0;
+      if(ex)o+=put(ex,0);if(ey)o+=put(0,ey);if(ex&&ey)o+=put(ex,ey);return o;}).join('');
+    var dots='';seed=31;for(var i=0;i<34;i++){dots+='<circle cx="'+(rnd()*T).toFixed(1)+'" cy="'+(rnd()*T).toFixed(1)+'" r="1.3"/>';}
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" color="'+col+'" style="color:'+col+'" width="'+T+'" height="'+T+'" viewBox="0 0 '+T+' '+T+'"><g fill="none" stroke="'+col+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+g+'</g><g fill="'+col+'">'+dots+'</g></svg>';
+    return 'url("data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')+'")';
+  }
+  var B='html body'+'.m2on'.repeat(17);
+  var css=B+' #mSub .cx-hero.sv-cx.sv-wp-doodle{opacity:1}'+
+    B+' #mSub .cx-hero.sv-cx.sv-wp-doodle .cx-pat{background:#111114 '+tile('rgba(255,255,255,.075)')+' 0 0/'+T+'px '+T+'px repeat!important}'+
+    B+'.m-light #mSub .cx-hero.sv-cx.sv-wp-doodle .cx-pat{background:#F1EFEA '+tile('rgba(40,34,28,.11)')+' 0 0/'+T+'px '+T+'px repeat!important}'+
+    B+' #mSub .cx-hero.sv-cx.sv-wp-plain{display:none!important}'+
+    B+' .sv-wpv.sv-wp-doodle .cx-pat{background:#111114 '+tile('rgba(255,255,255,.075)')+' 0 0/'+T+'px '+T+'px repeat!important}'+
+    B+'.m-light .sv-wpv.sv-wp-doodle .cx-pat{background:#F1EFEA '+tile('rgba(40,34,28,.11)')+' 0 0/'+T+'px '+T+'px repeat!important}';
+  var st=document.createElement('style');st.id='s13';st.textContent=css;document.head.appendChild(st);
+  window.svWpSet=function(v){SV.wp=v;try{localStorage.setItem(WK,v);}catch(_){}};
+})();
 })();
 </script>
 </body>
