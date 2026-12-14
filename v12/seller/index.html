@@ -9964,6 +9964,17 @@ body.m-light #svCm .sv-rc{background:#F5F5F6}
 body.m-light #svCm .sv-rc div{color:#6B6B75}body.m-light #svCm .sv-rc div b{color:#121215}
 #svCm .cm-bt button{transition:transform .15s ease}#svCm .cm-bt button:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){#svCm *{animation:none!important;stroke-dashoffset:0!important}}
+/* s12 seller chat (14 Dec): no big name block; pattern fills the whole chat, soft; small top bar always */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .cx-hero.sv-cx{position:fixed!important;inset:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;z-index:0!important;pointer-events:none!important;opacity:.32}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .cx-hero.sv-cx{opacity:.5}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .cx-hero.sv-cx .cx-pat{-webkit-mask-image:none!important;mask-image:none!important;border-radius:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .cx-hero.sv-cx .cx-pat::after{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .m-thread,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .m-comp{position:relative;z-index:1}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .wa-h{position:sticky;z-index:3;background:#16161B!important;border-bottom:1px solid rgba(255,255,255,.045)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub:has(.sv-cx) .wa-h{background:#FFFFFF!important;border-bottom-color:#EFEFF2!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .wa-h .wa-who{opacity:1!important;transform:none!important;pointer-events:auto!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .wa-h .wa-i{background:transparent!important;color:inherit!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx) .m-thread{padding-top:14px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10147,7 +10158,7 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
   var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
       '<button type="button" class="wa-i wa-pf" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'user')+'</button></div>'+
-    '<div class="cx-hero sv-cx"><div class="cx-pat"></div><div class="cx-id">'+face(c.who)+'<h1>'+esc(c.who)+'</h1><p>'+(c.you?'<i class="w"></i>':'<i></i>')+st+'</p></div></div>'+
+    '<div class="cx-hero sv-cx" aria-hidden="true"><div class="cx-pat"></div></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+'</section>'+
       '<div class="sv-hand"><span>'+(c.mine||c.you?'Amara is paused in this chat':'Amara is answering '+esc(first))+'</span><button type="button" data-svhand="'+id+'">'+(c.mine||c.you?'Let Amara reply':'Take over')+'</button></div></div>'+
     '<div class="m-comp">'+qs+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
