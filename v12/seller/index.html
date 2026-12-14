@@ -10060,7 +10060,7 @@ html body.m2on.m-light #mSub .sv-rqb .lq::before{background:#7551DC!important}
 html body.m2on #mSub #mThread .msg.sv-flash{animation:svFlash 1.2s ease both}
 /* s19 keyboard: the composer rides up with the keyboard (Chrome on Android) */
 html.sv-vk{--svkb:env(keyboard-inset-height,0px)}
-html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){padding-bottom:var(--svkbp,var(--svkb))!important;transition:padding-bottom .26s cubic-bezier(.2,.8,.2,1)}
+html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-cx){padding-bottom:max(0px,calc(var(--svkb) - 8px))!important;transition:padding-bottom .26s cubic-bezier(.2,.8,.2,1)}
 /* quote hugs the bubble edges like WhatsApp */
 html body.m2on.m2on #mSub #mThread .msg .sv-lq{margin:-6px -10px 7px;border-radius:14px}
 html body.m2on.m2on #mSub #mThread .msg.out:has(>.sv-lq){border-top-right-radius:20px}
@@ -10579,7 +10579,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   if(VK)VK.addEventListener('geometrychange',function(){var m=document.getElementById('mSub');if(!m||!(CUR&&CUR.s==='sTalk'))return;
     /* exact lift: typing bar ends 8px above the keyboard top, whatever the phone reports as inset */
     try{var r=VK.boundingRect,h=document.documentElement,cp=m.querySelector('.m-comp');
-      if(r&&r.height>0&&cp){var pb=parseFloat(getComputedStyle(cp).paddingBottom)||0,P=Math.max(0,Math.round(m.getBoundingClientRect().bottom-r.y-pb+8));h.style.setProperty('--svkbp',P+'px');h.classList.add('sv-kbon');}
+      if(r&&r.height>0&&cp){h.classList.add('sv-kbon');}
       else{h.style.removeProperty('--svkbp');h.classList.remove('sv-kbon');}}catch(_){}
     var near=m.scrollHeight-m.scrollTop-m.clientHeight<160,t0=performance.now();cancelAnimationFrame(pin);
     if(near)(function f(){m.scrollTop=m.scrollHeight;if(performance.now()-t0<340)pin=requestAnimationFrame(f);})();});
