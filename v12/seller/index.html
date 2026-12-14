@@ -10448,7 +10448,7 @@ function sSeen(){var L=SV.live;if(!L||SV.down)return subHead('Views')+'<div clas
 function poster(d,on,i){var v=shop(),lng=String(d.text||'').length>96;
   return '<div class="g-card lv-card sv-lv sv-lp1'+(d.photo?' sv-hasph':'')+'"><div class="g-media lv-media g-poster" data-svview="'+(on?'n'+(i||0):d.i)+'"'+(d.photo?' style="background:#000 url(&quot;'+d.photo+'&quot;) center/cover"':'')+'>'+(d.photo?'':gArt(v)+'<div class="cx-pat sv-lp"></div>')+'<span class="g-shade"></span>'+
     (on?'<span class="g-tag hot"><i class="lvd"></i>Live</span>':'')+'<span class="g-time">'+(on?left(d)+' h left':d.when)+'</span>'+
-    '<div class="g-cap"><div class="nm lv-q"><b class="sv-ptx" data-full="'+esc(d.text)+'">'+esc(d.text)+'</b></div><div class="sv-pby">'+mLogo(v)+'<span>'+esc(v.name)+'</span><i></i><span>'+(on?ago(d.m):d.when)+'</span></div></div></div></div>';}
+    '<div class="g-cap"><div class="nm lv-q"><b class="sv-ptx" data-full="'+esc(d.text)+'"'+(on&&ftW()?' data-fit="1">'+ftHTML(d.text,ftW()):'>'+esc(d.text))+'</b></div><div class="sv-pby">'+mLogo(v)+'<span>'+esc(v.name)+'</span><i></i><span>'+(on?ago(d.m):d.when)+'</span></div></div></div></div>';}
 /* s43 (Peter: "separate the post, stand alone... I should be able to view that"):
    the post stands alone (tap = full screen, as buyers see it), numbers sit in
    their own bar, the two buttons under it; earlier posts open the same viewer,
@@ -10467,16 +10467,28 @@ function stats(L){var v=L.views||0,c=L.clicks!=null?L.clicks:Math.round(v*.37),o
   var d=stD(k,v,c,o);
   return '<div class="m-card dl-c sv-stc"><div class="dl-row">'+t('v',v,'Views')+t('c',c,'Clicks')+t('o',o,'Orders')+'</div><p class="dl-d">'+d+'</p></div>';}
 /* s51: Instagram-style "… more" at the end of line 2; tap shows the rest in place (card keeps its size) */
-function fit2(b){var full=b.getAttribute('data-full')||'',lh=parseFloat(getComputedStyle(b).lineHeight)||28,max=lh*2+3;
-  b.textContent=full;if(b.scrollHeight<=max)return;
-  var lo=0,hi=full.length,best=0,tail=function(n){b.innerHTML=esc(full.slice(0,n).replace(/[\s,.;:]+$/,''))+'… <button type="button" class="sv-more" data-svmore="1">more</button>';};
-  while(lo<=hi){var mid=(lo+hi)>>1;tail(mid);if(b.scrollHeight<=max){best=mid;lo=mid+1;}else hi=mid-1;}
-  tail(best);}
+/* s57: "… more" worked out with text measuring (no page reflows), and cached, so opening Live never freezes */
+var FT={c:null,w:{}};
+function ftCtx(){if(!FT.c){FT.c=document.createElement('canvas').getContext('2d');}return FT.c;}
+function ftLearn(b){var cs=getComputedStyle(b);FT.f=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;FT.ls=cs.letterSpacing;FT.mf='500 15px '+cs.fontFamily;
+  FT.w[(LV().length>1?'m':'1')+innerWidth]=b.clientWidth;}
+function ftW(){return FT.f?FT.w[(LV().length>1?'m':'1')+innerWidth]:0;}
+function ftMeasure(t,f){var x=ftCtx();x.font=f;try{x.letterSpacing=(f===FT.f?FT.ls:'0px')||'0px';}catch(e){}return x.measureText(t).width;}
+function ftLines(words,W,more){var n=1,line='';for(var i=0;i<words.length;i++){var t=line?line+' '+words[i]:words[i];if(line&&ftMeasure(t,FT.f)>W){n++;line=words[i];}else line=t;}
+  if(more){var sp=ftMeasure(' ',FT.f),mw=ftMeasure('more',FT.mf);if(ftMeasure(line,FT.f)+sp+mw>W)n++;}return n;}
+FT.memo={};
+function ftHTML(full,W){var key=W+'|'+full;if(FT.memo[key]!=null)return FT.memo[key];var out;W=W-1;
+  if(ftLines(full.split(/\s+/),W,false)<=2)out=esc(full);else{
+    var lo=0,hi=full.length,best=0,cut=function(n){return full.slice(0,n).replace(/[\s,.;:]+$/,'');};
+    while(lo<=hi){var mid=(lo+hi)>>1,t=cut(mid);if(t&&ftLines((t+'…').split(/\s+/),W,true)<=2){best=mid;lo=mid+1;}else hi=mid-1;}
+    out=esc(cut(best))+'… <button type="button" class="sv-more" data-svmore="1">more</button>';}
+  if(!document.fonts||document.fonts.check(FT.f))FT.memo[key]=out;return out;}
+function fit2(b){var full=b.getAttribute('data-full')||'',W=ftW();if(!W){ftLearn(b);W=ftW();}b.innerHTML=ftHTML(full,W);}
 /* s53: post slider. Card follows the thumb 1:1, one flick = one post, springs into place; dots and arrows-keys/trackpad also move it */
 /* s55: post slider, light and smooth. Card follows the thumb 1:1 on the GPU (one transform per frame, no layout reads while dragging),
    one flick = one post, eases into place; neighbours only dim (no scaling, so edges stay sharp). Tap a side post to bring it in. */
 var CAR={w:0,drag:0};
-function carW(c){var f=c.querySelector('.sv-lp1');CAR.w=f?f.offsetWidth+10:c.clientWidth;return CAR.w;}
+CAR.cw={};function carW(c){var k=innerWidth+'|'+(LV().length>1);if(CAR.cw[k]){CAR.w=CAR.cw[k];return CAR.w;}var f=c.querySelector('.sv-lp1');CAR.w=f?f.offsetWidth+10:c.clientWidth;if(f&&CAR.w>40)CAR.cw[k]=CAR.w;return CAR.w;}
 function carOff(c,i,w){var n=LV().length;w=w||CAR.w||carW(c);return -i*w+(i===0||n<2?0:(i===n-1?28:14));}
 function carPos(c,x,anim,w){var du=CAR.du||.36;var t=c.querySelector('.sv-trk');if(!t)return;w=w||CAR.w||carW(c);
   t.style.transition=anim?'transform '+du+'s cubic-bezier(.22,1,.36,1)':'none';t.style.transform='translate3d('+Math.round(x*2)/2+'px,0,0)';
@@ -10484,7 +10496,11 @@ function carPos(c,x,anim,w){var du=CAR.du||.36;var t=c.querySelector('.sv-trk');
 function carTo(i,anim){var c=document.getElementById('svCar');if(!c)return;var n=LV().length;i=Math.max(0,Math.min(n-1,i));var ch=i!==SV.li;SV.li=i;var w=carW(c);carPos(c,carOff(c,i,w),anim,w);
   [].forEach.call(document.querySelectorAll('#mSub .sv-dots i'),function(d,k){d.classList.toggle('on',k===i);});
   if(ch)statsSet(curL(),true);}
-function carGo(){var c=document.getElementById('svCar');if(!c)return;[].forEach.call(c.querySelectorAll('.sv-ptx'),fit2);carTo(SV.li,false);}
+/* s57: warm up Live photos when the browser is idle, so the Live page opens without decoding them */
+(function(){var go=function(){var u=[];(SV.lives||[]).forEach(function(L){if(L.photo)u.push(L.photo);});(SV.past||[]).forEach(function(p){if(p[5])u.push(p[5]);});
+  u.forEach(function(x){var i=new Image();i.decoding='async';i.src=x;if(i.decode)i.decode().catch(function(){});});};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,2000);})();
+function carGo(){var c=document.getElementById('svCar');if(!c)return;[].forEach.call(c.querySelectorAll('.sv-ptx:not([data-fit])'),fit2);carTo(SV.li,false);}
 (function(){var D=null,raf=0;
   function st(x,y,c){var w=carW(c);D={c:c,x:x,y:y,h:0,dx:0,w:w,n:LV().length,base:carOff(c,SV.li,w),min:carOff(c,LV().length-1,w),pts:[[x,performance.now()]]};}
   function frame(){raf=0;if(!D||D.h<=0)return;var o=D.base+D.dx;if(o>0)o=o*.3;else if(o<D.min)o=D.min+(o-D.min)*.3;carPos(D.c,o,false,D.w);}
