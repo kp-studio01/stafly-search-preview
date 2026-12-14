@@ -8409,7 +8409,7 @@ window.mTalk=function(id){var h=T.apply(this,arguments);try{
   h=h.replace(/(<\/div>\s*)(<div class="m-thread")/,'$1'+hero+'$2');}catch(e){}
   return h;};
 var sub=document.getElementById('mSub');
-function sc(){var m=document.getElementById('mSub');if(!m||!m.querySelector('.cx-hero'))return;var hh=m.querySelector('.cx-hero').offsetHeight;m.classList.toggle('cx-sc',m.scrollTop>hh-120);try{var cs=getComputedStyle(m),bg=cs.backgroundColor,el=m;while(el&&/rgba\(0, 0, 0, 0\)|transparent/.test(bg)){el=el.parentElement;bg=el?getComputedStyle(el).backgroundColor:'';}if(bg)m.style.setProperty('--cxbg',bg);m.style.setProperty('--cxpad',cs.paddingLeft);var hd=m.querySelector('.wa-h');if(hd)m.style.setProperty('--cxh',(hd.offsetHeight+parseFloat(getComputedStyle(hd).marginBottom||0))+'px');}catch(e){}}
+function sc(){var m=document.getElementById('mSub');if(!m||!m.querySelector('.cx-hero:not(.sv-cx)'))return;var hh=m.querySelector('.cx-hero').offsetHeight;m.classList.toggle('cx-sc',m.scrollTop>hh-120);try{var cs=getComputedStyle(m),bg=cs.backgroundColor,el=m;while(el&&/rgba\(0, 0, 0, 0\)|transparent/.test(bg)){el=el.parentElement;bg=el?getComputedStyle(el).backgroundColor:'';}if(bg)m.style.setProperty('--cxbg',bg);m.style.setProperty('--cxpad',cs.paddingLeft);var hd=m.querySelector('.wa-h');if(hd)m.style.setProperty('--cxh',(hd.offsetHeight+parseFloat(getComputedStyle(hd).marginBottom||0))+'px');}catch(e){}}
 document.addEventListener('scroll',function(e){if(e.target&&e.target.id==='mSub')sc();},true);
 var mo=new MutationObserver(function(){requestAnimationFrame(sc);});(function w(){var m=document.getElementById('mSub');if(m)mo.observe(m,{childList:true});else setTimeout(w,500);})();
 })();
@@ -10074,6 +10074,11 @@ html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on
 #svCm .cm-it>span:last-child{display:block;min-width:0}
 #svCm .cm-it>span:last-child b{display:block;font-size:15.5px;font-weight:600}
 #svCm .cm-it>span:last-child small{display:block;margin-top:2px;font-size:13px;opacity:.6}
+/* s23 quick Amara button beside the menu (lit = Amara is replying) + chat wallpaper on its own layer */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa{margin-left:auto;background:transparent!important;color:inherit!important;transition:background-color .2s,color .2s}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa.on{background:rgba(117,81,220,.18)!important;color:#B9A6F5!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .wa-h .sv-qa.on{background:#EFEAFF!important;color:#7551DC!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .wa-pf{margin-left:2px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10259,6 +10264,7 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
   var st=c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
   var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
+      '<button type="button" class="wa-i sv-qa'+(c.mine||c.you?'':' on')+'" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS('zap')+'</button>'+
       '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button></div>'+
     '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
@@ -10560,7 +10566,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
 (function(){var st=null,TH=56;
   var ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
   function chat(){return CUR&&CUR.s==='sTalk'?SV.chats.filter(function(x){return x.id===CUR.id;})[0]:null;}
-  function setReply(c,i){SV.rq={c:c.id,i:i};var inp=$('#svMsg'),v=inp?inp.value:'';resub();var j=$('#svMsg');if(j){j.value=v;j.focus();}
+  function setReply(c,i){SV.rq={c:c.id,i:i};var inp=$('#svMsg');if(inp)inp.focus({preventScroll:true});var v=inp?inp.value:'';resub();var j=$('#svMsg');if(j){j.value=v;if(document.activeElement!==j)j.focus({preventScroll:true});}
     var bar=$('#mSub .sv-rqb');if(bar&&bar.animate)bar.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
     var th=$('#mThread');if(th)th.scrollTop=th.scrollHeight;var sb=$('#mSub');if(sb)sb.scrollTop=sb.scrollHeight;}
   document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#mSub #mThread .msg[data-svi]');if(!el||e.button>0||!chat())return;
@@ -10577,7 +10583,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function end(e){if(!st||(e&&e.pointerId!==st.id))return;var s0=st;st=null;if(!s0.on)return;
     var el=s0.el,from=s0.tx;el.style.transform='';if(s0.ic)s0.ic.style.opacity='0';
     if(el.animate)el.animate([{transform:'translateX('+from+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
-    if(s0.hit){var c=chat();if(c)setTimeout(function(){setReply(c,+el.dataset.svi);},120);}
+    if(s0.hit){var c=chat();if(c)setReply(c,+el.dataset.svi);}
     el._svsw=Date.now();}
   document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
   document.addEventListener('click',function(e){
@@ -10620,7 +10626,7 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   function check(){var t=document.querySelector('#mSub #mThread');var id=CUR&&CUR.s==='sTalk'?CUR.id:null;
     root(id&&t);
     if(!t||!id){lastId=null;lastN=0;lastTyp=false;return;}
-    var hb=document.querySelector('#mSub .wa-h');if(hb&&id!==lastId){var hh=Math.round(hb.offsetHeight);if(hh)document.getElementById('mSub').style.setProperty('--svhh',hh+'px');}
+    if(id!==lastId)setTimeout(function(){var hb=document.querySelector('#mSub .wa-h');if(hb){var hh=Math.round(hb.offsetHeight);if(hh)document.getElementById('mSub').style.setProperty('--svhh',hh+'px');}},400);
     var all=[].slice.call(t.querySelectorAll('.msg')),B=all.filter(function(e){return !isTyp(e);}),n=B.length,typ=all.filter(isTyp)[0];
     if(id===lastId&&n>lastN&&n-lastN<=3){for(var i=lastN;i<n;i++)pop(B[i],B[i].classList.contains('out'));}
     if(id===lastId&&typ&&!lastTyp)pop(typ,false);
