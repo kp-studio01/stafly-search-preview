@@ -10076,15 +10076,11 @@ html.sv-vk body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on
 #svCm .cm-it>span:last-child small{display:block;margin-top:2px;font-size:13px;opacity:.6}
 /* s23 quick Amara button beside the menu (lit = Amara is replying) + chat wallpaper on its own layer */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .wa-pf{margin-left:2px}
-/* s25 quick Amara button: simple round icon (as first), soft purple disc when Amara is on */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa{position:relative;isolation:isolate;margin-left:auto;background:transparent!important;color:inherit!important;-webkit-tap-highlight-color:transparent}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa .sv-qf{position:absolute;inset:2px;z-index:-1;border-radius:50%;background:rgba(117,81,220,.2);opacity:0}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa.on{color:#C4B5F7!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa.on .sv-qf{opacity:1}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .wa-h .sv-qa.on{color:#7551DC!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .wa-h .sv-qa .sv-qf{background:#EFEAFF}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa:active svg{transform:scale(.88)}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa svg{transition:transform .15s}
+/* s26 quick Amara button: outline bolt when you reply, solid bolt in Search's "Amara is on" yellow when Amara replies */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa{margin-left:auto;background:transparent!important;color:inherit!important;-webkit-tap-highlight-color:transparent}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa.on{color:#F5B000!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .wa-h .sv-qa.on{color:#E6A200!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa svg{transform-origin:50% 50%}
 /* s25 notices sit at the top, centred under the header */
 #svT{top:calc(env(safe-area-inset-top,0px) + 80px)!important;bottom:auto!important;transform:translate(-50%,-8px)}
 #svT.in{transform:translate(-50%,0)}
@@ -10098,6 +10094,7 @@ function on(){try{return localStorage.getItem(LS)==='1';}catch(_){return false;}
 function setOn(x){try{x?localStorage.setItem(LS,'1'):localStorage.removeItem(LS);}catch(_){}}
 window.SELLM=on();
 MI.home='<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+MI.zapf='<g transform="scale(0.09375)" fill="currentColor" stroke="none"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/></g>';
 MI.dots='<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>';
 MI.receipt='<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 MI.eye='<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>';
@@ -10274,7 +10271,7 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
   var qs=c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
     '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+face(c.who)+'<span><b>'+esc(c.who)+'</b><small>'+st+'</small></span></div>'+
-      '<button type="button" class="wa-i sv-qa'+(c.mine||c.you?'':' on')+'" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'"><span class="sv-qf"></span>'+mS('zap')+'</button>'+
+      '<button type="button" class="wa-i sv-qa'+(c.mine||c.you?'':' on')+'" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'zapf')+'</button>'+
       '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
       '</div>'+
@@ -10459,9 +10456,8 @@ function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTM
 function resub(){var s=$('#mSub');if(!s||!CUR.s)return;if(CUR.s==='sTalk'&&patchChat(s))return;var y=s.scrollTop;s.innerHTML=m2Sub(CUR.s,CUR.id);s.scrollTop=y;}
 /* s21: in a chat, never rebuild the typing box (rebuilding it closed and reopened the keyboard); swap only the top bar, the messages and the bits above the box */
 /* s24 quick Amara pill: purple fills out from the icon when Amara takes the chat, drains back when you take over */
-function qaPop(on){var b=document.querySelector('#mSub .sv-qa');if(!b||!b.animate)return;var f=b.querySelector('.sv-qf'),i=b.querySelector('svg'),E='cubic-bezier(.2,.8,.2,1)';
-  try{f.animate(on?[{transform:'scale(0)',opacity:1},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{transform:'scale(0)',opacity:1}],{duration:on?420:260,easing:E});
-    if(i)i.animate([{transform:'scale(.5) rotate(-35deg)'},{transform:'scale(1.15) rotate(6deg)',offset:.6},{transform:'none'}],{duration:420,easing:E});}catch(_){}
+function qaPop(on){var b=document.querySelector('#mSub .sv-qa svg');if(!b||!b.animate)return;
+  try{b.animate(on?[{transform:'scale(.4) rotate(-30deg)'},{transform:'scale(1.25) rotate(6deg)',offset:.55},{transform:'none'}]:[{transform:'scale(.7)'},{transform:'none'}],{duration:on?460:220,easing:'cubic-bezier(.2,.8,.2,1)'});}catch(_){}
   try{if(navigator.vibrate)navigator.vibrate(10);}catch(_){}}
 function patchChat(s){var f=s.querySelector('form[data-svform="'+CUR.id+'"]'),th=s.querySelector('#mThread'),hd=s.querySelector('.wa-h'),cp=s.querySelector('.m-comp');if(!f||!th||!hd||!cp)return false;
   var t=document.createElement('div');t.innerHTML=sTalk(CUR.id);var nth=t.querySelector('#mThread'),nhd=t.querySelector('.wa-h'),ncp=t.querySelector('.m-comp');if(!nth||!nhd||!ncp)return false;
