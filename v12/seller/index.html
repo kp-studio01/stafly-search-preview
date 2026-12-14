@@ -10699,9 +10699,9 @@ function sDeliv(){var v=shop(),d=v.deliv,on=!!d,pk=!!v.pickup,Z=zones(),look=SV.
   var B='<h2 class="sl-h2">Fee for each place</h2><div class="m-lst sv-zl sv-zb">'+Z.map(function(z,i){
       return '<div class="m-row2"><button type="button" class="tx" data-svzone="'+i+'"><b>'+esc(z.n)+'</b><span class="sb">'+esc(zSub(z))+'</span></button><label class="sl-box sl-ph sv-zin"><span>₦</span><input class="sv-amt" data-svzf="'+i+'" type="text" inputmode="numeric" placeholder="Off" value="'+fmtA(z.f)+'"></label></div>';}).join('')+add+'</div>'+
       '<h2 class="sl-h2">How long it takes</h2><input class="sl-box" id="svEta" type="text" value="'+esc(d?d.eta:'20 to 30 min')+'">';
-  return slPage('Delivery and pick up',tabs+
+  return slPage('Delivery and pick up',
     '<div class="m-lst sv-dvl">'+swRow('Delivery','Buyers pay a fee',on,'data-svdv="1"')+'</div>'+
-    '<div class="sv-dvx'+(on?' on':'')+'" id="svDvX"><div>'+(look==='a'?A:B)+'</div></div>'+
+    '<div class="sv-dvx'+(on?' on':'')+'" id="svDvX"><div>'+A+'</div></div>'+
     '<div class="m-lst sv-dvl">'+swRow('Pick up','Free for buyers',pk,'data-svpk="1"')+'</div>'+
     '<div class="sv-dvx'+(pk?' on':'')+'" id="svPkX"><div><h2 class="sl-h2">Where buyers collect it</h2><input class="sl-box" id="svPkAt" type="text" value="'+esc(v.pickAt||v.place||'')+'"></div></div>','Save','data-svsave="deliv"');}
 function sZone(id){var Z=zones(),nw=id==='new',z=nw?{n:'',p:[],f:0,t:'30 to 45 min'}:Z[+id];if(!z)return subHead('Place')+'<div class="m-empty"><b>We couldn\'t find that place</b></div>';
