@@ -10090,6 +10090,9 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 @media (prefers-reduced-motion:reduce){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .sv-qa.on svg{animation:none}}
 /* s33: with the keyboard up, the bar's bottom padding no longer needs room for the phone's nav bar (the keyboard covers it). Chrome full-screen gave a ~50px gap. */
 html.sv-kbon body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.wa-h) .m-comp{padding-bottom:12px!important}
+/* s38 textarea chat box, same look as the old one-line box */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-bar textarea#svMsg{flex:1 1 0%;min-width:0;width:100%;height:54px;margin:0;padding:16px 0 0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;box-sizing:border-box;font:15.5px/21.7px "DM Sans",ui-sans-serif,system-ui,sans-serif;color:inherit;caret-color:currentColor;white-space:nowrap;-webkit-appearance:none;appearance:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-bar textarea#svMsg::placeholder{color:currentColor;opacity:.5}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10281,7 +10284,7 @@ function sTalk(id){var c=SV.chats.filter(function(x){return x.id===id;})[0];if(!
       '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button></div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
       '</div>'+
-    '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><input id="svMsg" type="text" autocomplete="off" placeholder="Message '+esc(first)+'" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
+    '<div class="m-comp">'+qs+(SV.rq&&SV.rq.c===id&&c.L[SV.rq.i]?'<div class="lq-bar sv-rqb">'+qHtml(c,SV.rq.i,'span')+'<button type="button" class="lq-x" data-svrqx="1" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+'<form class="m-in" data-svform="'+id+'"><label class="wa-bar"><textarea id="svMsg" rows="1" autocomplete="off" autocapitalize="sentences" placeholder="Message '+esc(first)+'" enterkeyhint="send"></textarea><button type="submit" class="wa-send" aria-label="Send">'+mS('send')+'</button></label></form></div>';}
 
 /* Insights */
 var RNG={'1':[53100,13,'today'],'7':[214600,52,'this week'],'30':[861300,207,'this month']};
@@ -10569,7 +10572,7 @@ document.addEventListener('input',function(e){if(!window.SELLM)return;var t=e.ta
     var on=document.querySelectorAll('[data-svwa]');[].forEach.call(on,function(x){x.classList.toggle('on',+x.dataset.svwa===+d);});var bt=document.querySelector('[data-svwgo]');if(bt)bt.textContent=d?'Send '+N(+d):'Send';SV.wa=d?+d:0;var sm=document.getElementById('svWsum');if(sm)sm.innerHTML=wdSum(SV.wa);return;}
   if(t.id==='svCq'){SV.cq=t.value;var p=t.selectionStart;resub();var i=$('#svCq');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}},true);
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('[data-svform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
-  var t=f.querySelector('input').value.trim();if(!t)return;var c=SV.chats.filter(function(x){return x.id===f.dataset.svform;})[0];if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
+  var t=f.querySelector('#svMsg').value.trim();if(!t)return;var c=SV.chats.filter(function(x){return x.id===f.dataset.svform;})[0];if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
 
 /* the Sell steps end in the seller's own shop, not the old dashboard */
 var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _sell().replace(/<a class="sl-next" href="[^"]*dashboard"[^>]*>Go to your dashboard<\/a>/,'<button class="sl-next" type="button" data-svgo="1">Open your shop</button>');};
@@ -10656,11 +10659,8 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='svMsg')snap();},true);
   var lastH=0;function onResize(){if(!inChat()){H0=0;lastH=0;return;}var h=innerHeight;if(h===lastH)return;lastH=h;if(!H0||h>H0)H0=h;var k=H0-h,on=k>80,root=document.documentElement;
     var m=document.getElementById('mSub'),th=m&&m.querySelector('#mThread'),cp=m&&m.querySelector('.m-comp');if(!m||!cp){root.classList.toggle('sv-kbon',on);return;}
-    var els=(th?[].slice.call(th.children):[]).concat([cp]);els.forEach(function(e){if(e.__g){try{e.__g.cancel();}catch(_){}e.__g=null;}});
-    var near=m.scrollHeight-m.scrollTop-m.clientHeight<260;root.classList.toggle('sv-kbon',on);if(near)m.scrollTop=m.scrollHeight;
-    var nt=cp.getBoundingClientRect().top,d=lastTop==null?0:lastTop-nt;
-    if(Math.abs(d)>2){glide(cp,d);if(near&&th)[].forEach.call(th.children,function(e){glide(e,d);});}
-    lastTop=nt;}
+    /* s38: no extra animation here: the browser moves the page with the keyboard itself (it felt forced when I slid it again) */
+    var near=m.scrollHeight-m.scrollTop-m.clientHeight<260;root.classList.toggle('sv-kbon',on);if(near)m.scrollTop=m.scrollHeight;}
   addEventListener('resize',onResize);if(VV)VV.addEventListener('resize',onResize);
   if(VK)VK.addEventListener('geometrychange',function(){if(!inChat())return;clearTimeout(guessT);var k=envKb();
     if(k>0){try{localStorage.setItem(KK,String(k));}catch(_){}}lift(k);});
@@ -10713,13 +10713,18 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:99999;font:11px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(d);
   function pr(css){var p=document.createElement('div');p.style.cssText='position:fixed;left:-9px;top:0;width:1px;visibility:hidden;'+css;document.body.appendChild(p);var h=p.offsetHeight;p.remove();return h;}
   function f(){var VK=navigator.virtualKeyboard,r=VK&&VK.boundingRect,vv=visualViewport,m=document.getElementById('mSub'),cp=m&&m.querySelector('.m-comp'),cr=cp&&cp.getBoundingClientRect(),h=document.documentElement;
-    d.textContent='v37 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
+    d.textContent='v38 '+(/SamsungBrowser/.test(navigator.userAgent)?'SAMSUNG':'CHROME')+' dpr '+devicePixelRatio+' meta '+(document.querySelector('meta[name=viewport]')||{}).content+
     '\ninner '+innerWidth+'x'+innerHeight+' html '+h.clientHeight+' screen '+screen.width+'x'+screen.height+
     '\nvv h '+(vv?Math.round(vv.height):'-')+' top '+(vv?Math.round(vv.offsetTop):'-')+' scale '+(vv?vv.scale.toFixed(3):'-')+
     '\nVK '+(VK?('on '+VK.overlaysContent+' rect '+[r.x,r.y,r.width,r.height].map(Math.round).join(',')):'none')+
     '\nenv kb '+pr('height:env(keyboard-inset-height,0px)')+' safe-bot '+pr('height:env(safe-area-inset-bottom,0px)')+
     '\nkbj '+(h.style.getPropertyValue('--svkbj')||'-')+' kbon '+h.classList.contains('sv-kbon')+' subPad '+(m?getComputedStyle(m).paddingBottom:'-')+' comp '+(cr?Math.round(cr.top)+'-'+Math.round(cr.bottom)+' pad '+getComputedStyle(cp).paddingBottom:'-');}
   setInterval(f,300);})();
+
+/* s38 chat box is a textarea (Chrome shows no password/card strip over the keyboard for it); Enter sends like before */
+document.addEventListener('keydown',function(e){var t=e.target;if(!t||t.id!=='svMsg'||e.key!=='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();var f=t.closest('form');if(f){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
+/* s38 fallback: some phone keyboards put a line break in instead of sending a key press */
+document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='svMsg'||t.value.indexOf('\n')<0)return;t.value=t.value.replace(/\n/g,'');var f=t.closest('form');if(f&&t.value.trim()){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
 </script>
 </body>
 </html>
