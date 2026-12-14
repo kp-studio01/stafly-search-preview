@@ -11362,6 +11362,9 @@ document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.classLis
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-zpi')&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();var f=t.closest('.sv-zpf');if(f)zAdd(f);}},true);
 document.addEventListener('focusout',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('sv-zpi'))return;
   setTimeout(function(){var f=t.closest&&t.closest('.sv-zpf');if(!f||!f.isConnected||f.contains(document.activeElement))return;if(!t.value.trim()){var w=document.createElement('span');w.innerHTML=zAddBtn();f.parentNode.replaceChild(w.firstChild,f);}},200);},true);
+/* s72 keep each page's scroll spot: Back returns where you were */
+(function(){var o=window.m2Nav;if(!o||o.svY)return;var w=function(nu){try{if(CUR&&CUR.s){var s=document.getElementById('mSub');if(s)history.replaceState(Object.assign({},history.state||CUR,{svY:s.scrollTop}),'');}}catch(_){}return o.apply(this,arguments);};w.svY=1;window.m2Nav=w;
+  addEventListener('popstate',function(e){var y=e.state&&e.state.svY;if(!y||!CUR.s)return;var s=document.getElementById('mSub');if(!s)return;s.scrollTop=y;requestAnimationFrame(function(){if(CUR.s&&s.scrollTop!==y)s.scrollTop=y;});});})();
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
 (function(){
   var WK='stafly_sell_wp';
