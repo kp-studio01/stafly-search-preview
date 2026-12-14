@@ -10600,10 +10600,13 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
     if(s0.hit){var c=chat();if(c)setReply(c,+el.dataset.svi);}
     el._svsw=Date.now();}
   document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+  /* s31: X closes the reply as soon as the finger lifts (a tap that lands while the keyboard moves can lose its click) */
+  document.addEventListener('pointerup',function(e){var x=e.target.closest&&e.target.closest('#mSub [data-svrqx]');if(!x||x._done)return;
+    x.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));},true);
   document.addEventListener('click',function(e){
     var m=e.target.closest&&e.target.closest('#mSub #mThread .msg[data-svi]');if(m&&m._svsw&&Date.now()-m._svsw<400){e.preventDefault();e.stopImmediatePropagation();return;}
     var x=e.target.closest&&e.target.closest('#mSub [data-svrqx]');
-    if(x){e.preventDefault();e.stopImmediatePropagation();var bar=x.closest('.lq-bar');SV.rq=null;
+    if(x){e.preventDefault();e.stopImmediatePropagation();if(x._done)return;x._done=1;var bar=x.closest('.lq-bar');SV.rq=null;
       var done=function(){var inp=$('#svMsg'),v=inp?inp.value:'',f=inp&&document.activeElement===inp;resub();var j=$('#svMsg');if(j){j.value=v;if(f)j.focus();}};
       if(bar&&bar.animate){bar.animate([{opacity:1},{opacity:0,transform:'translateY(8px)'}],{duration:160}).onfinish=done;}else done();return;}
     var q=e.target.closest&&e.target.closest('#mSub #mThread .sv-lq[data-svqi]');
