@@ -10145,6 +10145,13 @@ html body.m2on .sv-pth{width:52px!important;height:52px!important;flex:none!impo
 html body.m2on .sv-rgt{display:contents}
 html body.m2on #mSub .sv-lp1 .g-media{height:300px!important;min-height:0!important}
 html body.m2on #mSub .sv-lp1 .g-cap .nm b{font-size:22px;line-height:28px}
+
+/* s44 Live page tightened: shorter post, big standalone buttons */
+html body.m2on #mSub .sv-lp1 .g-media{height:210px!important}
+html body.m2on #mSub .sv-lvbtn{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+html body.m2on #mSub .sv-lvbtn .m-cta{flex:none;margin:0;width:100%;height:56px}
+html body.m2on #mSub .sv-lvbtn .m-cta svg{width:20px;height:20px}
+html body.m2on #mSub .sv-lvbtn .g-ghost{width:100%;height:56px;border-radius:28px;font-size:16px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10343,13 +10350,13 @@ function liveRow(){var v=shop(),L=SV.live;
 /* s42: who saw your Live post. People who asked to order come first; tap to chat */
 var SEEN=['Tolu Adeyemi','Chidera Okafor','Funke Ola','Samuel Kalu','Ifeoluwa Ade','Bisi Lawal','Kunle Bello','Ada Nwosu','Seun Ajayi','Tobi Oyelaran','Damilola Bankole','Emeka Obi','Zainab Musa','Yemi Alade'];
 var HALLOF={};CUS.forEach(function(c){HALLOF[c[0]]=c[1];});
-function sSeen(){var L=SV.live;if(!L||SV.down)return subHead('Seen by')+'<div class="m-empty"><span class="ei">'+mS('radio')+'</span><b>Nothing on Live</b></div>';
-  var ask=SEEN.slice(0,Math.min(L.asks,SEEN.length)),saw=SEEN.slice(ask.length,Math.min(L.views,SEEN.length)),more=L.views-ask.length-saw.length,mm=[3,8,12,15,21,26,34,40,52,61,75,90,110,140];
-  var r=function(n,i,c){return row('data-svchat="'+esc(n)+'"',face(n),n,esc(HALLOF[n]||'OAU'),c?'Chat':ago(mm[i%mm.length]).replace(' ago',''),c?'asked '+ago(mm[i%mm.length]):'ago');};
-  return subHead('Seen by '+L.views)+
-    (ask.length?'<div class="m-sh"><b>Asked to order</b><span>'+ask.length+'</span></div><div class="m-lst">'+ask.map(function(n,i){return r(n,i,1);}).join('')+'</div>':'')+
-    (saw.length?'<div class="m-sh"><b>Saw it</b><span>'+(saw.length+Math.max(0,more))+'</span></div><div class="m-lst">'+saw.map(function(n,i){return r(n,i+ask.length,0);}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('eye')+'</span><b>No views yet</b></div>')+
-    (more>0?'<p class="ck-note">and '+more+' more people</p>':'');}
+function sSeen(){var L=SV.live;if(!L||SV.down)return subHead('Views')+'<div class="m-empty"><span class="ei">'+mS('eye')+'</span><b>Nothing on Live</b></div>';
+  var n=Math.min(L.views||0,SEEN.length),more=(L.views||0)-n,mm=[3,8,12,15,21,26,34,40,52,61,75,90,110,140];
+  return subHead('Viewed by '+(L.views||0))+
+    (n?'<div class="m-lst sv-vw">'+SEEN.slice(0,n).map(function(nm,i){return '<div class="m-row2">'+face(nm)+'<span class="tx"><b>'+esc(nm)+'</b><span class="sb">'+ago(mm[i%mm.length])+'</span></span></div>';}).join('')+'</div>'
+      :'<div class="m-empty"><span class="ei">'+mS('eye')+'</span><b>No views yet</b></div>')+
+    (more>0?'<p class="ck-note">and '+more+' more</p>':'');}
+
 function poster(d,on){var v=shop();
   return '<div class="g-card lv-card sv-lv sv-lp1"><div class="g-media lv-media g-poster" data-svview="'+(on?'now':d.i)+'"'+(d.photo?' style="background:#000 url(&quot;'+d.photo+'&quot;) center/cover"':'')+'>'+(d.photo?'':gArt(v)+'<div class="cx-pat sv-lp"></div>')+'<span class="g-shade"></span>'+
     (on?'<span class="g-tag hot"><i class="lvd"></i>Live</span>':'')+'<span class="g-time">'+(on?ago(d.m):d.when)+'</span>'+
@@ -10361,11 +10368,10 @@ function poster(d,on){var v=shop();
 function sLiveP(){var v=shop(),L=SV.live,now=!(SV.down||!L);
   return subHead('Live')+
     (now?poster({text:L.text,photo:L.photo,m:L.m},1)+
-      '<div class="m-lst sv-lvst">'+linkRow('data-svsub="sSeen"','eye',(L.views||0)+' people saw it',(L.asks||0)+' asked to order','')+
-        '<div class="m-row2"><span class="logo mlg">'+mS(MI.clock?'clock':'radio')+'</span><span class="tx"><b>Ends in '+left()+' h</b><span class="sb">Posted '+ago(L.m)+'</span></span></div></div>'+
-      '<div class="g-act sv-lvact"><button type="button" class="g-ghost" data-svdown="1">Take down</button><button type="button" class="g-go" data-svsub="sLive">Post new<i>'+mS('arrow')+'</i></button></div>'
+      '<div class="m-lst sv-lvst">'+linkRow('data-svsub="sSeen"','eye',(L.views||0)+' views',(L.asks?L.asks+' asked to order · ':'')+'ends in '+left()+' h','')+'</div>'+
+      '<div class="sv-lvbtn"><button class="m-cta" type="button" data-svsub="sLive">'+mS('radio')+'Post new</button><button class="g-ghost" type="button" data-svdown="1">Take down</button></div>'
     :'<div class="m-empty"><span class="ei">'+mS('radio')+'</span><b>Nothing on Live</b></div><div class="sv-lcta"><button class="m-cta" type="button" data-svsub="sLive">'+mS('radio')+'Post on Live</button></div>')+
-    (SV.past.length?'<div class="m-sh"><b>Earlier</b><span>'+SV.past.length+'</span></div><div class="m-lst">'+SV.past.map(function(p,i){return row('data-svview="'+i+'"','<span class="mi-th ic sv-pth">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('radio'))+'</span>',p[0],p[1]+' saw<i></i>'+p[2]+' asked to order',p[3],'');}).join('')+'</div>':'');}
+    (SV.past.length?'<div class="m-sh"><b>Earlier</b><span>'+SV.past.length+'</span></div><div class="m-lst">'+SV.past.map(function(p,i){return row('data-svview="'+i+'"','<span class="mi-th ic sv-pth">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('radio'))+'</span>',p[0],p[1]+' views<i></i>'+p[2]+' asked to order',p[3],'');}).join('')+'</div>':'');}
 
 function pShop(){var v=shop();
   return '<div class="m-h"><h1>Shop</h1><button class="m-circ" type="button" data-svsub="sSet" aria-label="Settings">'+mS('sliders')+'</button></div>'+
