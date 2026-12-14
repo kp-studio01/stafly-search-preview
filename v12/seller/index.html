@@ -10538,7 +10538,7 @@ function now(){var d=new Date(),h=d.getHours();return (h%12||12)+':'+String(d.ge
 function subHead(t){return '<div class="m-h c">'+back()+'<h1>'+t+'</h1><span style="width:46px"></span></div>';}
 function sw(on,attr,label){return '<button type="button" class="sv-sw'+(on?' on':'')+'" '+attr+' role="switch" aria-checked="'+!!on+'" aria-label="'+label+'"><i></i></button>';}
 function swRow(name,sub,on,attr){return '<div class="m-row2 sv-swr"><span class="tx"><b>'+name+'</b><span class="sb">'+sub+'</span></span>'+sw(on,attr,name)+'</div>';}
-function linkRow(attr,ic,name,sub,rb){return '<button type="button" class="m-row2" '+attr+'><span class="logo mlg">'+mS(ic)+'</span><span class="tx"><b>'+name+'</b><span class="sb">'+sub+'</span></span><span class="rt sv-chev">'+(rb?'<small>'+rb+'</small>':'')+mS('chev')+'</span></button>';}
+function linkRow(attr,ic,name,sub,rb){return '<button type="button" class="m-row2" '+attr+'><span class="logo mlg">'+(ic.charAt(0)==='<'?ic:mS(ic))+'</span><span class="tx"><b>'+name+'</b><span class="sb">'+sub+'</span></span><span class="rt sv-chev">'+(rb?'<small>'+rb+'</small>':'')+mS('chev')+'</span></button>';}
 function slPage(title,body,btn,attr){return '<div class="sl sv-sl"><div class="sl-top">'+back()+'</div><div class="sl-b"><h1 class="sl-h">'+title+'</h1>'+body+'</div>'+(btn?'<div class="sl-foot one"><button class="sl-next" type="button" '+attr+'>'+btn+'</button></div>':'')+'</div>';}
 function itemThumb(it,v){return it[2]?'<span class="mi-th ph" style="background-image:url(&quot;'+it[2]+'&quot;)"></span>':'<span class="mi-th ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</span>';}
 
@@ -10749,14 +10749,14 @@ function cut(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\
 function sAmara(){var v=shop(),A=SV.ai,tl={warm:'Warm',short:'Short',pidgin:'Pidgin'},Z=zones(),zn=Z.filter(function(z){return z.f>0&&(z.p||[]).length;}).length;
   return subHead('Teach '+esc(aiN()))+
     '<div class="m-lst">'+swRow(esc(aiN())+' replies for you',SV.amara?'Day and night':'You answer every chat',SV.amara,'data-svamara="1"')+'</div>'+
-    '<div class="m-lst sv-gap1">'+linkRow('data-svtalk="try"','chat','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
+    '<div class="m-lst sv-gap1">'+linkRow('data-svtalk="try"','zap','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
     '<div class="m-sh"><b>Her</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sAiName"','user','Name and voice',esc(aiN())+' · '+aiVoice()[1]+' voice','')+linkRow('data-svsub="sAiTone"','chat','How she talks',tl[SV.tone]+(A.never?' · Has rules':''),'')+'</div>'+
     '<div class="m-sh"><b>What she knows</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sAiAbout"','store','About your shop',esc(cut(A.about,34))||'Not added','')+linkRow('data-svsub="sAiPol"','shield','Policies',esc(cut(A.policies,34))||'Not added','')+
       linkRow('data-svsub="sAiFaq"','info','Common questions',A.faqs.length?A.faqs.length+' answered':'None yet','')+linkRow('data-svsub="sAiNotes"','list','Notes',SV.facts.length?SV.facts.length+' notes':'None yet','')+'</div>'+
     '<div class="m-sh"><b>She also reads</b><span></span></div>'+
-    '<div class="m-lst sv-knows">'+linkRow('data-svsub="sAiSell"','check','Your menu',aiSellN()===v.items.length?'Sells all '+v.items.length+' items':aiSellN()?'Sells '+aiSellN()+' of '+v.items.length+' items':'You handle every item','')+linkRow('data-svsub="sDeliv"','check','Delivery fees',zn+' places'+(v.pickup?', pick up':''),'')+linkRow('data-svsub="sBank"','check','Bank account',esc(SV.bank.bank),'')+'</div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sAiSell"',(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):'tag'),'Your menu',aiSellN()===v.items.length?'Sells all '+v.items.length+' items':aiSellN()?'Sells '+aiSellN()+' of '+v.items.length+' items':'You handle every item','')+linkRow('data-svsub="sDeliv"','bike','Delivery fees',zn+' places'+(v.pickup?', pick up':''),'')+linkRow('data-svsub="sBank"','bank','Bank account',esc(SV.bank.bank),'')+'</div>'+
     '<div class="m-sh"><b>Follow-ups</b><span></span></div>'+
     '<div class="m-lst">'+swRow('Unpaid orders','After 45 minutes',A.fuPay,'data-svaisw="fuPay"')+swRow('Quiet buyers','After 3 hours',A.fuNudge,'data-svaisw="fuNudge"')+'</div>'+
     '<div class="m-sh"><b>Morning brief</b><span></span></div>'+
