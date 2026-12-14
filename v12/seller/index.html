@@ -10212,13 +10212,13 @@ function ordCard(o){var a=act(o),v=shop(),k=STAGE[o.st];
 function pOrders(){
   var td=todo(),dn=SV.orders.filter(function(o){return o.st==='done';}),L=SV.tab==='todo'?td:dn;
   return '<div class="m-h"><h1>Orders</h1><button class="m-circ" type="button" data-svsub="sCus" aria-label="Customers">'+mS('users')+'</button></div>'+
-    '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do '+td.length+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done '+dn.length+'</button></div>'+
+    '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do'+(td.length?' '+td.length:'')+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done'+(dn.length?' '+dn.length:'')+'</button></div>'+
     (L.length?L.map(ordCard).join(''):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>');
 }
 function pChats(){
   var L=SV.ctab==='you'?youChats():SV.chats;
   return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk">Amara is on</span><button class="m-circ" type="button" data-svsub="sAmara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
-    '<div class="lv-tabs"><button type="button" data-svctab="all" class="'+(SV.ctab==='all'?'on':'')+'">All</button><button type="button" data-svctab="you" class="'+(SV.ctab==='you'?'on':'')+'">Needs you '+youChats().length+'</button></div>'+
+    '<div class="lv-tabs"><button type="button" data-svctab="all" class="'+(SV.ctab==='all'?'on':'')+'">All</button><button type="button" data-svctab="you" class="'+(SV.ctab==='you'?'on':'')+'">Needs you'+(youChats().length?' '+youChats().length:'')+'</button></div>'+
     (L.length?'<div class="m-lst">'+L.map(function(c){var last=c.L[c.L.length-1];return row('data-svtalk="'+c.id+'"',face(c.who),c.who,(last[0]==='amara'?'Amara: ':last[0]==='you'?'You: ':'')+esc(last[1]),ago(c.m).replace(' ago',''),c.you?'<em class="sv-you">You</em>':'Amara');}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('chat')+'</span><b>Nobody is waiting</b></div>');
 }
 /* s4 (13 Dec, Peter: "every functionality has to work from the seller page,
