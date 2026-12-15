@@ -4833,7 +4833,7 @@ function allPage(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q={
   const card=(it,k)=>{const n=q[k]||0,hit=!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0;
     return`<div class="al-c${hit?'':' hide'}${n?' in':''}" data-mitem="${k}" data-alq="${String(it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'')}"><span class="al-ph${it[2]?'':' ic '+(v.cat||'')}"${it[2]?` style="background-image:url(${it[2]})"`:''}>${it[2]?'':(window.svAlPh?svAlPh(v):S(ICON[v.cat]))}<span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></span><span class="pp"><b>${it[0]}</b><small>${naira(it[1])}</small></span></div>`;};
   const list=v.items.map((it,k)=>[it,k]).filter(([it])=>!sel||cp(it)===sel);
-  return`<div class="m-h c">${back()}<h1>All products</h1><span style="width:46px"></span></div>
+  return`<div class="m-h c">${back()}<h1>All products</h1>${window.svAlLogo?svAlLogo(v):`<span style="width:46px"></span>`}</div>
   <div class="al-top">${window.svAlHead?svAlHead(v):`<div class="al-sub">${v.name} · ${v.items.length} products</div>`}
   <label class="al-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-allq="1" placeholder="Search ${v.name.replace(/"/g,'')}" value="${String(window.ALLQ||'').replace(/"/g,'&quot;')}" autocomplete="off"></label>${window.svAlFilt?svAlFilt(v):''}
   ${tops.length>1?`<div class="mi-cats">${['',...tops].map(t=>`<button type="button" data-micat="${t}" class="${sel===t?'on':''}">${cap(t)||'All'}</button>`).join('')}</div>`:''}</div>
@@ -10413,10 +10413,6 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-
 /* s82: + / stepper move to the price row (not over the picture); stepper purple when the item is in the basket; header spacing */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh{margin:0 0 16px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:14px}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph{position:static!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp{padding:11px 12px 14px!important;min-height:96px;box-sizing:border-box}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp small{display:block;margin-top:auto;line-height:34px;padding-right:44px}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa{position:absolute!important;right:10px!important;bottom:12px!important;top:auto!important;left:auto!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb{width:34px!important;height:34px!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.add{background:#232326!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.add{background:#121215!important;color:#fff!important;box-shadow:none!important}
@@ -10424,9 +10420,13 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn){background:#7551DC!important;box-shadow:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb.add,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb.add{background:transparent!important;color:#fff!important;box-shadow:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qn,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qn{color:#fff!important;font-weight:600;font-size:14px;min-width:16px;text-align:center}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c:has(.qn) .pp small{padding-right:104px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic>svg{width:20%!important;opacity:.35!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp{flex:1 1 auto}
+/* s83: logo at the right of the title; search and filter side by side without touching; chips below with room */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .m-h.c .sv-alhl{width:46px;height:46px;flex:none;border-radius:50%;background:#232326 center/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .m-h.c .sv-alhl{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{grid-template-columns:minmax(0,1fr) 48px!important;column-gap:10px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .al-q{min-width:0!important;width:auto!important;max-width:none!important;margin-right:0!important;box-sizing:border-box}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:14px!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11069,8 +11069,8 @@ function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementB
   m.style.setProperty('--cxbg',document.body.classList.contains('m-light')?c.backgroundColor:'#0F0F12');}catch(_){}}
 /* s79: All products grid, sectioned by category (Search's own m-sh titles + al-c cards); own shop = view only */
 /* s81: shop logo in the header and on photo-less tiles; filter (sort + price) beside search */
-window.svAlHead=function(v){var lg=v.img?'<span class="sv-alh-l" style="background-image:url(&quot;'+v.img+'&quot;)"></span>':'<span class="sv-alh-l ic">'+S(ICON[v.cat])+'</span>';
-  return '<div class="sv-alh">'+lg+'<span class="tx"><b>'+esc(v.name)+'</b><small>'+v.items.length+' products'+(v.rating&&v.reviews>=3?'<i></i>★ '+Number(v.rating).toFixed(1):'')+'</small></span></div>';};
+window.svAlHead=function(v){return '<div class="al-sub">'+esc(v.name)+' · '+v.items.length+' products</div>';};
+window.svAlLogo=function(v){return v.img?'<span class="sv-alhl" style="background-image:url(&quot;'+v.img+'&quot;)"></span>':'<span style="width:46px"></span>';};
 window.svAlPh=function(v){return S(ICON[v.cat]);};
 window.ALF=window.ALF||{s:'pop',p:''};
 function alOn(){return ALF.s!=='pop'||!!ALF.p;}
