@@ -4651,7 +4651,7 @@ const fee=v=>v.deliv?Number(v.deliv.fee)||0:0;
 let GR={};/* open groups per shop from the server */window.__ck={gr:GR,get CK(){return CK},get MINE(){return MINE},get TK(){return TK},tk:function(r){return tkFetch(r)},api:API,save:function(){sv('stafly_ck',CK)}};/*m368*/
 window.groupsFor=groupsFor;function groupsFor(v){if(isReal(v))return GR[v.id]||[];const g=GROUPS[v.id];return g?[{id:'demo',hall:g.hall,size:g.need,joined:g.n,share:share(v,g.n+1),demo:1}]:[];}
 function delivery(v){if(CK.mode==='pick')return 0;if(!v.deliv)return 0;if(CK.mode==='solo')return fee(v);if(CK.mode==='new')return fee(v);const g=groupsFor(v).find(x=>x.id===CK.mode);return g?g.share:fee(v);}
-function rer(){const p=$('#mSub');if(!p)return;const y=p.scrollTop,a=document.activeElement,aid=a&&a.dataset&&a.dataset.ck,pos=a&&a.selectionStart;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(aid){const i=p.querySelector('[data-ck="'+aid+'"]');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}}}}
+function rer(){const p=$('#mSub');if(!p)return;const y=p.scrollTop,a=document.activeElement,aid=a&&a.dataset&&a.dataset.ck,pos=a&&a.selectionStart;var svOld=window.svBeforeRer?svBeforeRer():null;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer(svOld);if(aid){const i=p.querySelector('[data-ck="'+aid+'"]');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}}}}
 /* ---- shop page: + buttons on the menu, basket bar in place of the footer ---- */
 function miThumb(v,it){return it[2]?`<span class="mi-th" style="background-image:url(${it[2]})"></span>`:`<span class="mi-th ic">${S(ICON[v.cat])}</span>`;}
 function menuHtml(v){const q=cartOf(v.id);
@@ -4662,13 +4662,13 @@ function menuHtml(v){const q=cartOf(v.id);
   if(v.items.length>=6&&Object.values(cnt).filter(n=>n>=2).length>=2){
     const sel=(window.MCAT||{})[v.id]||'';const keys=[];v.items.forEach((it,k)=>{const[t,sb]=cp(it);const g=(t||'Other')+'|'+sb;if(!keys.includes(g))keys.push(g);});
     keys.sort((a,b)=>{const ta=a.split('|')[0],tb=b.split('|')[0];return(ta==='Other')-(tb==='Other')||tops.indexOf(ta)-tops.indexOf(tb);});
-    const row=(it,k)=>{const n=q[k]||0;return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}</small></span><span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></div>`;};
+    const row=(it,k)=>{const n=q[k]||0;return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}</small></span><span class="qa${n?' on':''}">${n?`<button type="button" class="qb${n===1?' bin':''}" data-mdec="${k}" aria-label="${n===1?'Remove':'One less'}">${n===1&&window.SVBIN?SVBIN:MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add${n?'':' sv-addp'}" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></div>`;};
     const chips=tops.length>1?`<div class="mi-cats">${['',...tops].map(t=>`<button type="button" data-micat="${t}" class="${sel===t?'on':''}">${cap(t)||'All'}</button>`).join('')}</div>`:'';
     return chips+keys.filter(g=>!sel||g.split('|')[0]===sel).map(g=>{const[t,sb]=g.split('|');const its=v.items.map((it,k)=>[it,k]).filter(([it])=>((cp(it)[0]||'Other')+'|'+cp(it)[1])===g);
       const head=(sel||tops.length<2)?(sb||t):(sb?t+' · '+sb:t);
       return`<div class="mi-gl">${cap(head)}</div>${its.map(([it,k])=>row(it,k)).join('')}`;}).join('').replace(/^/,'<div class="m-card mi-list" style="padding:4px 16px">')+'</div>';}
   return`<div class="m-card mi-list" style="padding:4px 16px">${v.items.map((it,k)=>{const n=q[k]||0;
-  return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}</small></span><span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></div>`;}).join('')}</div>`;}
+  return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}</small></span><span class="qa${n?' on':''}">${n?`<button type="button" class="qb${n===1?' bin':''}" data-mdec="${k}" aria-label="${n===1?'Remove':'One less'}">${n===1&&window.SVBIN?SVBIN:MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add${n?'':' sv-addp'}" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></div>`;}).join('')}</div>`;}
 function baskHtml(v){const n=count(v);return`<button type="button" class="m-bask" data-mbask="${v.id}"><span>View basket · ${n} item${n===1?'':'s'}</span><em><i>${naira(sub(v))}</i></em></button>`;}
 /* ---- v151: calm delivery picker ---- */
 function dlvHtml(v,G){const f=fee(v),m=CK.mode||'solo',gs=G.find(g=>g.id===m),low=G.length?G.reduce((a,g)=>g.share<a.share?g:a,G[0]):null;
@@ -4831,13 +4831,13 @@ function allPage(v){const q=cartOf(v.id);
   const cap=x=>String(x||'').replace(/^./,m=>m.toUpperCase());
   const tops=[...new Set(v.items.map(cp).filter(Boolean))];const sel=(window.MCAT||{})[v.id]||'';const sq=String(window.ALLQ||'').toLowerCase();
   const card=(it,k)=>{const n=q[k]||0,hit=!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0;
-    return`<div class="al-c${hit?'':' hide'}" data-mitem="${k}" data-alq="${String(it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'')}"><span class="al-ph${it[2]?'':' ic'}"${it[2]?` style="background-image:url(${it[2]})"`:''}>${it[2]?'':S(ICON[v.cat])}<span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></span><span class="pp"><b>${it[0]}</b><small>${naira(it[1])}</small></span></div>`;};
+    return`<div class="al-c${hit?'':' hide'}${n?' in':''}" data-mitem="${k}" data-alq="${String(it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'')}"><span class="al-ph${it[2]?'':' ic '+(v.cat||'')}"${it[2]?` style="background-image:url(${it[2]})"`:''}>${it[2]?'':(window.svAlPh?svAlPh(v):S(ICON[v.cat]))}<span class="qa${n?' on':''}">${n?`<button type="button" class="qb${n===1?' bin':''}" data-mdec="${k}" aria-label="${n===1?'Remove':'One less'}">${n===1&&window.SVBIN?SVBIN:MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add${n?'':' sv-addp'}" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></span><span class="pp"><b>${it[0]}</b><small>${naira(it[1])}</small></span></div>`;};
   const list=v.items.map((it,k)=>[it,k]).filter(([it])=>!sel||cp(it)===sel);
-  return`<div class="m-h c">${back()}<h1>All products</h1><span style="width:46px"></span></div>
-  <div class="al-top"><div class="al-sub">${v.name} · ${v.items.length} products</div>
-  <label class="al-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-allq="1" placeholder="Search ${v.name.replace(/"/g,'')}" value="${String(window.ALLQ||'').replace(/"/g,'&quot;')}" autocomplete="off"></label>
+  return`<div class="m-h c">${back()}<h1>All products</h1>${window.svAlLogo?svAlLogo(v):`<span style="width:46px"></span>`}</div>
+  <div class="al-top">${window.svAlHead?svAlHead(v):`<div class="al-sub">${v.name} · ${v.items.length} products</div>`}
+  <label class="al-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-allq="1" placeholder="Search ${v.name.replace(/"/g,'')}" value="${String(window.ALLQ||'').replace(/"/g,'&quot;')}" autocomplete="off"></label>${window.svAlFilt?svAlFilt(v):''}
   ${tops.length>1?`<div class="mi-cats">${['',...tops].map(t=>`<button type="button" data-micat="${t}" class="${sel===t?'on':''}">${cap(t)||'All'}</button>`).join('')}</div>`:''}</div>
-  <div class="al-grid">${list.map(([it,k])=>card(it,k)).join('')}</div><div class="al-none"${list.some(([it])=>!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0)?' hidden':''}>No results.</div>
+  ${window.svAllGrid?svAllGrid(list,card,cp,cap,sel,tops):`<div class="al-grid">${list.map(([it,k])=>card(it,k)).join('')}</div>`}<div class="al-none"${list.some(([it])=>!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0)?' hidden':''}>No results.</div>
   ${count(v)?`<div class="m-foot">${baskHtml(v)}</div>`:''}`;}
 const _sAll=m2Sub;m2Sub=function(k,id){if(k==='all'){const v=vOf(id);return v?allPage(v):'';}return _sAll.apply(this,arguments);};
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const a=t.closest('#mSub [data-mall]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.ALLQ='';window.MCAT=window.MCAT||{};MCAT[a.dataset.mall]='';m2Nav({t:CUR.t,s:'all',id:a.dataset.mall});},true);
@@ -4847,7 +4847,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const sub=t.closest('#mSub');if(!sub)return;
   const id=CUR.s==='shop'||CUR.s==='cart'||CUR.s==='all'?CUR.id:null,v=id&&vOf(id);
   const a=t.closest('[data-madd]'),d=t.closest('[data-mdec]');
-  if((a||d)&&v){e.preventDefault();e.stopImmediatePropagation();setQty(v,+(a||d).dataset[a?'madd':'mdec'],a?1:-1);ERR='';return rer();}
+  if((a||d)&&v){e.preventDefault();e.stopImmediatePropagation();setQty(v,+(a||d).dataset[a?'madd':'mdec'],a?1:-1);ERR='';if(window.svQtyInPlace&&svQtyInPlace(v,+(a||d).dataset[a?'madd':'mdec'],a||d,{q:cartOf(v.id),count:count,baskHtml:baskHtml,PLUS:PLUS,MINUS:MINUS}))return;return rer();}
   if(t.closest('[data-mbask]')){e.preventDefault();e.stopImmediatePropagation();ERR='';return m2Nav({t:CUR.t,s:'cart',id:t.closest('[data-mbask]').dataset.mbask});}
   const md=t.closest('[data-ckmode]');if(md){e.preventDefault();e.stopImmediatePropagation();CK.mode=md.dataset.ckmode;if(CK.mode!=='solo'&&CK.mode!=='new'){const g=groupsFor(v).find(x=>x.id===CK.mode);if(g&&!CK.hall)CK.hall=g.hall;}sv('stafly_ck',CK);return rer();}
   const hl=t.closest('[data-ckhall]');if(hl){e.preventDefault();e.stopImmediatePropagation();CK.hall=hl.dataset.ckhall;sv('stafly_ck',CK);return rer();}
@@ -5083,7 +5083,7 @@ document.addEventListener('click',e=>{
     return;}
   const r=t.closest('#mSub [data-mitem]');
   if(r&&!t.closest('button')){e.preventDefault();e.stopImmediatePropagation();IT={id:CUR.id,k:Number(r.dataset.mitem),q:Math.max(1,miIn(CUR.id,Number(r.dataset.mitem)))};draw();requestAnimationFrame(()=>sh.classList.add('on'));miPush();return;}
-  const mc=t.closest('#mSub [data-micat]');if(mc){e.preventDefault();e.stopImmediatePropagation();window.MCAT=window.MCAT||{};MCAT[CUR.id]=mc.dataset.micat;const p=$('#mSub');if(p){const y=p.scrollTop;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;}return;}
+  const mc=t.closest('#mSub [data-micat]');if(mc){e.preventDefault();e.stopImmediatePropagation();window.MCAT=window.MCAT||{};MCAT[CUR.id]=mc.dataset.micat;const p=$('#mSub');if(p){const y=p.scrollTop;var svOld=window.svBeforeRer?svBeforeRer():null;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer(svOld);}return;}
   const ct=t.closest('[data-chtab]');if(ct){e.preventDefault();e.stopImmediatePropagation();CHTAB=ct.dataset.chtab;try{$('#mPage').innerHTML=m2Page('chats');}catch(_){}try{const sp=$('#mSub');if(sp&&CUR.s&&sp.contains(ct)){const y=sp.scrollTop;sp.innerHTML=m2Sub(CUR.s,CUR.id);sp.scrollTop=y;}}catch(_){}return;}
 },true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&IT)close();});
@@ -5695,7 +5695,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .tkx-q
 </style>
 <script>
 (function(){
-function sub(){var p=document.querySelector('#mSub');if(p){var y=p.scrollTop;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;}}
+function sub(){var p=document.querySelector('#mSub');if(p){var y=p.scrollTop;var svOld=window.svBeforeRer?svBeforeRer():null;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer(svOld);}}
 function save(){try{localStorage.setItem('stafly_ck',JSON.stringify(CK));}catch(_){}}
 function spots(){try{return JSON.parse(localStorage.getItem('stafly_spots')||'[]')||[];}catch(_){return[];}}
 var pk=null,back=null;
@@ -9614,6 +9614,211 @@ function tick(){var ids=realIds();if(!ids.length)return;var gone=false;
 setInterval(function(){if(document.visibilityState!=='visible')return;tick();var on=(!CUR.s&&CUR.t==='groups')||CUR.s==='grp';if(on||Date.now()-last>180000)load(on);},30000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')load(true);});
 setTimeout(function(){load(true);},2500);setTimeout(function(){load(true);},7000);
+})();
+</script>
+<style id="m370">/* m370: All products for buyers (from the seller test page s79-s92): groups per category, sticky chips that follow the groups, filter sheet, round + / bin stepper, purple View basket; shop menu rows use the same stepper */
+html body.m2on .sv-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:2px 16px 4px}
+html body.m2on .sv-chips::-webkit-scrollbar{display:none}
+html body.m2on .sv-chips .mc{flex:none}
+/* s79 All products grid: shorter photo tiles, names on two lines, sections per category; own shop sheet has no basket/add */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-ph{aspect-ratio:4/3!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als[hidden]{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .m-sh{margin-top:10px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:first-child .m-sh{margin-top:2px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .al-grid{padding-top:2px}
+/* s80 All products: chips stay on top and follow the groups; tiles with no photo use Search's own Live/shop-cover art (warm tint, dots, big tilted icon); in-basket tile = purple outline like checkout */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top{position:sticky;z-index:4;margin:0 -16px;padding:2px 16px 10px;background:transparent;transition:background-color .2s ease,box-shadow .2s ease}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub.al-stuck .al-top{background:#111114;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub.al-stuck .al-top{background:#F5F5F6;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top .al-q{margin-bottom:18px}
+/* s81 All products: shop logo header + on photo-less tiles, filter button + sheet, + and basket in Search's own colours */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .al-q{margin-bottom:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top .al-q{margin-bottom:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:12px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alf{width:48px;height:48px;position:relative}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alf svg{width:20px;height:20px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alf.on::after{content:"";position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:#7551DC;box-shadow:0 0 0 2px #111114}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-alf.on::after{box-shadow:0 0 0 2px #fff}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic{background:#1C1C20!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .al-ph.ic{background:#F1F1F3!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic>svg{width:22%!important;height:auto!important;opacity:.45!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph .sv-alpl{width:34%;aspect-ratio:1;border-radius:14px;background:center/cover no-repeat;opacity:.92;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.add{background:#232326!important;color:#fff!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn){background:#232326!important;padding:3px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb{color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb.add{box-shadow:none!important;background:rgba(255,255,255,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qn{color:#fff!important;font-weight:600;min-width:14px;text-align:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.add{background:#fff!important;color:#121215!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 8px rgba(18,18,21,.12)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn){background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 8px rgba(18,18,21,.12)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qn{color:#121215!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb.add{background:#F1F1F3!important}
+html body.m2on.m2on.m2on.m2on.m2on .m-bask,html body.m2on.m2on.m2on.m2on.m2on:not(.m-light) .m-bask{background:#7551DC!important;color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on .m-bask em i{background:rgba(255,255,255,.16)!important;color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top>:is(.al-sub,.mi-cats){grid-column:1 / -1}
+/* filter sheet */
+#svCm .sv-alfh h3{margin:0 0 4px}
+#svCm .sv-alfs{padding:4px 0 6px}
+#svCm .sv-alfs>b{display:block;font-size:14px;font-weight:600;margin:14px 0 10px;opacity:.7}
+#svCm .sv-alfc{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;overflow:visible}
+#svCm .sv-alfb{display:flex;gap:10px;margin-top:20px}
+#svCm .sv-alfb .g-ghost{flex:0 0 auto;padding:0 22px;height:52px;border-radius:26px}
+#svCm .sv-alfb .m-cta{flex:1;height:52px;margin:0}
+#svCm .sv-alfb .m-cta[disabled]{opacity:.5}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .al-grid{min-height:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:last-child{min-height:calc(100dvh - 300px)}
+/* s82: + / stepper move to the price row (not over the picture); stepper purple when the item is in the basket; header spacing */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb{width:34px!important;height:34px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.add{background:#232326!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.add{background:#121215!important;color:#fff!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn){background:#7551DC!important;padding:0!important;gap:0!important;box-shadow:none!important;border-radius:17px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn){background:#7551DC!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb.add,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb.add{background:transparent!important;color:#fff!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qn,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qn{color:#fff!important;font-weight:600;font-size:14px;min-width:16px;text-align:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic>svg{width:20%!important;opacity:.35!important}
+/* s83: logo at the right of the title; search and filter side by side without touching; chips below with room */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{grid-template-columns:minmax(0,1fr) 48px!important;column-gap:10px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .al-q{min-width:0!important;width:auto!important;max-width:none!important;margin-right:0!important;box-sizing:border-box}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:14px!important}
+
+/* s84: clear add/remove. "+ Add" pill, bin at 1, "In basket" line, bigger taps */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb{position:relative}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb::after{content:'';position:absolute;inset:-5px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp{width:auto!important;height:36px!important;padding:0 14px 0 11px!important;border-radius:18px!important;display:flex!important;align-items:center;gap:5px;font:600 14px/1 'DM Sans',sans-serif;letter-spacing:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp svg{width:15px;height:15px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa.on{border-radius:18px!important;height:36px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa.on .qb{width:40px!important;height:36px!important;border-radius:18px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa.on .qn{min-width:12px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .qb.bin svg{width:16px!important;height:16px!important;stroke-width:1.9!important;stroke-linejoin:round}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{width:auto!important;height:34px!important;padding:0 13px 0 10px!important;border-radius:17px!important;display:flex!important;align-items:center;gap:4px;font:600 13.5px/1 'DM Sans',sans-serif}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp svg{width:14px;height:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on .qb{width:34px!important;height:34px!important}
+
+/* s85: light + menu list match the dark All products look */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.sv-addp{background:#fff!important;color:#121215!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 8px rgba(18,18,21,.10)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{background:#232326!important;color:#fff!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qb.sv-addp{background:#fff!important;color:#121215!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 8px rgba(18,18,21,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on{background:#7551DC!important;border-radius:17px!important;padding:0!important;gap:0!important;height:34px;display:flex;align-items:center;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qa.on .qb{background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important;width:38px!important;height:34px!important;border-radius:17px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on .qn,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qa.on .qn{color:#fff!important;font-weight:600;font-size:14px;min-width:12px;text-align:center}
+
+/* s86: softer edge on the Add pill */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.sv-addp,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qb.sv-addp{box-shadow:0 1px 6px rgba(18,18,21,.07)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qb.sv-addp{background:#F1F1F3!important;box-shadow:none!important}
+
+/* s87: chip bar equal space above and below; Add pill takes the colour of what it sits on; In basket tag */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{padding-bottom:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-bottom:12px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp{background:#0E0E11!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{background:#1C1C20!important;box-shadow:none!important}
+
+/* s89: round + only (no "Add" word), no In basket label */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp{width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;gap:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;gap:0}
+
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top:not(:has(.mi-cats)){padding-bottom:14px!important}
+</style>
+<script id="m370js">/* m370: All products for buyers (ported from the seller test page s79-s92) */
+(function(){
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var mS=function(k){return S(MI[k]);};
+function ownSync(){}
+var CM=null;
+function cmEl(){if(CM)return CM;var css='';try{[].forEach.call(document.styleSheets,function(sh){var R;try{R=sh.cssRules;}catch(_){return;}[].forEach.call(R||[],function(r){if(r.selectorText&&r.selectorText.indexOf('#cmS')>-1)css+=r.cssText.replace(/#cmS/g,'#svCm')+'\n';});});}catch(_){}
+  var st=document.createElement('style');st.id='svCmCss';st.textContent=css;document.head.appendChild(st);
+  CM=document.createElement('div');CM.id='svCm';CM.innerHTML='<div class="cm-bg" data-svcmx="1"></div><div class="cm-p"></div>';document.body.appendChild(CM);return CM;}
+function cmShow(h){var b=cmEl();b.querySelector('.cm-p').innerHTML='<div class="cm-gr"></div>'+h;requestAnimationFrame(function(){b.classList.add('on');});}
+function cmClose(){if(CM)CM.classList.remove('on');}
+function cmSwap(h){var b=cmEl(),pn=b.querySelector('.cm-p'),h0=pn.offsetHeight;pn.innerHTML='<div class="cm-gr"></div>'+h;var h1=pn.offsetHeight;
+  if(pn.animate&&h0&&Math.abs(h1-h0)>2){pn.style.overflow='hidden';var an=pn.animate([{height:h0+'px'},{height:h1+'px'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});an.onfinish=function(){pn.style.overflow='';};}}
+/* s79: All products grid, sectioned by category (Search's own m-sh titles + al-c cards); own shop = view only */
+/* s81: shop logo in the header and on photo-less tiles; filter (sort + price) beside search */
+window.svAlHead=function(v){return '<div class="al-sub">'+esc(v.name)+' · '+v.items.length+' products</div>';};
+window.svAlLogo=function(v){return v.img?'<span class="sv-alhl" style="background-image:url(&quot;'+v.img+'&quot;)"></span>':'<span style="width:46px"></span>';};
+window.svAlPh=function(v){return S(ICON[v.cat]);};
+window.ALF=window.ALF||{s:'pop',p:''};
+function alOn(){return ALF.s!=='pop'||!!ALF.p;}
+window.svAlFilt=function(v){return '<button type="button" class="m-circ sv-alf'+(alOn()?' on':'')+'" data-svalf="1" aria-label="Filter">'+mS('sliders')+'</button>';};
+var ALP={'':'Any price',u:'Under ₦1,500',m:'₦1,500 to ₦3,000',o:'Over ₦3,000'},ALS={pop:'Popular',lo:'Lowest price',hi:'Highest price'};
+function alPr(it){return typeof it[1]==='string'?Number(String(it[1]).replace(/[^\d.]/g,''))||0:Number(it[1])||0;}
+function alKeep(it,p){var x=alPr(it);return !p||(p==='u'&&x<1500)||(p==='m'&&x>=1500&&x<=3000)||(p==='o'&&x>3000);}
+function alApply(list,f){f=f||ALF;var L=list.filter(function(x){return alKeep(x[0],f.p);});if(f.s!=='pop')L=L.slice().sort(function(a,b){return f.s==='lo'?alPr(a[0])-alPr(b[0]):alPr(b[0])-alPr(a[0]);});return L;}
+var ALD=null;
+function alSheet(){var v=vOf(CUR.id);if(!v)return;var n=alApply(v.items.map(function(it,k){return [it,k];}),ALD).length;
+  var ch=function(g,k,t){return '<button class="mc'+(ALD[g]===k?' on':'')+'" type="button" data-svalc="'+g+':'+k+'">'+t+'</button>';};
+  return '<div class="cm-hd sv-alfh"><h3>Filter</h3></div>'+
+    '<div class="sv-alfs"><b>Sort</b><div class="sv-chips sv-alfc">'+Object.keys(ALS).map(function(k){return ch('s',k,ALS[k]);}).join('')+'</div>'+
+    '<b>Price</b><div class="sv-chips sv-alfc">'+Object.keys(ALP).map(function(k){return ch('p',k,ALP[k]);}).join('')+'</div></div>'+
+    '<div class="sv-alfb"><button type="button" class="g-ghost" data-svalx="1">Clear</button><button type="button" class="m-cta" data-svaly="1"'+(n?'':' disabled')+'>'+(n?'Show '+n+' product'+(n===1?'':'s'):'Nothing matches')+'</button></div>';}
+function alRe(){var p=document.getElementById('mSub');if(!p)return;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=0;}
+window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el,halt=function(){e.preventDefault();e.stopImmediatePropagation();};
+  if(el=t.closest('#mSub [data-svalf]')){halt();ALD={s:ALF.s,p:ALF.p};return cmShow(alSheet());}
+  if(!document.querySelector('#svCm.on .sv-alfs'))return;
+  if(el=t.closest('[data-svalc]')){halt();var kv=el.dataset.svalc.split(':');ALD[kv[0]]=kv[1];return cmSwap(alSheet());}
+  if(el=t.closest('[data-svalx]')){halt();ALF={s:'pop',p:''};cmClose();return alRe();}
+  if(el=t.closest('[data-svaly]')){halt();ALF={s:ALD.s,p:ALD.p};cmClose();return alRe();}
+  if(el=t.closest('[data-svcmx]')){halt();return cmClose();}},true);
+window.svAllGrid=function(list,card,cp,cap,sel,tops){list=alApply(list);
+  if(!list.length)return '<div class="m-empty"><span class="ei">'+mS('sliders')+'</span><b>Nothing in this price</b></div>';
+  if(sel||tops.length<2)return '<div class="al-grid">'+list.map(function(x){return card(x[0],x[1]);}).join('')+'</div>';
+  return tops.concat(['']).map(function(t){var L=list.filter(function(x){return cp(x[0])===t;});if(!L.length)return '';var h=L.map(function(x){return card(x[0],x[1]);}).join('');
+    return '<div class="sv-als" data-svcat="'+t+'"'+(/class="al-c[" ]/.test(h.replace(/al-c hide/g,''))?'':' hidden')+'><div class="m-sh"><b>'+(t?cap(t):'Other')+'</b><span></span></div><div class="al-grid">'+h+'</div></div>';}).join('');};
+document.addEventListener('input',function(e){var i=e.target;if(!i||!i.dataset||!i.dataset.allq)return;
+  setTimeout(function(){document.querySelectorAll('#mSub .sv-als').forEach(function(g){g.hidden=!g.querySelector('.al-c:not(.hide)');});},0);},true);
+/* s80: on All products the chips jump to each group and follow your scroll */
+function alSub(){var m=document.getElementById('mSub');return m&&m.querySelector('.sv-als')?m:null;}
+var ALCUR='';function alMark(t,now){var m=alSub();if(!m)return;ALCUR=t||'';m.querySelectorAll('.mi-cats [data-micat]').forEach(function(b){var on=b.dataset.micat===t;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);if(on){var r=b.parentNode;var L=b.offsetLeft-r.clientWidth/2+b.offsetWidth/2;if(now)r.scrollLeft=L;else try{r.scrollTo({left:L,behavior:'smooth'});}catch(_){}}}});}
+var alLock=0;
+/* s87: stuck chip bar copies the page's own painted background, lined up, so it is the same colour */
+var ALIMG={};
+function alLayers(str){var out=[],d=0,b=0;for(var i=0;i<str.length;i++){var ch=str[i];if(ch==='(')d++;else if(ch===')')d--;else if(ch===','&&d===0){out.push(str.slice(b,i).trim());b=i+1;}}out.push(str.slice(b).trim());return out;}
+function alBg(m){var t=m.querySelector('.al-top');if(!t)return;
+  if(!m.classList.contains('al-stuck')||document.body.classList.contains('m-light')){if(t.dataset.bg){t.style.background='';t.dataset.bg='';}return;}
+  var ss=getComputedStyle(m),img=ss.backgroundImage;if(!img||img==='none'){return;}
+  var L=alLayers(img),S=ss.backgroundSize.split(', '),R=ss.backgroundRepeat.split(', '),P=ss.backgroundPosition.split(', ');
+  var mr=m.getBoundingClientRect(),tr=t.getBoundingClientRect(),W=m.clientWidth,H=m.clientHeight,dx=tr.left-mr.left-(m.clientLeft||0),dy=tr.top-mr.top-(m.clientTop||0);
+  var sz=[],ps=[],ok=true;
+  L.forEach(function(l,i){var s=S[i]||'auto',p=(P[i]||'0% 0%').split(' '),px=parseFloat(p[0])/100,py=parseFloat(p[1]||p[0])/100,lw=W,lh=H;
+    var u=/^url\("?(.*?)"?\)$/.exec(l);
+    if(u&&(s==='cover'||s==='contain')){var n=ALIMG[u[1]];if(!n){ok=false;if(n!==0){ALIMG[u[1]]=0;var im=new Image();im.onload=function(){ALIMG[u[1]]={w:im.naturalWidth,h:im.naturalHeight};t.dataset.bg='';alBg(m);};im.src=u[1];}return;}
+      var k=s==='cover'?Math.max(W/n.w,H/n.h):Math.min(W/n.w,H/n.h);lw=n.w*k;lh=n.h*k;sz.push(lw+'px '+lh+'px');}
+    else if(u){sz.push(s);lw=0;lh=0;px=0;py=0;}
+    else sz.push(W+'px '+H+'px');
+    ps.push(((W-lw)*px-dx)+'px '+((H-lh)*py-dy)+'px');});
+  if(!ok)return;var key=sz.join()+ps.join();if(t.dataset.bg===key)return;t.dataset.bg=key;
+  t.style.backgroundColor=ss.backgroundColor;t.style.backgroundImage=img;t.style.backgroundSize=sz.join(', ');t.style.backgroundPosition=ps.join(', ');t.style.backgroundRepeat=R.join(', ');}
+/* s91: + / − re-draws the page; keep the same top bar node (search, filter, chips) so it never blinks */
+window.svQtyInPlace=function(v,k,el,F){try{
+  if(CUR.s!=='all'&&CUR.s!=='shop')return false;var m=document.getElementById('mSub');if(!m)return false;
+  var qa=el.closest('.qa'),host=qa&&(qa.closest('.al-c')||qa.closest('.mi-row'));if(!host)return false;
+  var total=F.count(v),foot=m.querySelector('.m-foot'),bk=foot&&foot.querySelector('.m-bask');
+  if(CUR.s==='shop'&&(!bk||!total))return false;
+  var n=F.q[k]||0,ad=qa.querySelector('[data-madd]'),lab=ad?ad.getAttribute('aria-label'):'Add';
+  var h='<span class="qa'+(n?' on':'')+'">'+(n?'<button type="button" class="qb'+(n===1?' bin':'')+'" data-mdec="'+k+'" aria-label="'+(n===1?'Remove':'One less')+'">'+(n===1&&window.SVBIN?SVBIN:F.MINUS)+'</button><span class="qn">'+n+'</span>':'')+'<button type="button" class="qb add'+(n?'':' sv-addp')+'" data-madd="'+k+'" aria-label="'+lab+'">'+F.PLUS+'</button></span>';
+  var tp=document.createElement('template');tp.innerHTML=h;var nq=tp.content.firstChild;qa.replaceWith(nq);
+  if(host.classList.contains('al-c'))host.classList.toggle('in',!!n);
+  if(total){var tb=document.createElement('template');tb.innerHTML=F.baskHtml(v);var nb=tb.content.firstChild;
+    if(bk){var s1=bk.querySelector('span'),s2=nb.querySelector('span'),i1=bk.querySelector('em i'),i2=nb.querySelector('em i');if(s1&&s2)s1.textContent=s2.textContent;if(i1&&i2)i1.textContent=i2.textContent;}
+    else{var f=document.createElement('div');f.className='m-foot';f.appendChild(nb);m.appendChild(f);}}
+  else if(foot&&bk)foot.remove();
+  return true;}catch(e){console.error(e);return false;}};
+window.svBeforeRer=function(){var m=alSub(),t=m?m.querySelector('.al-top'):null,c=t&&t.querySelector('.mi-cats');if(c)t._sl=c.scrollLeft;return t;};
+window.svAfterRer=function(old){try{var m=alSub(),nt=m&&m.querySelector('.al-top');
+  if(nt){var h=nt.innerHTML;if(old&&old._h===h&&old!==nt){nt.replaceWith(old);var c=old.querySelector('.mi-cats');if(c&&old._sl)c.scrollLeft=old._sl;ownSync();return;}nt._h=h;}
+  alFix();ownSync();}catch(e){console.error(e);}};
+function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;if(t._h==null)t._h=t.innerHTML;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+2+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';alBg(m);if(ALCUR&&!String(window.ALLQ||'')&&m.scrollTop>40)alMark(ALCUR,1);}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mSub .mi-cats [data-micat]');if(!b)return;var m=alSub();if(!m||String(window.ALLQ||''))return;
+  e.preventDefault();e.stopImmediatePropagation();var t=b.dataset.micat,top=m.querySelector('.al-top'),bar=m.querySelector('.mi-cats');alMark(t);alLock=Date.now();
+  if(!t){m.scrollTo({top:0,behavior:'smooth'});return;}var g=m.querySelector('.sv-als[data-svcat="'+t+'"]');if(!g)return;
+  var vis=top?top.offsetHeight+(parseFloat(top.style.top)||0):70,y=g.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-vis-20;m.scrollTo({top:Math.max(0,y),behavior:'smooth'});},true);
+document.addEventListener('scroll',function(e){if(e.target.id!=='mSub')return;var m=alSub();if(!m)return;var c0=m.querySelector('.mi-cats');if(c0){m.classList.toggle('al-stuck',c0.getBoundingClientRect().top-m.getBoundingClientRect().top<30);alBg(m);}if(Date.now()-alLock<700)return;
+  var bar=m.querySelector('.mi-cats'),lim=(bar?bar.getBoundingClientRect().bottom:120)+90,cur='';
+  if(m.scrollTop>40)m.querySelectorAll('.sv-als:not([hidden])').forEach(function(g){if(g.getBoundingClientRect().top<=lim)cur=g.dataset.svcat;});
+  alMark(cur);},true);
+window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+var _sub=m2Sub;m2Sub=function(k,id){var h=_sub(k,id);if(k==='all')setTimeout(alFix,0);return h;};
 })();
 </script>
 </body>
