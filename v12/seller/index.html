@@ -10469,6 +10469,10 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 /* s89: round + only (no "Add" word), no In basket label */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp{width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;gap:0}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;gap:0}
+
+/* s93 full check: chat previews end with … instead of a hard cut */
+html body.m2on :is(#mPage,#mSub) .m-row2 .tx .sb{text-overflow:ellipsis}
+html body.m2on.m2on :is(#mPage,#mSub) .m-row2 .tx .sb:not(:has(*)){display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10575,7 +10579,7 @@ function pToday(){
   var rest=SV.orders.filter(function(o){return o.st!=='claim'&&o.st!=='paid';}).slice(0,3);
   return '<div class="m-h"><h1>Today</h1>'+sticker()+'<button class="m-circ" type="button" data-sveye="1" aria-label="'+(SV.hide?'Show':'Hide')+' amounts">'+mS(SV.hide?'eyeoff':'eye')+'</button></div>'+
     near()+chips()+
-    '<div class="m-sh"><b>Needs you</b><span>'+(n?n+' waiting':'All done')+'</span></div>'+
+    '<div class="m-sh"><b>Needs you</b><span>'+(n?'':'All done')+'</span></div>'+
     (n?'<div class="m-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nobody is waiting</b></div>')+
     '<div class="m-sh"><b>On Live</b></div>'+liveRow()+
     '<div class="m-sh"><b>Latest orders</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
@@ -10794,7 +10798,7 @@ function sAiSell(){var v=shop(),T=v.items.length,n=aiSellN(),mix=n>0&&n<T,f=mix?
   return subHead('What '+nm+' sells')+
     '<div class="m-lst">'+swRow(nm+' sells everything',n===T?'All '+T+' items':n?n+' of '+T+' items':'You handle every item',n===T,'data-svhall="1"')+'</div>'+
     (mix?'<div class="m-row sv-chips sv-hf">'+ch('all','grid','All')+ch('ai','zap',nm)+ch('you','user','You')+'</div>':'')+
-    '<div class="m-card mi-list sv-mi sv-hl" style="padding:4px 16px">'+L.map(function(x){var it=x[0],i=x[1],h=!!SV.hand[i];return '<div class="m-price mi-row'+(h?' sv-hd':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(h?'You handle it':nm+' sells it')+'</small></span>'+sw(!h,'data-svhand="'+i+'"',nm+' sells it')+'</div>';}).join('')+'</div>';}
+    '<div class="m-card mi-list sv-mi sv-hl" style="padding:4px 16px">'+L.map(function(x){var it=x[0],i=x[1],h=!!SV.hand[i];return '<div class="m-price mi-row'+(h?' sv-hd':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(h?'You handle it':nm+' sells it')+'</small></span>'+sw(!h,'data-svhi="'+i+'"',nm+' sells it')+'</div>';}).join('')+'</div>';}
 function sMenu(){var v=shop(),so=v.items.filter(function(_,i){return SV.sold[i];}).length;
   return subHead('Your menu')+
     addBtn()+'<div class="m-sh"><b>'+v.items.length+' items</b><span>'+(so?'<i class="sv-mso">'+so+' sold out</i>':'')+'</span></div>'+
@@ -10835,7 +10839,7 @@ function sIns(){var r=RNG[SV.rng],v=shop(),k=SV.rng==='1'?1:SV.rng==='7'?4:16;
 /* Customers */
 function sCus(){var q=(SV.cq||'').toLowerCase(),L=CUS.filter(function(c){return !q||c[0].toLowerCase().indexOf(q)>-1||c[1].toLowerCase().indexOf(q)>-1;});
   return subHead('Customers')+'<label class="m-field"><input id="svCq" type="search" placeholder="Search by name or hall" value="'+esc(SV.cq||'')+'" autocomplete="off"></label>'+
-    '<div class="m-sh"><b>'+(q?'Results':'Everyone')+'</b><span>'+L.length+' people</span></div>'+
+    '<div class="m-sh"><b>'+(q?'Results':'Everyone')+'</b><span></span></div>'+
     (L.length?'<div class="m-lst">'+L.map(function(c){return row('data-svchat="'+esc(c[0])+'"',face(c[0]),c[0],c[1]+'<i></i>'+c[2]+' orders',N(c[3]),'last '+c[4]);}).join('')+'</div>':'<div class="m-empty"><b>Nobody by that name</b></div>');}
 
 /* Payments */
@@ -10845,7 +10849,7 @@ function sPay(){var b=SV.bank;
     '<div class="m-sh"><b>Your bank</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4))+'<i></i>'+esc(b.name),'Change')+
       swRow('Send to bank by itself',SV.auto?'Every night at 9pm, all of it':'Off. You withdraw when you want',SV.auto,'data-svauto="1"')+'</div>'+
-    '<div class="m-sh"><b>Recent</b><span>'+SV.pays.length+'</span></div>'+
+    '<div class="m-sh"><b>Recent</b><span></span></div>'+
     '<div class="m-lst">'+SV.pays.map(function(p,i){var oid=(p[1].match(/#(\d+)/)||[])[1];return '<button type="button" class="m-row2" '+(oid?'data-svord="'+oid+'"':'data-svpay="'+i+'"')+'><span class="logo mlg">'+mS(p[0]==='p'?'wd':'receipt')+'</span><span class="tx"><b>'+esc(p[1])+'</b><span class="sb">'+p[3]+'</span></span><span class="rt"><b>'+N(p[2])+'</b><small>'+(p[0]==='p'?'To bank':'Paid')+'</small></span></button>';}).join('')+'</div>';}
 function sBank(){var b=SV.bank;
   return slPage('Where should we pay you?','<h2 class="sl-h2">Bank</h2><div class="sl-tags">'+['GTBank','Access','Opay','Moniepoint','Kuda','UBA','First Bank','Zenith'].map(function(k){return '<button type="button" class="'+(b.bank===k?'on':'')+'" data-svbank="'+k+'">'+k+'</button>';}).join('')+'</div>'+
@@ -11337,7 +11341,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
       '<button type="button" class="cm-it sv-cmdel" data-svzdelok="'+el.dataset.svzdel+'"><span class="cm-ic">'+mS('x')+'</span><span><b>Remove</b></span></button>'+
       '<button type="button" class="cm-it" data-svcmx="1"><span class="cm-ic">'+mS('back')+'</span><span><b>Keep it</b></span></button>');}
   if(el=a('[data-svzdelok]')){halt();cmClose();var zd=zones(),zi3=+el.dataset.svzdelok,zn=zd[zi3];zd.splice(zi3,1);if(shop().deliv)delivSync(true);setTimeout(function(){done((zn?zn.n:'Place')+' removed');},180);return;}
-  if(el=a('[data-svhand]')){halt();var hi=+el.dataset.svhand;SV.hand[hi]=!SV.hand[hi];resub();return toastS(SV.hand[hi]?'You handle '+shop().items[hi][0]:aiN()+' sells '+shop().items[hi][0]);}
+  if(el=a('[data-svhi]')){halt();var hi=+el.dataset.svhi;SV.hand[hi]=!SV.hand[hi];resub();return toastS(SV.hand[hi]?'You handle '+shop().items[hi][0]:aiN()+' sells '+shop().items[hi][0]);}
   if(el=a('[data-svhall]')){halt();var it0=shop().items,allOn=aiSellN()===it0.length;SV.hand={};if(allOn)it0.forEach(function(_,i){SV.hand[i]=true;});SV.hf='all';resub();return toastS(allOn?'You handle every item':aiN()+' sells everything');}
   if(el=a('[data-svhf]')){halt();SV.hf=el.dataset.svhf;return resub();}
   if(el=a('[data-svof]')){halt();SV.of=el.dataset.svof;return redraw();}
