@@ -10361,9 +10361,10 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .al-grid{padding-top:2px}
 html body.sv-ownv .mi-sh :is(.mi-bk,.mi-ft){display:none!important}
 /* s80 All products: chips stay on top and follow the groups; tiles with no photo use Search's own Live/shop-cover art (warm tint, dots, big tilted icon); in-basket tile = purple outline like checkout */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top{position:sticky;z-index:4;margin:0 -16px;padding:2px 16px 10px;background:#111114}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top{position:sticky;z-index:4;margin:0 -16px;padding:2px 16px 10px;background:transparent;transition:background-color .2s ease,box-shadow .2s ease}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub.al-stuck .al-top{background:#111114;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub.al-stuck .al-top{background:#F5F5F6;box-shadow:0 1px 0 rgba(0,0,0,.06)}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub:has(.sv-als) .al-top .al-q{margin-bottom:18px}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub:has(.sv-als) .al-top{background:#F5F5F6}
 /* s81 All products: shop logo header + on photo-less tiles, filter button + sheet, + and basket in Search's own colours */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top>:is(.sv-alh,.al-sub,.mi-cats){grid-column:1 / -1}
@@ -10409,6 +10410,23 @@ html body.m2on.m2on.m2on.m2on.m2on .m-bask em i{background:rgba(255,255,255,.16)
 #svCm .sv-alfb .m-cta[disabled]{opacity:.5}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .al-grid{min-height:0!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:last-child{min-height:calc(100dvh - 300px)}
+/* s82: + / stepper move to the price row (not over the picture); stepper purple when the item is in the basket; header spacing */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh{margin:0 0 16px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph{position:static!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp{padding:11px 12px 14px!important;min-height:96px;box-sizing:border-box}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp small{display:block;margin-top:auto;line-height:34px;padding-right:44px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa{position:absolute!important;right:10px!important;bottom:12px!important;top:auto!important;left:auto!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb{width:34px!important;height:34px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.add{background:#232326!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.add{background:#121215!important;color:#fff!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn){background:#7551DC!important;padding:0!important;gap:0!important;box-shadow:none!important;border-radius:17px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn){background:#7551DC!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qb.add,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb.add{background:transparent!important;color:#fff!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa:has(.qn) .qn,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qn{color:#fff!important;font-weight:600;font-size:14px;min-width:16px;text-align:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c:has(.qn) .pp small{padding-right:104px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .al-ph.ic>svg{width:20%!important;opacity:.35!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp{flex:1 1 auto}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11053,7 +11071,7 @@ function pgv(){try{var m=document.getElementById('mSub'),pg=document.getElementB
 /* s81: shop logo in the header and on photo-less tiles; filter (sort + price) beside search */
 window.svAlHead=function(v){var lg=v.img?'<span class="sv-alh-l" style="background-image:url(&quot;'+v.img+'&quot;)"></span>':'<span class="sv-alh-l ic">'+S(ICON[v.cat])+'</span>';
   return '<div class="sv-alh">'+lg+'<span class="tx"><b>'+esc(v.name)+'</b><small>'+v.items.length+' products'+(v.rating&&v.reviews>=3?'<i></i>★ '+Number(v.rating).toFixed(1):'')+'</small></span></div>';};
-window.svAlPh=function(v){return v.img?'<span class="sv-alpl" style="background-image:url(&quot;'+v.img+'&quot;)"></span>':S(ICON[v.cat]);};
+window.svAlPh=function(v){return S(ICON[v.cat]);};
 window.ALF=window.ALF||{s:'pop',p:''};
 function alOn(){return ALF.s!=='pop'||!!ALF.p;}
 window.svAlFilt=function(v){return '<button type="button" class="m-circ sv-alf'+(alOn()?' on':'')+'" data-svalf="1" aria-label="Filter">'+mS('sliders')+'</button>';};
@@ -11087,12 +11105,12 @@ document.addEventListener('input',function(e){var i=e.target;if(!i||!i.dataset||
 function alSub(){var m=document.getElementById('mSub');return m&&m.querySelector('.sv-als')?m:null;}
 function alMark(t){var m=alSub();if(!m)return;m.querySelectorAll('.mi-cats [data-micat]').forEach(function(b){var on=b.dataset.micat===t;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);if(on){var r=b.parentNode;try{r.scrollTo({left:b.offsetLeft-r.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});}catch(_){}}}});}
 var alLock=0;
-function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+8+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';}
+function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+2+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';}
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mSub .mi-cats [data-micat]');if(!b)return;var m=alSub();if(!m||String(window.ALLQ||''))return;
   e.preventDefault();e.stopImmediatePropagation();var t=b.dataset.micat,top=m.querySelector('.al-top'),bar=m.querySelector('.mi-cats');alMark(t);alLock=Date.now();
   if(!t){m.scrollTo({top:0,behavior:'smooth'});return;}var g=m.querySelector('.sv-als[data-svcat="'+t+'"]');if(!g)return;
   var vis=top?top.offsetHeight+(parseFloat(top.style.top)||0):70,y=g.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-vis-14;m.scrollTo({top:Math.max(0,y),behavior:'smooth'});},true);
-document.addEventListener('scroll',function(e){if(e.target.id!=='mSub')return;var m=alSub();if(!m||Date.now()-alLock<700)return;
+document.addEventListener('scroll',function(e){if(e.target.id!=='mSub')return;var m=alSub();if(!m)return;var c0=m.querySelector('.mi-cats');if(c0)m.classList.toggle('al-stuck',c0.getBoundingClientRect().top-m.getBoundingClientRect().top<30);if(Date.now()-alLock<700)return;
   var bar=m.querySelector('.mi-cats'),lim=(bar?bar.getBoundingClientRect().bottom:120)+90,cur='';
   if(m.scrollTop>40)m.querySelectorAll('.sv-als:not([hidden])').forEach(function(g){if(g.getBoundingClientRect().top<=lim)cur=g.dataset.svcat;});
   alMark(cur);},true);
