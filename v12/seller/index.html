@@ -4662,13 +4662,13 @@ function menuHtml(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q=
   if(v.items.length>=6&&Object.values(cnt).filter(n=>n>=2).length>=2){
     const sel=(window.MCAT||{})[v.id]||'';const keys=[];v.items.forEach((it,k)=>{const[t,sb]=cp(it);const g=(t||'Other')+'|'+sb;if(!keys.includes(g))keys.push(g);});
     keys.sort((a,b)=>{const ta=a.split('|')[0],tb=b.split('|')[0];return(ta==='Other')-(tb==='Other')||tops.indexOf(ta)-tops.indexOf(tb);});
-    const row=(it,k)=>{const n=q[k]||0;return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}</small></span><span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></div>`;};
+    const row=(it,k)=>{const n=q[k]||0;return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}${n?'<em class="sv-inb">In basket</em>':''}</small></span><span class="qa${n?' on':''}">${n?`<button type="button" class="qb${n===1?' bin':''}" data-mdec="${k}" aria-label="${n===1?'Remove':'One less'}">${n===1&&window.SVBIN?SVBIN:MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add${n?'':' sv-addp'}" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}${n?'':'<span>Add</span>'}</button></span></div>`;};
     const chips=tops.length>1?`<div class="mi-cats">${['',...tops].map(t=>`<button type="button" data-micat="${t}" class="${sel===t?'on':''}">${cap(t)||'All'}</button>`).join('')}</div>`:'';
     return chips+keys.filter(g=>!sel||g.split('|')[0]===sel).map(g=>{const[t,sb]=g.split('|');const its=v.items.map((it,k)=>[it,k]).filter(([it])=>((cp(it)[0]||'Other')+'|'+cp(it)[1])===g);
       const head=(sel||tops.length<2)?(sb||t):(sb?t+' · '+sb:t);
       return`<div class="mi-gl">${cap(head)}</div>${its.map(([it,k])=>row(it,k)).join('')}`;}).join('').replace(/^/,'<div class="m-card mi-list" style="padding:4px 16px">')+'</div>';}
   return`<div class="m-card mi-list" style="padding:4px 16px">${v.items.map((it,k)=>{const n=q[k]||0;
-  return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}</small></span><span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></div>`;}).join('')}</div>`;}
+  return`<div class="m-price mi-row" data-mitem="${k}">${miThumb(v,it)}<span class="pp">${it[0]}${it[3]?`<i class="mi-d">${it[3]}</i>`:''}<small>${naira(it[1])}${n?'<em class="sv-inb">In basket</em>':''}</small></span><span class="qa${n?' on':''}">${n?`<button type="button" class="qb${n===1?' bin':''}" data-mdec="${k}" aria-label="${n===1?'Remove':'One less'}">${n===1&&window.SVBIN?SVBIN:MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add${n?'':' sv-addp'}" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}${n?'':'<span>Add</span>'}</button></span></div>`;}).join('')}</div>`;}
 function baskHtml(v){const n=count(v);return`<button type="button" class="m-bask" data-mbask="${v.id}"><span>View basket · ${n} item${n===1?'':'s'}</span><em><i>${naira(sub(v))}</i></em></button>`;}
 /* ---- v151: calm delivery picker ---- */
 function dlvHtml(v,G){const f=fee(v),m=CK.mode||'solo',gs=G.find(g=>g.id===m),low=G.length?G.reduce((a,g)=>g.share<a.share?g:a,G[0]):null;
@@ -4831,7 +4831,7 @@ function allPage(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q={
   const cap=x=>String(x||'').replace(/^./,m=>m.toUpperCase());
   const tops=[...new Set(v.items.map(cp).filter(Boolean))];const sel=(window.MCAT||{})[v.id]||'';const sq=String(window.ALLQ||'').toLowerCase();
   const card=(it,k)=>{const n=q[k]||0,hit=!sq||(it[0]+' '+(it[3]||'')).toLowerCase().indexOf(sq)>=0;
-    return`<div class="al-c${hit?'':' hide'}${n?' in':''}" data-mitem="${k}" data-alq="${String(it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'')}"><span class="al-ph${it[2]?'':' ic '+(v.cat||'')}"${it[2]?` style="background-image:url(${it[2]})"`:''}>${it[2]?'':(window.svAlPh?svAlPh(v):S(ICON[v.cat]))}<span class="qa">${n?`<button type="button" class="qb" data-mdec="${k}" aria-label="One less">${MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}</button></span></span><span class="pp"><b>${it[0]}</b><small>${naira(it[1])}</small></span></div>`;};
+    return`<div class="al-c${hit?'':' hide'}${n?' in':''}" data-mitem="${k}" data-alq="${String(it[0]+' '+(it[3]||'')).toLowerCase().replace(/"/g,'')}"><span class="al-ph${it[2]?'':' ic '+(v.cat||'')}"${it[2]?` style="background-image:url(${it[2]})"`:''}>${it[2]?'':(window.svAlPh?svAlPh(v):S(ICON[v.cat]))}<span class="qa${n?' on':''}">${n?`<button type="button" class="qb${n===1?' bin':''}" data-mdec="${k}" aria-label="${n===1?'Remove':'One less'}">${n===1&&window.SVBIN?SVBIN:MINUS}</button><span class="qn">${n}</span>`:''}<button type="button" class="qb add${n?'':' sv-addp'}" data-madd="${k}" aria-label="Add ${it[0]}">${PLUS}${n?'':'<span>Add</span>'}</button></span></span><span class="pp"><b>${it[0]}</b><small>${naira(it[1])}${n?'<em class="sv-inb">In basket</em>':''}</small></span></div>`;};
   const list=v.items.map((it,k)=>[it,k]).filter(([it])=>!sel||cp(it)===sel);
   return`<div class="m-h c">${back()}<h1>All products</h1>${window.svAlLogo?svAlLogo(v):`<span style="width:46px"></span>`}</div>
   <div class="al-top">${window.svAlHead?svAlHead(v):`<div class="al-sub">${v.name} · ${v.items.length} products</div>`}
@@ -10427,6 +10427,32 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{grid-template-columns:minmax(0,1fr) 48px!important;column-gap:10px!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .al-q{min-width:0!important;width:auto!important;max-width:none!important;margin-right:0!important;box-sizing:border-box}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:14px!important}
+
+/* s84: clear add/remove. "+ Add" pill, bin at 1, "In basket" line, bigger taps */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb{position:relative}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb::after{content:'';position:absolute;inset:-5px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp{width:auto!important;height:36px!important;padding:0 14px 0 11px!important;border-radius:18px!important;display:flex!important;align-items:center;gap:5px;font:600 14px/1 'DM Sans',sans-serif;letter-spacing:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp svg{width:15px;height:15px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa.on{border-radius:18px!important;height:36px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa.on .qb{width:40px!important;height:36px!important;border-radius:18px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qa.on .qn{min-width:12px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .qb.bin svg{width:16px!important;height:16px!important;stroke-width:1.9!important;stroke-linejoin:round}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-inb{font-style:normal;font-size:12.5px;font-weight:600;color:#B9A6F5;margin-left:auto;white-space:nowrap}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-inb{color:#7551DC}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp small:has(.sv-inb){display:flex!important;align-items:center;gap:8px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .pp small:has(.sv-inb){display:flex!important;align-items:center;gap:8px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .pp small .sv-inb{margin-left:8px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{width:auto!important;height:34px!important;padding:0 13px 0 10px!important;border-radius:17px!important;display:flex!important;align-items:center;gap:4px;font:600 13.5px/1 'DM Sans',sans-serif}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp svg{width:14px;height:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on .qb{width:34px!important;height:34px!important}
+
+/* s85: light + menu list match the dark All products look */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.sv-addp{background:#fff!important;color:#121215!important;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 8px rgba(18,18,21,.10)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{background:#232326!important;color:#fff!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qb.sv-addp{background:#fff!important;color:#121215!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 8px rgba(18,18,21,.08)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on{background:#7551DC!important;border-radius:17px!important;padding:0!important;gap:0!important;height:34px;display:flex;align-items:center;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on .qb,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qa.on .qb{background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important;width:38px!important;height:34px!important;border-radius:17px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qa.on .qn,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qa.on .qn{color:#fff!important;font-weight:600;font-size:14px;min-width:12px;text-align:center}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11558,6 +11584,8 @@ document.addEventListener('focusout',function(e){var t=e.target;if(!t||!t.classL
 document.addEventListener('keydown',function(e){var t=e.target;if(!t||(t.id!=='svMsg'&&t.id!=='mMsg')||e.key!=='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();var f=t.closest('form');if(f){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
 /* s38 fallback: some phone keyboards put a line break in instead of sending a key press */
 document.addEventListener('input',function(e){var t=e.target;if(!t||(t.id!=='svMsg'&&t.id!=='mMsg')||t.value.indexOf('\n')<0)return;t.value=t.value.replace(/\n/g,'');var f=t.closest('form');if(f&&t.value.trim()){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}},true);
+/* s84 bin icon for the stepper at 1 */
+window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 </script>
 </body>
 </html>
