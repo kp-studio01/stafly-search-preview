@@ -10458,6 +10458,14 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qb.sv-addp,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qb.sv-addp{box-shadow:0 1px 6px rgba(18,18,21,.07)!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .mi-row .qb.sv-addp{background:#F1F1F3!important;box-shadow:none!important}
+
+/* s87: chip bar equal space above and below; Add pill takes the colour of what it sits on; In basket tag */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top{padding-bottom:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-bottom:12px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .qb.sv-addp{background:#0E0E11!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-row .qb.sv-addp{background:#1C1C20!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-inb{font-size:11px!important;font-weight:600!important;line-height:1!important;padding:4px 8px!important;border-radius:99px!important;background:rgba(117,81,220,.22)!important;color:#CDBDFF!important;letter-spacing:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-inb{background:#EEE9FC!important;color:#5B3BC4!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11136,12 +11144,30 @@ document.addEventListener('input',function(e){var i=e.target;if(!i||!i.dataset||
 function alSub(){var m=document.getElementById('mSub');return m&&m.querySelector('.sv-als')?m:null;}
 function alMark(t){var m=alSub();if(!m)return;m.querySelectorAll('.mi-cats [data-micat]').forEach(function(b){var on=b.dataset.micat===t;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);if(on){var r=b.parentNode;try{r.scrollTo({left:b.offsetLeft-r.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});}catch(_){}}}});}
 var alLock=0;
-function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+2+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';}
+/* s87: stuck chip bar copies the page's own painted background, lined up, so it is the same colour */
+var ALIMG={};
+function alLayers(str){var out=[],d=0,b=0;for(var i=0;i<str.length;i++){var ch=str[i];if(ch==='(')d++;else if(ch===')')d--;else if(ch===','&&d===0){out.push(str.slice(b,i).trim());b=i+1;}}out.push(str.slice(b).trim());return out;}
+function alBg(m){var t=m.querySelector('.al-top');if(!t)return;
+  if(!m.classList.contains('al-stuck')||document.body.classList.contains('m-light')){if(t.dataset.bg){t.style.background='';t.dataset.bg='';}return;}
+  var ss=getComputedStyle(m),img=ss.backgroundImage;if(!img||img==='none'){return;}
+  var L=alLayers(img),S=ss.backgroundSize.split(', '),R=ss.backgroundRepeat.split(', '),P=ss.backgroundPosition.split(', ');
+  var mr=m.getBoundingClientRect(),tr=t.getBoundingClientRect(),W=m.clientWidth,H=m.clientHeight,dx=tr.left-mr.left-(m.clientLeft||0),dy=tr.top-mr.top-(m.clientTop||0);
+  var sz=[],ps=[],ok=true;
+  L.forEach(function(l,i){var s=S[i]||'auto',p=(P[i]||'0% 0%').split(' '),px=parseFloat(p[0])/100,py=parseFloat(p[1]||p[0])/100,lw=W,lh=H;
+    var u=/^url\("?(.*?)"?\)$/.exec(l);
+    if(u&&(s==='cover'||s==='contain')){var n=ALIMG[u[1]];if(!n){ok=false;if(n!==0){ALIMG[u[1]]=0;var im=new Image();im.onload=function(){ALIMG[u[1]]={w:im.naturalWidth,h:im.naturalHeight};t.dataset.bg='';alBg(m);};im.src=u[1];}return;}
+      var k=s==='cover'?Math.max(W/n.w,H/n.h):Math.min(W/n.w,H/n.h);lw=n.w*k;lh=n.h*k;sz.push(lw+'px '+lh+'px');}
+    else if(u){sz.push(s);lw=0;lh=0;px=0;py=0;}
+    else sz.push(W+'px '+H+'px');
+    ps.push(((W-lw)*px-dx)+'px '+((H-lh)*py-dy)+'px');});
+  if(!ok)return;var key=sz.join()+ps.join();if(t.dataset.bg===key)return;t.dataset.bg=key;
+  t.style.backgroundColor=ss.backgroundColor;t.style.backgroundImage=img;t.style.backgroundSize=sz.join(', ');t.style.backgroundPosition=ps.join(', ');t.style.backgroundRepeat=R.join(', ');}
+function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+2+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';alBg(m);}
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mSub .mi-cats [data-micat]');if(!b)return;var m=alSub();if(!m||String(window.ALLQ||''))return;
   e.preventDefault();e.stopImmediatePropagation();var t=b.dataset.micat,top=m.querySelector('.al-top'),bar=m.querySelector('.mi-cats');alMark(t);alLock=Date.now();
   if(!t){m.scrollTo({top:0,behavior:'smooth'});return;}var g=m.querySelector('.sv-als[data-svcat="'+t+'"]');if(!g)return;
   var vis=top?top.offsetHeight+(parseFloat(top.style.top)||0):70,y=g.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-vis-14;m.scrollTo({top:Math.max(0,y),behavior:'smooth'});},true);
-document.addEventListener('scroll',function(e){if(e.target.id!=='mSub')return;var m=alSub();if(!m)return;var c0=m.querySelector('.mi-cats');if(c0)m.classList.toggle('al-stuck',c0.getBoundingClientRect().top-m.getBoundingClientRect().top<30);if(Date.now()-alLock<700)return;
+document.addEventListener('scroll',function(e){if(e.target.id!=='mSub')return;var m=alSub();if(!m)return;var c0=m.querySelector('.mi-cats');if(c0){m.classList.toggle('al-stuck',c0.getBoundingClientRect().top-m.getBoundingClientRect().top<30);alBg(m);}if(Date.now()-alLock<700)return;
   var bar=m.querySelector('.mi-cats'),lim=(bar?bar.getBoundingClientRect().bottom:120)+90,cur='';
   if(m.scrollTop>40)m.querySelectorAll('.sv-als:not([hidden])').forEach(function(g){if(g.getBoundingClientRect().top<=lim)cur=g.dataset.svcat;});
   alMark(cur);},true);
