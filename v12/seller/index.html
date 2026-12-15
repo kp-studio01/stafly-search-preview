@@ -4651,7 +4651,7 @@ const fee=v=>{const z=window.svZoneFee&&window.svZoneFee(v,CK.hall);if(z!=null)r
 let GR={};/* open groups per shop from the server */window.__ck={gr:GR,get CK(){return CK},get MINE(){return MINE},get TK(){return TK},tk:function(r){return tkFetch(r)},api:API,save:function(){sv('stafly_ck',CK)}};/*m368*/
 window.groupsFor=groupsFor;function groupsFor(v){if(isReal(v))return GR[v.id]||[];const g=GROUPS[v.id];return g?[{id:'demo',hall:g.hall,size:g.need,joined:g.n,share:share(v,g.n+1),demo:1}]:[];}
 function delivery(v){if(CK.mode==='pick')return 0;if(!v.deliv)return 0;if(CK.mode==='solo')return fee(v);if(CK.mode==='new')return fee(v);const g=groupsFor(v).find(x=>x.id===CK.mode);return g?g.share:fee(v);}
-function rer(){const p=$('#mSub');if(!p)return;const y=p.scrollTop,a=document.activeElement,aid=a&&a.dataset&&a.dataset.ck,pos=a&&a.selectionStart;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer();if(aid){const i=p.querySelector('[data-ck="'+aid+'"]');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}}}}
+function rer(){const p=$('#mSub');if(!p)return;const y=p.scrollTop,a=document.activeElement,aid=a&&a.dataset&&a.dataset.ck,pos=a&&a.selectionStart;var svOld=window.svBeforeRer?svBeforeRer():null;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer(svOld);if(aid){const i=p.querySelector('[data-ck="'+aid+'"]');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}}}}
 /* ---- shop page: + buttons on the menu, basket bar in place of the footer ---- */
 function miThumb(v,it){return it[2]?`<span class="mi-th" style="background-image:url(${it[2]})"></span>`:`<span class="mi-th ic">${S(ICON[v.cat])}</span>`;}
 function menuHtml(v){if(window.SELLM&&v.id==='mamatee'&&CART.shop===v.id)CART.q={};const q=cartOf(v.id);
@@ -5083,7 +5083,7 @@ document.addEventListener('click',e=>{
     return;}
   const r=t.closest('#mSub [data-mitem]');
   if(r&&!t.closest('button')){e.preventDefault();e.stopImmediatePropagation();IT={id:CUR.id,k:Number(r.dataset.mitem),q:Math.max(1,miIn(CUR.id,Number(r.dataset.mitem)))};draw();requestAnimationFrame(()=>sh.classList.add('on'));miPush();return;}
-  const mc=t.closest('#mSub [data-micat]');if(mc){e.preventDefault();e.stopImmediatePropagation();window.MCAT=window.MCAT||{};MCAT[CUR.id]=mc.dataset.micat;const p=$('#mSub');if(p){const y=p.scrollTop;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer();}return;}
+  const mc=t.closest('#mSub [data-micat]');if(mc){e.preventDefault();e.stopImmediatePropagation();window.MCAT=window.MCAT||{};MCAT[CUR.id]=mc.dataset.micat;const p=$('#mSub');if(p){const y=p.scrollTop;var svOld=window.svBeforeRer?svBeforeRer():null;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer(svOld);}return;}
   const ct=t.closest('[data-chtab]');if(ct){e.preventDefault();e.stopImmediatePropagation();CHTAB=ct.dataset.chtab;try{$('#mPage').innerHTML=m2Page('chats');}catch(_){}try{const sp=$('#mSub');if(sp&&CUR.s&&sp.contains(ct)){const y=sp.scrollTop;sp.innerHTML=m2Sub(CUR.s,CUR.id);sp.scrollTop=y;}}catch(_){}return;}
 },true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&IT)close();});
@@ -5695,7 +5695,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .tkx-q
 </style>
 <script>
 (function(){
-function sub(){var p=document.querySelector('#mSub');if(p){var y=p.scrollTop;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer();}}
+function sub(){var p=document.querySelector('#mSub');if(p){var y=p.scrollTop;var svOld=window.svBeforeRer?svBeforeRer():null;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer(svOld);}}
 function save(){try{localStorage.setItem('stafly_ck',JSON.stringify(CK));}catch(_){}}
 function spots(){try{return JSON.parse(localStorage.getItem('stafly_spots')||'[]')||[];}catch(_){return[];}}
 var pk=null,back=null;
@@ -11165,8 +11165,12 @@ function alBg(m){var t=m.querySelector('.al-top');if(!t)return;
     ps.push(((W-lw)*px-dx)+'px '+((H-lh)*py-dy)+'px');});
   if(!ok)return;var key=sz.join()+ps.join();if(t.dataset.bg===key)return;t.dataset.bg=key;
   t.style.backgroundColor=ss.backgroundColor;t.style.backgroundImage=img;t.style.backgroundSize=sz.join(', ');t.style.backgroundPosition=ps.join(', ');t.style.backgroundRepeat=R.join(', ');}
-window.svAfterRer=function(){try{alFix();ownSync();}catch(e){console.error(e);}};
-function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+2+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';alBg(m);if(ALCUR&&!String(window.ALLQ||'')&&m.scrollTop>40)alMark(ALCUR,1);}
+/* s91: + / − re-draws the page; keep the same top bar node (search, filter, chips) so it never blinks */
+window.svBeforeRer=function(){var m=alSub(),t=m?m.querySelector('.al-top'):null,c=t&&t.querySelector('.mi-cats');if(c)t._sl=c.scrollLeft;return t;};
+window.svAfterRer=function(old){try{var m=alSub(),nt=m&&m.querySelector('.al-top');
+  if(nt){var h=nt.innerHTML;if(old&&old._h===h&&old!==nt){nt.replaceWith(old);var c=old.querySelector('.mi-cats');if(c&&old._sl)c.scrollLeft=old._sl;ownSync();return;}nt._h=h;}
+  alFix();ownSync();}catch(e){console.error(e);}};
+function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;if(t._h==null)t._h=t.innerHTML;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+2+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';alBg(m);if(ALCUR&&!String(window.ALLQ||'')&&m.scrollTop>40)alMark(ALCUR,1);}
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mSub .mi-cats [data-micat]');if(!b)return;var m=alSub();if(!m||String(window.ALLQ||''))return;
   e.preventDefault();e.stopImmediatePropagation();var t=b.dataset.micat,top=m.querySelector('.al-top'),bar=m.querySelector('.mi-cats');alMark(t);alLock=Date.now();
   if(!t){m.scrollTo({top:0,behavior:'smooth'});return;}var g=m.querySelector('.sv-als[data-svcat="'+t+'"]');if(!g)return;
