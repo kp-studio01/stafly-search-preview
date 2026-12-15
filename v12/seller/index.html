@@ -10354,7 +10354,6 @@ html body.m2on #mSub .sv-all .sv-alg[hidden]{display:none}
 html body.m2on #mSub .sv-all .sv-alg:last-child .mi-row:last-child{border-bottom:0!important}
 /* s79 All products grid: shorter photo tiles, names on two lines, sections per category; own shop sheet has no basket/add */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-ph{aspect-ratio:4/3!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-c .pp b{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;white-space:normal!important;text-overflow:clip!important;overflow:hidden!important;min-height:2.6em}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als[hidden]{display:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .m-sh{margin-top:10px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:first-child .m-sh{margin-top:2px}
@@ -11166,7 +11165,7 @@ function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mSub .mi-cats [data-micat]');if(!b)return;var m=alSub();if(!m||String(window.ALLQ||''))return;
   e.preventDefault();e.stopImmediatePropagation();var t=b.dataset.micat,top=m.querySelector('.al-top'),bar=m.querySelector('.mi-cats');alMark(t);alLock=Date.now();
   if(!t){m.scrollTo({top:0,behavior:'smooth'});return;}var g=m.querySelector('.sv-als[data-svcat="'+t+'"]');if(!g)return;
-  var vis=top?top.offsetHeight+(parseFloat(top.style.top)||0):70,y=g.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-vis-14;m.scrollTo({top:Math.max(0,y),behavior:'smooth'});},true);
+  var vis=top?top.offsetHeight+(parseFloat(top.style.top)||0):70,y=g.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-vis-20;m.scrollTo({top:Math.max(0,y),behavior:'smooth'});},true);
 document.addEventListener('scroll',function(e){if(e.target.id!=='mSub')return;var m=alSub();if(!m)return;var c0=m.querySelector('.mi-cats');if(c0){m.classList.toggle('al-stuck',c0.getBoundingClientRect().top-m.getBoundingClientRect().top<30);alBg(m);}if(Date.now()-alLock<700)return;
   var bar=m.querySelector('.mi-cats'),lim=(bar?bar.getBoundingClientRect().bottom:120)+90,cur='';
   if(m.scrollTop>40)m.querySelectorAll('.sv-als:not([hidden])').forEach(function(g){if(g.getBoundingClientRect().top<=lim)cur=g.dataset.svcat;});
