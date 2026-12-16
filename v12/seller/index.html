@@ -10636,7 +10636,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svSh .ph[
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-gd{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-gd i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.5);transition:width .2s,background .2s}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-gd i.on{width:16px;background:#fff}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svPv{position:fixed;inset:0;z-index:3000;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svPv{position:fixed;inset:0;z-index:6000;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svPv.on{opacity:1;pointer-events:auto}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svPv .sv-pvt{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svPv .sv-pvt::-webkit-scrollbar{display:none}
@@ -10649,10 +10649,6 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-pfc .sv-fc{display:block;width:100%;height:100%}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-amt{font-weight:600}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-amt.out{opacity:.6}
-/* s117: chips row spans edge to edge (Open lines up left, Share lines up right) */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips{display:flex;justify-content:space-between;flex-wrap:nowrap;gap:8px;overflow:visible;padding-left:16px;padding-right:16px}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips .mc{flex:0 0 auto;margin:0}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips::after,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips::before{display:none}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11061,7 +11057,7 @@ function sPay(){var b=SV.bank;
     '<div class="m-lst">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4)),'')+
       swRow('Send to bank by itself',SV.auto?'Every night at 9pm':'Off',SV.auto,'data-svauto="1"')+'</div>'+
     '<div class="m-sh"><b>Recent</b><span></span></div>'+
-    '<div class="m-lst">'+SV.pays.map(function(p,i){var oid=(p[1].match(/#(\d+)/)||[])[1];return '<button type="button" class="m-row2" '+(oid?'data-svord="'+oid+'"':'data-svpay="'+i+'"')+'>'+(oid?'<span class="logo mlg sv-pfc">'+face(p[1].split(' · ')[1]||'')+'</span><span class="tx"><b>'+esc(p[1].split(' · ')[1]||p[1])+'</b><span class="sb">#'+oid+'<i></i>'+p[3]+'</span></span>':'<span class="logo mlg">'+mS('wd')+'</span><span class="tx"><b>'+esc(p[1].replace('Sent to','To'))+'</b><span class="sb">'+p[3]+'</span></span>')+'<span class="rt"><b class="sv-amt'+(p[0]==='p'?' out':'')+'">'+(p[0]==='p'?'−':'+')+N(p[2])+'</b></span></button>';}).join('')+'</div>';}
+    '<div class="m-lst">'+SV.pays.map(function(p,i){var oid=(p[1].match(/#(\d+)/)||[])[1];return '<button type="button" class="m-row2" '+(oid?'data-svord="'+oid+'"':'data-svpay="'+i+'"')+'>'+(oid?face(p[1].split(' · ')[1]||'')+'<span class="tx"><b>'+esc(p[1].split(' · ')[1]||p[1])+'</b><span class="sb">#'+oid+'<i></i>'+p[3]+'</span></span>':'<span class="logo mlg">'+mS('wd')+'</span><span class="tx"><b>'+esc(p[1].replace('Sent to','To'))+'</b><span class="sb">'+p[3]+'</span></span>')+'<span class="rt"><b class="sv-amt'+(p[0]==='p'?' out':'')+'">'+(p[0]==='p'?'−':'+')+N(p[2])+'</b></span></button>';}).join('')+'</div>';}
 function sBank(){var b=SV.bank;
   return slPage('Where should we pay you?','<h2 class="sl-h2">Bank</h2><div class="sl-tags">'+['GTBank','Access','Opay','Moniepoint','Kuda','UBA','First Bank','Zenith'].map(function(k){return '<button type="button" class="'+(b.bank===k?'on':'')+'" data-svbank="'+k+'">'+k+'</button>';}).join('')+'</div>'+
     '<h2 class="sl-h2">Account number</h2><input class="sl-box" id="svAcc" type="text" inputmode="numeric" maxlength="10" placeholder="10 digits" value="'+esc(b.num)+'">'+
