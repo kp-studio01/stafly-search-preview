@@ -10752,7 +10752,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 /* s130: 3D Amara hero on Teach Amara (Fluent Emoji 3D, MIT). transform/opacity only. */
 #mSub .sv-a3{position:relative;height:252px;margin:2px 0 14px;pointer-events:none;contain:layout paint}
 #mSub .sv-a3c{position:absolute;left:50%;top:50%;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:50%;background:#D9D0F7;animation:svA3C .55s cubic-bezier(.34,1.45,.55,1) both}
-#mSub .sv-a3p{position:absolute;left:-5px;top:28px;width:200px;height:200px;object-fit:contain;background:transparent;display:block;transform-origin:50% 100%;animation:svA3P .7s .14s cubic-bezier(.3,1.35,.5,1) both}
+#mSub .sv-a3p{position:absolute;left:var(--al,1px);top:var(--at,22px);width:var(--as,220px);height:var(--as,220px);object-fit:contain;background:transparent;display:block;transform-origin:50% 100%;animation:svA3P .7s .14s cubic-bezier(.3,1.35,.5,1) both}
 #mSub .sv-a3b{--x:0px;--y:0px;--s:64px;position:absolute;left:calc(50% + var(--x));top:calc(50% + var(--y));width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);display:grid;place-items:center;transform:translate(-50%,-50%);animation:svA3B .6s cubic-bezier(.3,1.4,.5,1) both}
 #mSub .sv-a3b img{width:62%;height:62%;display:block}
 #mSub .sv-a3b.b1{--x:-112px;--y:-80px;--s:72px;animation-delay:.26s}
@@ -10765,7 +10765,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 @keyframes svA3P{from{opacity:0;transform:translateY(46%)}to{opacity:1;transform:none}}
 @keyframes svA3B{from{opacity:0;transform:translate(calc(-50% - var(--x)*.8),calc(-50% - var(--y)*.8)) scale(.3)}to{opacity:1;transform:translate(-50%,-50%)}}
 /* Amara pops out of the top of the circle; her body is cut by the circle's lower half */
-#mSub .sv-a3m{position:absolute;left:50%;top:50%;width:208px;height:216px;margin:-132px 0 0 -104px;-webkit-mask:linear-gradient(#000,#000) 0 0/100% 132px no-repeat,radial-gradient(circle 84px at 104px 132px,#000 99%,transparent 100%);mask:linear-gradient(#000,#000) 0 0/100% 132px no-repeat,radial-gradient(circle 84px at 104px 132px,#000 99%,transparent 100%)}
+#mSub .sv-a3m{position:absolute;left:50%;top:50%;width:230px;height:216px;margin:-132px 0 0 -115px;-webkit-mask:linear-gradient(#000,#000) 0 0/100% 132px no-repeat,radial-gradient(circle 84px at 115px 132px,#000 99%,transparent 100%);mask:linear-gradient(#000,#000) 0 0/100% 132px no-repeat,radial-gradient(circle 84px at 115px 132px,#000 99%,transparent 100%)}
 /* after the entrance: calm float, the hand waves now and then */
 #mSub .sv-a3i .sv-a3c,#mSub .sv-a3i .sv-a3p{animation:none}
 #mSub .sv-a3i .sv-a3p{animation:svA3Br 4.2s ease-in-out infinite}
@@ -10787,8 +10787,9 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 .m-light #mSub .sv-a3b{background:#FFFFFF;box-shadow:0 0 0 1px #E6E6EA,0 8px 22px rgba(18,18,21,.06)}
 @media (prefers-reduced-motion:reduce){#mSub .sv-a3 *{animation:none!important}}
 /* s131: our own 3D Amara clip already moves; no extra breathing, heart tile instead of the hand */
-#mSub .sv-a3i .sv-a3p{animation:none}
 #mSub .sv-a3i .b3 img{animation:none}
+#mSub .m-row2 .logo:has(> .sv-amf){padding:0;overflow:hidden;background:#D9D0F7}
+#mSub .sv-amf{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11246,12 +11247,12 @@ function cut(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\
 /* s130/s131: 3D Amara on Teach Amara (s131: our own Blender Amara, looping webm; icons Fluent Emoji 3D, MIT). Entrance once per open, then a calm float. */
 function am3(){var I=function(n,c){return '<i class="sv-a3b '+c+'"><img src="am3/'+n+'.webp?v=1" alt="" decoding="async"></i>';},cl='sv-a3'+(SV.a3done?' sv-a3i':'')+(SV.amara?'':' off');
   if(!SV.a3done)setTimeout(function(){SV.a3done=true;var h=document.querySelector('#mSub .sv-a3');if(h)h.classList.add('sv-a3i');},1500);
-  return '<div class="'+cl+'" aria-hidden="true"><div class="sv-a3c"></div><div class="sv-a3m"><video class="sv-a3p" src="am3/amara3d.webm?v=1" poster="am3/amara3d.webp?v=1" autoplay muted loop playsinline disablepictureinpicture preload="auto"></video></div>'+I('chat','b1')+I('moon','b2')+I('heart','b3')+I('bags','b4')+I('pot','b5')+I('bell','b6')+'</div>';}
+  return '<div class="'+cl+'" aria-hidden="true"><div class="sv-a3c"></div><div class="sv-a3m"><img class="sv-a3p" src="am3/amaraG.webp?v=1" alt="" decoding="async"></div>'+I('chat','b1')+I('moon','b2')+I('heart','b3')+I('bags','b4')+I('pot','b5')+I('bell','b6')+'</div>';}
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-svsub="sAmara"]'))SV.a3done=false;},true);
 function sAmara(){var v=shop(),A=SV.ai,tl={warm:'Warm',short:'Short',pidgin:'Pidgin'},Z=zones(),zn=Z.filter(function(z){return z.f>0&&(z.p||[]).length;}).length;
   return subHead('Teach '+esc(aiN()))+am3()+
     '<div class="m-lst">'+swRow(esc(aiN())+' replies for you',SV.amara?'Day and night':'You answer every chat',SV.amara,'data-svamara="1"')+'</div>'+
-    '<div class="m-lst sv-gap1">'+linkRow('data-svtalk="try"','zap','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
+    '<div class="m-lst sv-gap1">'+linkRow('data-svtalk="try"','<img class="sv-amf" src="am3/amaraF.webp?v=1" alt="">','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
     '<div class="m-sh"><b>Her</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sAiName"','user','Name and voice',esc(aiN())+' · '+aiVoice()[1]+' voice','')+linkRow('data-svsub="sAiTone"','chat','How she talks',tl[SV.tone]+(A.never?' · Has rules':''),'')+'</div>'+
     '<div class="m-sh"><b>What she knows</b><span></span></div>'+
