@@ -10706,6 +10706,13 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wbk .tx .sb{font-size:14px;color:rgba(244,243,247,.6)}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl .sv-wbk .tx .sb{color:#66666F}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wnm div{padding:0}
+/* s125: real bank logos in the bank tile */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .logo:has(> .sv-blg){padding:0!important;overflow:hidden;background:#fff!important;border:0!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .logo > .sv-blg{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .sv-bkli{display:flex;align-items:center;gap:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .sv-blt{width:36px;height:36px;border-radius:10px;overflow:hidden;flex:none;background:#fff;display:block}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .sv-blt .sv-blg{display:block;width:100%;height:100%;object-fit:cover}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl button{min-height:60px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11111,22 +11118,24 @@ function sPay(){var b=SV.bank;
   return subHead('Payments')+
     '<div class="sv-near"><div class="t"><small>Balance</small><b data-svbal="1">'+(SV.hide?'₦ ••••':N(SV.balFrom!=null?SV.balFrom:SV.bal))+'</b></div><button type="button" data-svsub="sWd">'+mS('wd')+'Withdraw</button></div>'+
     '<div class="m-sh"><b>Your bank</b><span></span></div>'+
-    '<div class="m-lst">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4)),'')+
+    '<div class="m-lst">'+linkRow('data-svsub="sBank"',bLogo(b.bank),esc(b.bank),'•••• '+esc(b.num.slice(-4)),'')+
       swRow('Send to bank by itself',SV.auto?'Every night at 9pm':'Off',SV.auto,'data-svauto="1"')+'</div>'+
     '<div class="m-sh"><b>Recent</b><span></span></div>'+
     '<div class="m-lst">'+SV.pays.map(function(p,i){var oid=(p[1].match(/#(\d+)/)||[])[1];return '<button type="button" class="m-row2" '+(oid?'data-svord="'+oid+'"':'data-svpay="'+i+'"')+'>'+(oid?face(p[1].split(' · ')[1]||'')+'<span class="tx"><b>'+esc(p[1].split(' · ')[1]||p[1])+'</b><span class="sb">#'+oid+'<i></i>'+p[3]+'</span></span>':'<span class="logo mlg">'+mS('wd')+'</span><span class="tx"><b>'+esc(p[1].replace('Sent to','To'))+'</b><span class="sb">'+p[3]+'</span></span>')+'<span class="rt"><b class="sv-amt'+(p[0]==='p'?' out':'')+'">'+(p[0]==='p'?'−':'+')+N(p[2])+'</b></span></button>';}).join('')+'</div>';}
+var BLOGO={'GTBank':'guaranty-trust-bank','Opay':'paycom','Moniepoint':'moniepoint-mfb-ng','Kuda':'kuda-bank','PalmPay':'palmpay','Access Bank':'access-bank','First Bank':'first-bank-of-nigeria','UBA':'united-bank-for-africa','Zenith Bank':'zenith-bank','Fidelity Bank':'fidelity-bank','FCMB':'first-city-monument-bank','Ecobank':'ecobank-nigeria','Sterling Bank':'sterling-bank','Union Bank':'union-bank-of-nigeria','Wema Bank':'wema-bank','Stanbic IBTC':'stanbic-ibtc-bank','Polaris Bank':'polaris-bank','Keystone Bank':'keystone-bank','Providus Bank':'providus-bank','Jaiz Bank':'jaiz-bank'};
+function bLogo(n){var f=BLOGO[n];return f?'<img class="sv-blg" src="banks/'+f+'.png" alt="" loading="lazy" decoding="async">':mS('bank');}
 var BANKS=['GTBank','Opay','Moniepoint','Kuda','PalmPay','Access Bank','First Bank','UBA','Zenith Bank','Fidelity Bank','FCMB','Ecobank','Sterling Bank','Union Bank','Wema Bank','Stanbic IBTC','Polaris Bank','Keystone Bank','Providus Bank','Jaiz Bank'];
 function bd(){if(!SV.bd)SV.bd={bank:SV.bank.bank,num:SV.bank.num,ok:SV.bank.num.length===10?SV.bank.name:''};return SV.bd;}
 function bkNameBox(d){if(d.chk)return '<h2 class="sl-h2">Account name</h2><div class="sl-box sv-bkn sv-bkc">'+SPIN+'<span>Checking</span></div>';
   if(d.ok)return '<h2 class="sl-h2">Account name</h2><div class="sl-box sv-bkn">'+esc(d.ok.toUpperCase())+'</div>';
   return '';}
 function sBank(){if(SV.bkRe){SV.bkRe=0;setTimeout(bkCheck,60);}var d=bd(),ready=!!d.ok&&!d.chk;
-  return slPage('Where should we pay you?','<h2 class="sl-h2">Bank</h2><div class="m-lst sv-bkp">'+linkRow('data-svsub="sBankPick"','bank',esc(d.bank),'Tap to change','')+'</div>'+
+  return slPage('Where should we pay you?','<h2 class="sl-h2">Bank</h2><div class="m-lst sv-bkp">'+linkRow('data-svsub="sBankPick"',bLogo(d.bank),esc(d.bank),'Tap to change','')+'</div>'+
     '<h2 class="sl-h2">Account number</h2><input class="sl-box sv-bka" id="svAcc" type="text" inputmode="numeric" maxlength="10" placeholder="10 digits" autocomplete="off" value="'+esc(d.num)+'">'+
     '<div id="svBkN">'+bkNameBox(d)+'</div>','Save','data-svsave="bank"'+(ready?'':' disabled'));}
 function sBankPick(){var d=bd();
   return subHead('Pick your bank')+'<label class="m-field"><input id="svBq" type="search" placeholder="Search banks" autocomplete="off"></label>'+
-    '<div class="sl-rad sv-kls sv-bkl">'+BANKS.map(function(k){var on=d.bank===k;return '<button type="button" class="'+(on?'on':'')+'" data-svbank="'+esc(k)+'"><span><b>'+esc(k)+'</b></span><i>'+(on?mS('check'):'')+'</i></button>';}).join('')+'</div>'+
+    '<div class="sl-rad sv-kls sv-bkl">'+BANKS.map(function(k){var on=d.bank===k;return '<button type="button" class="'+(on?'on':'')+'" data-svbank="'+esc(k)+'"><span class="sv-bkli"><span class="sv-blt">'+bLogo(k)+'</span><b>'+esc(k)+'</b></span><i>'+(on?mS('check'):'')+'</i></button>';}).join('')+'</div>'+
     '<div class="m-empty sv-bke" hidden><b>No bank by that name</b></div>';}
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-svsub="sBank"]')&&CUR.s!=='sBankPick')SV.bd=null;},true);
 function bkCheck(){var d=bd();d.ok='';d.chk=true;var box=document.getElementById('svBkN');if(box)box.innerHTML=bkNameBox(d);bkBtn();
@@ -11464,7 +11473,7 @@ function sWd(){setTimeout(function(){waFit();},0);var b=SV.bank,a=SV.wa===undefi
   return slPage('Withdraw',
     '<h2 class="sl-h2">Amount</h2><div class="m-card sv-wcard"><label class="sv-wamt"><span>₦</span><input id="svWa" type="text" inputmode="numeric" autocomplete="off" value="'+(a?a.toLocaleString('en-NG'):'')+'" placeholder="0"></label>'+
       '<div class="sv-wbl">Balance '+N(SV.bal)+'</div><div class="sv-wln"></div><div class="sl-tags sv-wch">'+chips+'</div></div>'+
-    '<h2 class="sl-h2">Send to</h2><div class="m-card sv-wcard sv-wto2"><button type="button" class="sv-wbk" data-svsub="sBank"><span class="logo mlg">'+mS('bank')+'</span><span class="tx"><b>'+esc(b.bank)+'</b><span class="sb">•••• '+esc(b.num.slice(-4))+'</span></span><em class="sv-kchb">Change</em></button>'+
+    '<h2 class="sl-h2">Send to</h2><div class="m-card sv-wcard sv-wto2"><button type="button" class="sv-wbk" data-svsub="sBank"><span class="logo mlg">'+bLogo(b.bank)+'</span><span class="tx"><b>'+esc(b.bank)+'</b><span class="sb">•••• '+esc(b.num.slice(-4))+'</span></span><em class="sv-kchb">Change</em></button>'+
       '<div class="sv-wln"></div><div class="ck-sum sv-wnm"><div><span>Account name</span><b>'+esc(b.name)+'</b></div></div></div>'+
     '<h2 class="sl-h2">Summary</h2><div id="svWsum">'+wdSum(a)+'</div>',
     a?'Send '+N(a):'Send','data-svwgo="1"');}
