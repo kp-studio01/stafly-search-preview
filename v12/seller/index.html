@@ -12178,22 +12178,31 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||(t.id!=='svM
 window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 
 
-/* s133: inner page to inner page slides like a phone app (push right-to-left, back left-to-right) */
-(function(){if(typeof m2Apply!=='function')return;var _ap=m2Apply,LAST=null;
+/* s133/s134: inner page to inner page slides like a phone app (push right-to-left, back left-to-right).
+   s134: the new page is built off-screen first; the slide only starts once the browser has drawn it (no jump), slower ease. */
+(function(){if(typeof m2Apply!=='function')return;var _ap=m2Apply,LAST=null,RUN=null;
   m2Apply=function(){var S=document.getElementById('mSub'),was=LAST,nu=CUR&&CUR.s?{s:CUR.s,id:CUR.id}:null;LAST=nu;
-    var go=window.SELLM&&S&&was&&nu&&(was.s!==nu.s||String(was.id)!==String(nu.id))&&document.body.classList.contains('m-subon')&&!document.body.classList.contains('sv-sliding');
+    if(RUN){RUN();RUN=null;}
+    var go=window.SELLM&&S&&was&&nu&&(was.s!==nu.s||String(was.id)!==String(nu.id))&&document.body.classList.contains('m-subon');
     var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
     if(!go||rm||!S.animate)return _ap.apply(this,arguments);
     var fwd=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),y=S.scrollTop,snap=S.cloneNode(true);
     snap.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
-    var r=_ap.apply(this,arguments);
     var z=parseInt(getComputedStyle(S).zIndex,10);if(isNaN(z))z=1;
-    S.parentNode.insertBefore(snap,S.nextSibling);snap.style.zIndex=fwd?z-1:z+1;snap.scrollTop=y;
+    var pose=function(){S.style.setProperty('transition','none','important');S.style.transform=fwd?'translate3d(100%,0,0)':'translate3d(-28%,0,0)';S.style.opacity=fwd?'':'.55';};
+    pose();S.parentNode.insertBefore(snap,S.nextSibling);snap.style.zIndex=fwd?z-1:z+1;snap.scrollTop=y;snap.style.transform='translate3d(0,0,0)';
     document.body.classList.add('sv-sliding');
-    var E='cubic-bezier(.32,.72,0,1)',D=360,a1,a2;
-    if(fwd){a1=S.animate([{transform:'translateX(100%)'},{transform:'translateX(0)'}],{duration:D,easing:E});a2=snap.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-28%)',opacity:.55}],{duration:D,easing:E,fill:'forwards'});}
-    else{a1=S.animate([{transform:'translateX(-28%)',opacity:.55},{transform:'translateX(0)',opacity:1}],{duration:D,easing:E});a2=snap.animate([{transform:'translateX(0)'},{transform:'translateX(100%)'}],{duration:D,easing:E,fill:'forwards'});}
-    var done=function(){if(snap.parentNode)snap.parentNode.removeChild(snap);document.body.classList.remove('sv-sliding');};a1.onfinish=done;setTimeout(done,D+200);
+    var r=_ap.apply(this,arguments);pose();
+    var E='cubic-bezier(.32,.72,0,1)',D=480,a1,a2,dead=false,last=performance.now(),n=0;
+    var clean=function(){if(dead)return;dead=true;if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');document.body.classList.remove('sv-sliding');};
+    RUN=clean;
+    var start=function(){if(dead)return;
+      if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards'});a2=snap.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(-28%,0,0)',opacity:.55}],{duration:D,easing:E,fill:'forwards'});}
+      else{a1=S.animate([{transform:'translate3d(-28%,0,0)',opacity:.55},{transform:'translate3d(0,0,0)',opacity:1}],{duration:D,easing:E,fill:'forwards'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(100%,0,0)'}],{duration:D,easing:E,fill:'forwards'});}
+      a1.onfinish=function(){clean();RUN=null;};};
+    /* wait until the new page is painted: at least 2 frames, and until a frame comes in quick (max 6 frames) */
+    var tick=function(t){if(dead)return;var dt=t-last;last=t;n++;if(n>=2&&(dt<34||n>=6))return start();requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);
     return r;};})();
 </script>
 </body>
