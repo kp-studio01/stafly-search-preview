@@ -9098,7 +9098,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(.g-go,
     try{
       var now={t:CUR.t,s:CUR.s}; prev=now;
       if(calm||!was||document.body.classList.contains('dk'))return r;
-      if(was.s||now.s||was.t===now.t||was.t==='explore'||now.t==='explore')return r;
+      if(window.SELLM||was.s||now.s||was.t===now.t||was.t==='explore'||now.t==='explore')return r;
       var P=document.getElementById('mPage'); if(!P||!P.animate)return r;
       
       [].forEach.call(P.children,function(el){
