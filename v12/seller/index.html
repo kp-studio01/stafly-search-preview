@@ -10971,7 +10971,7 @@ function sSet(){var v=shop();
   return subHead('Settings')+
     '<div class="m-sh"><b>Your shop</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Edit shop',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',(wk()[tdi()].on?'Today '+hTodayB():'Closed today'),'')+
-      linkRow('data-svsub="sDeliv"','bike','Delivery and pick up',v.deliv?(zMany()?'From ':'')+N(v.deliv.fee)+' delivery'+(v.pickup?' · Free pick up':''):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
+      linkRow('data-svsub="sDeliv"','bike','Delivery and pick up',v.deliv?(v.pickup?'Both on':'Delivery only'):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
     '<div class="m-sh"><b>Display</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sWall"','chat','Chat wallpaper',({doodle:'Doodles',adire:'Adire',plain:'Plain'})[SV.wp||'doodle'],'')+
       (szHtml()?linkRow('data-svsub="sSize"','<i class="sv-aa">Aa</i>','Display size',localStorage.getItem('stafly_size')==='s'?'Small':'Normal',''):'')+'</div>'+
