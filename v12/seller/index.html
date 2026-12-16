@@ -10713,6 +10713,16 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .sv-blt{width:36px;height:36px;border-radius:10px;overflow:hidden;flex:none;background:#fff;display:block}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .sv-blt .sv-blg{display:block;width:100%;height:100%;object-fit:cover}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl button{min-height:60px}
+/* s126: bank list = Search's own rows (same as Payments) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl button{min-height:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .m-row2[hidden]{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .sv-brd{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);color:#fff}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-bkl .sv-brd{box-shadow:inset 0 0 0 1.5px rgba(18,18,21,.25)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .on .sv-brd{background:#7551DC;box-shadow:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .sv-brd svg{width:13px;height:13px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkl .logo:has(> .sv-blg){box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .logo:has(> .sv-blg){box-shadow:inset 0 0 0 1px rgba(18,18,21,.1)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .logo > .sv-blg{mix-blend-mode:multiply}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11135,7 +11145,7 @@ function sBank(){if(SV.bkRe){SV.bkRe=0;setTimeout(bkCheck,60);}var d=bd(),ready=
     '<div id="svBkN">'+bkNameBox(d)+'</div>','Save','data-svsave="bank"'+(ready?'':' disabled'));}
 function sBankPick(){var d=bd();
   return subHead('Pick your bank')+'<label class="m-field"><input id="svBq" type="search" placeholder="Search banks" autocomplete="off"></label>'+
-    '<div class="sl-rad sv-kls sv-bkl">'+BANKS.map(function(k){var on=d.bank===k;return '<button type="button" class="'+(on?'on':'')+'" data-svbank="'+esc(k)+'"><span class="sv-bkli"><span class="sv-blt">'+bLogo(k)+'</span><b>'+esc(k)+'</b></span><i>'+(on?mS('check'):'')+'</i></button>';}).join('')+'</div>'+
+    '<div class="m-lst sv-bkl">'+BANKS.map(function(k){var on=d.bank===k;return '<button type="button" class="m-row2'+(on?' on':'')+'" data-svbank="'+esc(k)+'"><span class="logo mlg">'+bLogo(k)+'</span><span class="tx"><b>'+esc(k)+'</b></span><span class="rt"><i class="sv-brd">'+(on?mS('check'):'')+'</i></span></button>';}).join('')+'</div>'+
     '<div class="m-empty sv-bke" hidden><b>No bank by that name</b></div>';}
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-svsub="sBank"]')&&CUR.s!=='sBankPick')SV.bd=null;},true);
 function bkCheck(){var d=bd();d.ok='';d.chk=true;var box=document.getElementById('svBkN');if(box)box.innerHTML=bkNameBox(d);bkBtn();
