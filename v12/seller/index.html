@@ -10608,6 +10608,12 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-opc:no
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-msw{background:#D6D3CE}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-opc.sv-on .sv-msw{background:#7551DC}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-opc:not(.sv-on){color:#66666F}
+/* s113: typed text in seller form boxes a little softer, full white while typing (shows the box can be typed in) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sv-sl input.sl-box,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sv-sl textarea.sl-box,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sv-sl select.sl-box,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sv-sl .sl-box input{color:rgba(244,243,247,.72);transition:color .15s}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl input.sl-box,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl textarea.sl-box,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl .sl-box input{color:#4E4E57;transition:color .15s}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sv-sl input.sl-box:focus,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sv-sl textarea.sl-box:focus,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sv-sl .sl-box input:focus{color:#F4F3F7}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl input.sl-box:focus,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl textarea.sl-box:focus,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl .sl-box input:focus{color:#121215}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl select.sl-box{color:#4E4E57}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11182,7 +11188,7 @@ function sDetails(){var v=shop(),d=SV.shd||{},V=d.vals||{},cov=d.cover!==undefin
     '<h2 class="sl-h2">Shop name</h2><input class="sl-box" id="svNm" type="text" maxlength="40" value="'+f('svNm',v.name)+'">'+
     '<h2 class="sl-h2">One line about it</h2><input class="sl-box" id="svTg" type="text" maxlength="60" value="'+f('svTg',v.tag)+'">'+
     '<h2 class="sl-h2">Description</h2><textarea class="sl-box sv-ta" id="svDs" rows="4" maxlength="300" placeholder="e.g. Jollof, fried rice and ofada cooked fresh twice a day">'+f('svDs',(v.about||[])[0])+'</textarea>'+
-    '<h2 class="sl-h2">What you sell</h2><div class="m-lst sv-kr">'+linkRow('data-svkgo="1"','store',kSum(),kCatL(kd().c),'')+'</div>'+
+    '<h2 class="sl-h2">What you sell</h2><div class="m-lst sv-kr">'+linkRow('data-svkgo="1"','store',(kd().t.length||kd().o.length)?kSum():'Pick what you sell',kCatL(kd().c),'')+'</div>'+
     '<h2 class="sl-h2">Nearest place</h2><label class="sl-box sv-sel"><select id="svNr">'+hl.map(function(h){return '<option value="'+h[0]+'"'+(h[0]===nr?' selected':'')+'>'+esc(h[1])+'</option>';}).join('')+'</select>'+mS('chev')+'</label>'+
     '<h2 class="sl-h2">Exact spot</h2><input class="sl-box" id="svSp" type="text" maxlength="80" placeholder="e.g. Block C, ground floor" value="'+f('svSp',v.place)+'">'+
     '<h2 class="sl-h2">WhatsApp number</h2><input class="sl-box" id="svWaN" type="tel" inputmode="tel" maxlength="16" placeholder="0803 123 4567" value="'+f('svWaN',SV.prof.wa)+'">'+
