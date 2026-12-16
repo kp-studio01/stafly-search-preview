@@ -10790,6 +10790,29 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 #mSub .sv-a3i .b3 img{animation:none}
 #mSub .m-row2 .logo:has(> .sv-amf){padding:0;overflow:hidden;background:#D9D0F7}
 #mSub .sv-amf{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+/* s133: Amara profile card (Today card style), round avatar, page slide */
+#mSub .sv-amc{position:relative;min-height:172px;margin:48px 0 14px;padding:20px 20px 20px 22px;align-items:flex-end;overflow:visible}
+#mSub .sv-amc .t{position:relative;z-index:2;max-width:56%}
+#mSub .sv-amc b{font-size:32px;line-height:38px}
+#mSub .sv-amc .sv-amst{margin:2px 0 16px!important}
+#mSub .sv-amc .sv-sw{position:relative}
+#mSub .sv-amw{position:absolute;left:0;right:0;bottom:0;top:-52px;border-radius:0 0 26px 26px;overflow:hidden;pointer-events:none;z-index:1}
+#mSub .sv-amp{position:absolute;right:-22px;bottom:-1px;width:232px;height:232px;display:block;transform-origin:60% 100%;animation:svAmIn .7s .08s cubic-bezier(.3,1.3,.5,1) both}
+#mSub .sv-amc.sv-a3i .sv-amp{animation:svA3Br 4.2s ease-in-out infinite}
+@keyframes svAmIn{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+#mSub .sv-amc.off .sv-amp{filter:grayscale(1);opacity:.55}
+#mSub .sv-amc.off.sv-a3i .sv-amp{animation-play-state:paused}
+.m-light #mSub .sv-amc{background:#ECE6FD!important;color:#121215!important;box-shadow:0 0 0 1px rgba(117,81,220,.10)!important}
+.m-light #mSub .sv-amc small{color:#5E5872!important}
+.m-light #mSub .sv-amc b{color:#121215;font-weight:700}
+html body.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%;padding:0;overflow:hidden;background:#D9D0F7}
+html body.m2on #mSub .sv-amf{width:100%;height:100%;object-fit:cover;display:block}
+html body.m2on .wa-who .sv-aiimg{background:#D9D0F7;overflow:hidden;padding:0}
+html body.m2on .wa-who .sv-aiimg img{width:100%;height:100%;object-fit:cover;display:block}
+body.sv-sliding #mSub,body.sv-sliding .sv-snap{will-change:transform}
+@media (prefers-reduced-motion:reduce){#mSub .sv-amp{animation:none!important}}
+html body.m2on #mSub .sv-amc .sv-sw{padding:0;display:block;margin:0;height:32px;width:52px}
+html body.m2on.m2on.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%!important;background:#D9D0F7!important;padding:0!important;overflow:hidden}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11162,7 +11185,7 @@ function sTalk(id){var c=cById(id);if(!c)return subHead('Chat')+'<div class="m-e
   var st=c.test?'Only you see this':c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
   var qs=c.test&&!c.L.length?'<div class="m-qs">'+AITRY.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
-    '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+(c.test?'<span class="logo mlg sv-aiav">'+mS('zapf')+'</span>':face(c.who))+'<span><b>'+(c.test?'Try '+esc(aiN()):esc(c.who))+'</b><small>'+st+'</small></span></div>'+(c.test?(c.L.length?'<button type="button" class="sv-all sv-tryx" data-svtryx="1">Clear</button>':''):
+    '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+(c.test?'<span class="sv-aiav sv-aiimg"><img src="am3/amaraAv.webp?v=1" alt=""></span>':face(c.who))+'<span><b>'+(c.test?'Try '+esc(aiN()):esc(c.who))+'</b><small>'+st+'</small></span></div>'+(c.test?(c.L.length?'<button type="button" class="sv-all sv-tryx" data-svtryx="1">Clear</button>':''):
       '<button type="button" class="wa-i sv-qa'+(c.mine||c.you?'':' on')+'" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'zapf')+'</button>'+
       '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button>')+'</div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
@@ -11245,14 +11268,13 @@ function aiHours(){var v=shop();return SV.ai.hours||hSum();}
 function aiLoc(){return SV.ai.loc||shop().place||'';}
 function cut(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t;}
 /* s130/s131: 3D Amara on Teach Amara (s131: our own Blender Amara, looping webm; icons Fluent Emoji 3D, MIT). Entrance once per open, then a calm float. */
-function am3(){var I=function(n,c){return '<i class="sv-a3b '+c+'"><img src="am3/'+n+'.webp?v=1" alt="" decoding="async"></i>';},cl='sv-a3'+(SV.a3done?' sv-a3i':'')+(SV.amara?'':' off');
-  if(!SV.a3done)setTimeout(function(){SV.a3done=true;var h=document.querySelector('#mSub .sv-a3');if(h)h.classList.add('sv-a3i');},1500);
-  return '<div class="'+cl+'" aria-hidden="true"><div class="sv-a3c"></div><div class="sv-a3m"><img class="sv-a3p" src="am3/amaraG.webp?v=1" alt="" decoding="async"></div>'+I('chat','b1')+I('moon','b2')+I('heart','b3')+I('bags','b4')+I('pot','b5')+I('bell','b6')+'</div>';}
+function am3(){var on=SV.amara,cl='sv-near sv-amc'+(SV.a3done?' sv-a3i':'')+(on?'':' off');
+  if(!SV.a3done)setTimeout(function(){SV.a3done=true;var h=document.querySelector('#mSub .sv-amc');if(h)h.classList.add('sv-a3i');},1300);
+  return '<div class="'+cl+'"><div class="t"><small>Sales helper</small><b>'+esc(aiN())+'</b><small class="sv-amst">'+(on?'Replying day and night':'Off. You answer every chat')+'</small>'+sw(on,'data-svamara="1"',esc(aiN())+' replies for you')+'</div><div class="sv-amw" aria-hidden="true"><img class="sv-amp" src="am3/amaraG.webp?v=1" alt="" decoding="async"></div></div>';}
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-svsub="sAmara"]'))SV.a3done=false;},true);
 function sAmara(){var v=shop(),A=SV.ai,tl={warm:'Warm',short:'Short',pidgin:'Pidgin'},Z=zones(),zn=Z.filter(function(z){return z.f>0&&(z.p||[]).length;}).length;
   return subHead('Teach '+esc(aiN()))+am3()+
-    '<div class="m-lst">'+swRow(esc(aiN())+' replies for you',SV.amara?'Day and night':'You answer every chat',SV.amara,'data-svamara="1"')+'</div>'+
-    '<div class="m-lst sv-gap1">'+linkRow('data-svtalk="try"','<img class="sv-amf" src="am3/amaraF.webp?v=1" alt="">','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
+    '<div class="m-lst">'+linkRow('data-svtalk="try"','<img class="sv-amf" src="am3/amaraAv.webp?v=1" alt="">','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
     '<div class="m-sh"><b>Her</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sAiName"','user','Name and voice',esc(aiN())+' · '+aiVoice()[1]+' voice','')+linkRow('data-svsub="sAiTone"','chat','How she talks',tl[SV.tone]+(A.never?' · Has rules':''),'')+'</div>'+
     '<div class="m-sh"><b>What she knows</b><span></span></div>'+
@@ -12155,6 +12177,24 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||(t.id!=='svM
 /* s84 bin icon for the stepper at 1 */
 window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 
+
+/* s133: inner page to inner page slides like a phone app (push right-to-left, back left-to-right) */
+(function(){if(typeof m2Apply!=='function')return;var _ap=m2Apply,LAST=null;
+  m2Apply=function(){var S=document.getElementById('mSub'),was=LAST,nu=CUR&&CUR.s?{s:CUR.s,id:CUR.id}:null;LAST=nu;
+    var go=window.SELLM&&S&&was&&nu&&(was.s!==nu.s||String(was.id)!==String(nu.id))&&document.body.classList.contains('m-subon')&&!document.body.classList.contains('sv-sliding');
+    var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(!go||rm||!S.animate)return _ap.apply(this,arguments);
+    var fwd=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),y=S.scrollTop,snap=S.cloneNode(true);
+    snap.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
+    var r=_ap.apply(this,arguments);
+    var z=parseInt(getComputedStyle(S).zIndex,10);if(isNaN(z))z=1;
+    S.parentNode.insertBefore(snap,S.nextSibling);snap.style.zIndex=fwd?z-1:z+1;snap.scrollTop=y;
+    document.body.classList.add('sv-sliding');
+    var E='cubic-bezier(.32,.72,0,1)',D=360,a1,a2;
+    if(fwd){a1=S.animate([{transform:'translateX(100%)'},{transform:'translateX(0)'}],{duration:D,easing:E});a2=snap.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-28%)',opacity:.55}],{duration:D,easing:E,fill:'forwards'});}
+    else{a1=S.animate([{transform:'translateX(-28%)',opacity:.55},{transform:'translateX(0)',opacity:1}],{duration:D,easing:E});a2=snap.animate([{transform:'translateX(0)'},{transform:'translateX(100%)'}],{duration:D,easing:E,fill:'forwards'});}
+    var done=function(){if(snap.parentNode)snap.parentNode.removeChild(snap);document.body.classList.remove('sv-sliding');};a1.onfinish=done;setTimeout(done,D+200);
+    return r;};})();
 </script>
 </body>
 </html>
