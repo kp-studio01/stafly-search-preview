@@ -19,7 +19,7 @@ window.staflyKey=get;
 })();
 </script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9,b:1.15}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Stafly Search · OAU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -10488,6 +10488,15 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near .
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near .t>small:last-child{grid-column:1 / -1;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near>button{grid-column:2;grid-row:1 / 3;align-self:center}}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .m-thm.sv-sz{margin-bottom:22px!important}
+/* s96: Opening hours per day */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-tdy{font-style:normal;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:99px;background:rgba(117,81,220,.2);color:#C9B8FF;margin-left:6px;vertical-align:2px;letter-spacing:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-tdy{background:#EEE8FD;color:#5B39C9}
+#svCm .sv-hsel{margin-top:6px}
+#svCm .sv-hsel label{padding:12px 16px 11px}
+#svCm .sv-hsel select{font-size:17px;font-weight:600}
+/* s96: Display size in Settings, light: grey track so the white selected half shows */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sz{background:#EAEAEE!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sz button.on{background:#fff!important;color:#121215!important;box-shadow:0 1px 3px rgba(18,18,21,.12)!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10797,7 +10806,7 @@ function sLiveP(){var v=shop(),A=LV(),now=A.length>0;if(now)setTimeout(carGo,0);
 function pShop(){var v=shop();
   return profHead(v)+
     '<div class="sp-info sptk food sv-info" data-cat="food"><div data-svopen="1"><em class="sp-ic"></em><b class="'+(SV.open?'open':'')+'"><i></i>'+(SV.open?'Open':'Closed')+'</b><span>tap to '+(SV.open?'close':'open')+'</span></div>'+
-      '<div data-svsub="sHours"><em class="sp-ic"></em><b>'+tfmt(v.hours[0])+' to '+tfmt(v.hours[1])+'</b><span>every day</span></div>'+
+      '<div data-svsub="sHours"><em class="sp-ic"></em><b>'+hTodayB()+'</b><span>'+hTodayS()+'</span></div>'+
       '<div data-svsub="sDeliv"><em class="sp-ic"></em><b>'+(v.deliv?(zMany()?'From ':'')+N(v.deliv.fee):'Pick up')+'</b><span>'+(v.deliv?(v.pickup?'or pick up':'delivery'):'only')+'</span></div></div>'+
     '<div class="m-sh" id="svMenu"><b>Menu</b><span></span></div>'+addBtn()+
     menuList(v,SV.allm);
@@ -10888,7 +10897,7 @@ var AITRY=['How much is your best seller?','Abeg una dey deliver reach Fasina?',
 function cById(id){return id==='try'?SV.tryc:SV.chats.filter(function(x){return x.id===id;})[0];}
 function aiN(){return SV.ai.name||'Amara';}
 function aiVoice(){var v=AIV.filter(function(x){return x[0]===SV.ai.voice;})[0]||AIV[0];return v;}
-function aiHours(){var v=shop();return SV.ai.hours||('Every day, '+tfmt(v.hours[0])+' to '+tfmt(v.hours[1]));}
+function aiHours(){var v=shop();return SV.ai.hours||hSum();}
 function aiLoc(){return SV.ai.loc||shop().place||'';}
 function cut(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t;}
 function sAmara(){var v=shop(),A=SV.ai,tl={warm:'Warm',short:'Short',pidgin:'Pidgin'},Z=zones(),zn=Z.filter(function(z){return z.f>0&&(z.p||[]).length;}).length;
@@ -10960,10 +10969,11 @@ function sFact(){return slPage('What should Amara know?','<textarea class="sl-bo
 function sSet(){var v=shop();
   return subHead('Settings')+
     '<div class="m-sh"><b>Your shop</b><span></span></div>'+
-    '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Edit shop',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',tfmt(v.hours[0])+' to '+tfmt(v.hours[1]),'')+
+    '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Edit shop',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',hSum(),'')+
       linkRow('data-svsub="sDeliv"','bike','Delivery and pick up',v.deliv?(zMany()?'From ':'')+N(v.deliv.fee)+(v.pickup?' delivery, pick up':' delivery'):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
     '<div class="m-sh"><b>Chats</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sWall"','chat','Chat wallpaper',({doodle:'Doodles',adire:'Adire',plain:'Plain'})[SV.wp||'doodle'],'')+'</div>'+
+    (szHtml()?'<div class="m-sh"><b>Display size</b><span></span></div>'+szHtml():'')+
     '<div class="m-sh"><b>Tell me when</b><span></span></div>'+
     '<div class="m-lst">'+swRow('New orders','On WhatsApp',SV.notif.orders,'data-svnot="orders"')+swRow('A chat needs you','On WhatsApp',SV.notif.chats,'data-svnot="chats"')+swRow('Daily summary','Every night at 9pm',SV.notif.daily,'data-svnot="daily"')+'</div>'+
     '<div class="m-sh"><b>More</b><span></span></div>'+
@@ -10989,8 +10999,28 @@ function sDetails(){var v=shop(),d=SV.shd||{},V=d.vals||{},cov=d.cover!==undefin
     '<h2 class="sl-h2">Your name</h2><input class="sl-box" id="svOwn" type="text" maxlength="40" value="'+f('svOwn',SV.prof.own)+'">'+
     '<h2 class="sl-h2">Instagram <em>Optional</em></h2><input class="sl-box" id="svIg" type="text" maxlength="40" placeholder="@yourshop" value="'+f('svIg',SV.prof.ig)+'">','Save','data-svsave="details"');}
 function shKeep(){var D=SV.shd=SV.shd||{},V=D.vals=D.vals||{};['svNm','svTg','svDs','svNr','svSp','svWaN','svOwn','svIg'].forEach(function(k){var e=document.getElementById(k);if(e)V[k]=e.value;});var cb=document.querySelector('#svCat .on');if(cb)V.svCat=cb.dataset.svcat;return D;}
-function sHours(){var v=shop(),o=function(id,val){return '<select id="'+id+'">'+HRS.map(function(m){return '<option value="'+m+'"'+(m===val?' selected':'')+'>'+tfmt(m)+'</option>';}).join('')+'</select>';};
-  return slPage('Opening hours','<div class="sl-hrs"><label><small>Opens</small>'+o('svOp',v.hours[0])+'</label><label><small>Closes</small>'+o('svCl',v.hours[1])+'</label></div>','Save','data-svsave="hours"');}
+/* s96: Opening hours per day. List saves at once (switch = open/closed); tap a day = sheet with Opens / Closes + Use for every day */
+var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function wk(){if(!SV.wk){var h=shop().hours;SV.wk=DAYS.map(function(_,i){return i===6?{on:1,o:780,c:1200}:{on:1,o:h[0],c:h[1]};});}return SV.wk;}
+function tdi(){return (new Date().getDay()+6)%7;}
+function hSync(){var d=wk()[tdi()];if(d.on)shop().hours=[d.o,d.c];}
+function hSame(){var W=wk().filter(function(d){return d.on;});return W.length&&W.every(function(d){return d.o===W[0].o&&d.c===W[0].c;})?W[0]:null;}
+function hSum(){var W=wk(),on=[],i;for(i=0;i<7;i++)if(W[i].on)on.push(i);if(!on.length)return 'Closed every day';var s=hSame();if(!s)return 'Changes by day';
+  var run=on[on.length-1]-on[0]===on.length-1,sh=function(k){return DAYS[k].slice(0,3);},dl=on.length===7?'Every day':(run&&on.length>2?sh(on[0])+' to '+sh(on[on.length-1]):on.map(sh).join(', '));
+  return dl+', '+tfmt(s.o)+' to '+tfmt(s.c);}
+function hTodayB(){var d=wk()[tdi()];return d.on?tfmt(d.o)+' to '+tfmt(d.c):'Closed';}
+function hTodayS(){var W=wk();return W.every(function(d){return d.on;})&&hSame()?'every day':'today';}
+function sHours(){var W=wk(),t=tdi();
+  return slPage('Opening hours','<div class="m-lst sv-hrl">'+W.map(function(d,i){return '<div class="m-row2 sv-swr sv-hr"><span class="tx" data-svday="'+i+'"><b>'+DAYS[i]+(i===t?' <em class="sv-tdy">Today</em>':'')+'</b><span class="sb">'+(d.on?tfmt(d.o)+' to '+tfmt(d.c):'Closed')+'</span></span>'+sw(d.on,'data-svdayon="'+i+'"',DAYS[i])+'</div>';}).join('')+'</div>');}
+function hSheet(i){var d=wk()[i],o=function(id,val){return '<select id="'+id+'">'+HRS.map(function(m){return '<option value="'+m+'"'+(m===val?' selected':'')+'>'+tfmt(m)+'</option>';}).join('')+'</select>';};
+  return '<div class="cm-hd sv-hsh"><h3>'+DAYS[i]+'</h3></div><div class="sl-hrs sv-hsel"><label><small>Opens</small>'+o('svOp',d.o)+'</label><label><small>Closes</small>'+o('svCl',d.c)+'</label></div>'+
+    '<div class="sv-alfb"><button type="button" class="g-ghost" data-svhall="'+i+'">Use for every day</button><button type="button" class="m-cta" data-svhsave="'+i+'">Save</button></div>';}
+window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el,halt=function(){e.preventDefault();e.stopImmediatePropagation();};
+  if(el=t.closest('#mSub [data-svdayon]')){halt();var i=+el.dataset.svdayon,d=wk()[i];d.on=d.on?0:1;hSync();resub();return toastS(DAYS[i]+(d.on?' open':' closed'));}
+  if(el=t.closest('#mSub [data-svday]')){halt();return cmShow(hSheet(+el.dataset.svday));}
+  if(el=t.closest('#svCm [data-svhsave],#svCm [data-svhall]')){halt();var op=+document.getElementById('svOp').value,cl=+document.getElementById('svCl').value;
+    if(cl<=op)return toastS('Pick a later closing time');var all=el.hasAttribute('data-svhall'),k=+(el.dataset.svhsave||el.dataset.svhall);
+    wk().forEach(function(d,n){if(all||n===k){d.o=op;d.c=cl;if(n===k)d.on=1;}});hSync();cmClose();resub();return toastS(all?'Same hours every day':DAYS[k]+' saved');}},true);
 function zMany(){var v=shop();if(!v.zones)return false;var f={};v.zones.forEach(function(z){if(z.f>0&&(z.p||[]).length)f[z.f]=1;});return Object.keys(f).length>1;}
 function zKeep(){[].forEach.call(document.querySelectorAll('#mSub [data-svzf]'),function(x){var z=zones()[+x.dataset.svzf];if(z)z.f=+x.value.replace(/\D/g,'')||0;});}
 /* s63: delivery areas, each with its own fee. Two looks to compare. */
@@ -11230,12 +11260,12 @@ function sellTabs(){var n1=todo().length,n2=youChats().length;
   Object.defineProperty(T,'innerHTML',{configurable:true,get:function(){return d.get.call(this);},set:function(v){d.set.call(this,window.SELLM?sellTabs():v);}});})();
 /* s95: Display size under Appearance, in buyer and seller menus. Tapping rescales the whole page at once (the page is the preview). */
 function szHtml(){if(!matchMedia('(pointer:coarse)').matches)return '';var k=localStorage.getItem('stafly_size')||'n';
-  return '<div class="m-thm sv-sz">'+[['s','Small',13],['n','Normal',16],['b','Big',19]].map(function(x){return '<button type="button" data-svsz="'+x[0]+'" class="'+(k===x[0]?'on':'')+'"><i style="font-size:'+x[2]+'px">A</i>'+x[1]+'</button>';}).join('')+'</div>';}
+  return '<div class="m-thm sv-sz">'+[['n','Normal',16],['s','Small',13]].map(function(x){return '<button type="button" data-svsz="'+x[0]+'" class="'+(k===x[0]?'on':'')+'"><i style="font-size:'+x[2]+'px">A</i>'+x[1]+'</button>';}).join('')+'</div>';}
 function szAdd(D){var t=D.querySelector('.m-thm:not(.sv-sz)');if(t&&!D.querySelector('.sv-sz'))t.insertAdjacentHTML('afterend',szHtml());}
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-svsz]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   var k=b.dataset.svsz;if(k==='n')localStorage.removeItem('stafly_size');else localStorage.setItem('stafly_size',k);
   document.querySelectorAll('[data-svsz]').forEach(function(x){x.classList.toggle('on',x.dataset.svsz===k);});if(window.stFit)stFit();},true);
-var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');szAdd(D);
+var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
   var row1=function(a,ic,l,n){return '<button class="m-li" type="button" '+a+'>'+mS(ic)+'<span>'+l+'</span>'+(n?'<em>'+n+'</em>':'')+mS('chev')+'</button>';};
   if(!window.SELLM){var g=D.querySelectorAll('.m-dg');var last=g[g.length-1];if(last)last.insertAdjacentHTML('afterbegin',row1('data-svmode="1"','swap','Switch to selling'));return;}
   var v=shop(),thm=D.querySelector('.m-thm'),foot=D.querySelector('.m-df');
@@ -11243,7 +11273,7 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');szAdd(D);
     '<div class="m-dg">'+row1('data-mtab="sToday"','home','Today')+row1('data-mtab="sOrders"','receipt','Orders',todo().length)+row1('data-mtab="sChats"','chat','Chats',youChats().length)+row1('data-mtab="sShop"','store','Shop')+'</div>'+
     '<div class="m-dl">Run your shop</div><div class="m-dg">'+row1('data-svsub="sIns"','up','Insights')+row1('data-svsub="sCus"','users','Customers')+row1('data-svsub="sPay"','tag','Payments')+row1('data-svsub="sAmara"','zap','Teach Amara')+row1('data-svsub="sSet"','sliders','Settings')+'</div>'+
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
-    '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');szAdd(D);};
+    '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
 
 function toastS(t){var o=document.getElementById('svT');if(!o){o=document.createElement('div');o.id='svT';o.setAttribute('role','status');document.body.appendChild(o);}o.textContent=t;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('in');},2600);}
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
@@ -11393,7 +11423,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
   if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
   if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
-  if((el=a('.sv-swr'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
+  if((el=a('.sv-swr:not(.sv-hr)'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
   if(el=a('[data-svpay]')){halt();var py=SV.pays[+el.dataset.svpay];if(!py)return;var bk=SV.bank;
     return cmShow('<div class="cm-hd"><span class="logo mlg">'+mS('wd')+'</span><span><b>'+N(py[2])+'</b><small>'+esc(py[1])+' · '+py[3]+'</small></span></div>'+
       '<div class="ck-sum sv-rc"><div><span>To</span><b>'+esc(bk.bank)+' •••• '+esc(bk.num.slice(-4))+'</b></div><div><span>Name</span><b>'+esc(bk.name)+'</b></div><div><span>Fee</span><b>'+N(fee(py[2]))+'</b></div><div><span>Ref</span><b>SF-W'+(48210+(+el.dataset.svpay)*7)+'</b></div><div class="tot"><span>Status</span><b class="sv-ok">Arrived</b></div></div>');}
