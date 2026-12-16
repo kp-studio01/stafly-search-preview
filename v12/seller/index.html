@@ -11464,7 +11464,7 @@ function sWd(){setTimeout(function(){waFit();},0);var b=SV.bank,a=SV.wa===undefi
   return slPage('Withdraw',
     '<h2 class="sl-h2">Amount</h2><div class="m-card sv-wcard"><label class="sv-wamt"><span>₦</span><input id="svWa" type="text" inputmode="numeric" autocomplete="off" value="'+(a?a.toLocaleString('en-NG'):'')+'" placeholder="0"></label>'+
       '<div class="sv-wbl">Balance '+N(SV.bal)+'</div><div class="sv-wln"></div><div class="sl-tags sv-wch">'+chips+'</div></div>'+
-    '<h2 class="sl-h2">To</h2><div class="m-card sv-wcard sv-wto2"><button type="button" class="sv-wbk" data-svsub="sBank"><span class="logo mlg">'+mS('bank')+'</span><span class="tx"><b>'+esc(b.bank)+'</b><span class="sb">•••• '+esc(b.num.slice(-4))+'</span></span><em class="sv-kchb">Change</em></button>'+
+    '<h2 class="sl-h2">Send to</h2><div class="m-card sv-wcard sv-wto2"><button type="button" class="sv-wbk" data-svsub="sBank"><span class="logo mlg">'+mS('bank')+'</span><span class="tx"><b>'+esc(b.bank)+'</b><span class="sb">•••• '+esc(b.num.slice(-4))+'</span></span><em class="sv-kchb">Change</em></button>'+
       '<div class="sv-wln"></div><div class="ck-sum sv-wnm"><div><span>Account name</span><b>'+esc(b.name)+'</b></div></div></div>'+
     '<h2 class="sl-h2">Summary</h2><div id="svWsum">'+wdSum(a)+'</div>',
     a?'Send '+N(a):'Send','data-svwgo="1"');}
