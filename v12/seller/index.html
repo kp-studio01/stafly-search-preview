@@ -10970,12 +10970,12 @@ function sFact(){return slPage('What should Amara know?','<textarea class="sl-bo
 function sSet(){var v=shop();
   return subHead('Settings')+
     '<div class="m-sh"><b>Your shop</b><span></span></div>'+
-    '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Edit shop',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',hSum(),'')+
-      linkRow('data-svsub="sDeliv"','bike','Delivery and pick up',v.deliv?(zMany()?'From ':'')+N(v.deliv.fee)+(v.pickup?' delivery, pick up':' delivery'):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Edit shop',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',(wk()[tdi()].on?'Today '+hTodayB():'Closed today'),'')+
+      linkRow('data-svsub="sDeliv"','bike','Delivery and pick up',v.deliv?(zMany()?'From ':'')+N(v.deliv.fee)+' delivery'+(v.pickup?' · Free pick up':''):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
     '<div class="m-sh"><b>Display</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sWall"','chat','Chat wallpaper',({doodle:'Doodles',adire:'Adire',plain:'Plain'})[SV.wp||'doodle'],'')+
       (szHtml()?linkRow('data-svsub="sSize"','<i class="sv-aa">Aa</i>','Display size',localStorage.getItem('stafly_size')==='s'?'Small':'Normal',''):'')+'</div>'+
-    '<div class="m-sh"><b>Tell me when</b><span></span></div>'+
+    '<div class="m-sh"><b>Notifications</b><span></span></div>'+
     '<div class="m-lst">'+swRow('New orders','On WhatsApp',SV.notif.orders,'data-svnot="orders"')+swRow('A chat needs you','On WhatsApp',SV.notif.chats,'data-svnot="chats"')+swRow('Daily summary','Every night at 9pm',SV.notif.daily,'data-svnot="daily"')+'</div>'+
     '<div class="m-sh"><b>More</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svlink="settings"','ext','Full dashboard','Everything else','')+linkRow('data-svmode="0"','swap','Switch to buying','','')+'</div>';}
