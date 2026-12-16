@@ -10690,6 +10690,22 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-bkc .sv-spin .t{stroke:#E2E2E7}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-bkc .sv-spin .h{stroke:#7551DC}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub #svBkN{margin-top:0}
+/* s123: withdraw in proper boxes (same card as Summary) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wcard{padding:18px;margin:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wcard .sv-wamt{display:flex;justify-content:flex-start;align-items:center;gap:6px;height:56px;width:100%}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wcard .sv-wamt span{font-size:26px;transform:translateY(-1px)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wcard .sv-wamt input{font-size:44px;height:56px;max-width:calc(100% - 30px)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wcard .sv-wbl{margin:4px 0 0;text-align:left;font-size:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wln{height:1px;background:rgba(255,255,255,.08);margin:16px 0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl .sv-wln{background:rgba(18,18,21,.08)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wcard .sv-wch{justify-content:flex-start;margin:0;gap:8px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wcard .sv-wch button{height:38px;padding:0 16px;font-size:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wbk{display:flex;align-items:center;gap:14px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wbk .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wbk .tx b{font-size:16px;font-weight:600}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wbk .tx .sb{font-size:14px;color:rgba(244,243,247,.6)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sl .sv-wbk .tx .sb{color:#66666F}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-sl .sv-wnm div{padding:0}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11444,10 +11460,12 @@ function fee(a){return a<=5000?10:a<=50000?25:50;}
 function wdSum(a){return '<div class="m-card ck-sum sv-wsum" style="padding:10px 18px"><div><span>Amount</span><b>'+(a?N(a):'₦0')+'</b></div><div><span>Fee</span><b>'+(a?N(fee(a)):'₦0')+'</b></div><div><span>Arrives</span><b>In a few minutes</b></div><div class="tot"><span>You get</span><b>'+(a>fee(a)?N(a-fee(a)):'₦0')+'</b></div></div>';}
 function waFit(t){t=t||document.getElementById('svWa');if(!t)return;var cs=getComputedStyle(t),cv=waFit.c||(waFit.c=document.createElement('canvas').getContext('2d'));cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;var w=cv.measureText(t.value||t.placeholder||'0').width;t.style.width=Math.ceil(w+4)+'px';}
 function sWd(){setTimeout(function(){waFit();},0);var b=SV.bank,a=SV.wa===undefined?SV.bal:SV.wa;
-  return slPage('Withdraw','<div class="sv-wh"><label class="sv-wamt"><span>₦</span><input id="svWa" type="text" inputmode="numeric" autocomplete="off" value="'+(a?a.toLocaleString('en-NG'):'')+'" placeholder="0"></label>'+
-    '<div class="sv-wbl">Balance '+N(SV.bal)+'</div>'+
-    '<div class="sl-tags sv-wch">'+[['All',SV.bal],[N(50000),50000],[N(20000),20000]].filter(function(x){return x[1]<SV.bal||x[0]==='All';}).map(function(x){return '<button type="button" class="'+(a===x[1]?'on':'')+'" data-svwa="'+x[1]+'">'+x[0]+'</button>';}).join('')+'</div></div>'+
-    '<h2 class="sl-h2">To</h2><div class="m-lst sv-wto">'+linkRow('data-svsub="sBank"','bank',esc(b.bank),'•••• '+esc(b.num.slice(-4))+'<i></i>'+esc(b.name),'Change')+'</div>'+
+  var chips=[['All',SV.bal],[N(50000),50000],[N(20000),20000]].filter(function(x){return x[1]<SV.bal||x[0]==='All';}).map(function(x){return '<button type="button" class="'+(a===x[1]?'on':'')+'" data-svwa="'+x[1]+'">'+x[0]+'</button>';}).join('');
+  return slPage('Withdraw',
+    '<h2 class="sl-h2">Amount</h2><div class="m-card sv-wcard"><label class="sv-wamt"><span>₦</span><input id="svWa" type="text" inputmode="numeric" autocomplete="off" value="'+(a?a.toLocaleString('en-NG'):'')+'" placeholder="0"></label>'+
+      '<div class="sv-wbl">Balance '+N(SV.bal)+'</div><div class="sv-wln"></div><div class="sl-tags sv-wch">'+chips+'</div></div>'+
+    '<h2 class="sl-h2">To</h2><div class="m-card sv-wcard sv-wto2"><button type="button" class="sv-wbk" data-svsub="sBank"><span class="logo mlg">'+mS('bank')+'</span><span class="tx"><b>'+esc(b.bank)+'</b><span class="sb">•••• '+esc(b.num.slice(-4))+'</span></span><em class="sv-kchb">Change</em></button>'+
+      '<div class="sv-wln"></div><div class="ck-sum sv-wnm"><div><span>Account name</span><b>'+esc(b.name)+'</b></div></div></div>'+
     '<h2 class="sl-h2">Summary</h2><div id="svWsum">'+wdSum(a)+'</div>',
     a?'Send '+N(a):'Send','data-svwgo="1"');}
 /* the confirm sheet Search already uses (#cmS), copied as #svCm */
