@@ -10627,7 +10627,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-ph.off{border-color:#E2DFDA;background-color:transparent}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-ph.has{background-color:transparent}
 /* s115: Open chip keeps one width; item sheet photo swipe + full view; payments rows */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-opc .sv-opl{display:inline-block;min-width:3.4em;text-align:left}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-opc .sv-opl{display:inline-block;}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svSh .sv-gal{position:relative;padding:0!important;background:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svSh .sv-gt{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:inherit}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #svSh .sv-gt::-webkit-scrollbar{display:none}
@@ -10970,7 +10970,7 @@ function infoStrip(v){return '';}
 function pChips(){var o=SV.open;return '<div class="m-row sv-chips sv-pchips">'+
   '<button class="mc sv-opc'+(o?' sv-on':'')+'" type="button" data-svopen="1" role="switch" aria-checked="'+o+'">'+mS('store')+'<span class="sv-opl">'+(o?'Open':'Closed')+'</span><i class="sv-msw"><b></b></i></button>'+
   '<button class="mc" type="button" data-svsub="sDetails">'+mS('pen')+'Edit shop</button>'+
-  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share shop</button></div>';}
+  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share</button></div>';}
 function qa3(v){var d=wk()[tdi()],o=SV.open;
   return '<div class="sv-box sv-opn'+(o?' on':'')+'">'+
     '<button type="button" class="sv-opt" data-svsub="sHours"><span class="sv-opi">'+mS('store')+'</span><span class="tx"><b>'+(o?'Open now':'Closed now')+'</b><small>'+(o?(d.on?'Today '+tfmt(d.o)+'–'+tfmt(d.c):'Closed today'):'Buyers can’t order')+'</small></span></button>'+
