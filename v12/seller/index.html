@@ -10597,6 +10597,17 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-ksg p{margin:0;padding:12px 16px 2px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.5)}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-ksg p{color:#6B6B75}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-ksg button{border-top:0!important;min-height:52px}
+/* s112: Shop tab chips (Today style): Open switch chip, Edit shop, Share shop */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips{margin:14px -16px 22px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-pchips .sv-opc{gap:8px;padding-right:10px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-msw{position:relative;display:inline-block;width:34px;height:20px;border-radius:10px;margin-left:2px;background:rgba(255,255,255,.16);transition:background .2s}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-msw b{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-opc.sv-on .sv-msw{background:#7551DC}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-opc.sv-on .sv-msw b{transform:translateX(14px)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-opc:not(.sv-on){color:rgba(255,255,255,.6)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-msw{background:#D6D3CE}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-opc.sv-on .sv-msw{background:#7551DC}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-opc:not(.sv-on){color:#66666F}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10915,6 +10926,10 @@ var IC_SHOP='<svg viewBox="0 0 24 24"><path d="M4 9.5 5.6 5h12.8L20 9.5M4 9.5h16
   IC_BIKE='<svg viewBox="0 0 24 24"><circle cx="5.5" cy="16.5" r="3.2"></circle><circle cx="18.5" cy="16.5" r="3.2"></circle><path d="M5.5 16.5 9 9.5h5l4.5 7M9 9.5 7.8 7H6M14 9.5l1.6-3H18"></path></svg>';
 function infoStrip(v){return '';}
 /* s102: Open / hours / delivery = ONE box (three parts) in the Edit shop button style; content as the old strip */
+function pChips(){var o=SV.open;return '<div class="m-row sv-chips sv-pchips">'+
+  '<button class="mc sv-opc'+(o?' sv-on':'')+'" type="button" data-svopen="1" role="switch" aria-checked="'+o+'">'+mS('store')+(o?'Open':'Closed')+'<i class="sv-msw"><b></b></i></button>'+
+  '<button class="mc" type="button" data-svsub="sDetails">'+mS('pen')+'Edit shop</button>'+
+  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share shop</button></div>';}
 function qa3(v){var d=wk()[tdi()],o=SV.open;
   return '<div class="sv-box sv-opn'+(o?' on':'')+'">'+
     '<button type="button" class="sv-opt" data-svsub="sHours"><span class="sv-opi">'+mS('store')+'</span><span class="tx"><b>'+(o?'Open now':'Closed now')+'</b><small>'+(o?(d.on?'Today '+tfmt(d.o)+'–'+tfmt(d.c):'Closed today'):'Buyers can’t order')+'</small></span></button>'+
@@ -10926,7 +10941,7 @@ MI.bankP='<g transform="scale(0.09375)" fill="currentColor" stroke="none"><path 
 function profHead(v){var h=_sub('shop',SHOP),i=h.indexOf('<div class="sp-cover"'),j=h.indexOf('<div class="sp-info');if(i<0||j<0)return '';h=h.slice(i,j);
   h=h.replace(/<div class="sp-bar">[\s\S]*?<\/div><\/div>/,'<div class="sp-bar"><button class="m-circ" type="button" data-mshop="'+SHOP+'" aria-label="View as buyers">'+mS('eye')+'</button><button class="m-circ" type="button" data-svsub="sSet" aria-label="Settings">'+mS('sliders')+'</button></div></div>')
    .replace(/<button type="button" class="sp-follow"[^>]*>[^<]*<\/button>/,'');
-  return '<div class="sv-prof">'+h+'<div class="m-qa sv-pqa"><button type="button" data-svsub="sDetails">'+mS('pen')+'Edit shop</button><button type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share shop</button></div>'+qa3(shop())+'</div>';}
+  return '<div class="sv-prof">'+h+pChips()+'</div>';}
 function menuList(v,all){return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,all?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
       (all||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';}
 function addBtn(){return '<div class="sv-addb"><button class="m-cta" type="button" data-svsub="sAdd">'+mS('plus')+'Add item</button></div>';}
@@ -11110,8 +11125,10 @@ function kApply(){var K=kd(),v=shop();v.cat=K.c==='stores'?'food':K.c;if(K.t[0])
 function kTile(c,on,wide){var T=kTypes(c).map(function(t){return t[1];}).join(', ');
   return '<button class="cg2-t'+(wide?' w':'')+(on?' on':'')+'" type="button" data-svkc="'+c+'" style="--c:'+(KCOL[c]||'#8A9BAE')+'"><b>'+kCatL(c)+'</b><small>'+T+'</small>'+(on?'<i class="sv-kck">'+mS('check')+'</i>':'')+'<span class="cg2-a">'+(c==='stores'?KSTORE:((window.CATILL||{})[c]||''))+'</span></button>';}
 function kArt(c){return c==='stores'?KSTORE:((window.CATILL||{})[c]||'');}
+function sKindPick(){var K=kd(),L=kCats();
+  return slPage('What kind of shop?','<div class="cg2 sv-cg">'+L.map(function(c,ix){return kTile(c[0],c[0]===K.c,ix===0||ix===L.length-1);}).join('')+'</div>');}
 function sKind(){var K=kd(),body;
-  if(K.pick||!K.c){var L=kCats();
+  if(!K.c){var L=kCats();
     body='<div class="cg2 sv-cg">'+L.map(function(c,ix){return kTile(c[0],c[0]===K.c,ix===0||ix===L.length-1);}).join('')+'</div>';
     return slPage('What kind of shop?',body);}
   var svc=!!KSV[K.c],T=kTypes(K.c);
@@ -11126,18 +11143,26 @@ window.addEventListener('submit',function(e){var f=e.target;if(!f||!f.hasAttribu
 function kOther(f){var inp=f.querySelector('input'),t=inp.value.trim().replace(/\s+/g,' ').slice(0,24),K=kd();if(!t){f.classList.remove('sv-shk');void f.offsetWidth;f.classList.add('sv-shk');inp.focus();return;}
   if(K.o.length>=3)return toastS('Up to 3 of your own');if(K.o.indexOf(t)<0)K.o.push(t);kApply();resub();}
 /* s111: while typing your own, suggest matches from our list first */
+var KXW={restaurant:'rice jollof fried chicken pizza burger pasta noodles spaghetti soup swallow ofada beans meals plates',buka:'amala eba semo pounded yam ewedu efo gbegiri local soup',snacks:'small chops puff chin meat pie doughnut donut bread cake cookies popcorn sausage roll',grill:'suya asun fish wings barbecue peppered meat',drinks:'water soft zobo kunu juice smoothie yoghurt parfait tea coffee milkshake',
+  clothes:'shirts tops trousers jeans gown dress hoodie jersey native',tailor:'sewing ankara agbada kaftan alterations',shoes:'sneakers slippers heels sandals bags purse',thrift:'okrika bend down second hand',
+  hair:'braids wig weave cornrows locs ponytail',barber:'haircut cut shave lineup dye',nails:'manicure pedicure acrylic gel press on',lashes:'lash brows microblading',makeup:'mua glam face beat',
+  laundry:'wash ironing dry clean',cleaning:'cleaner fumigation',moving:'errands dispatch delivery pickup',photo:'photographer video shoot graphics design',events:'decor dj mc cake catering',
+  pharmacy:'drugs medicine chemist',phones:'iphone android samsung tecno infinix',laptops:'computer macbook hp dell',repair:'fix screen battery charging port',accessories:'charger earpiece airpods case power bank',
+  print:'photocopy copy colour print lamination scan',binding:'spiral hardcover',typing:'type typist project',tutors:'lessons classes coaching',stationery:'pen notebook books files',books:'textbook novel',
+  supermarket:'groceries',provisions:'noodles indomie milk sugar beverages toiletries',minimart:'groceries',general:'everything'};
 function kSug(q){var K=kd();q=(q||'').toLowerCase().trim();if(q.length<2)return [];
   return kTypes(K.c).filter(function(c){if(K.t.indexOf(c[0])>-1)return false;var l=c[1].toLowerCase(),w=(c[2]||'').split(' ');
-    return l.indexOf(q)>-1||w.some(function(k){return k&&(k.indexOf(q)===0||(q.indexOf(k)===0&&k.length>3));});}).slice(0,3);}
-window.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#mSub .sv-kf'))return;var f=t.closest('.sv-kf'),box=f.nextElementSibling;
+    w=w.concat((KXW[c[0]]||'').split(' '),l.split(/[^a-z]+/));return l.indexOf(q)>-1||w.some(function(k){return k&&(k.indexOf(q)===0||(q.indexOf(k)===0&&k.length>3));});}).slice(0,3);}
+function kSugRun(e){var t=e.target;if(!t||!t.closest||!t.closest('#mSub .sv-kf'))return;var f=t.closest('.sv-kf'),box=f.nextElementSibling;
   if(!box||!box.classList.contains('sv-ksg')){box=document.createElement('div');box.className='sv-ksg';f.parentNode.insertBefore(box,f.nextSibling);}
-  var L=kSug(t.value);box.innerHTML=L.length?'<p>From our list</p>'+L.map(function(c){return '<button type="button" data-svksg="'+c[0]+'"><span><b>'+c[1]+'</b></span><i></i></button>';}).join(''):'';},true);
+  var L=kSug(t.value);var h=L.length?'<p>From our list</p>'+L.map(function(c){return '<button type="button" data-svksg="'+c[0]+'"><span><b>'+c[1]+'</b></span><i></i></button>';}).join(''):'';if(box.innerHTML!==h)box.innerHTML=h;}
+['input','keyup','compositionupdate'].forEach(function(n){window.addEventListener(n,function(e){if(n==='compositionupdate')setTimeout(function(){kSugRun(e);},0);else kSugRun(e);},true);});
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el,halt=function(){e.preventDefault();e.stopImmediatePropagation();},K=kd();
   if(el=t.closest('#mSub [data-svksg]')){halt();var g=el.dataset.svksg;if(K.t.indexOf(g)<0)K.t.push(g);kApply();resub();return toastS(el.innerText.trim()+' ticked');}
   if(el=t.closest('#mSub [data-svkgo]')){halt();if(typeof shKeep==='function')shKeep();K.pick=false;return goSub('sKind');}
   if(!document.querySelector('#mSub .sv-cg,#mSub .sv-kls'))return;
-  if(el=t.closest('#mSub [data-svkch]')){halt();K.pick=true;var s=$('#mSub');resub();if(s)s.scrollTop=0;return;}
-  if(el=t.closest('#mSub [data-svkc]')){halt();var c=el.dataset.svkc;if(c!==K.c){K.c=c;K.t=[];K.o=[];K.slots=false;}K.pick=false;kApply();var s2=$('#mSub');resub();if(s2)s2.scrollTop=0;return;}
+  if(el=t.closest('#mSub [data-svkch]')){halt();return goSub('sKindPick');}
+  if(el=t.closest('#mSub [data-svkc]')){halt();var c=el.dataset.svkc,had=!!K.c;if(c!==K.c){K.c=c;K.t=[];K.o=[];K.slots=false;}kApply();if(CUR.s==='sKindPick'&&had){history.back();return;}var s2=$('#mSub');resub();if(s2)s2.scrollTop=0;return;}
   if(el=t.closest('#mSub [data-svk]')){halt();var x=el.dataset.svk,i=K.t.indexOf(x);if(i>-1)K.t.splice(i,1);else K.t.push(x);kApply();return resub();}
   if(el=t.closest('#mSub [data-svkox]')){halt();K.o.splice(+el.dataset.svkox,1);kApply();return resub();}
   if(el=t.closest('#mSub [data-svkoa]')){halt();var w=document.createElement('span');w.innerHTML='<form class="sv-zpf" data-svko="1" autocomplete="off"><input class="sv-zpi" type="text" maxlength="24" placeholder="Type what you sell" enterkeyhint="go" aria-label="What you sell"><button type="submit" class="sv-zpgo" data-svkogo="1">Add</button></form>';var f=w.firstChild;f.classList.add('sv-kf');el.parentNode.replaceChild(f,el);f.querySelector('input').focus();return;}
@@ -11316,7 +11341,7 @@ function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svEp" type="text" inputmode="numeric" value="'+esc(d.p?(+String(d.p).replace(/\D/g,'')).toLocaleString('en-NG'):'')+'"></label>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svEd" rows="3" maxlength="140" placeholder="e.g. Jollof rice with one chicken and coleslaw">'+esc(d.d)+'</textarea>'+
     '<button type="button" class="sv-del" data-svidel="'+i+'">Remove from menu</button>','Save','data-svsave="edit" data-i="'+i+'"');}
-var SUBS={sKind:sKind,sSize:sSize,sWd:sWd,sMenu:sMenu,sAiSell:sAiSell,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sAiName:sAiName,sAiTone:sAiTone,sAiAbout:sAiAbout,sAiPol:sAiPol,sAiFaq:sAiFaq,sAiQ:sAiQ,sAiNotes:sAiNotes,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
+var SUBS={sKind:sKind,sKindPick:sKindPick,sSize:sSize,sWd:sWd,sMenu:sMenu,sAiSell:sAiSell,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sAiName:sAiName,sAiTone:sAiTone,sAiAbout:sAiAbout,sAiPol:sAiPol,sAiFaq:sAiFaq,sAiQ:sAiQ,sAiNotes:sAiNotes,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
 /* s17: page colours only change with the theme, so read them once per theme (reading them forces a full style pass on every chat open) */
