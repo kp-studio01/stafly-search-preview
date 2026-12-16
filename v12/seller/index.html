@@ -10474,6 +10474,9 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .mi-
 html body.m2on :is(#mPage,#mSub) .m-row2 .tx .sb{text-overflow:ellipsis}
 html body.m2on.m2on :is(#mPage,#mSub) .m-row2 .tx .sb:not(:has(*)){display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top:not(:has(.mi-cats)){padding-bottom:14px!important}
+/* s94: Shop tab profile header: view + settings circles sit on the right like buyers' share/save */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sp-bar>:first-child{margin-left:auto}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pqa{margin-bottom:16px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10781,14 +10784,18 @@ function sLiveP(){var v=shop(),A=LV(),now=A.length>0;if(now)setTimeout(carGo,0);
       (SV.past.length>3?'<button type="button" class="mi-all sv-allp" data-svallp="1"><span>'+(SV.allp?'Show less':'See all '+SV.past.length+' posts')+'</span>'+mS('chev')+'</button>':'')+'</div>':'');}
 
 function pShop(){var v=shop();
-  return '<div class="m-h"><h1>Shop</h1><button class="m-circ" type="button" data-svsub="sSet" aria-label="Settings">'+mS('sliders')+'</button></div>'+
-    '<div class="m-lst">'+row('data-mshop="'+SHOP+'"',mLogo(v),v.name,'<span class="r">'+v.rating+'</span><i></i>'+v.reviews+' reviews<i></i>1.1k followers','View','as buyers')+'</div>'+
+  return profHead(v)+
     '<div class="sp-info sptk food sv-info" data-cat="food"><div data-svopen="1"><em class="sp-ic"></em><b class="'+(SV.open?'open':'')+'"><i></i>'+(SV.open?'Open':'Closed')+'</b><span>tap to '+(SV.open?'close':'open')+'</span></div>'+
       '<div data-svsub="sHours"><em class="sp-ic"></em><b>'+tfmt(v.hours[0])+' to '+tfmt(v.hours[1])+'</b><span>every day</span></div>'+
       '<div data-svsub="sDeliv"><em class="sp-ic"></em><b>'+(v.deliv?(zMany()?'From ':'')+N(v.deliv.fee):'Pick up')+'</b><span>'+(v.deliv?(v.pickup?'or pick up':'delivery'):'only')+'</span></div></div>'+
     '<div class="m-sh" id="svMenu"><b>Menu</b><span></span></div>'+addBtn()+
     menuList(v,SV.allm);
 }
+/* s94: Shop tab top = the same cover + logo + name buyers see, then Edit shop / Share shop */
+function profHead(v){var h=_sub('shop',SHOP),i=h.indexOf('<div class="sp-cover"'),j=h.indexOf('<div class="sp-info');if(i<0||j<0)return '';h=h.slice(i,j);
+  h=h.replace(/<div class="sp-bar">[\s\S]*?<\/div><\/div>/,'<div class="sp-bar"><button class="m-circ" type="button" data-mshop="'+SHOP+'" aria-label="View as buyers">'+mS('eye')+'</button><button class="m-circ" type="button" data-svsub="sSet" aria-label="Settings">'+mS('sliders')+'</button></div></div>')
+   .replace(/<button type="button" class="sp-follow"[^>]*>[^<]*<\/button>/,'');
+  return '<div class="sv-prof">'+h+'<div class="m-qa sv-pqa"><button type="button" data-svsub="sDetails">'+mS('pen')+'Edit shop</button><button type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share shop</button></div></div>';}
 function menuList(v,all){return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,all?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
       (all||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';}
 function addBtn(){return '<div class="sv-addb"><button class="m-cta" type="button" data-svsub="sAdd">'+mS('plus')+'Add item</button></div>';}
