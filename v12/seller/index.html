@@ -10649,6 +10649,10 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-pfc .sv-fc{display:block;width:100%;height:100%}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-amt{font-weight:600}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-amt.out{opacity:.6}
+/* s117: chips row spans edge to edge (Open lines up left, Share lines up right) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips{display:flex;justify-content:space-between;flex-wrap:nowrap;gap:8px;overflow:visible;padding-left:16px;padding-right:16px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips .mc{flex:0 0 auto;margin:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips::after,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pchips::before{display:none}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11369,7 +11373,7 @@ function pvClose(){var P=document.getElementById('svPv');if(P)P.classList.remove
 function gDots(t,d){if(!d)return;var k=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));d.querySelectorAll('i').forEach(function(x,j){x.classList.toggle('on',j===k);});}
 document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-gt'))gDots(t,t.parentNode.querySelector('.sv-gd'));},true);
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el;
-  if(el=t.closest('#svSh [data-svpv]')){e.preventDefault();e.stopImmediatePropagation();return pvOpen(+el.dataset.svpv);}
+  if(el=t.closest('#svSh .ph:not(.ic)')){e.preventDefault();e.stopImmediatePropagation();var gt=el.querySelector('.sv-gt');return pvOpen(gt?Math.round(gt.scrollLeft/Math.max(1,gt.clientWidth)):0);}
   if(el=t.closest('#svPv [data-svpvx]')){e.preventDefault();e.stopImmediatePropagation();return pvClose();}},true);
 function shOpen(i){SHI=+i;shDraw();if(!SHP){try{history.pushState(Object.assign({},history.state||{},{svsh:1}),'');SHP=true;}catch(_){}}}
 function shRaw(){if(SH)SH.classList.remove('on');SHI=-1;pvClose();}
@@ -11694,7 +11698,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svq]')){halt();var c2=cById(CUR.id);if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svshx]')){halt();return shClose();}
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
-  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();if(SHI===i)shDraw();return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
+  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];var shOn=SH&&SH.classList.contains('on');if(shOn){var so2=!!SV.sold[i],it2=shop().items[i];document.querySelectorAll('.mi-row[data-svitem="'+i+'"]').forEach(function(r){r.classList.toggle('sv-so',so2);var sm=r.querySelector('.pp small');if(sm)sm.textContent=so2?'Sold out':N(it2[1]);var k2=r.querySelector('.sv-sw[data-svsold]');if(k2){k2.classList.toggle('on',!so2);k2.setAttribute('aria-checked',String(!so2));}});}else{redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();}if(SHI===i&&SH){var so=!!SV.sold[i],k=SH.querySelector('.sv-sw[data-svsold]');if(k){k.classList.toggle('on',!so);k.setAttribute('aria-checked',String(!so));}var pr=SH.querySelector('.in .pr'),tg=pr&&pr.querySelector('.sv-sot');if(pr){if(so&&!tg)pr.insertAdjacentHTML('beforeend','<span class="sv-sot">Sold out</span>');if(!so&&tg)tg.remove();}}return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
   if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
   if((el=a('.sv-swr:not(.sv-hr)'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
   if(el=a('[data-svpay]')){halt();var py=SV.pays[+el.dataset.svpay];if(!py)return;var bk=SV.bank;
