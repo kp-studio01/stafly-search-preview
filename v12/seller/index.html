@@ -19,7 +19,7 @@ window.staflyKey=get;
 })();
 </script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var want=(touch&&w<h&&w<390)?N:D;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9,b:1.15}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Stafly Search · OAU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -10477,6 +10477,17 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-
 /* s94: Shop tab profile header: view + settings circles sit on the right like buyers' share/save */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sp-bar>:first-child{margin-left:auto}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-prof .sv-pqa{margin-bottom:16px}
+/* s95: Display size switch under the theme switch */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .m-thm:has(+.sv-sz){margin-bottom:8px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-sz button i{font-style:normal;font-weight:600;line-height:1;width:16px;display:inline-grid;place-items:center}
+/* s95: narrow layouts (Big size, small phones): the "sold today" line runs full width under the Withdraw button instead of wrapping */
+@media (max-width:390px){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near .t{display:contents}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near .t>small:first-child{grid-column:1;grid-row:1}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near .t>b{grid-column:1;grid-row:2}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near .t>small:last-child{grid-column:1 / -1;grid-row:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-near>button{grid-column:2;grid-row:1 / 3;align-self:center}}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .m-thm.sv-sz{margin-bottom:22px!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11217,7 +11228,14 @@ function sellTabs(){var n1=todo().length,n2=youChats().length;
     '<button class="m-tab" type="button" data-mdrw="1" aria-label="Menu">'+mS('menu')+'<span>Menu</span></button>';}
 (function(){var T=document.getElementById('mTabs'),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!T||!d)return;
   Object.defineProperty(T,'innerHTML',{configurable:true,get:function(){return d.get.call(this);},set:function(v){d.set.call(this,window.SELLM?sellTabs():v);}});})();
-var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
+/* s95: Display size under Appearance, in buyer and seller menus. Tapping rescales the whole page at once (the page is the preview). */
+function szHtml(){if(!matchMedia('(pointer:coarse)').matches)return '';var k=localStorage.getItem('stafly_size')||'n';
+  return '<div class="m-thm sv-sz">'+[['s','Small',13],['n','Normal',16],['b','Big',19]].map(function(x){return '<button type="button" data-svsz="'+x[0]+'" class="'+(k===x[0]?'on':'')+'"><i style="font-size:'+x[2]+'px">A</i>'+x[1]+'</button>';}).join('')+'</div>';}
+function szAdd(D){var t=D.querySelector('.m-thm:not(.sv-sz)');if(t&&!D.querySelector('.sv-sz'))t.insertAdjacentHTML('afterend',szHtml());}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-svsz]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  var k=b.dataset.svsz;if(k==='n')localStorage.removeItem('stafly_size');else localStorage.setItem('stafly_size',k);
+  document.querySelectorAll('[data-svsz]').forEach(function(x){x.classList.toggle('on',x.dataset.svsz===k);});if(window.stFit)stFit();},true);
+var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');szAdd(D);
   var row1=function(a,ic,l,n){return '<button class="m-li" type="button" '+a+'>'+mS(ic)+'<span>'+l+'</span>'+(n?'<em>'+n+'</em>':'')+mS('chev')+'</button>';};
   if(!window.SELLM){var g=D.querySelectorAll('.m-dg');var last=g[g.length-1];if(last)last.insertAdjacentHTML('afterbegin',row1('data-svmode="1"','swap','Switch to selling'));return;}
   var v=shop(),thm=D.querySelector('.m-thm'),foot=D.querySelector('.m-df');
@@ -11225,7 +11243,7 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
     '<div class="m-dg">'+row1('data-mtab="sToday"','home','Today')+row1('data-mtab="sOrders"','receipt','Orders',todo().length)+row1('data-mtab="sChats"','chat','Chats',youChats().length)+row1('data-mtab="sShop"','store','Shop')+'</div>'+
     '<div class="m-dl">Run your shop</div><div class="m-dg">'+row1('data-svsub="sIns"','up','Insights')+row1('data-svsub="sCus"','users','Customers')+row1('data-svsub="sPay"','tag','Payments')+row1('data-svsub="sAmara"','zap','Teach Amara')+row1('data-svsub="sSet"','sliders','Settings')+'</div>'+
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
-    '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
+    '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');szAdd(D);};
 
 function toastS(t){var o=document.getElementById('svT');if(!o){o=document.createElement('div');o.id='svT';o.setAttribute('role','status');document.body.appendChild(o);}o.textContent=t;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('in');},2600);}
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
@@ -11488,8 +11506,8 @@ var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _s
   var VK=null,pin=0,KK='stafly_kbh',probe=null,guessT=0,TOUCH=matchMedia('(pointer:coarse)').matches;
   /* s32: Samsung Browser has no keyboard API and shrinks the page the instant the keyboard starts, painting black under it.
      There, while in chat, ask it to leave the page full size (interactive-widget=resizes-visual) and read the keyboard from visualViewport instead. */
-  var VV=window.visualViewport,MV=document.querySelector('meta[name=viewport]'),MV0=MV?MV.getAttribute('content'):'',KK2='stafly_kbh_vv';
-  function mv(on){if(VK||!MV)return;var c=on?MV0.replace(/,?\s*interactive-widget=[^,]*/,'')+',interactive-widget=resizes-content':MV0;if(MV.getAttribute('content')!==c)MV.setAttribute('content',c);}
+  var VV=window.visualViewport,MV=document.querySelector('meta[name=viewport]'),MV0g=MV?MV.getAttribute('content'):'',KK2='stafly_kbh_vv';
+  function mv(on){if(VK||!MV)return;var MV0=window.stVpC||MV0g;var c=on?MV0.replace(/,?\s*interactive-widget=[^,]*/,'')+',interactive-widget=resizes-content':MV0;if(MV.getAttribute('content')!==c)MV.setAttribute('content',c);}
   function vvKb(){if(!VV)return 0;var ref=Math.max(innerHeight,document.documentElement.clientHeight),k=Math.round(ref-VV.height-VV.offsetTop);return k>80?k:0;}
   function kbNow(){return VK?envKb():vvKb();}
   function vk(on){var h=document.documentElement;mv(on);if(VK){try{if(VK.overlaysContent!==on)VK.overlaysContent=on;}catch(_){}}h.classList.toggle('sv-vk',on);if(!on){h.style.removeProperty('--svkbj');h.classList.remove('sv-kbon');}}
