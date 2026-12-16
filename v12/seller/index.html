@@ -10751,7 +10751,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 @media (prefers-reduced-motion:reduce){#svCm .sv-bdr{display:none}}
 /* s130: 3D Amara hero on Teach Amara (Fluent Emoji 3D, MIT). transform/opacity only. */
 #mSub .sv-a3{position:relative;height:252px;margin:2px 0 14px;pointer-events:none;contain:layout paint}
-#mSub .sv-a3c{position:absolute;left:50%;top:50%;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:50%;background:#D9D0F7;animation:svA3C .55s cubic-bezier(.34,1.45,.55,1) both}
+#mSub .sv-a3c{position:absolute;left:50%;top:50%;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:50%;background:#7551DC;animation:svA3C .55s cubic-bezier(.34,1.45,.55,1) both}
 #mSub .sv-a3p{position:absolute;left:var(--al,1px);top:var(--at,22px);width:var(--as,220px);height:var(--as,220px);object-fit:contain;background:transparent;display:block;transform-origin:50% 100%;animation:svA3P .7s .14s cubic-bezier(.3,1.35,.5,1) both}
 #mSub .sv-a3b{--x:0px;--y:0px;--s:64px;position:absolute;left:calc(50% + var(--x));top:calc(50% + var(--y));width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);display:grid;place-items:center;transform:translate(-50%,-50%);animation:svA3B .6s cubic-bezier(.3,1.4,.5,1) both}
 #mSub .sv-a3b img{width:62%;height:62%;display:block}
@@ -10788,7 +10788,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 @media (prefers-reduced-motion:reduce){#mSub .sv-a3 *{animation:none!important}}
 /* s131: our own 3D Amara clip already moves; no extra breathing, heart tile instead of the hand */
 #mSub .sv-a3i .b3 img{animation:none}
-#mSub .m-row2 .logo:has(> .sv-amf){padding:0;overflow:hidden;background:#D9D0F7}
+#mSub .m-row2 .logo:has(> .sv-amf){padding:0;overflow:hidden;background:#7551DC}
 #mSub .sv-amf{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
 /* s133: Amara profile card (Today card style), round avatar, page slide */
 #mSub .sv-amc{position:relative;min-height:172px;margin:48px 0 14px;padding:20px 20px 20px 22px;align-items:flex-end;overflow:visible}
@@ -10805,14 +10805,13 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 .m-light #mSub .sv-amc{background:#ECE6FD!important;color:#121215!important;box-shadow:0 0 0 1px rgba(117,81,220,.10)!important}
 .m-light #mSub .sv-amc small{color:#5E5872!important}
 .m-light #mSub .sv-amc b{color:#121215;font-weight:700}
-html body.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%;padding:0;overflow:hidden;background:#D9D0F7}
+html body.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%;padding:0;overflow:hidden;background:#7551DC}
 html body.m2on #mSub .sv-amf{width:100%;height:100%;object-fit:cover;display:block}
-html body.m2on .wa-who .sv-aiimg{background:#D9D0F7;overflow:hidden;padding:0}
+html body.m2on .wa-who .sv-aiimg{background:#7551DC;overflow:hidden;padding:0}
 html body.m2on .wa-who .sv-aiimg img{width:100%;height:100%;object-fit:cover;display:block}
-body.sv-sliding #mSub,body.sv-sliding .sv-snap{will-change:transform}
 @media (prefers-reduced-motion:reduce){#mSub .sv-amp{animation:none!important}}
 html body.m2on #mSub .sv-amc .sv-sw{padding:0;display:block;margin:0;height:32px;width:52px}
-html body.m2on.m2on.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%!important;background:#D9D0F7!important;padding:0!important;overflow:hidden}
+html body.m2on.m2on.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%!important;background:#7551DC!important;padding:0!important;overflow:hidden}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11185,7 +11184,7 @@ function sTalk(id){var c=cById(id);if(!c)return subHead('Chat')+'<div class="m-e
   var st=c.test?'Only you see this':c.you?'Waiting for you':c.mine?'You are replying':'Amara is replying';
   var qs=c.test&&!c.L.length?'<div class="m-qs">'+AITRY.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':c.you&&c.qs?'<div class="m-qs">'+c.qs.map(function(q){return '<button type="button" data-svq="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>':'';
   return '<div class="cx-hero sv-cx sv-wp-'+(SV.wp||'doodle')+'" aria-hidden="true"><div class="cx-pat"></div></div>'+
-    '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+(c.test?'<span class="sv-aiav sv-aiimg"><img src="am3/amaraAv.webp?v=1" alt=""></span>':face(c.who))+'<span><b>'+(c.test?'Try '+esc(aiN()):esc(c.who))+'</b><small>'+st+'</small></span></div>'+(c.test?(c.L.length?'<button type="button" class="sv-all sv-tryx" data-svtryx="1">Clear</button>':''):
+    '<div class="wa-h dsh"><button type="button" class="wa-i" data-mback="1" aria-label="Back">'+mS('back')+'</button><div class="wa-who">'+(c.test?'<span class="sv-aiav sv-aiimg"><img src="am3/amaraAv.webp?v=2" alt=""></span>':face(c.who))+'<span><b>'+(c.test?'Try '+esc(aiN()):esc(c.who))+'</b><small>'+st+'</small></span></div>'+(c.test?(c.L.length?'<button type="button" class="sv-all sv-tryx" data-svtryx="1">Clear</button>':''):
       '<button type="button" class="wa-i sv-qa'+(c.mine||c.you?'':' on')+'" data-svhand="'+id+'" aria-label="'+(c.mine||c.you?'Let Amara reply':'Take over')+'">'+mS(c.mine||c.you?'zap':'zapf')+'</button>'+
       '<button type="button" class="wa-i wa-pf" data-svcmenu="'+id+'" aria-label="More">'+mS('dots')+'</button>')+'</div>'+
     '<div class="m-thread" id="mThread"><section class="dgrp"><div class="day">Today</div>'+msgs+(c.typ?'<div class="msg in typing'+(prev==='out'?' gap':'')+'"><i></i><i></i><i></i></div>':'')+'</section>'+
@@ -11270,11 +11269,11 @@ function cut(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\
 /* s130/s131: 3D Amara on Teach Amara (s131: our own Blender Amara, looping webm; icons Fluent Emoji 3D, MIT). Entrance once per open, then a calm float. */
 function am3(){var on=SV.amara,cl='sv-near sv-amc'+(SV.a3done?' sv-a3i':'')+(on?'':' off');
   if(!SV.a3done)setTimeout(function(){SV.a3done=true;var h=document.querySelector('#mSub .sv-amc');if(h)h.classList.add('sv-a3i');},1300);
-  return '<div class="'+cl+'"><div class="t"><small>Sales helper</small><b>'+esc(aiN())+'</b><small class="sv-amst">'+(on?'Replying day and night':'Off. You answer every chat')+'</small>'+sw(on,'data-svamara="1"',esc(aiN())+' replies for you')+'</div><div class="sv-amw" aria-hidden="true"><img class="sv-amp" src="am3/amaraG.webp?v=1" alt="" decoding="async"></div></div>';}
+  return '<div class="'+cl+'"><div class="t"><small>Sales helper</small><b>'+esc(aiN())+'</b><small class="sv-amst">'+(on?'Replying day and night':'Off. You answer every chat')+'</small>'+sw(on,'data-svamara="1"',esc(aiN())+' replies for you')+'</div><div class="sv-amw" aria-hidden="true"><img class="sv-amp" src="am3/amaraG.webp?v=2" alt="" decoding="async"></div></div>';}
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-svsub="sAmara"]'))SV.a3done=false;},true);
 function sAmara(){var v=shop(),A=SV.ai,tl={warm:'Warm',short:'Short',pidgin:'Pidgin'},Z=zones(),zn=Z.filter(function(z){return z.f>0&&(z.p||[]).length;}).length;
   return subHead('Teach '+esc(aiN()))+am3()+
-    '<div class="m-lst">'+linkRow('data-svtalk="try"','<img class="sv-amf" src="am3/amaraAv.webp?v=1" alt="">','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
+    '<div class="m-lst">'+linkRow('data-svtalk="try"','<img class="sv-amf" src="am3/amaraAv.webp?v=2" alt="">','Try '+esc(aiN()),'Ask like a buyer','')+'</div>'+
     '<div class="m-sh"><b>Her</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sAiName"','user','Name and voice',esc(aiN())+' · '+aiVoice()[1]+' voice','')+linkRow('data-svsub="sAiTone"','chat','How she talks',tl[SV.tone]+(A.never?' · Has rules':''),'')+'</div>'+
     '<div class="m-sh"><b>What she knows</b><span></span></div>'+
@@ -12181,29 +12180,42 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
 /* s133/s134: inner page to inner page slides like a phone app (push right-to-left, back left-to-right).
    s134: the new page is built off-screen first; the slide only starts once the browser has drawn it (no jump), slower ease. */
 (function(){if(typeof m2Apply!=='function')return;var _ap=m2Apply,LAST=null,RUN=null;
+  /* s136: Search fades a new page's rows in; during a slide (or after the phone's own back slide) that fade made a second, fighting animation and blank rows. Rows are simply there. */
+  var fin=function(){var M=document.getElementById('mSub');if(!M||!M.getAnimations)return;M.getAnimations({subtree:true}).forEach(function(a){if(a.id==='svSl'||(window.CSSAnimation&&a instanceof CSSAnimation)||(window.CSSTransition&&a instanceof CSSTransition))return;try{a.finish();}catch(e){}});};
+  var NOF=0,_an=Element.prototype.animate;
+  if(_an)Element.prototype.animate=function(k,o){var a=_an.apply(this,arguments);try{if(NOF&&Date.now()<NOF&&!(o&&o.id==='svSl')){var M=document.getElementById('mSub');if(M&&M.contains(this))a.finish();}}catch(e){}return a;};
   m2Apply=function(){var S=document.getElementById('mSub'),was=LAST,nu=CUR&&CUR.s?{s:CUR.s,id:CUR.id}:null;LAST=nu;
     if(RUN){RUN();RUN=null;}
     var go=window.SELLM&&S&&was&&nu&&(was.s!==nu.s||String(was.id)!==String(nu.id))&&document.body.classList.contains('m-subon');
+    /* s135: a back that the phone itself did (edge swipe or back key) already has the browser's own slide: don't add a second one */
+    var phone=false;if(go&&!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id))&&!(window.__svBk&&Date.now()-window.__svBk<1200)){go=false;phone=true;}
+    window.__svBk=0;
     var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(phone){NOF=Date.now()+400;var r0=_ap.apply(this,arguments);
+      /* s136: the page is simply there after the phone's own back slide: no fade-in on top of it */
+      fin();requestAnimationFrame(fin);setTimeout(fin,60);setTimeout(fin,160);return r0;}
     if(!go||rm||!S.animate)return _ap.apply(this,arguments);
     var fwd=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),y=S.scrollTop,snap=S.cloneNode(true);
-    snap.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
+    /* s136: inner ids kept so the picture keeps its look (the chat box lost its style); the live page comes first in the page so lookups still find it */snap.inert=true;snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
     var z=parseInt(getComputedStyle(S).zIndex,10);if(isNaN(z))z=1;
-    var pose=function(){S.style.setProperty('transition','none','important');S.style.transform=fwd?'translate3d(100%,0,0)':'translate3d(-28%,0,0)';S.style.opacity=fwd?'':'.55';};
+    var pose=function(){S.style.setProperty('transition','none','important');S.style.transform=fwd?'translate3d(100%,0,0)':'translate3d(-28%,0,0)';};
     pose();S.parentNode.insertBefore(snap,S.nextSibling);snap.style.zIndex=fwd?z-1:z+1;snap.scrollTop=y;snap.style.transform='translate3d(0,0,0)';
     document.body.classList.add('sv-sliding');
-    var r=_ap.apply(this,arguments);pose();
+    NOF=Date.now()+400;var r=_ap.apply(this,arguments);pose();fin();setTimeout(fin,60);setTimeout(fin,160);
     var E='cubic-bezier(.32,.72,0,1)',D=480,a1,a2,dead=false,last=performance.now(),n=0;
     var clean=function(){if(dead)return;dead=true;if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');document.body.classList.remove('sv-sliding');};
     RUN=clean;
     var start=function(){if(dead)return;
-      if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards'});a2=snap.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(-28%,0,0)',opacity:.55}],{duration:D,easing:E,fill:'forwards'});}
-      else{a1=S.animate([{transform:'translate3d(-28%,0,0)',opacity:.55},{transform:'translate3d(0,0,0)',opacity:1}],{duration:D,easing:E,fill:'forwards'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(100%,0,0)'}],{duration:D,easing:E,fill:'forwards'});}
+      if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(-28%,0,0)',opacity:.55}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
+      else{a1=S.animate([{transform:'translate3d(-28%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(100%,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
       a1.onfinish=function(){clean();RUN=null;};};
     /* wait until the new page is painted: at least 2 frames, and until a frame comes in quick (max 6 frames) */
-    var tick=function(t){if(dead)return;var dt=t-last;last=t;n++;if(n>=2&&(dt<34||n>=6))return start();requestAnimationFrame(tick);};
+    var tick=function(t){if(dead)return;fin();var dt=t-last;last=t;n++;if(n>=2&&(dt<34||n>=6))return start();requestAnimationFrame(tick);};
     requestAnimationFrame(tick);
     return r;};})();
+
+/* s135: remember when Back is our own on-screen back arrow */
+window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-mback]'))window.__svBk=Date.now();},true);
 </script>
 </body>
 </html>
