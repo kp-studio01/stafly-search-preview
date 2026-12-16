@@ -11800,7 +11800,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if((el=a('.sv-swr:not(.sv-hr)'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
   if(el=a('[data-svpay]')){halt();var py=SV.pays[+el.dataset.svpay];if(!py)return;var bk=SV.bank;
     return cmShow('<div class="cm-hd"><span class="logo mlg">'+mS('wd')+'</span><span><b>'+N(py[2])+'</b><small>'+esc(py[1])+' · '+py[3]+'</small></span></div>'+
-      '<div class="ck-sum sv-rc"><div><span>To</span><b>'+esc(bk.bank)+' •••• '+esc(bk.num.slice(-4))+'</b></div><div><span>Name</span><b>'+esc(bk.name)+'</b></div><div><span>Fee</span><b>'+N(fee(py[2]))+'</b></div><div><span>Ref</span><b>SF-W'+(48210+(+el.dataset.svpay)*7)+'</b></div><div class="tot"><span>Status</span><b class="sv-ok">Arrived</b></div></div>');}
+      '<div class="ck-sum sv-rc"><div><span>To</span><b>'+esc(bk.bank)+' •••• '+esc(bk.num.slice(-4))+'</b></div><div><span>Name</span><b>'+esc(bk.name)+'</b></div><div><span>Fee</span><b>'+N(fee(py[2]))+'</b></div><div><span>Ref</span><b>SF-W'+(48210+(+el.dataset.svpay)*7)+'</b></div><div class="tot"><span>Status</span><b class="sv-ok">Successful</b></div></div>');}
   if(el=a('[data-svwa]')){halt();var wi=$('#svWa');if(!wi){SV.wa=+el.dataset.svwa;return resub();}wi.value=String(+el.dataset.svwa);wi.dispatchEvent(new Event('input',{bubbles:true}));return;}
   if(el=a('[data-svwgo]')){halt();return wdAsk();}
   if(el=a('[data-svcmx]')){halt();return cmClose();}
