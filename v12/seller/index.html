@@ -10497,6 +10497,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .s
 /* s96: Display size in Settings, light: grey track so the white selected half shows */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sz{background:#EAEAEE!important;box-shadow:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-sz button.on{background:#fff!important;color:#121215!important;box-shadow:0 1px 3px rgba(18,18,21,.12)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-aa{font-style:normal;font-weight:600;font-size:15px;letter-spacing:-.02em;line-height:1}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10971,13 +10972,16 @@ function sSet(){var v=shop();
     '<div class="m-sh"><b>Your shop</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sDetails"','store','Edit shop',esc(v.name),'')+linkRow('data-svsub="sHours"','clock','Opening hours',hSum(),'')+
       linkRow('data-svsub="sDeliv"','bike','Delivery and pick up',v.deliv?(zMany()?'From ':'')+N(v.deliv.fee)+(v.pickup?' delivery, pick up':' delivery'):'Pick up only','')+linkRow('data-svsub="sBank"','tag','Bank account',esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4)),'')+'</div>'+
-    '<div class="m-sh"><b>Chats</b><span></span></div>'+
-    '<div class="m-lst">'+linkRow('data-svsub="sWall"','chat','Chat wallpaper',({doodle:'Doodles',adire:'Adire',plain:'Plain'})[SV.wp||'doodle'],'')+'</div>'+
-    (szHtml()?'<div class="m-sh"><b>Display size</b><span></span></div>'+szHtml():'')+
+    '<div class="m-sh"><b>Display</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sWall"','chat','Chat wallpaper',({doodle:'Doodles',adire:'Adire',plain:'Plain'})[SV.wp||'doodle'],'')+
+      (szHtml()?linkRow('data-svsub="sSize"','<i class="sv-aa">Aa</i>','Display size',localStorage.getItem('stafly_size')==='s'?'Small':'Normal',''):'')+'</div>'+
     '<div class="m-sh"><b>Tell me when</b><span></span></div>'+
     '<div class="m-lst">'+swRow('New orders','On WhatsApp',SV.notif.orders,'data-svnot="orders"')+swRow('A chat needs you','On WhatsApp',SV.notif.chats,'data-svnot="chats"')+swRow('Daily summary','Every night at 9pm',SV.notif.daily,'data-svnot="daily"')+'</div>'+
     '<div class="m-sh"><b>More</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svlink="settings"','ext','Full dashboard','Everything else','')+linkRow('data-svmode="0"','swap','Switch to buying','','')+'</div>';}
+/* s97: Display size = its own page under Settings > Display (beside Chat wallpaper). Tap applies at once. */
+function sSize(){var k=localStorage.getItem('stafly_size')||'n';
+  return slPage('Display size','<div class="sl-rad">'+[['n','Normal','Standard size'],['s','Small','More on each screen']].map(function(x){return '<button type="button" class="'+(k===x[0]?'on':'')+'" data-svsz="'+x[0]+'"><span><b>'+x[1]+'</b>'+x[2]+'</span><i></i></button>';}).join('')+'</div>');}
 function sWall(){var w=SV.wp||'doodle';
   return subHead('Chat wallpaper')+
     '<div class="sv-wpg">'+[['doodle','Doodles'],['adire','Adire'],['plain','Plain']].map(function(t){
@@ -11151,7 +11155,7 @@ function sEdit(i){var it=shop().items[+i];if(!it)return subHead('Item');var d=SV
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svEp" type="text" inputmode="numeric" value="'+esc(d.p?(+String(d.p).replace(/\D/g,'')).toLocaleString('en-NG'):'')+'"></label>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svEd" rows="3" maxlength="140" placeholder="e.g. Jollof rice with one chicken and coleslaw">'+esc(d.d)+'</textarea>'+
     '<button type="button" class="sv-del" data-svidel="'+i+'">Remove from menu</button>','Save','data-svsave="edit" data-i="'+i+'"');}
-var SUBS={sWd:sWd,sMenu:sMenu,sAiSell:sAiSell,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sAiName:sAiName,sAiTone:sAiTone,sAiAbout:sAiAbout,sAiPol:sAiPol,sAiFaq:sAiFaq,sAiQ:sAiQ,sAiNotes:sAiNotes,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
+var SUBS={sSize:sSize,sWd:sWd,sMenu:sMenu,sAiSell:sAiSell,sEdit:sEdit,sTalk:sTalk,sIns:sIns,sCus:sCus,sPay:sPay,sBank:sBank,sAmara:sAmara,sAiName:sAiName,sAiTone:sAiTone,sAiAbout:sAiAbout,sAiPol:sAiPol,sAiFaq:sAiFaq,sAiQ:sAiQ,sAiNotes:sAiNotes,sFact:sFact,sSet:sSet,sDetails:sDetails,sHours:sHours,sDeliv:sDeliv,sZone:sZone,sElse:sElse,sAdd:sAdd,sLive:sLive,sLiveP:sLiveP,sSeen:sSeen,sOrd:sOrd,sWall:sWall};
 var PAGES={sToday:pToday,sOrders:pOrders,sChats:pChats,sShop:pShop};
 var _page=m2Page;m2Page=function(t){return PAGES[t]?'<div class="sv">'+PAGES[t]()+'</div>':_page(t);};
 /* s17: page colours only change with the theme, so read them once per theme (reading them forces a full style pass on every chat open) */
