@@ -10866,7 +10866,7 @@ var SV={open:true,tab:'todo',ctab:'all',sold:{},
   {id:'1048',who:'Tolu Adeyemi',to:'Moremi Hall',how:'Delivery',pay:'Bank transfer',st:'claim',m:4,items:[['Jollof rice and chicken',2,2500],['Plantain (dodo)',2,400]]},
   {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',how:'Delivery',pay:'Card',st:'paid',m:9,items:[['Ofada rice and ayamase',1,2800],['Moi moi',1,500]]},
   {id:'1046',who:'Samuel Kalu',to:'',how:'Pick up',pay:'Card',st:'prep',m:26,items:[['Fried rice and turkey',1,3000]]},
-  {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',how:'Delivery',pay:'Card',st:'ready',m:41,items:[['Jollof rice and chicken',1,2500],['Moi moi',2,500]]},
+  {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',how:'Delivery',pay:'Card',st:'prep',m:41,items:[['Jollof rice and chicken',1,2500],['Moi moi',2,500]]},
   {id:'1044',who:'Bisi Lawal',to:'Mozambique Hall',how:'Delivery',pay:'Bank transfer',st:'done',m:95,items:[['Fried rice and turkey',2,3000]]},
   {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,items:[['Jollof rice and chicken',1,2500]]},
   {id:'1042',who:'Ada Nwosu',to:'Moremi Hall',how:'Delivery',pay:'Card',st:'done',m:210,items:[['Ofada rice and ayamase',2,2800],['Plantain (dodo)',1,400]]}],
@@ -10894,10 +10894,10 @@ function howL(h){return isBk()?(h==='Delivery'?'Home service':'In shop'):(h==='D
 function dFee(){return isBk()?1500:300;}
 /* s145: Peter found the shop-type words confusing. Same words for every shop, the ones buyers see too: New, Accepted, On the way / Ready for pick up, Done. Bookings: New, Accepted, Done (+ day and time). */
 function stW(o){var s=o.st;
-  return s==='claim'?'Says paid':s==='paid'?'New':s==='prep'?'Accepted':s==='ready'?(o.how==='Delivery'?'On the way':'Ready for pick up'):'Done';}
-function act(o){var s=o.st;
-  return s==='claim'?'Payment received':s==='paid'?'Accept':s==='prep'?(isBk()?'Mark done':o.how==='Delivery'?'Send it out':'Ready for pick up'):s==='ready'?(o.how==='Delivery'?'Delivered':'Picked up'):'';}
-function next(o){o.st=o.st==='claim'||o.st==='paid'?'prep':o.st==='prep'?(isBk()?'done':'ready'):'done';}
+  return s==='claim'?'Says paid':s==='paid'?'New':s==='prep'||s==='ready'?'Accepted':'Done';}
+/* s146: the standard way (Shopify, Etsy, WhatsApp Business): New, Accepted, Done. Delivery / pick up is only a label. */
+function act(o){var s=o.st;return s==='claim'?'Payment received':s==='paid'?'Accept':s==='prep'||s==='ready'?'Done':'';}
+function next(o){o.st=o.st==='claim'||o.st==='paid'?'prep':'done';}
 function oWhen(o){return o.at||'';}
 function todo(){return SV.orders.filter(function(o){return o.st!=='done';});}
 function needs(){return SV.orders.filter(function(o){return o.st==='claim'||o.st==='paid';});}
@@ -10970,7 +10970,7 @@ function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
 function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):oStat(o));}
 function pOrders(){
   var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
-  var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep';}),rd=td.filter(function(o){return o.st==='ready';}),fl=flow();
+  var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep'||o.st==='ready';}),rd=td.filter(function(o){return o.st==='ready';}),fl=flow();
   var lst=function(L){return '<div class="m-lst">'+L.map(oRow).join('')+'</div>';},grp=function(t,L){return L.length?'<div class="m-sh"><b>'+t+'</b></div>'+lst(L):'';};
   var ch=function(k,ic,t){return '<button class="mc'+(f===k?' on':'')+'" type="button" data-svof="'+k+'">'+mS(ic)+t+'</button>';};
   return '<div class="m-h"><h1>'+(fl==='book'?'Bookings':'Orders')+'</h1><button class="m-circ" type="button" data-svsub="sCus" aria-label="Customers">'+mS('users')+'</button></div>'+
@@ -10978,17 +10978,16 @@ function pOrders(){
     (two?'<div class="m-row sv-chips sv-of">'+ch('all','grid','All')+ch('Delivery',fl==='book'?'home':'bike',howL('Delivery'))+ch('Pick up','store',howL('Pick up'))+'</div>':'')+
     (SV.tab==='todo'?
       (td.length?grp('Needs you',nd)+(fl==='book'?grp('Today',go.filter(function(o){return !o.day;}))+grp('Upcoming',go.filter(function(o){return o.day;})):
-        grp('Accepted',go)+grp('On the way',rd.filter(function(o){return o.how==='Delivery';}))+grp('Ready for pick up',rd.filter(function(o){return o.how!=='Delivery';}))):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
+        grp('Accepted',go)):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
       :(dn.length?'<div class="sv-gap"></div>'+lst(dn):'<div class="m-empty"><span class="ei">'+mS('receipt')+'</span><b>'+(fl==='book'?'No bookings yet':'No orders yet')+'</b></div>'));
 }
 SV.oseen={};
 function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!o)return subHead('Order')+'<div class="m-empty"><b>We couldn\'t find that order</b></div>';
-  var v=shop(),cat=v.cat||'food',fl=flow(),bk=fl==='book',k=bk&&o.st==='done'?3:STAGE[o.st],done=o.st==='done',a=act(o),wm='',NB=bk?3:4;
+  var v=shop(),cat=v.cat||'food',fl=flow(),bk=fl==='book',k=o.st==='done'?3:o.st==='prep'||o.st==='ready'?1:0,done=o.st==='done',a=act(o),wm='',NB=3;
   try{var t=document.createElement('div');t.innerHTML=lvPh(v);var q=t.querySelector('i svg');wm=q?q.outerHTML:'';}catch(_){}
   var prev=SV.oseen[id],onIt=!!document.querySelector('#mSub .tkx[data-ref="'+id+'"]'),fresh=prev===undefined||!onIt,moved=!fresh&&prev!==o.st;SV.oseen[id]=o.st;
   var fn=esc(o.who.split(' ')[0]),sub=o.st==='claim'?'Check your bank app first':o.st==='paid'?(bk?'Accept it to book them in':'Accept it to start')
-    :o.st==='prep'?(bk?esc(o.at||'')+(o.how==='Delivery'?' at '+esc(o.to):' in your shop'):(o.how==='Delivery'?'Send it out when it is ready':'Tell them when it is ready'))
-    :o.st==='ready'?(o.how==='Delivery'?'On its way to '+esc(o.to):'Waiting for '+fn):(bk?'All done':'Handed over');
+    :o.st==='prep'||o.st==='ready'?(bk?esc(o.at||'')+(o.how==='Delivery'?' at '+esc(o.to):' in your shop'):(o.how==='Delivery'?'Delivery to '+esc(o.to):'Pick up')):(bk?'All done':'Handed over');
   var seg='<div class="tkx-seg">'+(NB===3?[0,1,2]:[0,1,2,3]).map(function(i){return '<i class="'+(i<k||done?'on':i===k?'on cur':'')+'"><b></b></i>';}).join('')+'</div>';
   var P='';o.items.some(function(i){var it=(v.items||[]).filter(function(x){return x[0]===i[0];})[0];if(it&&it[2]){P=it[2];return true;}});
   var art=P?'<div class="tkx-art ph"><i style="background-image:url(&quot;'+P+'&quot;)"></i><i class="mb" style="background-image:url(&quot;'+P+'&quot;)"></i></div>':'<div class="tkx-art tp"><span class="sl"></span><i class="c">'+wm+'</i><i class="b">'+wm+'</i><i class="a">'+wm+'</i></div>';
@@ -11005,7 +11004,7 @@ function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!
   '<div class="m-card ck-sum" style="padding:10px 18px">'+o.items.map(function(i){return '<div><span>'+(i[1]>1?i[1]+' × ':'')+esc(i[0])+'</span><b>'+N(i[1]*i[2])+'</b></div>';}).join('')+
    (o.how==='Delivery'?'<div><span>'+howL('Delivery')+'</span><b>'+N(dFee())+'</b></div>':'<div><span>'+howL('Pick up')+'</span><b>Free</b></div>')+
    '<div><span>Paid by</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+
-  (a?'<div class="m-foot sv-ofoot"><div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div></div>':'');}
+  (a?'<div class="m-foot sv-ofoot"><div class="g-act">'+(!bk&&o.how!=='Delivery'&&(o.st==='prep'||o.st==='ready')?'<button type="button" class="g-ghost" data-svrdy="'+o.id+'">'+(o.told?'Told them':'Tell them it\'s ready')+'</button>':'<button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>')+'<button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div></div>':'');}
 function pChats(){
   var L=(SV.ctab==='you'?youChats():SV.chats).filter(function(c){return c.L&&c.L.length;});/* s143: a chat opened from Customers with no messages yet broke this list */
   return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk'+(SV.amara?'':' off')+'">'+esc(aiN())+(SV.amara?' is on':' is off')+'</span><button class="m-circ" type="button" data-svsub="sAmara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
@@ -11867,6 +11866,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svrepost]')){halt();SV.ldraft={t:SV.past[+el.dataset.svrepost][0]};return goSub('sLive');}
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
   if(el=a('[data-svopen]')){halt();var orc=el.getBoundingClientRect();SV.open=!SV.open;both();if(SV.open){try{svConf(orc.left+orc.width/2,orc.top+orc.height/2);}catch(_){}}return toastS(SV.open?'Your shop is open':'Your shop is closed');}
+  if(el=a('[data-svrdy]')){halt();var or=SV.orders.filter(function(x){return x.id===el.dataset.svrdy;})[0];if(!or)return;or.told=1;resub();return toastS(or.who.split(' ')[0]+' is told it\'s ready');}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
     var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?'On the way':o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
@@ -12208,7 +12208,7 @@ var DEMO={
    {id:'1048',who:'Tolu Adeyemi',to:'Moremi Hall',how:'Delivery',pay:'Bank transfer',st:'claim',m:4,items:[['Plain white tee',2,6000],['Baggy jeans',1,15000]]},
    {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',how:'Delivery',pay:'Card',st:'paid',m:9,items:[['Ankara midi dress',1,18000]]},
    {id:'1046',who:'Samuel Kalu',to:'',how:'Pick up',pay:'Card',st:'prep',m:26,items:[['White sneakers',1,22000]]},
-   {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',how:'Delivery',pay:'Card',st:'ready',m:41,items:[['Oversized black tee',1,7500],['Cargo pants',1,13000]]},
+   {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',how:'Delivery',pay:'Card',st:'prep',m:41,items:[['Oversized black tee',1,7500],['Cargo pants',1,13000]]},
    {id:'1044',who:'Bisi Lawal',to:'Mozambique Hall',how:'Delivery',pay:'Bank transfer',st:'done',m:95,items:[['Linen shirt',2,11000]]},
    {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,items:[['Slides',1,6500]]},
    {id:'1042',who:'Ada Nwosu',to:'Moremi Hall',how:'Delivery',pay:'Card',st:'done',m:210,items:[['Two-piece set',1,16500],['Tote bag',1,7000]]}]},
