@@ -10815,6 +10815,20 @@ html body.m2on.m2on.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%!im
 /* s138: lighter slide on phones: the page under the slide is fully covered, so it is not drawn; the old page's picture has no glass blur (blur over a moving page is redrawn every frame) */
 .sv-snap,.sv-snap *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.m-light .sv-snap .m-circ,.m-light .sv-snap .m-circ{background-color:rgba(245,245,247,.62)!important}
+/* s139: inner page slide with View Transitions (old page = picture already on screen) */
+::view-transition-old(root){display:none}
+::view-transition-new(root){animation:none}
+::view-transition-group(svsub){animation:none}
+::view-transition-old(svsub),::view-transition-new(svsub){mix-blend-mode:normal;animation-duration:.48s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+::view-transition-old(svsub){animation-name:svVoF}
+::view-transition-new(svsub){animation-name:svViF}
+html.sv-vtb::view-transition-old(svsub){animation-name:svVoB;z-index:2}
+html.sv-vtb::view-transition-new(svsub){animation-name:svViB;z-index:1}
+@keyframes svViF{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes svVoF{from{transform:translate3d(0,0,0)}to{transform:translate3d(-28%,0,0)}}
+@keyframes svViB{from{transform:translate3d(-28%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes svVoB{from{transform:translate3d(0,0,0)}to{transform:translate3d(100%,0,0)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(svsub),::view-transition-new(svsub){animation:none}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12138,7 +12152,7 @@ document.addEventListener('focusout',function(e){var t=e.target;if(!t||!t.classL
   setTimeout(function(){var f=t.closest&&t.closest('.sv-zpf');if(!f||!f.isConnected||f.contains(document.activeElement))return;if(f.hasAttribute('data-svko')){if(!t.value.trim())resub();return;}if(!t.value.trim()){var w=document.createElement('span');w.innerHTML=zAddBtn();f.parentNode.replaceChild(w.firstChild,f);}},200);},true);
 /* s72 keep each page's scroll spot: Back returns where you were */
 (function(){var o=window.m2Nav;if(!o||o.svY)return;var w=function(nu){try{if(CUR&&CUR.s){var s=document.getElementById('mSub');if(s)history.replaceState(Object.assign({},history.state||CUR,{svY:s.scrollTop}),'');}}catch(_){}return o.apply(this,arguments);};w.svY=1;window.m2Nav=w;
-  addEventListener('popstate',function(e){var y=e.state&&e.state.svY;if(!y||!CUR.s)return;var s=document.getElementById('mSub');if(!s)return;s.scrollTop=y;requestAnimationFrame(function(){if(CUR.s&&s.scrollTop!==y)s.scrollTop=y;});});})();
+  addEventListener('popstate',function(e){var y=e.state&&e.state.svY;if(!y||!CUR.s)return;var s=document.getElementById('mSub');if(!s)return;if(window.__svVTp){addEventListener('sv-applied',function(){if(CUR.s)s.scrollTop=y;},{once:true});}s.scrollTop=y;requestAnimationFrame(function(){if(CUR.s&&s.scrollTop!==y)s.scrollTop=y;});});})();
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
 (function(){
   var WK='stafly_sell_wp';
@@ -12198,6 +12212,17 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
       /* s136: the page is simply there after the phone's own back slide: no fade-in on top of it */
       requestAnimationFrame(fin);return r0;}
     if(!go||rm||!S.animate)return _ap.apply(this,arguments);
+    /* s139: the browser's own page transition (View Transitions): the old page is the picture already on screen, so the phone redraws nothing
+       (Peter's recording: with a copied old page his phone showed an empty screen for ~70ms while it redrew the copy) */
+    if(document.startViewTransition&&window.__svVT!==false){
+      var fwd0=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),HT=document.documentElement,self=this,args=arguments,did=false,res;
+      HT.classList.toggle('sv-vtb',!fwd0);S.style.viewTransitionName='svsub';
+      var run=function(){if(did)return;did=true;NOF=Date.now()+500;res=_ap.apply(self,args);window.__svVTp=0;try{window.dispatchEvent(new Event('sv-applied'));}catch(_){}};
+      window.__svVTp=1;var vt=null;try{vt=document.startViewTransition(run);}catch(_){run();}
+      var end=function(){var M=document.getElementById('mSub');if(M)M.style.viewTransitionName='';HT.classList.remove('sv-vtb');};
+      if(vt&&vt.finished)vt.finished.then(end,end);else end();
+      RUN=function(){try{vt&&vt.skipTransition();}catch(_){}run();};
+      return res;}
     var fwd=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),y=S.scrollTop,snap=S.cloneNode(true);
     /* s137: parts of the old page that are off screen are not drawn in its picture (less work on the tap) */
     try{var VH=innerHeight,sk=S.children,ck=snap.children;for(var i=0;i<sk.length&&i<ck.length;i++){var R=sk[i].getBoundingClientRect();if(R.height>0&&(R.bottom<-80||R.top>VH+80)){ck[i].style.contentVisibility='hidden';ck[i].style.containIntrinsicSize=Math.round(R.width)+'px '+Math.round(R.height)+'px';}}}catch(_){}
