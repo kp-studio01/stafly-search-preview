@@ -10831,6 +10831,14 @@ html.sv-vtb::view-transition-new(svsub){animation-name:svViB;z-index:1}
 @media (prefers-reduced-motion:reduce){::view-transition-old(svsub),::view-transition-new(svsub){animation:none}}
 /* s141: while an inner page is open or sliding, no glass blur on what is under it (tab bar, sheet, round cover buttons): blur over a moving page is redrawn every frame and made the Edit shop slide stall on Peter's phone (dark backgrounds are .86-.94 solid, so it looks the same) */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mTabs#mTabs#mTabs,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mSheet#mSheet#mSheet,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mPage#mPage#mPage *,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mTabs#mTabs#mTabs,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mSheet#mSheet#mSheet,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mPage#mPage#mPage *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* s147: Accept / Done right on each order (Orders page) */
+html body.m2on.m2on.m2on .sv-qa{display:inline-flex;align-items:center;justify-content:center;min-width:72px;height:32px;padding:0 16px;margin-top:4px;border-radius:99px;font:600 13.5px "DM Sans",sans-serif;font-style:normal;letter-spacing:.1px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+html body.m2on.m2on.m2on .sv-qa:active{transform:scale(.94)}
+html body.m2on.m2on.m2on .sv-qa.go{background:#7551DC;color:#fff}
+html body.m2on.m2on.m2on .sv-qa.dn{background:#F4F3F7;color:#121215}
+html body.m2on.m2on.m2on.m-light .sv-qa.dn{background:#121215;color:#fff}
+html body.m2on .m-row2 .rt small:has(.sv-qa){display:block}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10967,7 +10975,7 @@ var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
    page, drawn with the buyer's order ticket (tkx). */
 var OSUB={claim:'Check your bank app first',paid:'Accept it to start cooking',prep:'Mark it ready when it is packed',ready:'',done:'Handed over'};
 function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
-function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):oStat(o));}
+function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-qa go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-qa dn" role="button" data-svact="'+o.id+'">Done</span>':oStat(o));}
 function pOrders(){
   var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
   var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep'||o.st==='ready';}),rd=td.filter(function(o){return o.st==='ready';}),fl=flow();
@@ -10977,7 +10985,7 @@ function pOrders(){
     '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do'+(td.length?' '+td.length:'')+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done'+(dn.length?' '+dn.length:'')+'</button></div>'+
     (two?'<div class="m-row sv-chips sv-of">'+ch('all','grid','All')+ch('Delivery',fl==='book'?'home':'bike',howL('Delivery'))+ch('Pick up','store',howL('Pick up'))+'</div>':'')+
     (SV.tab==='todo'?
-      (td.length?grp('Needs you',nd)+(fl==='book'?grp('Today',go.filter(function(o){return !o.day;}))+grp('Upcoming',go.filter(function(o){return o.day;})):
+      (td.length?grp('New',nd)+(fl==='book'?grp('Today',go.filter(function(o){return !o.day;}))+grp('Upcoming',go.filter(function(o){return o.day;})):
         grp('Accepted',go)):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
       :(dn.length?'<div class="sv-gap"></div>'+lst(dn):'<div class="m-empty"><span class="ei">'+mS('receipt')+'</span><b>'+(fl==='book'?'No bookings yet':'No orders yet')+'</b></div>'));
 }
