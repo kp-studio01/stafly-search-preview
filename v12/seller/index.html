@@ -10812,6 +10812,9 @@ html body.m2on .wa-who .sv-aiimg img{width:100%;height:100%;object-fit:cover;dis
 @media (prefers-reduced-motion:reduce){#mSub .sv-amp{animation:none!important}}
 html body.m2on #mSub .sv-amc .sv-sw{padding:0;display:block;margin:0;height:32px;width:52px}
 html body.m2on.m2on.m2on #mSub .m-row2 .logo:has(> .sv-amf){border-radius:50%!important;background:#7551DC!important;padding:0!important;overflow:hidden}
+/* s138: lighter slide on phones: the page under the slide is fully covered, so it is not drawn; the old page's picture has no glass blur (blur over a moving page is redrawn every frame) */
+.sv-snap,.sv-snap *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.m-light .sv-snap .m-circ,.m-light .sv-snap .m-circ{background-color:rgba(245,245,247,.62)!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12202,13 +12205,13 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
     var z=parseInt(getComputedStyle(S).zIndex,10);if(isNaN(z))z=1;
     var pose=function(){S.style.setProperty('transition','none','important');S.style.transform=fwd?'translate3d(100%,0,0)':'translate3d(-28%,0,0)';};
     snap.style.zIndex=fwd?z-1:z+1;snap.style.transform='translate3d(0,0,0)';
-    document.body.classList.add('sv-sliding');
+    var PG=document.getElementById('mPage');if(PG)PG.style.visibility='hidden';/* s138: covered the whole slide, so not drawn */
     /* s137: build the new page first, then put the old picture in (with the picture already in, the build was 5-10x slower) */
     NOF=Date.now()+400;var r=_ap.apply(this,arguments);pose();S.parentNode.insertBefore(snap,S.nextSibling);
     /* s137: one layout for both pages (setting the old picture's scroll before the build made the phone lay out twice) */
     if(y>0)snap.scrollTop=y;
     var E='cubic-bezier(.32,.72,0,1)',D=480,a1,a2,dead=false,last=performance.now(),n=0;
-    var clean=function(){if(dead)return;dead=true;if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');document.body.classList.remove('sv-sliding');};
+    var clean=function(){if(dead)return;dead=true;if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');if(PG)PG.style.visibility='';};
     RUN=clean;
     var start=function(){if(dead)return;
       if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(-28%,0,0)',opacity:.55}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
