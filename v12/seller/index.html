@@ -10829,6 +10829,8 @@ html.sv-vtb::view-transition-new(svsub){animation-name:svViB;z-index:1}
 @keyframes svViB{from{transform:translate3d(-28%,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes svVoB{from{transform:translate3d(0,0,0)}to{transform:translate3d(100%,0,0)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(svsub),::view-transition-new(svsub){animation:none}}
+/* s141: while an inner page is open or sliding, no glass blur on what is under it (tab bar, sheet, round cover buttons): blur over a moving page is redrawn every frame and made the Edit shop slide stall on Peter's phone (dark backgrounds are .86-.94 solid, so it looks the same) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mTabs#mTabs#mTabs,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mSheet#mSheet#mSheet,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mPage#mPage#mPage *,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mTabs#mTabs#mTabs,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mSheet#mSheet#mSheet,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mPage#mPage#mPage *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12236,6 +12238,12 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
 
 /* s135: remember when Back is our own on-screen back arrow */
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-mback]'))window.__svBk=Date.now();},true);
+
+/* s141: keep the no-blur rule ~0.55s after an inner page closes (its slide out) */
+(function(){var b=document.body,tm=0,was=false;if(!b)return;
+  new MutationObserver(function(){var on=b.classList.contains('m-subon');if(on===was)return;was=on;
+    if(on){clearTimeout(tm);tm=0;return;}
+    if(!window.SELLM)return;b.classList.add('sv-nobf');clearTimeout(tm);tm=setTimeout(function(){tm=0;if(!b.classList.contains('m-subon'))b.classList.remove('sv-nobf');},560);}).observe(b,{attributes:true,attributeFilter:['class']});})();
 </script>
 </body>
 </html>
