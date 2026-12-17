@@ -12212,41 +12212,27 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
       /* s136: the page is simply there after the phone's own back slide: no fade-in on top of it */
       requestAnimationFrame(fin);return r0;}
     if(!go||rm||!S.animate)return _ap.apply(this,arguments);
-    /* s139: the browser's own page transition (View Transitions): the old page is the picture already on screen, so the phone redraws nothing
-       (Peter's recording: with a copied old page his phone showed an empty screen for ~70ms while it redrew the copy) */
-    if(document.startViewTransition&&window.__svVT!==false){
-      var fwd0=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),HT=document.documentElement,self=this,args=arguments,did=false,res;
-      HT.classList.toggle('sv-vtb',!fwd0);S.style.viewTransitionName='svsub';
-      var run=function(){if(did)return;did=true;NOF=Date.now()+500;res=_ap.apply(self,args);window.__svVTp=0;try{window.dispatchEvent(new Event('sv-applied'));}catch(_){}};
-      window.__svVTp=1;var vt=null;try{vt=document.startViewTransition(run);}catch(_){run();}
-      var end=function(){var M=document.getElementById('mSub');if(M)M.style.viewTransitionName='';HT.classList.remove('sv-vtb');};
-      if(vt&&vt.finished)vt.finished.then(end,end);else end();
-      RUN=function(){try{vt&&vt.skipTransition();}catch(_){}run();};
-      return res;}
+    /* s140: View Transitions (s139) failed on Peter's Samsung Browser (old page not drawn: the Shop tab showed through). Back to a copied old page,
+       but the copy now sits ON TOP of the real page for a moment before anything changes, so while the phone draws the copy the real page still
+       shows underneath (Peter's s138 recording: ~70ms empty screen while the copy was drawn). Only then the new page is built and the slide starts. */
     var fwd=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),y=S.scrollTop,snap=S.cloneNode(true);
-    /* s137: parts of the old page that are off screen are not drawn in its picture (less work on the tap) */
     try{var VH=innerHeight,sk=S.children,ck=snap.children;for(var i=0;i<sk.length&&i<ck.length;i++){var R=sk[i].getBoundingClientRect();if(R.height>0&&(R.bottom<-80||R.top>VH+80)){ck[i].style.contentVisibility='hidden';ck[i].style.containIntrinsicSize=Math.round(R.width)+'px '+Math.round(R.height)+'px';}}}catch(_){}
-    /* s136: inner ids kept so the picture keeps its look (the chat box lost its style); the live page comes first in the page so lookups still find it */snap.inert=true;snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
+    snap.inert=true;snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
     var z=parseInt(getComputedStyle(S).zIndex,10);if(isNaN(z))z=1;
+    snap.style.zIndex=z+1;snap.style.transform='translate3d(0,0,0)';
+    S.parentNode.insertBefore(snap,S.nextSibling);if(y>0)snap.scrollTop=y;
+    var self=this,args=arguments,did=false,res,PG=document.getElementById('mPage'),dead=false,a1,a2,E='cubic-bezier(.32,.72,0,1)',D=480,HOLD=110,t0=performance.now(),n=0;
     var pose=function(){S.style.setProperty('transition','none','important');S.style.transform=fwd?'translate3d(100%,0,0)':'translate3d(-28%,0,0)';};
-    snap.style.zIndex=fwd?z-1:z+1;snap.style.transform='translate3d(0,0,0)';
-    var PG=document.getElementById('mPage');if(PG)PG.style.visibility='hidden';/* s138: covered the whole slide, so not drawn */
-    /* s137: build the new page first, then put the old picture in (with the picture already in, the build was 5-10x slower) */
-    NOF=Date.now()+400;var r=_ap.apply(this,arguments);pose();S.parentNode.insertBefore(snap,S.nextSibling);
-    /* s137: one layout for both pages (setting the old picture's scroll before the build made the phone lay out twice) */
-    if(y>0)snap.scrollTop=y;
-    var E='cubic-bezier(.32,.72,0,1)',D=480,a1,a2,dead=false,last=performance.now(),n=0;
-    var clean=function(){if(dead)return;dead=true;if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');if(PG)PG.style.visibility='';};
-    RUN=clean;
-    var start=function(){if(dead)return;
-      if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(-28%,0,0)',opacity:.55}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
+    var apply=function(){if(did)return;did=true;NOF=Date.now()+400;res=_ap.apply(self,args);window.__svVTp=0;try{window.dispatchEvent(new Event('sv-applied'));}catch(_){}};
+    var clean=function(){if(dead)return;dead=true;apply();if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');if(PG)PG.style.visibility='';};
+    RUN=clean;window.__svVTp=1;
+    var go2=function(){if(dead)return;if(PG)PG.style.visibility='hidden';pose();apply();pose();if(fwd)snap.style.zIndex=z-1;
+      if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-28%,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
       else{a1=S.animate([{transform:'translate3d(-28%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(100%,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
       a1.onfinish=function(){clean();RUN=null;};};
-    /* wait until the new page is painted: at least 2 frames, and until a frame comes in quick (max 6 frames) */
-    var SM=window.__svSM||'now';
-    var tick=function(t){if(dead)return;var dt=t-last;last=t;n++;if(SM==='raf'||(n>=2&&(dt<34||n>=6)))return start();requestAnimationFrame(tick);};
-    if(SM==='now')start();else requestAnimationFrame(tick);
-    return r;};})();
+    var wait=function(){if(dead)return;n++;if(n>=2&&performance.now()-t0>=HOLD)return go2();requestAnimationFrame(wait);};
+    requestAnimationFrame(wait);
+    return res;};})();
 
 /* s135: remember when Back is our own on-screen back arrow */
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-mback]'))window.__svBk=Date.now();},true);
