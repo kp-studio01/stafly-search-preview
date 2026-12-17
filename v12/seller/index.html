@@ -10875,14 +10875,29 @@ var SV={open:true,tab:'todo',ctab:'all',sold:{},
   {id:'c2',who:'Tolu Adeyemi',m:4,you:0,L:[['them','I have sent the transfer for 2 jollof and 2 dodo','2:44 pm'],['amara','Thank you Tolu! Mama Tee will confirm it in a minute, then we start cooking.','2:44 pm']]},
   {id:'c3',who:'Chidera Okafor',m:9,you:0,L:[['them','Ofada and moi moi to Fajuyi please','2:39 pm'],['amara','Done! That is ₦3,600 with delivery. I have sent you the payment link.','2:39 pm'],['them','Paid','2:40 pm']]},
   {id:'c4',who:'Seun Ajayi',m:52,you:0,L:[['them','Are you open on Sunday?','1:53 pm'],['amara','Yes! We open from 8am to 9pm every day, Sunday included.','1:53 pm']]}]};
-function tot(o){var s=0;o.items.forEach(function(i){s+=i[1]*i[2];});return s+(o.how==='Delivery'?300:0);}
+function tot(o){var s=0;o.items.forEach(function(i){s+=i[1]*i[2];});return s+(o.how==='Delivery'?dFee():0);}
 function what(o){return o.items.map(function(i){return (i[1]>1?i[1]+' × ':'')+i[0];}).join(', ');}
 var STEP={claim:['Says paid','Payment received'],paid:['New order','Accept'],prep:['Cooking','Mark ready'],ready:['Ready',''],done:['Done','']};
 /* s62: the step word follows the shop type */
 var KIND={food:['Cooking','Accept it to start cooking','Mark it ready when it is packed'],fashion:['Making','Accept it to start making it','Mark it ready when it is done'],beauty:['Making','Accept it to start','Mark it ready when it is done'],printing:['Printing','Accept it to start printing','Mark it ready when it is printed'],gadgets:['Packing','Accept it to start packing','Mark it ready when it is packed'],services:['Booked','Accept it to book them in','Mark it ready when it is done']};
-function kindSet(){var k=KIND[(shop()||{}).cat]||KIND.food;STEP.prep[0]=k[0];if(typeof HEAD!=='undefined'){HEAD.prep=k[0];OSUB.paid=k[1];OSUB.prep=k[2];}}
-function act(o){return o.st==='ready'?(o.how==='Delivery'?'Delivered':'Picked up'):STEP[o.st][1];}
-function next(o){o.st=o.st==='claim'||o.st==='paid'?'prep':o.st==='prep'?'ready':'done';}
+function kindSet(){}
+/* s144: three ways of selling. make = made after you order (food, tailors, printing), stock = already made (clothes, gadgets, stores), book = bookings (hair, nails, repairs...).
+   The words follow what the seller picked in What you sell. */
+var FLOWT={restaurant:'make',buka:'make',snacks:'make',grill:'make',drinks:'make',tailor:'make',print:'make',binding:'make',typing:'make',laundry:'make',
+  clothes:'stock',shoes:'stock',thrift:'stock',phones:'stock',laptops:'stock',accessories:'stock',pharmacy:'stock',stationery:'stock',books:'stock',supermarket:'stock',provisions:'stock',minimart:'stock',general:'stock'},
+  FLOWC={food:'make',printing:'make',fashion:'stock',gadgets:'stock',stores:'stock'},
+  MAKEW={restaurant:'Cooking',buka:'Cooking',grill:'Cooking',snacks:'Baking',drinks:'Making',tailor:'Sewing',print:'Printing',binding:'Binding',typing:'Typing',laundry:'Washing'};
+function flow(){var K=kd(),t=K.t[0];return (t&&FLOWT[t])||FLOWC[K.c]||'book';}
+function isBk(){return flow()==='book';}
+function mkW(){var K=kd();return MAKEW[K.t[0]]||(K.c==='food'?'Cooking':'Making');}
+function howL(h){return isBk()?(h==='Delivery'?'Home service':'In shop'):(h==='Delivery'?'Delivery':'Pick up');}
+function dFee(){return isBk()?1500:300;}
+function stW(o){var f=flow(),s=o.st;
+  return s==='claim'?'Says paid':s==='paid'?(f==='book'?'New booking':'New order'):s==='prep'?(f==='make'?mkW():f==='stock'?'Packing':'Upcoming'):s==='ready'?(f==='stock'&&o.how==='Delivery'?'Sent':'Ready'):'Done';}
+function act(o){var f=flow(),s=o.st;
+  return s==='claim'?'Payment received':s==='paid'?(f==='book'?'Confirm':'Accept'):s==='prep'?(f==='book'?'Mark done':f==='stock'&&o.how==='Delivery'?'Mark sent':'Mark ready'):s==='ready'?(o.how==='Delivery'?'Delivered':'Picked up'):'';}
+function next(o){o.st=o.st==='claim'||o.st==='paid'?'prep':o.st==='prep'?(isBk()?'done':'ready'):'done';}
+function oWhen(o){return o.at||'';}
 function todo(){return SV.orders.filter(function(o){return o.st!=='done';});}
 function needs(){return SV.orders.filter(function(o){return o.st==='claim'||o.st==='paid';});}
 function youChats(){return SV.chats.filter(function(c){return c.you;});}
@@ -10929,9 +10944,9 @@ function chips(){return '<div class="m-row sv-chips">'+
   '<button class="mc" type="button" data-svadd="1">'+mS('plus')+kAddL()+'</button>'+
   '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share shop</button>'+
   '<button class="mc" type="button" data-svsoldgo="1">'+mS('ban')+'Sold out</button></div>';}
-function needRow(o){var c=o.st==='claim';return row('data-svord="'+o.id+'"',face(o.who),o.who,(c?'Says paid':'New order')+'<i></i>'+N(tot(o)),o.m+' min','waiting');}
+function needRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,stW(o)+'<i></i>'+N(tot(o)),o.m+' min','waiting');}
 function chatRow(c){return row('data-svtalk="'+c.id+'"',face(c.who),c.who,esc(c.short||'Wants to talk'),c.m+' min','waiting');}
-function ordRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,its(cnt(o))+'<i></i>'+(o.how==='Delivery'?'Delivery':'Pick up'),SV.hide?'₦ •••':N(tot(o)),oStat(o));}
+function ordRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),oStat(o));}
 function pToday(){
   var nd=needs(),yc=youChats(),n=nd.length+yc.length;
   var rest=SV.orders.filter(function(o){return o.st!=='claim'&&o.st!=='paid';}).slice(0,3);
@@ -10940,7 +10955,7 @@ function pToday(){
     '<div class="m-sh"><b>Needs you</b><span>'+(n?'':'All done')+'</span></div>'+
     (n?'<div class="m-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nobody is waiting</b></div>')+
     '<div class="m-sh"><b>On Live</b></div>'+liveRow()+
-    '<div class="m-sh"><b>Latest orders</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
+    '<div class="m-sh"><b>'+(isBk()?'Latest bookings':'Latest orders')+'</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
     '<div class="m-lst">'+rest.map(ordRow).join('')+'</div>';
 }
 var STAGE={claim:0,paid:0,prep:1,ready:2,done:4};
@@ -10950,41 +10965,45 @@ var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
    like the buyer's "Your orders"; tapping a row opens the order on its own
    page, drawn with the buyer's order ticket (tkx). */
 var OSUB={claim:'Check your bank app first',paid:'Accept it to start cooking',prep:'Mark it ready when it is packed',ready:'',done:'Handed over'};
-function oStat(o){kindSet();return '<em class="sv-os '+o.st+'">'+STEP[o.st][0]+'</em>';}
-function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,'#'+o.id+'<i></i>'+its(cnt(o))+'<i></i>'+(o.how==='Delivery'?'Delivery':'Pick up'),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):oStat(o));}
+function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
+function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):oStat(o));}
 function pOrders(){
   var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
-  var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep';}),rd=td.filter(function(o){return o.st==='ready';});
+  var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep';}),rd=td.filter(function(o){return o.st==='ready';}),fl=flow();
   var lst=function(L){return '<div class="m-lst">'+L.map(oRow).join('')+'</div>';},grp=function(t,L){return L.length?'<div class="m-sh"><b>'+t+'</b></div>'+lst(L):'';};
   var ch=function(k,ic,t){return '<button class="mc'+(f===k?' on':'')+'" type="button" data-svof="'+k+'">'+mS(ic)+t+'</button>';};
-  return '<div class="m-h"><h1>Orders</h1><button class="m-circ" type="button" data-svsub="sCus" aria-label="Customers">'+mS('users')+'</button></div>'+
+  return '<div class="m-h"><h1>'+(fl==='book'?'Bookings':'Orders')+'</h1><button class="m-circ" type="button" data-svsub="sCus" aria-label="Customers">'+mS('users')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do'+(td.length?' '+td.length:'')+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done'+(dn.length?' '+dn.length:'')+'</button></div>'+
-    (two?'<div class="m-row sv-chips sv-of">'+ch('all','grid','All')+ch('Delivery','bike','Delivery')+ch('Pick up','store','Pick up')+'</div>':'')+
+    (two?'<div class="m-row sv-chips sv-of">'+ch('all','grid','All')+ch('Delivery',fl==='book'?'home':'bike',howL('Delivery'))+ch('Pick up','store',howL('Pick up'))+'</div>':'')+
     (SV.tab==='todo'?
-      (td.length?grp('Needs you',nd)+grp('Getting ready',go)+grp('Ready',rd):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
-      :(dn.length?'<div class="sv-gap"></div>'+lst(dn):'<div class="m-empty"><span class="ei">'+mS('receipt')+'</span><b>No orders yet</b></div>'));
+      (td.length?grp('Needs you',nd)+(fl==='book'?grp('Today',go.filter(function(o){return !o.day;}))+grp('Upcoming',go.filter(function(o){return o.day;})):
+        fl==='stock'?grp('Packing',go)+grp('Sent',rd.filter(function(o){return o.how==='Delivery';}))+grp('Ready for pick up',rd.filter(function(o){return o.how!=='Delivery';})):
+        grp(mkW(),go)+grp('Ready',rd)):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
+      :(dn.length?'<div class="sv-gap"></div>'+lst(dn):'<div class="m-empty"><span class="ei">'+mS('receipt')+'</span><b>'+(fl==='book'?'No bookings yet':'No orders yet')+'</b></div>'));
 }
 SV.oseen={};
 function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!o)return subHead('Order')+'<div class="m-empty"><b>We couldn\'t find that order</b></div>';
-  kindSet();var v=shop(),cat=v.cat||'food',k=STAGE[o.st],done=o.st==='done',a=act(o),wm='';
+  var v=shop(),cat=v.cat||'food',fl=flow(),bk=fl==='book',k=bk&&o.st==='done'?3:STAGE[o.st],done=o.st==='done',a=act(o),wm='',NB=bk?3:4;
   try{var t=document.createElement('div');t.innerHTML=lvPh(v);var q=t.querySelector('i svg');wm=q?q.outerHTML:'';}catch(_){}
   var prev=SV.oseen[id],onIt=!!document.querySelector('#mSub .tkx[data-ref="'+id+'"]'),fresh=prev===undefined||!onIt,moved=!fresh&&prev!==o.st;SV.oseen[id]=o.st;
-  var sub=o.st==='ready'?(o.how==='Delivery'?'Waiting for the rider':'Waiting for '+esc(o.who.split(' ')[0])):OSUB[o.st];
-  var seg='<div class="tkx-seg">'+[0,1,2,3].map(function(i){return '<i class="'+(i<k||done?'on':i===k?'on cur':'')+'"><b></b></i>';}).join('')+'</div>';
+  var fn=esc(o.who.split(' ')[0]),sub=o.st==='claim'?'Check your bank app first':o.st==='paid'?(bk?'Confirm it to book them in':'Accept it to start '+(fl==='make'?mkW().toLowerCase():'packing'))
+    :o.st==='prep'?(bk?esc(o.at||'')+(o.how==='Delivery'?' at '+esc(o.to):' in your shop'):fl==='stock'?(o.how==='Delivery'?'Mark it sent when the rider has it':'Mark it ready when it is packed'):(cat==='food'?'Mark it ready when it is packed':'Mark it ready when it is done'))
+    :o.st==='ready'?(o.how==='Delivery'?(fl==='stock'?'On its way to '+esc(o.to):'Waiting for the rider'):'Waiting for '+fn):(bk?'All done':'Handed over');
+  var seg='<div class="tkx-seg">'+(NB===3?[0,1,2]:[0,1,2,3]).map(function(i){return '<i class="'+(i<k||done?'on':i===k?'on cur':'')+'"><b></b></i>';}).join('')+'</div>';
   var P='';o.items.some(function(i){var it=(v.items||[]).filter(function(x){return x[0]===i[0];})[0];if(it&&it[2]){P=it[2];return true;}});
   var art=P?'<div class="tkx-art ph"><i style="background-image:url(&quot;'+P+'&quot;)"></i><i class="mb" style="background-image:url(&quot;'+P+'&quot;)"></i></div>':'<div class="tkx-art tp"><span class="sl"></span><i class="c">'+wm+'</i><i class="b">'+wm+'</i><i class="a">'+wm+'</i></div>';
-  return subHead('Order')+
+  return subHead(bk?'Booking':'Order')+
   '<div data-ref="'+id+'" class="tkx sv-tkx '+cat+(fresh?' in':'')+(moved?' moved':'')+(done?' done':'')+'" style="--tt:'+({food:'#F07A3A',fashion:'#7C93FF',beauty:'#FF7AA8',printing:'#45BCD0',gadgets:'#4CC7A4',services:'#D7BC4A'}[cat]||'#F07A3A')+'">'+
    '<div class="tkx-top">'+art+'<span class="tkx-gr"></span>'+
-    '<div class="tkx-row">'+face(o.who)+'<span><small>Order #'+o.id+'</small>'+esc(o.who)+'</span><button type="button" class="tkx-sh" data-svtalkp="'+esc(o.who)+'" aria-label="Message">'+mS('chat')+'</button></div>'+
-    '<h2 class="tkx-h sv-oh '+o.st+'">'+HEAD[o.st]+'</h2><p class="tkx-sub">'+sub+'</p>'+seg+
+    '<div class="tkx-row">'+face(o.who)+'<span><small>'+(bk?'Booking':'Order')+' #'+o.id+'</small>'+esc(o.who)+'</span><button type="button" class="tkx-sh" data-svtalkp="'+esc(o.who)+'" aria-label="Message">'+mS('chat')+'</button></div>'+
+    '<h2 class="tkx-h sv-oh '+o.st+'">'+stW(o)+'</h2><p class="tkx-sub">'+sub+'</p>'+seg+
    '</div><div class="tkx-cut"></div>'+
-   '<div class="tkx-stub"><div><small>Order code</small><b>SF-'+o.id+'</b></div>'+
-    (done?'<span class="tkx-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Handed over</span>':'<div class="sv-stt"><small>'+(o.st==='claim'?'To check':'Paid')+'</small><b>'+N(tot(o))+'</b></div>')+'</div>'+
+   '<div class="tkx-stub"><div><small>'+(bk?'Booking code':'Order code')+'</small><b>SF-'+o.id+'</b></div>'+
+    (done?'<span class="tkx-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+(bk?'Done':'Handed over')+'</span>':'<div class="sv-stt"><small>'+(o.st==='claim'?'To check':'Paid')+'</small><b>'+N(tot(o))+'</b></div>')+'</div>'+
   '</div>'+
-  '<div class="m-sh"><b>What they ordered</b><span>'+(o.how==='Delivery'?esc(o.to):'Pick up')+'</span></div>'+
+  '<div class="m-sh"><b>'+(bk?'What they booked':'What they ordered')+'</b><span>'+(o.how==='Delivery'?esc(o.to):howL('Pick up'))+'</span></div>'+
   '<div class="m-card ck-sum" style="padding:10px 18px">'+o.items.map(function(i){return '<div><span>'+(i[1]>1?i[1]+' × ':'')+esc(i[0])+'</span><b>'+N(i[1]*i[2])+'</b></div>';}).join('')+
-   (o.how==='Delivery'?'<div><span>Delivery</span><b>'+N(300)+'</b></div>':'<div><span>Pick up</span><b>Free</b></div>')+
+   (o.how==='Delivery'?'<div><span>'+howL('Delivery')+'</span><b>'+N(dFee())+'</b></div>':'<div><span>'+howL('Pick up')+'</span><b>Free</b></div>')+
    '<div><span>Paid by</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+
   (a?'<div class="m-foot sv-ofoot"><div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div></div>':'');}
 function pChats(){
@@ -11384,7 +11403,7 @@ function kSum(){var K=kd(),T=kTypes(K.c),L=K.t.map(function(k){var x=T.filter(fu
 function kMainIc(){return 'store';}
 function kHead(){var c=kd().c;return c==='food'?'Menu':(KSV[c]?'Services':'Products');}
 function kApply(){var K=kd(),v=shop();v.cat=K.c==='stores'?'food':K.c;if(K.t[0])v.type=K.t[0];
-  var kk=KIND[K.c]||(KSV[K.c]?KIND.services:KIND.gadgets);STEP.prep[0]=kk[0];if(typeof HEAD!=='undefined'){HEAD.prep=kk[0];OSUB.paid=kk[1];OSUB.prep=kk[2];}}
+  }
 function kTile(c,on,wide){var T=kTypes(c).map(function(t){return t[1];}).join(', ');
   return '<button class="cg2-t'+(wide?' w':'')+(on?' on':'')+'" type="button" data-svkc="'+c+'" style="--c:'+(KCOL[c]||'#8A9BAE')+'"><b>'+kCatL(c)+'</b><small>'+T+'</small>'+(on?'<i class="sv-kck">'+mS('check')+'</i>':'')+'<span class="cg2-a">'+(c==='stores'?KSTORE:((window.CATILL||{})[c]||''))+'</span></button>';}
 function kArt(c){return c==='stores'?KSTORE:((window.CATILL||{})[c]||'');}
@@ -11740,7 +11759,7 @@ addEventListener('popstate',function(){setTimeout(ownSync,0);});
 var _sub=m2Sub;m2Sub=function(k,id){if(k==='sTalk'){pgv();}if(SUBS[k])return SUBS[k](id);
   var h=_sub(k,id);if(window.SELLM&&id===SHOP&&(k==='shop'||k==='all')){h='<i class="sv-ownm" hidden></i>'+h.replace('<span>Tap + to add</span>','<span></span>');}setTimeout(function(){ownSync();alFix();},0);return h;};
 function sellTabs(){var n1=todo().length,n2=youChats().length;
-  return [['sToday','Today','home'],['sOrders','Orders','receipt'],['sChats','Chats','chat'],['sShop','Shop','store']].map(function(x){var k=x[0];
+  return [['sToday','Today','home'],['sOrders',isBk()?'Bookings':'Orders','receipt'],['sChats','Chats','chat'],['sShop','Shop','store']].map(function(x){var k=x[0];
     return '<button class="m-tab'+(CUR.t===k?' on':'')+'" type="button" data-mtab="'+k+'" aria-label="'+x[1]+'">'+mS(x[2])+'<span>'+x[1]+'</span>'+((k==='sOrders'&&n1)||(k==='sChats'&&n2)?'<i></i>':'')+'</button>';}).join('')+
     '<button class="m-tab" type="button" data-mdrw="1" aria-label="Menu">'+mS('menu')+'<span>Menu</span></button>';}
 (function(){var T=document.getElementById('mTabs'),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!T||!d)return;
@@ -11757,8 +11776,9 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
   if(!window.SELLM){var g=D.querySelectorAll('.m-dg');var last=g[g.length-1];if(last)last.insertAdjacentHTML('afterbegin',row1('data-svmode="1"','swap','Switch to selling'));return;}
   var v=shop(),thm=D.querySelector('.m-thm'),foot=D.querySelector('.m-df');
   D.innerHTML='<div class="m-dh sv-dh">'+mLogo(v)+'<div><b>'+esc(v.name)+'</b><span>Selling on Stafly</span></div></div>'+
-    '<div class="m-dg">'+row1('data-mtab="sToday"','home','Today')+row1('data-mtab="sOrders"','receipt','Orders',todo().length)+row1('data-mtab="sChats"','chat','Chats',youChats().length)+row1('data-mtab="sShop"','store','Shop')+'</div>'+
+    '<div class="m-dg">'+row1('data-mtab="sToday"','home','Today')+row1('data-mtab="sOrders"','receipt',isBk()?'Bookings':'Orders',todo().length)+row1('data-mtab="sChats"','chat','Chats',youChats().length)+row1('data-mtab="sShop"','store','Shop')+'</div>'+
     '<div class="m-dl">Run your shop</div><div class="m-dg">'+row1('data-svsub="sIns"','up','Insights')+row1('data-svsub="sCus"','users','Customers')+row1('data-svsub="sPay"','tag','Payments')+row1('data-svsub="sAmara"','zap','Teach Amara')+row1('data-svsub="sSet"','sliders','Settings')+'</div>'+
+    '<div class="m-dl">Try as</div><div class="m-thm sv-try">'+[['food','Food'],['clothes','Clothes'],['hair','Hair salon']].map(function(x){return '<button type="button" data-svtry="'+x[0]+'" class="'+((SV.tryK||'food')===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
     '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
 
@@ -11848,7 +11868,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
   if(el=a('[data-svopen]')){halt();var orc=el.getBoundingClientRect();SV.open=!SV.open;both();if(SV.open){try{svConf(orc.left+orc.width/2,orc.top+orc.height/2);}catch(_){}}return toastS(SV.open?'Your shop is open':'Your shop is closed');}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
-    return toastS(was==='claim'?'Payment confirmed':was==='paid'?'Order accepted':o.st==='ready'?(o.how==='Delivery'?'Your rider is told':o.who.split(' ')[0]+' is told to come'):'Order done');}
+    var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking confirmed':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?(fl==='stock'?'Marked as sent':'Your rider is told'):o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
   if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
@@ -12176,6 +12196,42 @@ document.addEventListener('focusout',function(e){var t=e.target;if(!t||!t.classL
   var st=document.createElement('style');st.id='s13';st.textContent=css;document.head.appendChild(st);
   window.svWpSet=function(v){SV.wp=v;try{localStorage.setItem(WK,v);}catch(_){}};
 })();
+/* s144: "Try as" in the menu: the same shop as a food shop, a clothes shop or a hair salon, with made-up orders and items for each */
+var DEMO={
+ clothes:{c:'fashion',t:'clothes',
+  items:[['Plain white tee',6000,'','','Tops'],['Oversized black tee',7500,'','','Tops'],['Striped polo',9000,'','','Tops'],['Denim shirt',12000,'','','Tops'],['Linen shirt',11000,'','','Tops'],['Ankara print shirt',10500,'','','Tops'],
+   ['Baggy jeans',15000,'','','Trousers'],['Cargo pants',13000,'','','Trousers'],['Joggers',9500,'','','Trousers'],['Denim shorts',8000,'','','Trousers'],
+   ['Ankara midi dress',18000,'','','Dresses'],['Slip dress',14000,'','','Dresses'],['Two-piece set',16500,'','','Dresses'],
+   ['White sneakers',22000,'','','Shoes'],['Slides',6500,'','','Shoes'],['Loafers',19000,'','','Shoes'],
+   ['Tote bag',7000,'','','Bags'],['Crossbody bag',12500,'','','Bags'],['Mini backpack',15000,'','','Bags']],
+  orders:[
+   {id:'1048',who:'Tolu Adeyemi',to:'Moremi Hall',how:'Delivery',pay:'Bank transfer',st:'claim',m:4,items:[['Plain white tee',2,6000],['Baggy jeans',1,15000]]},
+   {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',how:'Delivery',pay:'Card',st:'paid',m:9,items:[['Ankara midi dress',1,18000]]},
+   {id:'1046',who:'Samuel Kalu',to:'',how:'Pick up',pay:'Card',st:'prep',m:26,items:[['White sneakers',1,22000]]},
+   {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',how:'Delivery',pay:'Card',st:'ready',m:41,items:[['Oversized black tee',1,7500],['Cargo pants',1,13000]]},
+   {id:'1044',who:'Bisi Lawal',to:'Mozambique Hall',how:'Delivery',pay:'Bank transfer',st:'done',m:95,items:[['Linen shirt',2,11000]]},
+   {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,items:[['Slides',1,6500]]},
+   {id:'1042',who:'Ada Nwosu',to:'Moremi Hall',how:'Delivery',pay:'Card',st:'done',m:210,items:[['Two-piece set',1,16500],['Tote bag',1,7000]]}]},
+ hair:{c:'beauty',t:'hair',
+  items:[['Knotless braids (medium)',18000,'','','Braids'],['Box braids',15000,'','','Braids'],['Cornrows',6000,'','','Braids'],['Fulani braids',16000,'','','Braids'],['Twists',14000,'','','Braids'],
+   ['Wig install',10000,'','','Wigs'],['Wig revamp',7000,'','','Wigs'],['Frontal styling',9000,'','','Wigs'],
+   ['Wash and blow dry',5000,'','','Natural hair'],['Silk press',9000,'','','Natural hair'],['Retwist',8000,'','','Natural hair'],
+   ['Extensions (3 packs)',6000,'','','Extras'],['Edges and gel',2000,'','','Extras'],['Take down',3000,'','','Extras']],
+  orders:[
+   {id:'1048',who:'Tolu Adeyemi',to:'',how:'Pick up',pay:'Bank transfer',st:'claim',m:4,at:'Today, 4 pm',day:0,items:[['Knotless braids (medium)',1,18000],['Extensions (3 packs)',1,6000]]},
+   {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',how:'Delivery',pay:'Card',st:'paid',m:9,at:'Fri, 10 am',day:1,items:[['Wig install',1,10000]]},
+   {id:'1046',who:'Samuel Kalu',to:'',how:'Pick up',pay:'Card',st:'prep',m:26,at:'Today, 2 pm',day:0,items:[['Cornrows',1,6000]]},
+   {id:'1045',who:'Ifeoluwa Ade',to:'',how:'Pick up',pay:'Card',st:'prep',m:41,at:'Sat, 11 am',day:2,items:[['Silk press',1,9000],['Edges and gel',1,2000]]},
+   {id:'1044',who:'Bisi Lawal',to:'Mozambique Hall',how:'Delivery',pay:'Bank transfer',st:'done',m:95,at:'Today, 9 am',day:0,items:[['Box braids',1,15000]]},
+   {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,at:'Yesterday, 5 pm',day:0,items:[['Wash and blow dry',1,5000]]},
+   {id:'1042',who:'Ada Nwosu',to:'',how:'Pick up',pay:'Card',st:'done',m:210,at:'Yesterday, 1 pm',day:0,items:[['Twists',1,14000]]}]}};
+DEMO.food={c:'food',t:'restaurant',orders:JSON.parse(JSON.stringify(SV.orders))};
+function tryAs(k){var D=DEMO[k];if(!D)return;var v=shop(),K=kd();if(!DEMO.food.items)DEMO.food.items=(v.items||[]).slice();
+  K.c=D.c;K.t=[D.t];K.o=[];K.slots=false;kApply();v.cat=D.c;v.type=D.t;v.items=D.items.slice();SV.orders=JSON.parse(JSON.stringify(D.orders));SV.sold={};SV.oseen={};SV.tryK=k;SV.tab='todo';SV.of='all';}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-svtry]');if(!b||!window.SELLM)return;e.preventDefault();e.stopImmediatePropagation();
+  var k=b.dataset.svtry;document.querySelectorAll('[data-svtry]').forEach(function(x){x.classList.toggle('on',x.dataset.svtry===k);});
+  if(k===(SV.tryK||'food'))return;tryAs(k);
+  setTimeout(function(){document.body.classList.remove('m-drw');if(CUR.t==='sOrders')redraw();else m2Nav({t:'sOrders'});m2Tabs();},180);},true);
 })();
 /* s35 debug readout, only with ?kb=1 in the link: shows what the phone reports about the keyboard */
 (function(){if(!/[?&]kb=1/.test(location.search))return;
@@ -12250,6 +12306,7 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
   new MutationObserver(function(){var on=b.classList.contains('m-subon');if(on===was)return;was=on;
     if(on){clearTimeout(tm);tm=0;return;}
     if(!window.SELLM)return;b.classList.add('sv-nobf');clearTimeout(tm);tm=setTimeout(function(){tm=0;if(!b.classList.contains('m-subon'))b.classList.remove('sv-nobf');},560);}).observe(b,{attributes:true,attributeFilter:['class']});})();
+
 </script>
 </body>
 </html>
