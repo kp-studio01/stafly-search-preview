@@ -10892,10 +10892,11 @@ function isBk(){return flow()==='book';}
 function mkW(){var K=kd();return MAKEW[K.t[0]]||(K.c==='food'?'Cooking':'Making');}
 function howL(h){return isBk()?(h==='Delivery'?'Home service':'In shop'):(h==='Delivery'?'Delivery':'Pick up');}
 function dFee(){return isBk()?1500:300;}
-function stW(o){var f=flow(),s=o.st;
-  return s==='claim'?'Says paid':s==='paid'?(f==='book'?'New booking':'New order'):s==='prep'?(f==='make'?mkW():f==='stock'?'Packing':'Upcoming'):s==='ready'?(f==='stock'&&o.how==='Delivery'?'Sent':'Ready'):'Done';}
-function act(o){var f=flow(),s=o.st;
-  return s==='claim'?'Payment received':s==='paid'?(f==='book'?'Confirm':'Accept'):s==='prep'?(f==='book'?'Mark done':f==='stock'&&o.how==='Delivery'?'Mark sent':'Mark ready'):s==='ready'?(o.how==='Delivery'?'Delivered':'Picked up'):'';}
+/* s145: Peter found the shop-type words confusing. Same words for every shop, the ones buyers see too: New, Accepted, On the way / Ready for pick up, Done. Bookings: New, Accepted, Done (+ day and time). */
+function stW(o){var s=o.st;
+  return s==='claim'?'Says paid':s==='paid'?'New':s==='prep'?'Accepted':s==='ready'?(o.how==='Delivery'?'On the way':'Ready for pick up'):'Done';}
+function act(o){var s=o.st;
+  return s==='claim'?'Payment received':s==='paid'?'Accept':s==='prep'?(isBk()?'Mark done':o.how==='Delivery'?'Send it out':'Ready for pick up'):s==='ready'?(o.how==='Delivery'?'Delivered':'Picked up'):'';}
 function next(o){o.st=o.st==='claim'||o.st==='paid'?'prep':o.st==='prep'?(isBk()?'done':'ready'):'done';}
 function oWhen(o){return o.at||'';}
 function todo(){return SV.orders.filter(function(o){return o.st!=='done';});}
@@ -10977,8 +10978,7 @@ function pOrders(){
     (two?'<div class="m-row sv-chips sv-of">'+ch('all','grid','All')+ch('Delivery',fl==='book'?'home':'bike',howL('Delivery'))+ch('Pick up','store',howL('Pick up'))+'</div>':'')+
     (SV.tab==='todo'?
       (td.length?grp('Needs you',nd)+(fl==='book'?grp('Today',go.filter(function(o){return !o.day;}))+grp('Upcoming',go.filter(function(o){return o.day;})):
-        fl==='stock'?grp('Packing',go)+grp('Sent',rd.filter(function(o){return o.how==='Delivery';}))+grp('Ready for pick up',rd.filter(function(o){return o.how!=='Delivery';})):
-        grp(mkW(),go)+grp('Ready',rd)):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
+        grp('Accepted',go)+grp('On the way',rd.filter(function(o){return o.how==='Delivery';}))+grp('Ready for pick up',rd.filter(function(o){return o.how!=='Delivery';}))):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
       :(dn.length?'<div class="sv-gap"></div>'+lst(dn):'<div class="m-empty"><span class="ei">'+mS('receipt')+'</span><b>'+(fl==='book'?'No bookings yet':'No orders yet')+'</b></div>'));
 }
 SV.oseen={};
@@ -10986,9 +10986,9 @@ function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!
   var v=shop(),cat=v.cat||'food',fl=flow(),bk=fl==='book',k=bk&&o.st==='done'?3:STAGE[o.st],done=o.st==='done',a=act(o),wm='',NB=bk?3:4;
   try{var t=document.createElement('div');t.innerHTML=lvPh(v);var q=t.querySelector('i svg');wm=q?q.outerHTML:'';}catch(_){}
   var prev=SV.oseen[id],onIt=!!document.querySelector('#mSub .tkx[data-ref="'+id+'"]'),fresh=prev===undefined||!onIt,moved=!fresh&&prev!==o.st;SV.oseen[id]=o.st;
-  var fn=esc(o.who.split(' ')[0]),sub=o.st==='claim'?'Check your bank app first':o.st==='paid'?(bk?'Confirm it to book them in':'Accept it to start '+(fl==='make'?mkW().toLowerCase():'packing'))
-    :o.st==='prep'?(bk?esc(o.at||'')+(o.how==='Delivery'?' at '+esc(o.to):' in your shop'):fl==='stock'?(o.how==='Delivery'?'Mark it sent when the rider has it':'Mark it ready when it is packed'):(cat==='food'?'Mark it ready when it is packed':'Mark it ready when it is done'))
-    :o.st==='ready'?(o.how==='Delivery'?(fl==='stock'?'On its way to '+esc(o.to):'Waiting for the rider'):'Waiting for '+fn):(bk?'All done':'Handed over');
+  var fn=esc(o.who.split(' ')[0]),sub=o.st==='claim'?'Check your bank app first':o.st==='paid'?(bk?'Accept it to book them in':'Accept it to start')
+    :o.st==='prep'?(bk?esc(o.at||'')+(o.how==='Delivery'?' at '+esc(o.to):' in your shop'):(o.how==='Delivery'?'Send it out when it is ready':'Tell them when it is ready'))
+    :o.st==='ready'?(o.how==='Delivery'?'On its way to '+esc(o.to):'Waiting for '+fn):(bk?'All done':'Handed over');
   var seg='<div class="tkx-seg">'+(NB===3?[0,1,2]:[0,1,2,3]).map(function(i){return '<i class="'+(i<k||done?'on':i===k?'on cur':'')+'"><b></b></i>';}).join('')+'</div>';
   var P='';o.items.some(function(i){var it=(v.items||[]).filter(function(x){return x[0]===i[0];})[0];if(it&&it[2]){P=it[2];return true;}});
   var art=P?'<div class="tkx-art ph"><i style="background-image:url(&quot;'+P+'&quot;)"></i><i class="mb" style="background-image:url(&quot;'+P+'&quot;)"></i></div>':'<div class="tkx-art tp"><span class="sl"></span><i class="c">'+wm+'</i><i class="b">'+wm+'</i><i class="a">'+wm+'</i></div>';
@@ -11868,7 +11868,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
   if(el=a('[data-svopen]')){halt();var orc=el.getBoundingClientRect();SV.open=!SV.open;both();if(SV.open){try{svConf(orc.left+orc.width/2,orc.top+orc.height/2);}catch(_){}}return toastS(SV.open?'Your shop is open':'Your shop is closed');}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
-    var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking confirmed':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?(fl==='stock'?'Marked as sent':'Your rider is told'):o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
+    var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?'On the way':o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
   if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
