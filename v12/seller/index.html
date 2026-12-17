@@ -10832,13 +10832,16 @@ html.sv-vtb::view-transition-new(svsub){animation-name:svViB;z-index:1}
 /* s141: while an inner page is open or sliding, no glass blur on what is under it (tab bar, sheet, round cover buttons): blur over a moving page is redrawn every frame and made the Edit shop slide stall on Peter's phone (dark backgrounds are .86-.94 solid, so it looks the same) */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mTabs#mTabs#mTabs,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mSheet#mSheet#mSheet,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.m-subon #mPage#mPage#mPage *,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mTabs#mTabs#mTabs,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mSheet#mSheet#mSheet,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.sv-on.sv-nobf #mPage#mPage#mPage *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
-/* s147: Accept / Done right on each order (Orders page) */
-html body.m2on.m2on.m2on .sv-qa{display:inline-flex;align-items:center;justify-content:center;min-width:72px;height:32px;padding:0 16px;margin-top:4px;border-radius:99px;font:600 13.5px "DM Sans",sans-serif;font-style:normal;letter-spacing:.1px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-html body.m2on.m2on.m2on .sv-qa:active{transform:scale(.94)}
-html body.m2on.m2on.m2on .sv-qa.go{background:#7551DC;color:#fff}
-html body.m2on.m2on.m2on .sv-qa.dn{background:#F4F3F7;color:#121215}
-html body.m2on.m2on.m2on.m-light .sv-qa.dn{background:#121215;color:#fff}
-html body.m2on .m-row2 .rt small:has(.sv-qa){display:block}
+/* s148: Peter: s147 buttons too heavy. Accept = small pill the size of the status tags; Done = a to-do circle that ticks */
+html body.m2on.m2on.m2on .sv-ob{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+html body.m2on.m2on.m2on .sv-ob::after{content:"";position:absolute;inset:-10px -8px}
+html body.m2on.m2on.m2on .sv-ob.go{height:22px;padding:0 11px;border-radius:99px;background:#7551DC;color:#fff;font:600 12px/1 "DM Sans",sans-serif;letter-spacing:.2px}
+html body.m2on.m2on.m2on .sv-ob.dn{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.34);transition:background .2s,box-shadow .2s}
+html body.m2on.m2on.m2on .sv-ob.dn svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .22s .06s}
+html body.m2on.m2on.m2on.m-light .sv-ob.dn{box-shadow:inset 0 0 0 1.5px rgba(18,18,21,.26)}
+html body.m2on.m2on.m2on .sv-ob.dn.ok{background:#1F9D55;box-shadow:inset 0 0 0 1.5px #1F9D55}
+html body.m2on.m2on.m2on .sv-ob.dn.ok svg{stroke-dashoffset:0}
+html body.m2on .m-row2 .rt small:has(.sv-ob){display:flex;justify-content:flex-end;margin-top:5px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10975,7 +10978,7 @@ var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
    page, drawn with the buyer's order ticket (tkx). */
 var OSUB={claim:'Check your bank app first',paid:'Accept it to start cooking',prep:'Mark it ready when it is packed',ready:'',done:'Handed over'};
 function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
-function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-qa go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-qa dn" role="button" data-svact="'+o.id+'">Done</span>':oStat(o));}
+function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-ob go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-ob dn" role="button" aria-label="Done" data-svact="'+o.id+'"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></span>':oStat(o));}
 function pOrders(){
   var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
   var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep'||o.st==='ready';}),rd=td.filter(function(o){return o.st==='ready';}),fl=flow();
@@ -11875,6 +11878,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-sveye]')){halt();SV.hide=!SV.hide;return redraw();}
   if(el=a('[data-svopen]')){halt();var orc=el.getBoundingClientRect();SV.open=!SV.open;both();if(SV.open){try{svConf(orc.left+orc.width/2,orc.top+orc.height/2);}catch(_){}}return toastS(SV.open?'Your shop is open':'Your shop is closed');}
   if(el=a('[data-svrdy]')){halt();var or=SV.orders.filter(function(x){return x.id===el.dataset.svrdy;})[0];if(!or)return;or.told=1;resub();return toastS(or.who.split(' ')[0]+' is told it\'s ready');}
+  if((el=a('.sv-ob.dn'))&&!el.dataset.fire){halt();if(el.classList.contains('ok'))return;el.classList.add('ok');var ob=el;setTimeout(function(){ob.dataset.fire='1';ob.click();},340);return;}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
     var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?'On the way':o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
