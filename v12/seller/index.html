@@ -12222,13 +12222,16 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
     snap.inert=true;snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
     var z=parseInt(getComputedStyle(S).zIndex,10);if(isNaN(z))z=1;
     snap.style.zIndex=z+1;snap.style.transform='translate3d(0,0,0)';
+    /* s142: Peter's back recording: for 2 frames the copy showed half drawn (text cut, a purple block at the bottom) because the phone showed it before it
+       finished drawing it. The copy now waits almost invisible (still drawn by the phone) and only becomes visible when the slide starts. */
+    snap.style.willChange='transform,opacity';snap.style.setProperty('opacity','0.002','important');
     S.parentNode.insertBefore(snap,S.nextSibling);if(y>0)snap.scrollTop=y;
     var self=this,args=arguments,did=false,res,PG=document.getElementById('mPage'),dead=false,a1,a2,E='cubic-bezier(.32,.72,0,1)',D=480,HOLD=110,t0=performance.now(),n=0;
     var pose=function(){S.style.setProperty('transition','none','important');S.style.transform=fwd?'translate3d(100%,0,0)':'translate3d(-28%,0,0)';};
     var apply=function(){if(did)return;did=true;NOF=Date.now()+400;res=_ap.apply(self,args);window.__svVTp=0;try{window.dispatchEvent(new Event('sv-applied'));}catch(_){}};
     var clean=function(){if(dead)return;dead=true;apply();if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');if(PG)PG.style.visibility='';};
     RUN=clean;window.__svVTp=1;
-    var go2=function(){if(dead)return;if(PG)PG.style.visibility='hidden';pose();apply();pose();if(fwd)snap.style.zIndex=z-1;
+    var go2=function(){if(dead)return;if(PG)PG.style.visibility='hidden';pose();apply();pose();snap.style.removeProperty('opacity');if(fwd)snap.style.zIndex=z-1;
       if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-28%,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
       else{a1=S.animate([{transform:'translate3d(-28%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(100%,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
       a1.onfinish=function(){clean();RUN=null;};};
