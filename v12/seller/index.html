@@ -10988,7 +10988,7 @@ function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!
    '<div><span>Paid by</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+
   (a?'<div class="m-foot sv-ofoot"><div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div></div>':'');}
 function pChats(){
-  var L=SV.ctab==='you'?youChats():SV.chats;
+  var L=(SV.ctab==='you'?youChats():SV.chats).filter(function(c){return c.L&&c.L.length;});/* s143: a chat opened from Customers with no messages yet broke this list */
   return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk'+(SV.amara?'':' off')+'">'+esc(aiN())+(SV.amara?' is on':' is off')+'</span><button class="m-circ" type="button" data-svsub="sAmara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svctab="all" class="'+(SV.ctab==='all'?'on':'')+'">All</button><button type="button" data-svctab="you" class="'+(SV.ctab==='you'?'on':'')+'">Needs you'+(youChats().length?' '+youChats().length:'')+'</button></div>'+
     (L.length?'<div class="m-lst">'+L.map(function(c){var last=c.L[c.L.length-1];return row('data-svtalk="'+c.id+'"',face(c.who),c.who,(last[0]==='amara'?'Amara: ':last[0]==='you'?'You: ':'')+esc(last[1]),ago(c.m).replace(' ago',''),c.you?'<em class="sv-you">Needs you</em>':'Amara');}).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('chat')+'</span><b>Nobody is waiting</b></div>');
@@ -11776,7 +11776,9 @@ function patchChat(s){var f=s.querySelector('form[data-svform="'+CUR.id+'"]'),th
   [].slice.call(cp.children).forEach(function(x){if(x!==f)x.remove();});[].slice.call(ncp.children).forEach(function(x){if(x.tagName!=='FORM')cp.insertBefore(x,f);});
   s.scrollTop=y;return true;}
 function both(){redraw();resub();}
-function goSub(k,id){var s=$('#mSub'),y=s?s.scrollTop:0;document.body.classList.remove('m-drw');m2Nav({t:CUR.t,s:k,id:id||null});if(s&&y)s.scrollTop=0;}
+function goSub(k,id){var s=$('#mSub'),y=s?s.scrollTop:0;document.body.classList.remove('m-drw');m2Nav({t:CUR.t,s:k,id:id||null});if(s&&y){
+  /* s143: while the slide waits to start, the old page must stay where it was (Peter saw the top of Edit shop flash before What you sell). Go to the top only once the new page is in. */
+  if(window.__svVTp)window.addEventListener('sv-applied',function(){s.scrollTop=0;},{once:true});else s.scrollTop=0;}}
 function done(msg){var b=SV.fromSave&&document.querySelector('#mSub .sl-next');SV.fromSave=false;
   var go=function(){history.back();setTimeout(function(){redraw();resub();},60);if(msg)setTimeout(function(){toastS(msg);},b?260:0);};
   if(b){b.classList.add('sv-ok');b.disabled=true;b.innerHTML=mS('check')+'Saved';setTimeout(go,650);}else go();}
@@ -12154,7 +12156,7 @@ document.addEventListener('focusout',function(e){var t=e.target;if(!t||!t.classL
   setTimeout(function(){var f=t.closest&&t.closest('.sv-zpf');if(!f||!f.isConnected||f.contains(document.activeElement))return;if(f.hasAttribute('data-svko')){if(!t.value.trim())resub();return;}if(!t.value.trim()){var w=document.createElement('span');w.innerHTML=zAddBtn();f.parentNode.replaceChild(w.firstChild,f);}},200);},true);
 /* s72 keep each page's scroll spot: Back returns where you were */
 (function(){var o=window.m2Nav;if(!o||o.svY)return;var w=function(nu){try{if(CUR&&CUR.s){var s=document.getElementById('mSub');if(s)history.replaceState(Object.assign({},history.state||CUR,{svY:s.scrollTop}),'');}}catch(_){}return o.apply(this,arguments);};w.svY=1;window.m2Nav=w;
-  addEventListener('popstate',function(e){var y=e.state&&e.state.svY;if(!y||!CUR.s)return;var s=document.getElementById('mSub');if(!s)return;if(window.__svVTp){addEventListener('sv-applied',function(){if(CUR.s)s.scrollTop=y;},{once:true});}s.scrollTop=y;requestAnimationFrame(function(){if(CUR.s&&s.scrollTop!==y)s.scrollTop=y;});});})();
+  addEventListener('popstate',function(e){var y=e.state&&e.state.svY;if(!y||!CUR.s)return;var s=document.getElementById('mSub');if(!s)return;if(window.__svVTp){addEventListener('sv-applied',function(){if(CUR.s)s.scrollTop=y;},{once:true});return;}/* s143: while the slide waits, never scroll the old page (Peter saw All products jump and go blank before going back) */s.scrollTop=y;requestAnimationFrame(function(){if(CUR.s&&s.scrollTop!==y)s.scrollTop=y;});});})();
 /* s13 chat wallpaper: doodles drawn from Search's own icons, like a WhatsApp wallpaper */
 (function(){
   var WK='stafly_sell_wp';
@@ -12228,14 +12230,15 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
     S.parentNode.insertBefore(snap,S.nextSibling);if(y>0)snap.scrollTop=y;
     var self=this,args=arguments,did=false,res,PG=document.getElementById('mPage'),dead=false,a1,a2,E='cubic-bezier(.32,.72,0,1)',D=480,HOLD=110,t0=performance.now(),n=0;
     var pose=function(){S.style.setProperty('transition','none','important');S.style.transform=fwd?'translate3d(100%,0,0)':'translate3d(-28%,0,0)';};
-    var apply=function(){if(did)return;did=true;NOF=Date.now()+400;res=_ap.apply(self,args);window.__svVTp=0;try{window.dispatchEvent(new Event('sv-applied'));}catch(_){}};
+    var apply=function(){if(did)return;did=true;NOF=Date.now()+400;res=_ap.apply(self,args);if(want!=null){S.scrollTop=want;want=null;}window.__svVTp=0;try{window.dispatchEvent(new Event('sv-applied'));}catch(_){}};
     var clean=function(){if(dead)return;dead=true;apply();if(a1)a1.cancel();if(a2)a2.cancel();if(snap.parentNode)snap.parentNode.removeChild(snap);S.style.transform='';S.style.opacity='';void S.offsetWidth;S.style.removeProperty('transition');if(PG)PG.style.visibility='';};
     RUN=clean;window.__svVTp=1;
     var go2=function(){if(dead)return;if(PG)PG.style.visibility='hidden';pose();apply();pose();snap.style.removeProperty('opacity');if(fwd)snap.style.zIndex=z-1;
       if(fwd){a1=S.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(-28%,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
       else{a1=S.animate([{transform:'translate3d(-28%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});a2=snap.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(100%,0,0)'}],{duration:D,easing:E,fill:'forwards',id:'svSl'});}
       a1.onfinish=function(){clean();RUN=null;};};
-    var wait=function(){if(dead)return;n++;if(n>=2&&performance.now()-t0>=HOLD)return go2();requestAnimationFrame(wait);};
+    var want=null;/* s143: anything that scrolls the old page while the slide waits is held back until the new page is in */
+    var wait=function(){if(dead)return;if(!did&&S.scrollTop!==y){want=S.scrollTop;S.scrollTop=y;}n++;if(n>=2&&performance.now()-t0>=HOLD)return go2();requestAnimationFrame(wait);};
     requestAnimationFrame(wait);
     return res;};})();
 
