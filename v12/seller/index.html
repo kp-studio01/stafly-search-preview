@@ -19,7 +19,7 @@ window.staflyKey=get;
 })();
 </script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><script>addEventListener("popstate",function(e){if(window.svPop&&window.svPop(e))e.stopImmediatePropagation();});</script><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Stafly Search · OAU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -10974,18 +10974,25 @@ html body.m2on #mSub .sv-bzadd{width:100%;height:48px;margin:12px 0 0;border:0;b
 html body.m2on.m-light #mSub .sv-bzadd{background:#F1EDFD;color:#6A45D6}
 html body.m2on #mSub .sv-bzadd svg{width:17px;height:17px}
 html body.m2on #mSub .sv-bzadd:active{transform:scale(.98)}
-#svCm .sv-cal{padding:2px 0 6px}
-#svCm .sv-calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
-#svCm .sv-calh b{font-size:16px;font-weight:600}
-#svCm .sv-calh .m-circ{width:40px;height:40px;display:grid;place-items:center}
-#svCm .sv-calh .m-circ:disabled{opacity:.3}
-#svCm .sv-calh .m-circ svg{width:18px;height:18px}
-#svCm .sv-calw,#svCm .sv-calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-#svCm .sv-calw span{font-size:12px;opacity:.5;padding:4px 0}
-#svCm .sv-calg button{height:42px;border:0;border-radius:50%;aspect-ratio:1;margin:0 auto;max-width:42px;width:100%;background:none;color:inherit;font:500 15px "DM Sans",sans-serif;cursor:pointer}
-#svCm .sv-calg button:disabled{opacity:.25;cursor:default}
-#svCm .sv-calg button.td{box-shadow:inset 0 0 0 1px rgba(127,127,140,.5)}
-#svCm .sv-calg button.on{background:#7551DC!important;color:#fff;box-shadow:none}
+#svCm .sv-cal{padding:4px 0 8px}
+#svCm .sv-calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+#svCm .sv-calh b{font-size:18px;font-weight:600;padding-left:2px}
+#svCm .sv-calh span{display:flex;gap:8px}
+#svCm .sv-calb{width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#svCm .sv-calb:disabled{opacity:.3;cursor:default}
+#svCm .sv-calb svg{width:18px;height:18px}
+#svCm .sv-calr svg{transform:scaleX(-1)}
+html body.m-light #svCm .sv-calb{background:#F1F0F3}
+#svCm .sv-calw,#svCm .sv-calg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+#svCm .sv-calw span{font-size:12px;font-weight:500;opacity:.45;padding:6px 0 8px}
+#svCm .sv-calg{grid-auto-rows:46px;row-gap:2px}
+#svCm .sv-calg button{position:relative;width:42px;height:42px;margin:auto;border:0;border-radius:50%;background:none;color:inherit;font:500 15px "DM Sans",sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+#svCm .sv-calg button:active:not(:disabled){transform:scale(.92)}
+#svCm .sv-calg button:disabled{opacity:.28;cursor:default}
+#svCm .sv-calg button.td:after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#9B82F0}
+html body.m-light #svCm .sv-calg button.td:after{background:#7551DC}
+#svCm .sv-calg button.on{background:#7551DC!important;color:#fff;opacity:1}
+#svCm .sv-calg button.on:after{background:#fff}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11789,7 +11796,12 @@ var CM=null;
 function cmEl(){if(CM)return CM;var css='';try{[].forEach.call(document.styleSheets,function(sh){var R;try{R=sh.cssRules;}catch(_){return;}[].forEach.call(R||[],function(r){if(r.selectorText&&r.selectorText.indexOf('#cmS')>-1)css+=r.cssText.replace(/#cmS/g,'#svCm')+'\n';});});}catch(_){}
   var st=document.createElement('style');st.id='svCmCss';st.textContent=css;document.head.appendChild(st);
   CM=document.createElement('div');CM.id='svCm';CM.innerHTML='<div class="cm-bg" data-svcmx="1"></div><div class="cm-p"></div>';document.body.appendChild(CM);return CM;}
-function cmShow(h){var b=cmEl();b.querySelector('.cm-p').innerHTML='<div class="cm-gr"></div>'+h;requestAnimationFrame(function(){b.classList.add('on');});}
+var CMS=null;
+function cmShow(h){var b=cmEl();if(!b.classList.contains('on'))CMS={s:history.state,u:location.href};b.querySelector('.cm-p').innerHTML='<div class="cm-gr"></div>'+h;requestAnimationFrame(function(){b.classList.add('on');});}
+/* s166: the phone's back button closes an open sheet and stays on the page under it */
+/* tapping the dark area outside any sheet closes it, in buying and selling */
+window.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cm-bg')&&t.parentNode&&t.parentNode.id==='svCm'){e.preventDefault();e.stopImmediatePropagation();cmClose();}},true);
+window.svPop=function(e){if(!CM||!CM.classList.contains('on'))return false;CM.classList.remove('on');if(CMS)try{history.pushState(CMS.s,'',CMS.u);}catch(_){}return true;};
 function cmClose(){if(CM)CM.classList.remove('on');}
 function wdAmt(){return +val('svWa').replace(/\D/g,'');}
 function cmSwap(h){var b=cmEl(),pn=b.querySelector('.cm-p'),h0=pn.offsetHeight;pn.innerHTML='<div class="cm-gr"></div>'+h;var h1=pn.offsetHeight;
@@ -12493,15 +12505,16 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
     '<div class="m-sh"><b>Time</b></div>'+times+where+sum+
     '<div class="m-foot sv-bkf"><div class="g-act">'+go+'</div></div>';}
 /* month calendar sheet: jump up to 3 months ahead */
-function bkCal(off){var v=vOf(BK.sid),dur=bkDurS(v,BK.sel),t0=bkDay(0),base=new Date(t0.getFullYear(),t0.getMonth()+off,1),last=bkDay(BKN-1);
-  var h='<div class="sv-cal"><div class="sv-calh"><button type="button" class="m-circ" data-bkcm="'+(off-1)+'"'+(off<=0?' disabled':'')+' aria-label="Last month">'+mS('back')+'</button><b>'+MOL[base.getMonth()]+' '+base.getFullYear()+'</b><button type="button" class="m-circ sv-calr" data-bkcm="'+(off+1)+'"'+(new Date(base.getFullYear(),base.getMonth()+1,1)>last?' disabled':'')+' aria-label="Next month">'+mS('chev')+'</button></div><div class="sv-calw">';
+function bkCal(off){var v=vOf(BK.sid),dur=bkDurS(v,BK.sel),t0=bkDay(0),base=new Date(t0.getFullYear(),t0.getMonth()+off,1),last=bkDay(BKN-1),nx=new Date(base.getFullYear(),base.getMonth()+1,1)>last;
+  var h='<div class="sv-cal"><div class="sv-calh"><b>'+MOL[base.getMonth()]+' '+base.getFullYear()+'</b><span><button type="button" class="sv-calb" data-bkcm="'+(off-1)+'"'+(off<=0?' disabled':'')+' aria-label="Last month">'+mS('back')+'</button><button type="button" class="sv-calb sv-calr" data-bkcm="'+(off+1)+'"'+(nx?' disabled':'')+' aria-label="Next month">'+mS('back')+'</button></span></div><div class="sv-calw">';
   ['S','M','T','W','T','F','S'].forEach(function(x){h+='<span>'+x+'</span>';});h+='</div><div class="sv-calg">';
-  for(var i=0;i<base.getDay();i++)h+='<span></span>';
-  var dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  var lead=base.getDay(),dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  for(var i=0;i<lead;i++)h+='<span></span>';
   for(var dd=1;dd<=dim;dd++){var k=Math.round((new Date(base.getFullYear(),base.getMonth(),dd)-t0)/864e5),ok=k>=0&&k<BKN&&bkFree(v,k,dur).length;
-    h+='<button type="button" class="'+(k===BK.d?'on ':'')+(k===0?'td ':'')+'"'+(ok?' data-bkcd="'+k+'"':' disabled')+'>'+dd+'</button>';}
+    h+='<button type="button" class="'+(k===BK.d?'on ':'')+(k===0?'td':'')+'"'+(ok?' data-bkcd="'+k+'"':' disabled')+'>'+dd+'</button>';}
+  for(var r=lead+dim;r<42;r++)h+='<span></span>';
   return h+'</div></div>';}
-function bkCalOpen(off){var h='<div class="cm-hd"><b>Pick a date</b></div>'+bkCal(off);var s=document.querySelector('#svCm .sv-cal');if(s){s.outerHTML=bkCal(off);return;}cmShow(h);}
+function bkCalOpen(off){var s=document.querySelector('#svCm.on .sv-cal');if(s){s.outerHTML=bkCal(off);return;}cmShow(bkCal(off));}
 function bkStrip(){var p=document.getElementById('mSub'),ds=p&&p.querySelector('.sv-bzds'),on=ds&&ds.querySelector('.on');if(on)ds.scrollLeft=Math.max(0,on.offsetLeft-ds.clientWidth/2+on.offsetWidth/2);}
 document.addEventListener('scroll',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('sv-bzds'))return;var b=t.querySelectorAll('.sv-bzd'),x=t.scrollLeft+24,k=0;
   for(var i=0;i<b.length;i++){if(b[i].offsetLeft+b[i].offsetWidth>x){k=+b[i].dataset.k;break;}}
