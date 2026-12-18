@@ -10917,7 +10917,43 @@ html body.m2on #mSub .sv-bkt .mc{justify-content:center;width:100%;margin:0}
 html body.m2on #mSub .sv-bke{padding:22px 0}
 html body.m2on #mSub .sv-bkpay{margin:10px 0 0;text-align:left}
 html body.m2on #mSub .sv-bkf .g-go{width:100%;justify-content:space-between}
-html body.m2on #mSub .sv-bkf .g-go:disabled{opacity:.5!important;justify-content:center}
+html body.m2on #mSub .sv-bkf .g-go:disabled{justify-content:center}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-bkf .g-go:disabled{opacity:1!important;background:#26262B!important;color:rgba(255,255,255,.4)!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .sv-bkf .g-go:disabled{background:#E6E5EA!important;color:#9A9AA3!important}
+
+/* s163 Book page v2: Search's own radio rows (sl-rad), date strip, grouped times, solid footer */
+html body.m2on #mSub .sv-bzr span{flex:1;min-width:0}
+html body.m2on #mSub .sv-bzr button{gap:14px}
+html body.m2on #mSub .sv-bzr span b{margin-bottom:3px}
+html body.m2on #mSub .sv-bzr em{flex:none;font-style:normal;font-size:15px;font-weight:600;color:#F4F3F7;font-variant-numeric:tabular-nums}
+html body.m2on.m-light #mSub .sv-bzr em{color:#121215}
+html body.m2on.m-light #mSub .sl-rad.sv-bzr .on i{box-shadow:inset 0 0 0 7px #121215}
+html body.m2on #mSub .sv-bzr button:first-child{border-radius:12px 12px 0 0}
+html body.m2on #mSub .sv-bzr button:last-child{border-radius:0 0 12px 12px}
+html body.m2on #mSub .sv-bzr button:only-child{border-radius:12px}
+html body.m2on #mSub .sv-bzds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 2px}
+html body.m2on #mSub .sv-bzds::-webkit-scrollbar{display:none}
+html body.m2on #mSub .sv-bzd{flex:none;width:58px;height:70px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:rgba(255,255,255,.06);color:#F4F3F7;font-family:"DM Sans",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+html body.m2on #mSub .sv-bzd small{font-size:12px;font-weight:500;color:rgba(255,255,255,.5)}
+html body.m2on #mSub .sv-bzd b{font-size:19px;font-weight:600;line-height:1}
+html body.m2on #mSub .sv-bzd.on{background:rgba(255,255,255,.94);color:#121215}
+html body.m2on #mSub .sv-bzd.on small{color:rgba(18,18,21,.6)}
+html body.m2on #mSub .sv-bzd.off{opacity:.3;cursor:default}
+html body.m2on #mSub .sv-bzd:active:not(.off),html body.m2on #mSub .sv-bzt button:active{transform:scale(.96)}
+html body.m2on.m-light #mSub .sv-bzd{background:#fff;color:#121215;box-shadow:inset 0 0 0 1px #E4E2DE}
+html body.m2on.m-light #mSub .sv-bzd small{color:#6B6B75}
+html body.m2on.m-light #mSub .sv-bzd.on{background:#121215;color:#fff;box-shadow:none}
+html body.m2on.m-light #mSub .sv-bzd.on small{color:rgba(255,255,255,.65)}
+html body.m2on #mSub .sv-bzg{margin:0 2px 8px;font-size:13px;color:rgba(255,255,255,.5)}
+html body.m2on #mSub .sv-bzt+.sv-bzg{margin-top:16px}
+html body.m2on.m-light #mSub .sv-bzg,html body.m2on.m-light #mSub .sv-bzn{color:#6B6B75}
+html body.m2on #mSub .sv-bzt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+html body.m2on #mSub .sv-bzt button{height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.06);color:#F4F3F7;font:500 14px "DM Sans",sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+html body.m2on #mSub .sv-bzt button.on{background:rgba(255,255,255,.94);color:#121215}
+html body.m2on.m-light #mSub .sv-bzt button{background:#fff;color:#121215;box-shadow:inset 0 0 0 1px #E4E2DE}
+html body.m2on.m-light #mSub .sv-bzt button.on{background:#121215;color:#fff;box-shadow:none}
+html body.m2on #mSub .sv-bzn{margin:0 2px;font-size:14px;color:rgba(255,255,255,.5)}
+html body.m2on #mSub .sv-bzs{padding:10px 18px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11042,8 +11078,7 @@ function pToday(){
   var rest=SV.orders.filter(function(o){return o.st!=='claim'&&o.st!=='paid';}).slice(0,3);
   return '<div class="m-h"><h1>Today</h1>'+sticker()+'<button class="m-circ" type="button" data-sveye="1" aria-label="'+(SV.hide?'Show':'Hide')+' amounts">'+mS(SV.hide?'eyeoff':'eye')+'</button></div>'+
     near()+chips()+
-    '<div class="m-sh"><b>Needs you</b><span>'+(n?'':'All done')+'</span></div>'+
-    (n?'<div class="m-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nobody is waiting</b></div>')+
+    (n?'<div class="m-sh"><b>Needs you</b></div><div class="m-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'')+
     '<div class="m-sh"><b>On Live</b></div>'+liveRow()+
     '<div class="m-sh"><b>'+(isBk()?'Latest bookings':'Latest orders')+'</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
     '<div class="m-lst">'+rest.map(ordRow).join('')+'</div>';
@@ -12385,29 +12420,38 @@ function bkSeed(a){var h=2166136261;for(var i=0;i<a.length;i++){h^=a.charCodeAt(
 function bkTimes(v,k,dur){var hr=v.hours||[600,1200],o=hr[0],c=hr[1],L=[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
   for(var m=o;m+dur<=c;m+=30){if(k===0&&m<nm+60)continue;if(!v.real&&bkSeed(v.id+k+':'+m)<.3)continue;L.push(m);}return L;}
 function bkFirstDay(v,dur){for(var k=0;k<14;k++)if(bkTimes(v,k,dur).length)return k;return 0;}
-function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return subHead('Book')+'<div class="m-empty"><b>We couldn\'t find this shop</b></div>';
+function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return subHead('Book')+'<div class="m-empty"><b>We couldn\'t find this business</b></div>';
   if(!BK||BK.sid!==v.id){var i0=a[1]===''||a[1]==null?0:+a[1];BK={sid:v.id,i:i0,d:null,t:null,w:'shop'};}
   var dur=bkDur(v,BK.i);if(BK.d==null)BK.d=bkFirstDay(v,dur);
   var T=bkTimes(v,BK.d,dur);if(BK.t!=null&&T.indexOf(BK.t)<0)BK.t=null;
   var it=v.items[BK.i]||['',0],home=!!v.deliv,fee=home&&BK.w==='home'?(v.deliv.fee||0):0;
-  var svc=v.items.map(function(x,i){var on=i===BK.i;return '<button type="button" class="od-opt sv-bksel'+(on?' on':'')+'" data-bki="'+i+'"><span class="od-ic">'+mS(on?'check':'clock')+'</span><div><b>'+esc(x[0])+'</b><span>'+durT(bkDur(v,i))+'</span></div><em>'+N(x[1])+'</em></button>';}).join('');
-  var days='';for(var k=0;k<14;k++){var n=bkTimes(v,k,dur).length;if(!n&&k!==BK.d)continue;days+='<button type="button" class="mc sv-bkd'+(k===BK.d?' on':'')+'" data-bkd="'+k+'">'+bkDayL(k)+'</button>';}
-  var times=T.length?'<div class="sv-bkt">'+T.map(function(m){return '<button type="button" class="mc'+(m===BK.t?' on':'')+'" data-bkt="'+m+'">'+hmL(m)+'</button>';}).join('')+'</div>':'<div class="m-empty sv-bke"><b>Fully booked that day</b></div>';
-  var where=home?'<div class="m-sh"><b>Where</b></div><div class="m-card od">'+
-    '<button type="button" class="od-opt sv-bksel'+(BK.w==='shop'?' on':'')+'" data-bkw="shop"><span class="od-ic">'+mS(BK.w==='shop'?'check':'store')+'</span><div><b>I\'ll come to you</b><span>'+esc(v.place||'At the shop')+'</span></div><em>Free</em></button>'+
-    '<button type="button" class="od-opt sv-bksel'+(BK.w==='home'?' on':'')+'" data-bkw="home"><span class="od-ic">'+mS(BK.w==='home'?'check':'walk')+'</span><div><b>Come to me</b><span>'+(v.deliv.to?'To '+esc(v.deliv.to):'Home service')+'</span></div><em>'+N(v.deliv.fee||0)+'</em></button></div>':'';
-  var sum='<div class="m-sh"><b>Summary</b></div><div class="m-card ck-sum" style="padding:10px 18px"><div><span>'+esc(it[0])+'</span><b>'+N(it[1])+'</b></div>'+(fee?'<div><span>Home service</span><b>'+N(fee)+'</b></div>':'')+
-    '<div class="tot"><span>Total</span><b>'+N(it[1]+fee)+'</b></div></div><p class="m-via sv-bkpay">You pay at your appointment</p>';
-  var go=BK.t==null?'<button type="button" class="g-go sv-bkgo" disabled>Pick a time</button>':'<button type="button" class="g-go sv-bkgo" data-bkok="1">Book '+(BK.d<2?bkDayL(BK.d).toLowerCase():bkDayL(BK.d))+', '+hmL(BK.t)+'<i>'+mS('arrow')+'</i></button>';
+  function rad(on,attr,title,sub,right){return '<button type="button" class="'+(on?'on':'')+'" '+attr+'><span><b>'+title+'</b>'+sub+'</span>'+(right?'<em>'+right+'</em>':'')+'<i></i></button>';}
+  var svc=v.items.map(function(x,i){return rad(i===BK.i,'data-bki="'+i+'"',esc(x[0]),durT(bkDur(v,i)),N(x[1]));}).join('');
+  var WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],days='';
+  for(var k=0;k<14;k++){var d=bkDay(k),n=bkTimes(v,k,dur).length;
+    days+='<button type="button" class="sv-bzd'+(k===BK.d?' on':'')+(n?'':' off')+'"'+(n?' data-bkd="'+k+'"':' disabled')+'><small>'+(k===0?'Today':WS[d.getDay()])+'</small><b>'+d.getDate()+'</b></button>';}
+  var MOL=['January','February','March','April','May','June','July','August','September','October','November','December'],mo=MOL[bkDay(BK.d).getMonth()];
+  var G=[['Morning',0,720],['Afternoon',720,1020],['Evening',1020,1440]],times='';
+  if(T.length)G.forEach(function(g){var L=T.filter(function(m){return m>=g[1]&&m<g[2];});if(!L.length)return;
+    times+='<p class="sv-bzg">'+g[0]+'</p><div class="sv-bzt">'+L.map(function(m){return '<button type="button" class="'+(m===BK.t?'on':'')+'" data-bkt="'+m+'">'+hmL(m)+'</button>';}).join('')+'</div>';});
+  else times='<p class="sv-bzn">No times left on this day. Pick another day.</p>';
+  var where=home?'<div class="m-sh"><b>Location</b></div><div class="sl-rad sv-bzr">'+
+    rad(BK.w==='shop','data-bkw="shop"','At the venue',esc(v.place||v.name),'Free')+
+    rad(BK.w==='home','data-bkw="home"','Home service',v.deliv.to?'They come to '+esc(v.deliv.to.replace(/^any /,'your ')):'They come to you',N(v.deliv.fee||0))+'</div>':'';
+  var picked=BK.t!=null,sum=picked?'<div class="m-sh"><b>Summary</b></div><div class="m-card ck-sum sv-bzs"><div><span>'+esc(it[0])+'</span><b>'+N(it[1])+'</b></div>'+
+    '<div><span>'+bkDayL(BK.d,1)+', '+hmL(BK.t)+'</span><b>'+durT(dur)+'</b></div>'+
+    (fee?'<div><span>Home service</span><b>'+N(fee)+'</b></div>':'')+
+    '<div class="tot"><span>Total</span><b>'+N(it[1]+fee)+'</b></div></div><p class="m-via sv-bkpay">You pay at your appointment</p>':'';
+  var go=picked?'<button type="button" class="g-go sv-bkgo" data-bkok="1">Book for '+N(it[1]+fee)+'<i>'+mS('arrow')+'</i></button>':'<button type="button" class="g-go sv-bkgo" disabled>Choose a time</button>';
   return subHead('Book')+'<div class="sv-bkh">'+mLogo(v)+'<div><b>'+esc(v.name)+'</b><span>'+esc(v.place||'')+'</span></div></div>'+
-    '<div class="m-sh"><b>Service</b></div><div class="m-card od">'+svc+'</div>'+
-    '<div class="m-sh"><b>Day</b></div><div class="m-row sv-chips sv-bkds">'+days+'</div>'+
-    '<div class="m-sh"><b>Time</b><span>'+durT(dur)+'</span></div>'+times+where+sum+
+    '<div class="m-sh"><b>Service</b></div><div class="sl-rad sv-bzr">'+svc+'</div>'+
+    '<div class="m-sh"><b>Date</b><span>'+mo+'</span></div><div class="sv-bzds">'+days+'</div>'+
+    '<div class="m-sh"><b>Time</b></div>'+times+where+sum+
     '<div class="m-foot sv-bkf"><div class="g-act">'+go+'</div></div>';}
 SUBS.sBook=sBook;
-function bkRe(keepX){var p=document.getElementById('mSub');if(!p)return;var y=p.scrollTop,ds=p.querySelector('.sv-bkds'),x=ds?ds.scrollLeft:0;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;var d2=p.querySelector('.sv-bkds');if(d2)d2.scrollLeft=x;}
+function bkRe(keepX){var p=document.getElementById('mSub');if(!p)return;var y=p.scrollTop,ds=p.querySelector('.sv-bzds'),x=ds?ds.scrollLeft:0;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;var d2=p.querySelector('.sv-bzds');if(d2)d2.scrollLeft=x;}
 function bkDone(){var v=vOf(BK.sid),it=v.items[BK.i],home=BK.w==='home'&&v.deliv;
-  cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">You\'re booked</h3><p class="cm-sub sv-in d1">'+esc(it[0])+' · '+bkDayL(BK.d,1)+', '+hmL(BK.t)+'<br>'+(home?'They come to you':esc(v.place||v.name))+'</p></div>'+
+  cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">You\'re booked</h3><p class="cm-sub sv-in d1">'+esc(it[0])+' · '+bkDayL(BK.d,1)+', '+hmL(BK.t)+'<br>'+(home?'Home service':esc(v.place||v.name))+'</p></div>'+
     '<div class="ck-sum sv-rc sv-in d2"><div><span>Pay at your appointment</span><b>'+N(it[1]+(home?v.deliv.fee||0:0))+'</b></div><div><span>Booking code</span><b>SF-B'+String(Math.floor(bkSeed(BK.sid+BK.d+BK.t)*9e4)+1e4)+'</b></div></div>'+
     '<p class="m-via sv-in d2" style="margin:12px 0 0">We sent the details to your WhatsApp</p>'+
     '<div class="cm-bt sv-in d3"><button type="button" class="cm-go" data-bkend="1">Done</button></div>');}
