@@ -11005,7 +11005,7 @@ function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
 function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-ob go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-ob dn" role="button" aria-label="Done" data-svact="'+o.id+'"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></span>':oStat(o));}
 /* s149: To do orders are cards: who, what they ordered, total, and a clear button (Accept / Mark done). Peter: the circle didn't say "done". */
 function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.slice(0,3);
-  var sub=(bk&&o.at?esc(o.at):'#'+o.id)+'<i></i>'+howL(o.how)+(o.how==='Delivery'&&o.to?'<i></i>'+esc(o.to):'');
+  var sub=bk?esc(o.at||'')+'<i></i>'+howL(o.how):(o.how==='Delivery'&&o.to?'To '+esc(o.to):howL(o.how));
   var main=c?'<button type="button" class="g-go" data-svoc="'+o.id+'">Payment received<i>'+mS('arrow')+'</i></button>'
     :n?'<button type="button" class="g-go" data-svoc="'+o.id+'">Accept<i>'+mS('arrow')+'</i></button>'
     :'<button type="button" class="sv-dnb" data-svoc="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>';
@@ -11916,7 +11916,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
     if(el.classList.contains('sv-dnb'))el.classList.add('ok');
     setTimeout(function(){cd.style.height=cd.offsetHeight+'px';void cd.offsetHeight;cd.classList.add('gone');
       setTimeout(function(){var o=SV.orders.filter(function(x){return x.id===oid;})[0];if(!o)return;var was=o.st;next(o);both();
-        toastS(was==='claim'?'Payment confirmed':was==='paid'?(isBk()?'Booking accepted':'Order accepted'):(isBk()?'Booking done':'Order done'));},300);},el.classList.contains('sv-dnb')?260:0);return;}
+        /* s150: no toast here: it covered the To do / Done tabs, and the card moving already says it */},300);},el.classList.contains('sv-dnb')?260:0);return;}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
     var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?'On the way':o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
