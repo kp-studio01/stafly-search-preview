@@ -11040,6 +11040,16 @@ html body.m2on.m-light #mSub .sv-bzsp.on{color:#6A45D6}
 #svCm .sv-bzq .mc svg{width:16px;height:16px}
 #svCm .sv-bzq .mc:disabled{opacity:.35}
 html body.m2on #svCm .sv-bzq .mc.on{background:#7551DC!important;color:#fff!important}
+/* s171 empty card for orders/bookings; home service address */
+html body.m2on #mPage .sv-emc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 20px 22px}
+html body.m2on #mPage .sv-emi{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);margin-bottom:14px}
+html body.m2on.m-light #mPage .sv-emi{background:#F1F0F3}
+html body.m2on #mPage .sv-emi svg{width:24px;height:24px}
+html body.m2on #mPage .sv-emc b{font-size:16px;font-weight:600}
+html body.m2on #mPage .sv-emc p{margin:4px 0 16px;font-size:13.5px;color:rgba(255,255,255,.5)}
+html body.m2on.m-light #mPage .sv-emc p{color:#6B6B75}
+html body.m2on #mPage .sv-emc .mc{height:40px}
+html body.m2on #mSub .sv-bzad{margin-top:12px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11166,8 +11176,10 @@ function pToday(){
     near()+chips()+
     (n?'<div class="m-sh"><b>Needs you</b></div><div class="m-lst">'+nd.map(needRow).join('')+yc.map(chatRow).join('')+'</div>':'')+
     '<div class="m-sh"><b>On Live</b></div>'+liveRow()+
-    '<div class="m-sh"><b>'+(isBk()?'Latest bookings':'Latest orders')+'</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
-    '<div class="m-lst">'+rest.map(ordRow).join('')+'</div>';
+    (rest.length?'<div class="m-sh"><b>'+(isBk()?'Latest bookings':'Latest orders')+'</b><span><button type="button" class="sv-all" data-mtab="sOrders">See all</button></span></div>'+
+    '<div class="m-lst">'+rest.map(ordRow).join('')+'</div>':SV.orders.length?'':'<div class="m-sh"><b>'+(isBk()?'Latest bookings':'Latest orders')+'</b></div>'+
+    '<div class="m-card sv-emc"><span class="sv-emi">'+mS(isBk()?'clock':'receipt')+'</span><b>'+(isBk()?'No bookings yet':'No orders yet')+'</b><p>'+(isBk()?'New bookings will show here':'New orders will show here')+'</p>'+
+    '<button type="button" class="mc" data-mshare="'+SHOP+'">'+mS('share')+'Share your shop</button></div>');
 }
 var STAGE={claim:0,paid:0,prep:1,ready:2,done:4};
 var HEAD={claim:'Says paid',paid:'New order',prep:'Cooking',ready:'Ready',done:'Done'};
@@ -12561,7 +12573,8 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
   else times='<p class="sv-bzn">No times left on this day. Pick another day.</p>';
   var where=home?'<div class="m-sh"><b>Location</b></div><div class="sl-rad sv-bzr">'+
     row(BK.w==='shop','data-bkw="shop"','On-site',esc(v.place||v.name),'Free')+
-    row(BK.w==='home','data-bkw="home"','Home service',v.deliv.to?'They come to '+esc(v.deliv.to.replace(/^any /,'your ')):'They come to you',N(v.deliv.fee||0)+(BK.S.length?' each':''))+'</div>':'';
+    row(BK.w==='home','data-bkw="home"','Home service',esc(v.name)+' comes to you',N(v.deliv.fee||0)+(BK.S.length?' each':''))+'</div>'+
+    (BK.w==='home'?'<div class="m-card sv-bzad" style="padding:4px 16px"><label class="ck-f"><span>Your address</span><input id="svBkAd" type="text" placeholder="Hall, room or area" value="'+esc(BK.addr||'').replace(/"/g,'&quot;')+'" autocomplete="off"></label></div>':''):'';
   var cur=BK.t!=null?[{sel:BK.sel,d:BK.d,t:BK.t,cur:1}]:[],all=BK.S.map(function(s,ix){return {sel:s.sel,d:s.d,t:s.t,ix:ix};}).concat(cur).sort(function(a,b){return a.d-b.d||a.t-b.t;}),tot=0,rows='';
   all.forEach(function(s){var ix=s.ix;var p=bkPriceS(v,s.sel);tot+=p+fee1;
     rows+='<div class="sv-bzss"><span><b>'+esc(bkNames(v,s.sel))+'</b>'+bkDayL(s.d,1)+', '+hmL(s.t)+' · '+durT(bkDurS(v,s.sel))+'</span><b>'+N(p)+'</b>'+(s.cur?'':'<button type="button" class="sv-bzx" data-bkrm="'+ix+'" aria-label="Remove">'+mS('x')+'</button>')+'</div>';});
@@ -12592,11 +12605,12 @@ document.addEventListener('scroll',function(e){var t=e.target;if(!t||!t.classLis
   for(var i=0;i<b.length;i++){if(b[i].offsetLeft+b[i].offsetWidth>x){k=+b[i].dataset.k;break;}}
   var m=t.parentNode.querySelector('.sv-bzm span')||t.parentNode.querySelector('.sv-bzxl');if(m){var L=bkMon(k);if(m.textContent!==L)m.textContent=L;}},true);
 SUBS.sBook=sBook;
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='svBkAd'&&BK)BK.addr=e.target.value;},true);
 function bkRe(keepX){var p=document.getElementById('mSub');if(!p)return;var y=p.scrollTop,ds=p.querySelector('.sv-bzds'),x=ds?ds.scrollLeft:0;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;var d2=p.querySelector('.sv-bzds');if(d2)d2.scrollLeft=x;}
 function bkDone(){var v=vOf(BK.sid),home=BK.w==='home'&&v.deliv,all=BK.S.concat(BK.t!=null?[{sel:BK.sel,d:BK.d,t:BK.t}]:[]).sort(function(a,b){return a.d-b.d||a.t-b.t;}),tot=0;
   all.forEach(function(s){tot+=bkPriceS(v,s.sel)+(home?v.deliv.fee||0:0);});
   var f=all[0],line=all.length>1?all.map(function(s){return bkDayL(s.d,1)+', '+hmL(s.t);}).join('<br>'):esc(bkNames(v,f.sel))+' · '+bkDayL(f.d,1)+', '+hmL(f.t);
-  cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">'+(all.length>1?all.length+' appointments booked':'You\'re booked')+'</h3><p class="cm-sub sv-in d1">'+line+'<br>'+(home?'Home service':esc(v.place||v.name))+'</p></div>'+
+  cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">'+(all.length>1?all.length+' appointments booked':'You\'re booked')+'</h3><p class="cm-sub sv-in d1">'+line+'<br>'+(home?'Home service · '+esc(BK.addr||''):esc(v.place||v.name))+'</p></div>'+
     '<div class="ck-sum sv-rc sv-in d2"><div><span>Pay at your appointment'+(all.length>1?'s':'')+'</span><b>'+N(tot)+'</b></div><div><span>Booking code</span><b>SF-B'+String(Math.floor(bkSeed(BK.sid+f.d+f.t)*9e4)+1e4)+'</b></div></div>'+
     '<p class="m-via sv-in d2" style="margin:12px 0 0">We sent the details to your WhatsApp</p>'+
     '<div class="cm-bt sv-in d3"><button type="button" class="cm-go" data-bkend="1">Done</button></div>');}
@@ -12632,7 +12646,7 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('[data-bkrm]')){e.preventDefault();e.stopImmediatePropagation();BK.S.splice(+el.dataset.bkrm,1);return bkRe();}
   if(el=t.closest('[data-bkt]')){e.preventDefault();e.stopImmediatePropagation();BK.t=+el.dataset.bkt;return bkRe();}
   if(el=t.closest('[data-bkw]')){e.preventDefault();e.stopImmediatePropagation();BK.w=el.dataset.bkw;return bkRe();}
-  if(el=t.closest('[data-bkok]')){e.preventDefault();e.stopImmediatePropagation();return bkDone();}},true);
+  if(el=t.closest('[data-bkok]')){e.preventDefault();e.stopImmediatePropagation();if(BK.w==='home'&&vOf(BK.sid).deliv&&!String(BK.addr||'').trim()){var ai=document.getElementById('svBkAd');if(ai){ai.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){ai.focus();},350);}return toastS('Add your address');}return bkDone();}},true);
 window.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('[data-bkend]');if(!el)return;e.preventDefault();e.stopImmediatePropagation();cmClose();setTimeout(function(){history.back();},200);},true);
 
 /* s160: real orders. When the person signed in on Search owns a shop (one Stafly account), Orders show that shop's
