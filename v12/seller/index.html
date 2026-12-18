@@ -11106,6 +11106,9 @@ html body.m2on #mSub .sv-tkx .tkx-stub b{white-space:nowrap}
 html body.m2on .sv-mi .sv-bkr .sv-chev{margin-left:auto;display:flex}
 html body.m2on .sv-mi .sv-bkr .pp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.m2on .sv-bke{margin:8px 16px 0}
+/* s185: how long a service takes = an even 3 x 3 grid (no ragged rows) */
+html body.m2on .sv-sl .sl-tags.sv-bkdur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body.m2on .sv-sl .sl-tags.sv-bkdur button{width:100%;margin:0;padding:0 6px;justify-content:center;text-align:center;white-space:nowrap}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11857,7 +11860,7 @@ function sAdd(){var d=SV.draft||{},W=kW(),O=kOpts();if(d.ty===undefined&&O.lengt
   return slPage('Add '+(W.one==='item'?'an item':'a '+W.one),phBox('a',d.imgs)+'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svIn" type="text" placeholder="'+W.n+'" value="'+esc(d.n||'')+'">'+
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input id="svIp" type="text" inputmode="numeric" placeholder="2,500" value="'+esc(d.p||'')+'"></label>'+tyBox(d.ty)+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svId" rows="3" maxlength="140" placeholder="'+W.d+'">'+esc(d.d||'')+'</textarea>',W.add,'data-svsave="item"');}
-function itDraft(pre){if(pre==='a'){var d=SV.draft=SV.draft||{};d.n=val('svIn');d.p=val('svIp');d.d=val('svId');var o=document.querySelector('#mSub .sv-ity .on');d.ty=o?o.dataset.svity:(d.ty||'');d.imgs=d.imgs||[];return d;}
+function itDraft(pre){if(pre==='b'){bkKeep();return SV.bdraft;}if(pre==='a'){var d=SV.draft=SV.draft||{};d.n=val('svIn');d.p=val('svIp');d.d=val('svId');var o=document.querySelector('#mSub .sv-ity .on');d.ty=o?o.dataset.svity:(d.ty||'');d.imgs=d.imgs||[];return d;}
   var ei=+CUR.id,it=shop().items[ei],e=SV.edraft&&SV.edraft.i===ei?SV.edraft:(SV.edraft={i:ei,imgs:[it[2]].concat(it[5]||[]).filter(Boolean),ty:it[4]||''});e.n=val('svEn');e.p=val('svEp');e.d=val('svEd');var o2=document.querySelector('#mSub .sv-ity .on');e.ty=o2?o2.dataset.svity:'';return e;}
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.svph)return;var kv=t.dataset.svph.split(':'),D=itDraft(kv[0]);readImg(t,function(u){D.imgs=D.imgs||[];D.imgs[+kv[1]]=u;D.imgs=D.imgs.filter(Boolean).slice(0,3);resub();});},true);
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el,halt=function(){e.preventDefault();e.stopImmediatePropagation();};
@@ -12817,17 +12820,17 @@ function lSend(c,msg){lApi('/chat/send',{phone:c.id,message:msg[1]}).then(functi
 function lHand(c,take){lApi(take?'/chat/takeover':'/chat/handback',{phone:c.id}).catch(function(){toastS('Couldn\'t save. Try again');});}
 
 /* s184: a real bookable shop sets itself up from the seller page: services (price, how long), opening hours (= the times buyers can book) and the home service fee. Each save goes to the server. */
-var BSIG='',HT=0,HPEND=0,HSKIP=0,BKDUR=[30,45,60,90,120,180,240,300,360];
+var BSIG='',HT=0,HPEND=0,HSKIP=0,BKDUR=[30,45,60,90,120,150,180,240,300];
 function bkMin(s){var p=String(s||'0:0').split(':'),m=(+p[0]||0)*60+(+p[1]||0);return m===1439?1440:m;}
 function bkOn(){return !!window.SELLM&&isBk();}
 function bkCall(path,body){return window.__svLiveBk?lApi(path,body):new Promise(function(r){setTimeout(function(){r({});},250);});}
 function bkEditing(){return /^(sAdd|sEdit|sHours|sDeliv)$/.test(CUR.s||'')||!!document.querySelector('#svCm.on');}
 function lSyncBk(d){var v=shop();if(!v||!d||HPEND||bkEditing())return false;
-  var off=d.offerings||{},items=Object.keys(off).map(function(k){var o=off[k]||{},it=[String(o.name||k),+o.price||0,undefined,o.description||undefined,undefined,[],k];it.dur=+o.durationMinutes||60;return it;});
+  var off=d.offerings||{},items=Object.keys(off).map(function(k){var o=off[k]||{},ph=(o.photos||[]).filter(Boolean),it=[String(o.name||k),+o.price||0,ph[0]||undefined,o.description||undefined,undefined,ph.slice(1),k];it.dur=+o.durationMinutes||60;return it;});
   var W=DAYS.map(function(){return {on:0,o:540,c:1200};}),wa=d.weeklyAvailability||[],h=d.hours;
   if(wa.length)wa.forEach(function(w){var x=W[(+w.day+6)%7],o=bkMin(w.startTime),c=bkMin(w.endTime);if(!x.on){x.on=1;x.o=o;x.c=c;}else{x.o=Math.min(x.o,o);x.c=Math.max(x.c,c);}});
   else if(h&&h.days)h.days.forEach(function(dy){var x=W[(+dy+6)%7];x.on=1;x.o=+h.open;x.c=+h.close>+h.open?+h.close:1440;});
-  var fee=typeof d.homeFee==='number'?d.homeFee:null,sig=JSON.stringify([items.map(function(it){return [it[6],it[0],it[1],it[3]||'',it.dur];}),W,fee,LIVE&&LIVE.name]);
+  var fee=typeof d.homeFee==='number'?d.homeFee:null,sig=JSON.stringify([items.map(function(it){return [it[6],it[0],it[1],it[3]||'',it.dur,it[2]||'',it[5]];}),W,fee,LIVE&&LIVE.name]);
   if(sig===BSIG)return false;BSIG=sig;
   v.items=items;SV.sold={};SV.hand={};SV.wk=W;HSKIP=1;hSync();HSKIP=0;v.bkFee=fee;SV.kind={c:'beauty',t:[],o:[],slots:true,pick:false};v.cat='beauty';if(LIVE&&LIVE.name)v.name=LIVE.name;
   return true;}
@@ -12838,10 +12841,10 @@ var _ml=menuList;menuList=function(v,all){if(!bkOn())return _ml.apply(this,argum
     (all||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' services</span>'+mS('chev')+'</button>')+'</div>';};
 /* Add or edit a service */
 function bkDraft(i){var d=SV.bdraft;if(d&&d.i===String(i))return d;var it=i==='new'?null:shop().items[+i];
-  return SV.bdraft={i:String(i),n:it?it[0]:'',p:it?fmtA(it[1]):'',m:it?bkDur(shop(),+i):0,d:it?(it[3]||''):''};}
+  var im=it?[it[2]].concat(it[5]||[]).filter(Boolean):[];return SV.bdraft={i:String(i),n:it?it[0]:'',p:it?fmtA(it[1]):'',m:it?bkDur(shop(),+i):0,d:it?(it[3]||''):'',imgs:im.slice(),o:im.slice()};}
 function bkKeep(){var d=SV.bdraft;if(!d||!document.getElementById('svBn'))return;d.n=document.getElementById('svBn').value;d.p=document.getElementById('svBp').value;d.d=document.getElementById('svBd').value;var o=document.querySelector('#mSub .sv-bkdur .on');d.m=o?+o.dataset.svbkdur:0;}
 function bkSvc(i){var nw=i==='new',d=bkDraft(i),L=BKDUR.slice();if(d.m&&L.indexOf(d.m)<0){L.push(d.m);L.sort(function(a,b){return a-b;});}
-  return slPage(nw?'Add a service':'Edit service','<h2 class="sl-h2">Name</h2><input class="sl-box" id="svBn" type="text" maxlength="60" placeholder="e.g. Knotless braids" value="'+esc(d.n)+'">'+
+  return slPage(nw?'Add a service':'Edit service',phBox('b',d.imgs)+'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svBn" type="text" maxlength="60" placeholder="e.g. Knotless braids" value="'+esc(d.n)+'">'+
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input class="sv-amt" id="svBp" type="text" inputmode="numeric" placeholder="e.g. 8,000" value="'+esc(d.p)+'"></label>'+
     '<h2 class="sl-h2">How long it takes</h2><div class="sl-tags sv-ity sv-bkdur">'+L.map(function(m){return '<button type="button" class="'+(m===d.m?'on':'')+'" data-svbkdur="'+m+'">'+durT(m)+'</button>';}).join('')+'</div>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svBd" rows="3" maxlength="300" placeholder="e.g. Waist length, bring your own hair">'+esc(d.d)+'</textarea>'+
@@ -12850,6 +12853,13 @@ var _sA=SUBS.sAdd,_sE=SUBS.sEdit,_sD=SUBS.sDeliv,_sS=SUBS.sSet;
 SUBS.sAdd=function(){return bkOn()?bkSvc('new'):_sA.apply(this,arguments);};
 SUBS.sEdit=function(i){return bkOn()&&shop().items[+i]?bkSvc(String(+i)):_sE.apply(this,arguments);};
 function bkSlug(n){return (String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'service')+'-'+Math.random().toString(16).slice(2,6);}
+/* photos go up one by one after the service is saved (only when they changed); the first is the cover */
+function bkPhotos(key,IM,O){if(!window.__svLiveBk||IM.join('|')===O.join('|'))return Promise.resolve();
+  var A=window.staflyApi||'https://kp-assistant.onrender.com',v=window.staflyVid?staflyVid():'',u=function(q){return A+'/api/search/seller/services/'+encodeURIComponent(key)+'/photo?vid='+encodeURIComponent(v)+'&'+q;};
+  var post=function(q,blob){return fetch(u(q),{method:'POST',headers:{'Content-Type':blob&&blob.type&&/^image\/(png|webp)$/.test(blob.type)?blob.type:'image/jpeg'},body:blob||''}).then(function(r){if(!r.ok)return r.json().catch(function(){return {};}).then(function(x){var e=new Error(x.error||'Photo not saved. Try again');e.st=r.status;throw e;});});};
+  var k0=0;while(k0<IM.length&&IM[k0]===O[k0])k0++;
+  var ch=Promise.resolve();IM.forEach(function(src,n){if(n<k0)return;ch=ch.then(function(){return fetch(src).then(function(r){return r.blob();});}).then(function(b){return post('slot='+n,b);});});
+  return ch.then(function(){if(O.length>IM.length)return post('keep='+IM.length);});}
 function bkErr(e){toastS(e&&e.message&&e.message.length<60&&e.st!==503?e.message:'Couldn\'t save. Check your connection');}
 /* Home service: on or off, and its fee */
 function bkHome(){var v=shop();if(v.bkFee===undefined)v.bkFee=1000;var f=v.bkFee,on=f!=null;
@@ -12871,7 +12881,8 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest|
   if(el=t.closest('#mSub [data-svbks]')){halt();bkKeep();var d=SV.bdraft||{},i=el.dataset.svbks,nw=i==='new',v=shop(),it=nw?null:v.items[+i],n=String(d.n||'').trim(),p=+String(d.p||'').replace(/\D/g,'');
     if(!nw&&!it)return;if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');if(!d.m)return toastS('Pick how long it takes');
     var key=nw?bkSlug(n):(it[6]||bkSlug(n)),ds=String(d.d||'').trim();el.disabled=true;
-    return bkCall('/services',{key:key,name:n,price:p,durationMinutes:d.m,description:ds}).then(function(){var ni=[n,p,undefined,ds||undefined,undefined,[],key];ni.dur=d.m;
+    var IM=(d.imgs||[]).filter(Boolean).slice(0,3);
+    return bkCall('/services',{key:key,name:n,price:p,durationMinutes:d.m,description:ds}).then(function(){return bkPhotos(key,IM,d.o||[]);}).then(function(){var ni=[n,p,IM[0]||undefined,ds||undefined,undefined,IM.slice(1),key];ni.dur=d.m;
         if(nw)v.items.unshift(ni);else v.items[+i]=ni;BSIG='';SV.bdraft=null;el.disabled=false;SV.fromSave=true;done(nw?'Service added':'Saved');})
       .catch(function(er){el.disabled=false;bkErr(er);});}
   if(el=t.closest('#mSub [data-svbkrm]')){halt();var it2=shop().items[+el.dataset.svbkrm];if(!it2)return;
