@@ -11298,7 +11298,7 @@ function sMenu(){var v=shop(),so=v.items.filter(function(_,i){return SV.sold[i];
 /* chat page: the same page buyers chat on (header, bubbles, ticks, bar) */
 function qWho(c,m){return m[0]==='them'?c.who:m[0]==='amara'?'Amara':'You';}
 function qHtml(c,i,tag){var m=c.L[i];if(!m)return '';return '<'+tag+' class="lq sv-lq'+(m[0]==='them'?' them':'')+'" data-svqi="'+i+'"><span class="lq-tx"><b>'+esc(qWho(c,m))+'</b><span>'+esc(m[1])+'</span></span></'+tag+'>';}
-function sTalk(id){var c=cById(id);if(!c)return subHead('Chat')+'<div class="m-empty"><b>Chat not found</b></div>';
+function sTalk(id){var c=cById(id);if(!c)return subHead('Chat')+'<div class="m-empty"><b>Chat not found</b></div>';if(c.live&&!c.loaded)lThread(c);
   var prev='',first=c.who.split(' ')[0];
   var msgs=c.L.map(function(m,i){var role=(m[0]==='them')!==!!c.test?'in':'out',g=prev&&prev!==role?' gap':'';prev=role;
     return '<div class="msg '+role+g+'" data-svi="'+i+'">'+(m[0]==='amara'&&!c.test?'<small class="sv-by">'+esc(aiN())+'</small>':'')+(m[3]!=null?qHtml(c,m[3],'span'):'')+esc(m[1])+'<div class="meta">'+m[2]+(role==='out'?'<svg class="ticks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3 6-7"/><path d="M6.5 8.2 7.5 9l6-7"/></svg>':'')+'</div></div>';}).join('');
@@ -11921,6 +11921,7 @@ function chatRedraw(){var i=$('#svMsg'),f=i&&document.activeElement===i,v=i?i.va
 function send(c,t){if(c.test){c.L.push(['them',t,now()]);var ti=$('#svMsg'),tf=ti&&document.activeElement===ti;if(ti)ti.value='';resub();toEnd();if(tf){var tj=$('#svMsg');if(tj)tj.focus();}
     setTimeout(function(){c.typ=1;if(here(c)){chatRedraw();toEnd();}},500);setTimeout(function(){c.typ=0;c.L.push(['amara',aiAnswer(t),now()]);if(here(c)){chatRedraw();toEnd();}},1700);return;}
   var q=SV.rq&&SV.rq.c===c.id?SV.rq.i:null;SV.rq=null;var msg=['you',t,now()];if(q!=null)msg[3]=q;c.L.push(msg);c.you=0;c.mine=1;c.m=0;var i=$('#svMsg'),f=i&&document.activeElement===i;if(i)i.value='';resub();toEnd();m2Tabs();if(f){var j=$('#svMsg');if(j)j.focus();}
+  if(c.live)return lSend(c,msg);
   if(c.rep)return;c.rep=1;
   setTimeout(function(){c.typ=1;if(here(c))chatRedraw();},900);
   setTimeout(function(){c.typ=0;c.L.push(['them','Okay, thank you',now()]);if(here(c))chatRedraw();},2600);}
@@ -12044,8 +12045,8 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
       it('data-svcgo="wall"','chat','Chat wallpaper',''));}
   if(el=a('[data-svcgo]')){halt();cmClose();var g=el.dataset.svcgo;setTimeout(function(){if(g==='orders')m2Nav({t:'sOrders'});else goSub('sWall');},180);return;}
   if(el=a('[data-svhand]')){halt();cmClose();var c=SV.chats.filter(function(x){return x.id===el.dataset.svhand;})[0];if(!c)return;
-    if(c.mine||c.you){c.mine=0;c.you=0;resub();m2Tabs();redraw();qaPop(true);return toastS('Amara is answering '+c.who.split(' ')[0]+' again');}
-    c.mine=1;resub();qaPop(false);return toastS('Amara is paused');}
+    if(c.mine||c.you){if(c.live)lHand(c,0);c.mine=0;c.you=0;resub();m2Tabs();redraw();qaPop(true);return toastS('Amara is answering '+c.who.split(' ')[0]+' again');}
+    if(c.live)lHand(c,1);c.mine=1;resub();qaPop(false);return toastS('Amara is paused');}
   if(el=a('[data-svq]')){halt();var c2=cById(CUR.id);if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svshx]')){halt();return shClose();}
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
@@ -12371,7 +12372,7 @@ function lLoad(){if(!LIVE||LBUSY)return;LBUSY=1;lApi('/orders').then(function(d)
     var sig=L.map(function(o){return o.id+o.st+o.m;}).join('|');if(sig===LSIG)return;LSIG=sig;
     var keep={};SV.orders.forEach(function(o){if(o.told)keep[o.id]=1;});L.forEach(function(o){if(keep[o.id])o.told=1;});
     SV.orders=L;if(!lBusy())both();}).catch(function(e){LBUSY=0;if(e.st===401){LIVE=null;}});}
-function lMe(){LTRY=Date.now();lApi('/me').then(function(d){if(!d.shop)return;var first=!LIVE;LIVE=d.shop;if(first){SV.orders=[];LSIG='';lLoad();}}).catch(function(){});}
+function lMe(){LTRY=Date.now();lApi('/me').then(function(d){if(!d.shop)return;var first=!LIVE;LIVE=d.shop;if(first){SV.orders=[];SV.chats=[];LSIG='';CSIG='';lLoad();lChats();}}).catch(function(){});}
 /* a step goes to the server once the Undo is gone; Undo before then means nothing is sent */
 function lSave(o,was,now){var id=o.id,stage=was==='paid'||was==='claim'?'accepted':'delivered',p=LPEND[id];if(p)clearTimeout(p.t);
   var fire=function(){var q=LPEND[id];if(!q||q.fire)return;q.fire=1;lApi('/orders/'+encodeURIComponent(id)+'/stage',{stage:stage},q.keep).then(function(){if(LPEND[id]===q)delete LPEND[id];}).catch(function(e){if(LPEND[id]===q)delete LPEND[id];lFail(o,was,e.message);});};
@@ -12381,10 +12382,29 @@ function lBack(o){var p=LPEND[o.id];if(p&&!p.fire){clearTimeout(p.t);delete LPEN
   lApi('/orders/'+encodeURIComponent(o.id)+'/stage',{stage:'back'}).catch(function(e){lFail(o,'done',e.message);});}
 function lFail(o,was,msg){if(was)o.st=was;both();toastS(msg&&msg.length<60?msg:'Couldn\'t save. Check your connection');}
 addEventListener('pagehide',function(){Object.keys(LPEND).forEach(function(id){var p=LPEND[id];if(p&&!p.fire){clearTimeout(p.t);p.keep=1;p.go();}});});
-setInterval(function(){if(!window.SELLM||document.hidden)return;if(!LIVE){if(Date.now()-LTRY>60000)lMe();return;}lLoad();},20000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&window.SELLM&&LIVE)lLoad();});
+setInterval(function(){if(!window.SELLM||document.hidden)return;if(!LIVE){if(Date.now()-LTRY>60000)lMe();return;}lLoad();lChats();if(CUR.s==='sTalk'){var c=cById(CUR.id);if(c&&c.live){c.loaded=0;lThread(c);}}},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&window.SELLM&&LIVE){lLoad();lChats();}});
 if(window.SELLM)setTimeout(lMe,800);
 window.svLive=function(){return LIVE;};window.svLiveMe=lMe;
+/* s160: real chats (same shop): list, open, reply, take over / let Amara reply */
+function hm(at){var d=new Date(+at||Date.now()),h=d.getHours();return (h%12||12)+':'+('0'+d.getMinutes()).slice(-2)+(h<12?' am':' pm');}
+function lRole(m){return m.role==='user'?'them':m.by==='owner'?'you':'amara';}
+function lTxt(m){return String(m.content||'').replace(/^\[Receipt PDF\]\s*/,'').replace(/^\[photo\]\s*/i,'Photo ').trim()||'Photo';}
+var CSIG='';
+function lChats(){if(!LIVE)return;lApi('/chats').then(function(d){var old={};SV.chats.forEach(function(c){if(c.live)old[c.id]=c;});
+    var L=(d.customers||[]).filter(function(x){return x.phone&&x.last_activity;}).map(function(x){var at=Date.parse(x.last_activity)||Date.now(),o=old[x.phone],p=x.paused==='yes'||x.paused===true;
+      var dg=String(x.phone).replace(/^web_b/,''),who=x.name||(/^\d{8,}$/.test(dg)?(dg.indexOf('234')===0?'0'+dg.slice(3,6):'+'+dg.slice(0,5))+' ••• '+dg.slice(-2):'Customer');
+      var c={id:String(x.phone),who:who,m:Math.max(0,Math.round((Date.now()-at)/60000)),you:p&&!(o&&o.mine)?1:0,mine:o&&o.mine?1:0,short:'Waiting for you',live:1,at:at,
+        L:o&&o.loaded&&o.at===at?o.L:[[x.last_message_role==='user'?'them':'amara',lTxt({content:x.last_message_preview||''}),hm(at)]],loaded:!!(o&&o.loaded&&o.at===at)};
+      return c;});
+    var sig=L.map(function(c){return c.id+c.at+c.you;}).join('|');if(sig===CSIG)return;CSIG=sig;SV.chats=L;
+    if(CUR.s==='sTalk'){var oc=cById(CUR.id);if(oc&&!oc.loaded)lThread(oc);return;}if(!lBusy())both();m2Tabs();}).catch(function(){});}
+function lThread(c){if(c.loading)return;c.loading=1;lApi('/chat?phone='+encodeURIComponent(c.id)).then(function(d){c.loading=0;
+    c.L=(d.history||[]).map(function(m){return [lRole(m),lTxt(m),hm(m.at)];});c.loaded=1;if(CUR.s==='sTalk'&&CUR.id===c.id)chatRedraw();}).catch(function(){c.loading=0;});}
+function lSend(c,msg){lApi('/chat/send',{phone:c.id,message:msg[1]}).then(function(){c.at=Date.now();}).catch(function(e){var k=c.L.indexOf(msg);if(k>=0)c.L.splice(k,1);if(CUR.s==='sTalk'&&CUR.id===c.id)chatRedraw();
+    toastS(e.st===409?'They need to message you first':'Message not sent. Try again');});}
+function lHand(c,take){lApi(take?'/chat/takeover':'/chat/handback',{phone:c.id}).catch(function(){toastS('Couldn\'t save. Try again');});}
+
 })();
 /* s35 debug readout, only with ?kb=1 in the link: shows what the phone reports about the keyboard */
 (function(){if(!/[?&]kb=1/.test(location.search))return;
