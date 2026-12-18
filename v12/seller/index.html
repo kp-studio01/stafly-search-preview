@@ -10902,6 +10902,22 @@ html body.m2on .g-act .sv-mvb{margin-left:auto}
 html body.m2on #mPage .sv-oci{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* s159: the copy of the old page used for the slide keeps every box where it was: no entrance animation runs again inside it */
 .sv-snap,.sv-snap *{animation:none!important;transition:none!important}
+
+/* s162 booking: service picker rows, day chips, time grid, Book pill on service rows */
+html body.m2on #mSub .sv-bkb{height:34px;padding:0 16px;border-radius:17px;border:0;background:#7551DC;color:#fff;font:600 13.5px "DM Sans",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+html body.m2on #mSub .sv-bkb:active{transform:scale(.96)}
+html body.m2on #mSub .sv-bkh{display:flex;align-items:center;gap:12px;margin:4px 0 8px}
+html body.m2on #mSub .sv-bkh .mlg,html body.m2on #mSub .sv-bkh>span:first-child{width:44px;height:44px;flex:none}
+html body.m2on #mSub .sv-bkh b{display:block;font-size:16px;font-weight:600}
+html body.m2on #mSub .sv-bkh div span{display:block;font-size:13px;color:var(--sv-t2,#8E8E96);margin-top:2px}
+html body.m2on #mSub .sv-bksel.on{box-shadow:inset 0 0 0 1.5px #7551DC}
+html body.m2on #mSub .sv-bksel.on .od-ic{background:#7551DC!important;color:#fff!important}
+html body.m2on #mSub .sv-bkt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
+html body.m2on #mSub .sv-bkt .mc{justify-content:center;width:100%;margin:0}
+html body.m2on #mSub .sv-bke{padding:22px 0}
+html body.m2on #mSub .sv-bkpay{margin:10px 0 0;text-align:left}
+html body.m2on #mSub .sv-bkf .g-go{width:100%;justify-content:space-between}
+html body.m2on #mSub .sv-bkf .g-go:disabled{opacity:.5!important;justify-content:center}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12352,6 +12368,73 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
   var k=b.dataset.svtry;document.querySelectorAll('[data-svtry]').forEach(function(x){x.classList.toggle('on',x.dataset.svtry===k);});
   if(k===(SV.tryK||'food'))return;tryAs(k);
   setTimeout(function(){document.body.classList.remove('m-drw');if(CUR.t==='sOrders')redraw();else m2Nav({t:'sOrders'});m2Tabs();},180);},true);
+
+/* s162: service businesses (lashes, nails, hair, tutoring, health) are booked, not ordered.
+   Their page says Services and Book instead of Menu and +, and Book opens a page to pick the service, day, time and where. */
+var BKC={beauty:1,health:1,study:1},BK=null;
+function bookable(v){return !!v&&!!(v.bookable||BKC[v.cat])&&!(window.SELLM&&v.id===SHOP);}
+function bkDur(v,i){var it=v.items[i]||[];if(it.dur)return it.dur;var n=String(it[0]||'').toLowerCase();
+  return /braid|weave|wig|lash ext|extension/.test(n)?120:/gel|nail|acrylic/.test(n)?90:/refill|pedicure|manicure|trim|lesson|class|check/.test(n)?60:60;}
+function durT(m){return m<60?m+' min':m%60?Math.floor(m/60)+' h '+(m%60)+' min':(m/60)+' h';}
+var WK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function bkDay(k){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+k);return d;}
+function bkDayL(k,long){var d=bkDay(k);return k===0?'Today':k===1?'Tomorrow':long?WK[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]:WK[d.getDay()]+' '+d.getDate();}
+function hmL(m){var h=Math.floor(m/60),mm=m%60;return (h%12||12)+(mm?':'+('0'+mm).slice(-2):'')+(h<12?' am':' pm');}
+function bkSeed(a){var h=2166136261;for(var i=0;i<a.length;i++){h^=a.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
+/* free start times that day: open to close minus the service time, every 30 min, not in the past (plus 1 hour to get ready); some already taken in the demo */
+function bkTimes(v,k,dur){var hr=v.hours||[600,1200],o=hr[0],c=hr[1],L=[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  for(var m=o;m+dur<=c;m+=30){if(k===0&&m<nm+60)continue;if(!v.real&&bkSeed(v.id+k+':'+m)<.3)continue;L.push(m);}return L;}
+function bkFirstDay(v,dur){for(var k=0;k<14;k++)if(bkTimes(v,k,dur).length)return k;return 0;}
+function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return subHead('Book')+'<div class="m-empty"><b>We couldn\'t find this shop</b></div>';
+  if(!BK||BK.sid!==v.id){var i0=a[1]===''||a[1]==null?0:+a[1];BK={sid:v.id,i:i0,d:null,t:null,w:'shop'};}
+  var dur=bkDur(v,BK.i);if(BK.d==null)BK.d=bkFirstDay(v,dur);
+  var T=bkTimes(v,BK.d,dur);if(BK.t!=null&&T.indexOf(BK.t)<0)BK.t=null;
+  var it=v.items[BK.i]||['',0],home=!!v.deliv,fee=home&&BK.w==='home'?(v.deliv.fee||0):0;
+  var svc=v.items.map(function(x,i){var on=i===BK.i;return '<button type="button" class="od-opt sv-bksel'+(on?' on':'')+'" data-bki="'+i+'"><span class="od-ic">'+mS(on?'check':'clock')+'</span><div><b>'+esc(x[0])+'</b><span>'+durT(bkDur(v,i))+'</span></div><em>'+N(x[1])+'</em></button>';}).join('');
+  var days='';for(var k=0;k<14;k++){var n=bkTimes(v,k,dur).length;if(!n&&k!==BK.d)continue;days+='<button type="button" class="mc sv-bkd'+(k===BK.d?' on':'')+'" data-bkd="'+k+'">'+bkDayL(k)+'</button>';}
+  var times=T.length?'<div class="sv-bkt">'+T.map(function(m){return '<button type="button" class="mc'+(m===BK.t?' on':'')+'" data-bkt="'+m+'">'+hmL(m)+'</button>';}).join('')+'</div>':'<div class="m-empty sv-bke"><b>Fully booked that day</b></div>';
+  var where=home?'<div class="m-sh"><b>Where</b></div><div class="m-card od">'+
+    '<button type="button" class="od-opt sv-bksel'+(BK.w==='shop'?' on':'')+'" data-bkw="shop"><span class="od-ic">'+mS(BK.w==='shop'?'check':'store')+'</span><div><b>I\'ll come to you</b><span>'+esc(v.place||'At the shop')+'</span></div><em>Free</em></button>'+
+    '<button type="button" class="od-opt sv-bksel'+(BK.w==='home'?' on':'')+'" data-bkw="home"><span class="od-ic">'+mS(BK.w==='home'?'check':'walk')+'</span><div><b>Come to me</b><span>'+(v.deliv.to?'To '+esc(v.deliv.to):'Home service')+'</span></div><em>'+N(v.deliv.fee||0)+'</em></button></div>':'';
+  var sum='<div class="m-sh"><b>Summary</b></div><div class="m-card ck-sum" style="padding:10px 18px"><div><span>'+esc(it[0])+'</span><b>'+N(it[1])+'</b></div>'+(fee?'<div><span>Home service</span><b>'+N(fee)+'</b></div>':'')+
+    '<div class="tot"><span>Total</span><b>'+N(it[1]+fee)+'</b></div></div><p class="m-via sv-bkpay">You pay at your appointment</p>';
+  var go=BK.t==null?'<button type="button" class="g-go sv-bkgo" disabled>Pick a time</button>':'<button type="button" class="g-go sv-bkgo" data-bkok="1">Book '+(BK.d<2?bkDayL(BK.d).toLowerCase():bkDayL(BK.d))+', '+hmL(BK.t)+'<i>'+mS('arrow')+'</i></button>';
+  return subHead('Book')+'<div class="sv-bkh">'+mLogo(v)+'<div><b>'+esc(v.name)+'</b><span>'+esc(v.place||'')+'</span></div></div>'+
+    '<div class="m-sh"><b>Service</b></div><div class="m-card od">'+svc+'</div>'+
+    '<div class="m-sh"><b>Day</b></div><div class="m-row sv-chips sv-bkds">'+days+'</div>'+
+    '<div class="m-sh"><b>Time</b><span>'+durT(dur)+'</span></div>'+times+where+sum+
+    '<div class="m-foot sv-bkf"><div class="g-act">'+go+'</div></div>';}
+SUBS.sBook=sBook;
+function bkRe(keepX){var p=document.getElementById('mSub');if(!p)return;var y=p.scrollTop,ds=p.querySelector('.sv-bkds'),x=ds?ds.scrollLeft:0;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;var d2=p.querySelector('.sv-bkds');if(d2)d2.scrollLeft=x;}
+function bkDone(){var v=vOf(BK.sid),it=v.items[BK.i],home=BK.w==='home'&&v.deliv;
+  cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">You\'re booked</h3><p class="cm-sub sv-in d1">'+esc(it[0])+' · '+bkDayL(BK.d,1)+', '+hmL(BK.t)+'<br>'+(home?'They come to you':esc(v.place||v.name))+'</p></div>'+
+    '<div class="ck-sum sv-rc sv-in d2"><div><span>Pay at your appointment</span><b>'+N(it[1]+(home?v.deliv.fee||0:0))+'</b></div><div><span>Booking code</span><b>SF-B'+String(Math.floor(bkSeed(BK.sid+BK.d+BK.t)*9e4)+1e4)+'</b></div></div>'+
+    '<p class="m-via sv-in d2" style="margin:12px 0 0">We sent the details to your WhatsApp</p>'+
+    '<div class="cm-bt sv-in d3"><button type="button" class="cm-go" data-bkend="1">Done</button></div>');}
+/* the shop page of a service business: Services + Book */
+(function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='shop')return h;var v=vOf(id);if(!bookable(v))return h;
+  try{var t=document.createElement('template');t.innerHTML=h;var R=t.content;
+    [].forEach.call(R.querySelectorAll('.m-sh'),function(sh){var b=sh.querySelector('b'),tx=b?b.textContent:'';
+      if(tx==='How you want it'){var n=sh.nextElementSibling;if(n&&n.classList.contains('od'))n.remove();sh.remove();}
+      else if(tx==='Menu'){b.textContent='Services';var sp=sh.querySelector('span');if(sp)sp.textContent='';}});
+    [].forEach.call(R.querySelectorAll('.mi-row'),function(r){var i=+(r.getAttribute('data-mitem')||0);r.removeAttribute('data-mitem');r.setAttribute('data-bkgo',id+'~'+i);
+      var sm=r.querySelector('.pp small');if(sm)sm.textContent=sm.textContent+' · '+durT(bkDur(v,i));
+      var qa=r.querySelector('.qa');if(qa)qa.innerHTML='<button type="button" class="sv-bkb" data-bkgo="'+id+'~'+i+'">Book</button>';});
+    [].forEach.call(R.querySelectorAll('.sp-info span'),function(sp){if(sp.textContent==='delivery')sp.textContent='home service';});
+    h=t.innerHTML;}catch(_){}
+  return h;};})();
+if(typeof mFoot==='function'){var _f2=mFoot;mFoot=function(v){var h=_f2.apply(this,arguments);if(!bookable(v))return h;
+  return h.replace(/<button class="m-cta" type="button" data-mtalk="([^"]+)">[\s\S]*?Chat here to order<\/button>/,function(_,id){return '<button class="m-cta" type="button" data-bkgo="'+id+'~">'+mS('clock')+'Book a time</button>';});};}
+window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)return;
+  if(el=t.closest('[data-bkgo]')){e.preventDefault();e.stopImmediatePropagation();var a=el.dataset.bkgo.split('~');BK=null;if(a[1]!==''){BK={sid:a[0],i:+a[1],d:null,t:null,w:'shop'};}
+    return m2Nav({t:CUR.t,s:'sBook',id:el.dataset.bkgo});}
+  if(!(CUR.s==='sBook'))return;
+  if(el=t.closest('[data-bki]')){e.preventDefault();e.stopImmediatePropagation();BK.i=+el.dataset.bki;var v=vOf(BK.sid),dur=bkDur(v,BK.i);if(!bkTimes(v,BK.d,dur).length)BK.d=bkFirstDay(v,dur);return bkRe();}
+  if(el=t.closest('[data-bkd]')){e.preventDefault();e.stopImmediatePropagation();BK.d=+el.dataset.bkd;BK.t=null;return bkRe();}
+  if(el=t.closest('[data-bkt]')){e.preventDefault();e.stopImmediatePropagation();BK.t=+el.dataset.bkt;return bkRe();}
+  if(el=t.closest('[data-bkw]')){e.preventDefault();e.stopImmediatePropagation();BK.w=el.dataset.bkw;return bkRe();}
+  if(el=t.closest('[data-bkok]')){e.preventDefault();e.stopImmediatePropagation();return bkDone();}},true);
+window.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('[data-bkend]');if(!el)return;e.preventDefault();e.stopImmediatePropagation();cmClose();setTimeout(function(){history.back();},200);},true);
 
 /* s160: real orders. When the person signed in on Search owns a shop (one Stafly account), Orders show that shop's
    real orders from the server and each button saves there (after the 5 second Undo). Otherwise the made-up shop stays. */
