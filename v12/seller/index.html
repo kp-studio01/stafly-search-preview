@@ -10881,6 +10881,17 @@ html body.m2on .sv-dn2.ok i{transform:scale(1.18)}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-dnb.sv-dn2,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-dnb.sv-dn2{background:linear-gradient(180deg,#D4622A 0%,#C9551E 100%)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px -4px rgba(170,70,20,.40)!important;border:0!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-dnb.sv-dn2 i,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-dnb.sv-dn2 i{background:rgba(255,255,255,.16)!important;color:#fff!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-dnb.sv-dn2 i svg{stroke:#fff!important}
+
+/* s155 Undo bar: dark pill above the menu bar, purple Undo */
+#svU{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:9100;transform:translate(-50%,8px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:6px;width:calc(100vw - 32px);max-width:420px;box-sizing:border-box;justify-content:space-between;padding:0 6px 0 18px;height:48px;border-radius:24px;font:500 14px "DM Sans",system-ui,sans-serif;background:#1C1C21;color:#F4F3F7;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s}
+#svU.in{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#svU span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:14px}
+#svU button{height:36px;padding:0 14px;border-radius:18px;border:0;background:transparent;color:#B9A4FF;font:600 14px "DM Sans",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#svU button:active{background:rgba(185,164,255,.14)}
+body.m-light #svU{background:#121215;color:#fff;box-shadow:0 8px 24px rgba(18,18,21,.22)}
+body.m-light #svU button{color:#B9A4FF}
+@media (prefers-reduced-motion:reduce){#svU{transition:opacity .2s}}
+html body.m2on .g-act .sv-mvb{margin-left:auto}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11063,7 +11074,9 @@ function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!
   '<div class="m-card ck-sum" style="padding:10px 18px">'+o.items.map(function(i){return '<div><span>'+(i[1]>1?i[1]+' × ':'')+esc(i[0])+'</span><b>'+N(i[1]*i[2])+'</b></div>';}).join('')+
    (o.how==='Delivery'?'<div><span>'+howL('Delivery')+'</span><b>'+N(dFee())+'</b></div>':'<div><span>'+howL('Pick up')+'</span><b>Free</b></div>')+
    '<div><span>Paid by</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+
-  (a?'<div class="m-foot sv-ofoot"><div class="g-act">'+(!bk&&o.how!=='Delivery'&&(o.st==='prep'||o.st==='ready')?'<button type="button" class="g-ghost" data-svrdy="'+o.id+'">'+(o.told?'Told them':'Tell them it\'s ready')+'</button>':'<button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>')+'<button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button></div></div>':'');}
+  (a?'<div class="m-foot sv-ofoot"><div class="g-act">'+(!bk&&o.how!=='Delivery'&&(o.st==='prep'||o.st==='ready')?'<button type="button" class="g-ghost" data-svrdy="'+o.id+'">'+(o.told?'Told them':'Tell them it\'s ready')+'</button>':'<button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>')+
+    (o.st==='prep'||o.st==='ready'?'<button type="button" class="sv-dnb sv-dn2" data-svact="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>':'<button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button>')+'</div></div>'
+   :done?'<div class="m-foot sv-ofoot"><div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-ghost sv-mvb" data-svback="'+o.id+'">Not done? Move back</button></div></div>':'');}
 function pChats(){
   var L=(SV.ctab==='you'?youChats():SV.chats).filter(function(c){return c.L&&c.L.length;});/* s143: a chat opened from Customers with no messages yet broke this list */
   return '<div class="m-h"><h1>Chats</h1><span class="tk tk-y sv-tk'+(SV.amara?'':' off')+'">'+esc(aiN())+(SV.amara?' is on':' is off')+'</span><button class="m-circ" type="button" data-svsub="sAmara" aria-label="Teach Amara">'+mS('zap')+'</button></div>'+
@@ -11840,6 +11853,13 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
     '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
 
+/* s155: Undo bar after Accept / Mark done / Payment received, 5 seconds */
+function undoS(t,fn){var T=document.getElementById('svT');if(T)T.classList.remove('in');var o=document.getElementById('svU');if(!o){o=document.createElement('div');o.id='svU';o.setAttribute('role','status');o.innerHTML='<span></span><button type="button">Undo</button>';document.body.appendChild(o);
+  o.querySelector('button').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var f=o._fn;o._fn=null;o.classList.remove('in');clearTimeout(o._t);if(f)f();});}
+  o.querySelector('span').textContent=t;o._fn=fn;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o._fn=null;o.classList.remove('in');},5000);}
+function undoHide(){var o=document.getElementById('svU');if(o){o._fn=null;o.classList.remove('in');clearTimeout(o._t);}}
+function undoMsg(o,was){var bk=isBk();return was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):(bk?'Booking done':'Order done');}
+function undoFor(o,was,told){return function(){o.st=was;if(told!==undefined)o.told=told;both();};}
 function toastS(t){var o=document.getElementById('svT');if(!o){o=document.createElement('div');o.id='svT';o.setAttribute('role','status');document.body.appendChild(o);}o.textContent=t;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('in');},2600);}
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
 function resub(){var s=$('#mSub');if(!s||!CUR.s)return;if(CUR.s==='sTalk'&&patchChat(s))return;var y=s.scrollTop;s.innerHTML=m2Sub(CUR.s,CUR.id);s.scrollTop=y;}
@@ -11930,10 +11950,9 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svoc]')){halt();var cd=el.closest('.sv-oc'),oid=el.dataset.svoc;if(!cd||cd.classList.contains('gone'))return;
     if(el.classList.contains('sv-dn2'))el.classList.add('ok');
     setTimeout(function(){cd.style.height=cd.offsetHeight+'px';void cd.offsetHeight;cd.classList.add('gone');
-      setTimeout(function(){var o=SV.orders.filter(function(x){return x.id===oid;})[0];if(!o)return;var was=o.st;next(o);both();
-        /* s150: no toast here: it covered the To do / Done tabs, and the card moving already says it */},300);},el.classList.contains('sv-dn2')?260:0);return;}
-  if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
-    var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?'On the way':o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
+      setTimeout(function(){var o=SV.orders.filter(function(x){return x.id===oid;})[0];if(!o)return;var was=o.st,tw=o.told;next(o);both();undoS(undoMsg(o,was),undoFor(o,was,tw));},300);},el.classList.contains('sv-dn2')?260:0);return;}
+  if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st,tw=o.told;next(o);both();return undoS(undoMsg(o,was),undoFor(o,was,tw));}
+  if(el=a('[data-svback]')){halt();var ob2=SV.orders.filter(function(x){return x.id===el.dataset.svback;})[0];if(!ob2)return;undoHide();ob2.st='prep';return both();}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
   if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
