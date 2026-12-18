@@ -11028,6 +11028,18 @@ html body.m2on.m-light #svCm .sv-bzxok:disabled{background:#E6E5EA!important;col
 #svCm .sv-bzxh b{font-size:17px}
 #svCm .sv-bzxh small{margin-top:3px}
 html body.m2on #svCm .sv-bzxok:not(:disabled){background:#7551DC!important;color:#fff!important}
+/* s169 a picked time shows the whole booking; times you can't start at are greyed */
+html body.m2on :is(#mSub,#svCm) .sv-bzt button.in{background:rgba(117,81,220,.22);color:#D9CEFF}
+html body.m2on.m-light :is(#mSub,#svCm) .sv-bzt button.in{background:#EAE4FC;color:#5B3CC4;box-shadow:none}
+html body.m2on :is(#mSub,#svCm) .sv-bzt button:disabled{opacity:.28;cursor:default;text-decoration:line-through;text-decoration-thickness:1px}
+html body.m2on #mSub .sv-bzsp{font-size:13px}
+html body.m2on #mSub .sv-bzsp.on{color:#B9A6F7;font-weight:600}
+html body.m2on.m-light #mSub .sv-bzsp.on{color:#6A45D6}
+#svCm .sv-bzq{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 2px;scrollbar-width:none}
+#svCm .sv-bzq .mc{flex:none;height:38px;padding:0 14px 0 12px;font-size:13.5px}
+#svCm .sv-bzq .mc svg{width:16px;height:16px}
+#svCm .sv-bzq .mc:disabled{opacity:.35}
+html body.m2on #svCm .sv-bzq .mc.on{background:#7551DC!important;color:#fff!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12496,8 +12508,20 @@ function bkDayL(k,long){var d=bkDay(k);return k===0?'Today':k===1?'Tomorrow':lon
 function hmL(m){var h=Math.floor(m/60),mm=m%60;return (h%12||12)+(mm?':'+('0'+mm).slice(-2):'')+(h<12?' am':' pm');}
 function bkSeed(a){var h=2166136261;for(var i=0;i<a.length;i++){h^=a.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
 /* free start times that day: open to close minus the service time, every 30 min, not in the past (plus 1 hour to get ready); some already taken in the demo */
-function bkTimes(v,k,dur){var hr=v.hours||[600,1200],o=hr[0],c=hr[1],L=[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  for(var m=o;m+dur<=c;m+=30){if(k===0&&m<nm+60)continue;if(!v.real&&bkSeed(v.id+k+':'+m)<.3)continue;L.push(m);}return L;}
+function bkPastL(k){var n=new Date();return k===0?n.getHours()*60+n.getMinutes()+60:-1;}
+/* a 30-min block that someone already booked (demo: made-up; real shops: from the server) */
+function bkTaken(v,k,m){if(v.real)return false;var hr=v.hours||[600,1200],n=(hr[1]-hr[0])/30;
+  for(var i=0;i<3;i++){if(bkSeed(v.id+k+'b'+i)>.7)continue;var s=hr[0]+Math.floor(bkSeed(v.id+k+'s'+i)*n)*30,len=(2+Math.floor(bkSeed(v.id+k+'l'+i)*3))*30;if(m>=s&&m<s+len)return true;}return false;}
+/* every half-hour start in opening hours that isn't in the past */
+function bkSlots(v,k){var hr=v.hours||[600,1200],L=[],p=bkPastL(k);for(var m=hr[0];m<hr[1];m+=30)if(m>=p)L.push(m);return L;}
+/* free start times: the WHOLE service must fit before closing and before the next booking */
+function bkTimes(v,k,dur){var hr=v.hours||[600,1200],c=hr[1];return bkSlots(v,k).filter(function(m){if(m+dur>c)return false;for(var b=m;b<m+dur;b+=30)if(bkTaken(v,k,b))return false;return true;});}
+/* time chips: picked start purple, the rest of the booking soft purple, times you can't start at greyed */
+function bkChip(m,free,sel,dur,attr){var on=m===sel,inb=sel!=null&&m>sel&&m<sel+dur,ok=free.indexOf(m)>=0;
+  if(on||inb)return '<button type="button" class="'+(on?'on':'in')+'"'+(ok?' '+attr+'="'+m+'"':'')+'>'+hmL(m)+'</button>';
+  return '<button type="button"'+(ok?' '+attr+'="'+m+'"':' disabled')+'>'+hmL(m)+'</button>';}
+function bkSpan(t,dur){return hmL(t)+' – '+hmL(t+dur);}
+
 function bkFirstDay(v,dur){for(var k=0;k<14;k++)if(bkTimes(v,k,dur).length)return k;return 0;}
 var BKN=90,MOL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function bkDurS(v,sel){return sel.reduce(function(a,i){return a+bkDur(v,i);},0);}
@@ -12508,10 +12532,14 @@ function bkFree(v,k,dur){return bkTimes(v,k,dur).filter(function(m){return !(BK.
 function bkFreeX(v,k,dur){return bkFree(v,k,dur).filter(function(m){return !(BK.t!=null&&k===BK.d&&m<BK.t+dur&&BK.t<m+dur);});}
 function bkXSheet(){var v=vOf(BK.sid),dur=bkDurS(v,BK.sel),X=BK.X,WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],days='';
   for(var k=0;k<BKN;k++){var d=bkDay(k),n=bkFreeX(v,k,dur).length;days+='<button type="button" class="sv-bzd'+(k===X.d?' on':'')+(n?'':' off')+'" data-k="'+k+'"'+(n?' data-bkxd="'+k+'"':' disabled')+'><small>'+(k===0?'Today':WS[d.getDay()])+'</small><b>'+d.getDate()+'</b></button>';}
-  var T=bkFreeX(v,X.d,dur),times=T.length?'<div class="sv-bzt">'+T.map(function(m){return '<button type="button" class="'+(m===X.t?'on':'')+'" data-bkxt="'+m+'">'+hmL(m)+'</button>';}).join('')+'</div>':'<p class="sv-bzn">No times left on this day. Pick another day.</p>';
+  var T=bkFreeX(v,X.d,dur),times=T.length?'<div class="sv-bzt">'+bkSlots(v,X.d).map(function(m){return bkChip(m,T,X.t,dur,'data-bkxt');}).join('')+'</div>':'<p class="sv-bzn">No times left on this day. Pick another day.</p>';
   return '<div class="cm-hd"><span class="sv-bzxh"><b>Add another date</b><small>'+esc(bkNames(v,BK.sel))+' · '+durT(dur)+'</small></span></div>'+
-    '<p class="sv-bzxl">'+bkMon(X.d)+'</p><div class="sv-bzds">'+days+'</div><div class="sv-bzxt">'+times+'</div>'+
+    bkRep(v,dur)+'<p class="sv-bzxl">'+bkMon(X.d)+'</p><div class="sv-bzds">'+days+'</div><div class="sv-bzxt">'+times+'</div>'+
     '<div class="cm-bt"><button type="button" class="cm-go sv-bzxok"'+(X.t==null?' disabled>Pick a time':' data-bkxok="1">Add '+bkDayL(X.d,1)+', '+hmL(X.t))+'</button></div>';}
+function bkLast(){var L=BK.d;(BK.S||[]).forEach(function(s){if(s.d>L)L=s.d;});return L;}
+function bkRep(v,dur){var L=bkLast(),q=[[7,'Same time next week'],[14,'Same time in 2 weeks']];
+  return '<div class="sv-chips sv-bzq">'+q.map(function(x){var k=L+x[0],ok=BK.t!=null&&k<BKN&&bkFreeX(v,k,dur).indexOf(BK.t)>=0,on=BK.X&&BK.X.d===k&&BK.X.t===BK.t;
+    return '<button type="button" class="mc'+(on?' on':'')+'"'+(ok?' data-bkxq="'+k+'"':' disabled')+'>'+mS('clock')+x[1]+'</button>';}).join('')+'</div>';}
 function bkXRe(first){var s=document.querySelector('#svCm .sv-bzds'),x=s?s.scrollLeft:0;cmShow(bkXSheet());var s2=document.querySelector('#svCm .sv-bzds');if(!s2)return;
   if(first){var on=s2.querySelector('.on'),pv=on&&on.previousElementSibling;if(on)s2.scrollLeft=pv?pv.offsetLeft-s2.firstElementChild.offsetLeft:0;}else s2.scrollLeft=x;}
 function bkFirst(v,dur,from){for(var k=from||0;k<BKN;k++)if(bkFree(v,k,dur).length)return k;return from||0;}
@@ -12527,9 +12555,9 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
   var WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],days='';
   for(var k=0;k<BKN;k++){var d=bkDay(k),n=bkFree(v,k,dur).length;
     days+='<button type="button" class="sv-bzd'+(k===BK.d?' on':'')+(n?'':' off')+'" data-k="'+k+'"'+(n?' data-bkd="'+k+'"':' disabled')+'><small>'+(k===0?'Today':WS[d.getDay()])+'</small><b>'+d.getDate()+'</b></button>';}
-  var G=[['Morning',0,720],['Afternoon',720,1020],['Evening',1020,1440]],times='';
-  if(T.length)G.forEach(function(g){var L=T.filter(function(m){return m>=g[1]&&m<g[2];});if(!L.length)return;
-    times+='<p class="sv-bzg">'+g[0]+'</p><div class="sv-bzt">'+L.map(function(m){return '<button type="button" class="'+(m===BK.t?'on':'')+'" data-bkt="'+m+'">'+hmL(m)+'</button>';}).join('')+'</div>';});
+  var G=[['Morning',0,720],['Afternoon',720,1020],['Evening',1020,1440]],times='',SL=bkSlots(v,BK.d);
+  if(T.length)G.forEach(function(g){var L=SL.filter(function(m){return m>=g[1]&&m<g[2];});if(!L.length)return;
+    times+='<p class="sv-bzg">'+g[0]+'</p><div class="sv-bzt">'+L.map(function(m){return bkChip(m,T,BK.t,dur,'data-bkt');}).join('')+'</div>';});
   else times='<p class="sv-bzn">No times left on this day. Pick another day.</p>';
   var where=home?'<div class="m-sh"><b>Location</b></div><div class="sl-rad sv-bzr">'+
     row(BK.w==='shop','data-bkw="shop"','On-site',esc(v.place||v.name),'Free')+
@@ -12546,7 +12574,7 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
   return subHead('Book')+'<div class="sv-bkh">'+mLogo(v)+'<div><b>'+esc(v.name)+'</b><span>'+esc(v.place||'')+'</span></div></div>'+
     '<div class="m-sh"><b>'+'Services'+'</b><span>'+(BK.sel.length>1?BK.sel.length+' picked · '+durT(dur):'Pick one or more')+'</span></div><div class="sl-rad sv-bzr">'+svc+'</div>'+
     '<div class="m-sh"><b>Date</b><button type="button" class="sv-bzm" data-bkcal="1"><span>'+bkMon(BK.d)+'</span>'+mS('chev')+'</button></div><div class="sv-bzds">'+days+'</div>'+
-    '<div class="m-sh"><b>Time</b></div>'+times+where+sum+
+    '<div class="m-sh"><b>Time</b><span class="sv-bzsp'+(BK.t!=null?' on':'')+'">'+(BK.t!=null?bkSpan(BK.t,dur):'Takes '+durT(dur))+'</span></div>'+times+where+sum+
     '<div class="m-foot sv-bkf"><div class="g-act">'+go+'</div></div>';}
 /* month calendar sheet: jump up to 3 months ahead */
 function bkCal(off){var v=vOf(BK.sid),dur=bkDurS(v,BK.sel),t0=bkDay(0),base=new Date(t0.getFullYear(),t0.getMonth()+off,1),last=bkDay(BKN-1),nx=new Date(base.getFullYear(),base.getMonth()+1,1)>last;
@@ -12597,6 +12625,7 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('[data-bkcm]')){e.preventDefault();e.stopImmediatePropagation();if(el.disabled)return;return bkCalOpen(+el.dataset.bkcm);}
   if(el=t.closest('[data-bkcd]')){e.preventDefault();e.stopImmediatePropagation();BK.d=+el.dataset.bkcd;BK.t=null;cmClose();bkRe();return setTimeout(bkStrip,30);}
   if(el=t.closest('[data-bkadd]')){e.preventDefault();e.stopImmediatePropagation();var v3=vOf(BK.sid),dx=bkDurS(v3,BK.sel),k0=BK.d+1;for(;k0<BKN&&!bkFreeX(v3,k0,dx).length;k0++);if(k0>=BKN)k0=BK.d;BK.X={d:k0,t:null};return bkXRe(1);}
+  if(el=t.closest('[data-bkxq]')){e.preventDefault();e.stopImmediatePropagation();BK.X.d=+el.dataset.bkxq;BK.X.t=BK.t;return bkXRe(1);}
   if(el=t.closest('[data-bkxd]')){e.preventDefault();e.stopImmediatePropagation();BK.X.d=+el.dataset.bkxd;BK.X.t=null;return bkXRe();}
   if(el=t.closest('[data-bkxt]')){e.preventDefault();e.stopImmediatePropagation();BK.X.t=+el.dataset.bkxt;return bkXRe();}
   if(el=t.closest('[data-bkxok]')){e.preventDefault();e.stopImmediatePropagation();BK.S.push({sel:BK.sel.slice(),d:BK.X.d,t:BK.X.t});BK.X=null;cmClose();bkRe();var p4=document.getElementById('mSub'),sm=p4&&p4.querySelector('.sv-bzs');if(sm)setTimeout(function(){p4.scrollTo({top:Math.max(0,sm.offsetTop-120),behavior:'smooth'});},60);return;}
