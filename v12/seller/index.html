@@ -10882,15 +10882,20 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-d
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-dnb.sv-dn2 i,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-dnb.sv-dn2 i{background:rgba(255,255,255,.16)!important;color:#fff!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-dnb.sv-dn2 i svg{stroke:#fff!important}
 
-/* s155 Undo bar: dark pill above the menu bar, purple Undo */
-#svU{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:9100;transform:translate(-50%,8px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:6px;width:calc(100vw - 32px);max-width:420px;box-sizing:border-box;justify-content:space-between;padding:0 6px 0 18px;height:48px;border-radius:24px;font:500 14px "DM Sans",system-ui,sans-serif;background:#1C1C21;color:#F4F3F7;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s}
-#svU.in{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#svU span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:14px}
-#svU button{height:36px;padding:0 14px;border-radius:18px;border:0;background:transparent;color:#B9A4FF;font:600 14px "DM Sans",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#svU button:active{background:rgba(185,164,255,.14)}
-body.m-light #svU{background:#121215;color:#fff;box-shadow:0 8px 24px rgba(18,18,21,.22)}
+/* s156 Undo bar = Search's own notice pill (#cmTo): white on dark, black on light, sits just above the menu bar */
+#svU{position:fixed;left:50%;bottom:100px;z-index:9100;transform:translate(-50%,12px);opacity:0;pointer-events:none;display:flex;align-items:center;max-width:calc(100vw - 32px);height:44px;padding:0 4px 0 18px;border-radius:999px;background:#fff;color:#121215;font:600 14px "DM Sans",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;white-space:nowrap}
+#svU.in{opacity:1;transform:translate(-50%,0)}
+#svU.in button{pointer-events:auto}
+#svU span{overflow:hidden;text-overflow:ellipsis}
+#svU button{margin-left:10px;height:36px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#7551DC;font:700 14px "DM Sans",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#svU button:active{background:rgba(117,81,220,.12)}
+body.m-light #svU{background:#121215;color:#fff}
 body.m-light #svU button{color:#B9A4FF}
+body.m-light #svU button:active{background:rgba(185,164,255,.16)}
 @media (prefers-reduced-motion:reduce){#svU{transition:opacity .2s}}
+#svCm .sv-cmf{flex:none;display:flex}
+#svCm .cm-hd small{display:block;font-weight:500;opacity:.6;font-size:12.5px;margin-top:2px}
+html body.m2on #mSub .sv-hle{padding:28px 0}
 html body.m2on .g-act .sv-mvb{margin-left:auto}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
@@ -11028,7 +11033,7 @@ var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
    page, drawn with the buyer's order ticket (tkx). */
 var OSUB={claim:'Check your bank app first',paid:'Accept it to start cooking',prep:'Mark it ready when it is packed',ready:'',done:'Handed over'};
 function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
-function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-ob go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-ob dn" role="button" aria-label="Done" data-svact="'+o.id+'"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></span>':oStat(o));}
+function oRow(o){return row((o.st==='done'?'data-svdone':'data-svord')+'="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-ob go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-ob dn" role="button" aria-label="Done" data-svact="'+o.id+'"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></span>':oStat(o));}
 /* s149: To do orders are cards: who, what they ordered, total, and a clear button (Accept / Mark done). Peter: the circle didn't say "done". */
 function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.slice(0,3);
   var sub=bk?esc(o.at||'')+'<i></i>'+howL(o.how):(o.how==='Delivery'&&o.to?'To '+esc(o.to):howL(o.how));
@@ -11271,13 +11276,13 @@ function svConf(x,y){if(matchMedia('(prefers-reduced-motion: reduce)').matches)r
     if(e<1)requestAnimationFrame(f);else c.remove();})(t0);}
 function kAddL(){var h=kHead();return h==='Services'?'Add service':h==='Products'?'Add product':'Add item';}
 function aiSellN(){return shop().items.filter(function(_,i){return !SV.hand[i];}).length;}
-function sAiSell(){var v=shop(),T=v.items.length,n=aiSellN(),mix=n>0&&n<T,f=mix?SV.hf||'all':'all',nm=esc(aiN());
+function sAiSell(){var v=shop(),T=v.items.length,n=aiSellN(),mix=true,f=SV.hf||'all',nm=esc(aiN());/* s156: chips always there, so turning one item off no longer pushes the list down */
   var ch=function(k,ic,t){return '<button class="mc'+(f===k?' on':'')+'" type="button" data-svhf="'+k+'">'+mS(ic)+t+'</button>';};
   var L=v.items.map(function(it,i){return [it,i];}).filter(function(x){return f==='all'||(f==='you')===!!SV.hand[x[1]];});
   return subHead('What '+nm+' sells')+
     '<div class="m-lst">'+swRow(nm+' sells everything',n===T?'All '+T+' items':n?n+' of '+T+' items':'You handle every item',n===T,'data-svhall="1"')+'</div>'+
     (mix?'<div class="m-row sv-chips sv-hf">'+ch('all','grid','All')+ch('ai','zap',nm)+ch('you','user','You')+'</div>':'')+
-    '<div class="m-card mi-list sv-mi sv-hl" style="padding:4px 16px">'+L.map(function(x){var it=x[0],i=x[1],h=!!SV.hand[i];return '<div class="m-price mi-row'+(h?' sv-hd':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(h?'You handle it':nm+' sells it')+'</small></span>'+sw(!h,'data-svhi="'+i+'"',nm+' sells it')+'</div>';}).join('')+'</div>';}
+    (L.length?'':'<div class="m-empty sv-hle"><b>'+(f==='you'?'You handle no items':'No items here')+'</b></div>')+(L.length?'<div class="m-card mi-list sv-mi sv-hl" style="padding:4px 16px">':'<div hidden>')+L.map(function(x){var it=x[0],i=x[1],h=!!SV.hand[i];return '<div class="m-price mi-row'+(h?' sv-hd':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(h?'You handle it':nm+' sells it')+'</small></span>'+sw(!h,'data-svhi="'+i+'"',nm+' sells it')+'</div>';}).join('')+'</div>';}
 function sMenu(){var v=shop(),so=v.items.filter(function(_,i){return SV.sold[i];}).length;
   return subHead('Your menu')+
     addBtn()+'<div class="m-sh"><b>'+v.items.length+' items</b><span>'+(so?'<i class="sv-mso">'+so+' sold out</i>':'')+'</span></div>'+
@@ -11856,7 +11861,13 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
 /* s155: Undo bar after Accept / Mark done / Payment received, 5 seconds */
 function undoS(t,fn){var T=document.getElementById('svT');if(T)T.classList.remove('in');var o=document.getElementById('svU');if(!o){o=document.createElement('div');o.id='svU';o.setAttribute('role','status');o.innerHTML='<span></span><button type="button">Undo</button>';document.body.appendChild(o);
   o.querySelector('button').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var f=o._fn;o._fn=null;o.classList.remove('in');clearTimeout(o._t);if(f)f();});}
-  o.querySelector('span').textContent=t;o._fn=fn;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o._fn=null;o.classList.remove('in');},5000);}
+  o.querySelector('span').textContent=t;o._fn=fn;undoPlace(o);o._at=Date.now();o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o._fn=null;o.classList.remove('in');},5000);}
+/* s156: the pill only catches taps on Undo; any other tap or scroll closes it, so it never steals a tap meant for a button under it */
+document.addEventListener('pointerdown',function(e){var o=document.getElementById('svU');if(o&&o.classList.contains('in')&&!e.target.closest('#svU button'))undoHide();},true);
+document.addEventListener('scroll',function(){var o=document.getElementById('svU');if(o&&o.classList.contains('in')&&Date.now()-(o._at||0)>600)undoHide();},true);
+function undoPlace(o){var H=innerHeight,top=H,sub=document.getElementById('mSub'),onSub=sub&&CUR.s&&sub.getBoundingClientRect().width>0&&getComputedStyle(sub).visibility!=='hidden';
+  var f=onSub?sub.querySelector('.m-foot'):document.getElementById('mTabs');if(f){var r=f.getBoundingClientRect();if(r.height&&r.top<H)top=r.top;}
+  o.style.bottom=Math.max(16,H-top+10)+'px';}
 function undoHide(){var o=document.getElementById('svU');if(o){o._fn=null;o.classList.remove('in');clearTimeout(o._t);}}
 function undoMsg(o,was){var bk=isBk();return was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):(bk?'Booking done':'Order done');}
 function undoFor(o,was,told){return function(){o.st=was;if(told!==undefined)o.told=told;both();};}
@@ -11952,7 +11963,14 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
     setTimeout(function(){cd.style.height=cd.offsetHeight+'px';void cd.offsetHeight;cd.classList.add('gone');
       setTimeout(function(){var o=SV.orders.filter(function(x){return x.id===oid;})[0];if(!o)return;var was=o.st,tw=o.told;next(o);both();undoS(undoMsg(o,was),undoFor(o,was,tw));},300);},el.classList.contains('sv-dn2')?260:0);return;}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st,tw=o.told;next(o);both();return undoS(undoMsg(o,was),undoFor(o,was,tw));}
-  if(el=a('[data-svback]')){halt();var ob2=SV.orders.filter(function(x){return x.id===el.dataset.svback;})[0];if(!ob2)return;undoHide();ob2.st='prep';return both();}
+  if(el=a('[data-svdone]')){halt();undoHide();var od=SV.orders.filter(function(x){return x.id===el.dataset.svdone;})[0];if(!od)return;var bk3=isBk();
+    return cmShow('<div class="cm-hd"><span class="sv-cmf">'+face(od.who)+'</span><span><b>'+esc(od.who)+'</b><small>'+(bk3?'Booking':'Order')+' #'+od.id+' · '+(SV.hide?'₦ •••':N(tot(od)))+'</small></span></div>'+
+      '<button type="button" class="cm-it" data-svdview="'+od.id+'"><span class="cm-ic">'+mS('receipt')+'</span><span><b>View '+(bk3?'booking':'order')+'</b></span></button>'+
+      '<button type="button" class="cm-it" data-svdmsg="'+esc(od.who)+'"><span class="cm-ic">'+mS('chat')+'</span><span><b>Message '+esc(od.who.split(' ')[0])+'</b></span></button>'+
+      '<button type="button" class="cm-it" data-svback="'+od.id+'"><span class="cm-ic">'+mS('back')+'</span><span><b>Not done? Move back</b></span></button>');}
+  if(el=a('[data-svdview]')){halt();cmClose();var dv=el.dataset.svdview;return setTimeout(function(){goSub('sOrd',dv);},160);}
+  if(el=a('[data-svdmsg]')){halt();cmClose();var dm=el.dataset.svdmsg;return setTimeout(function(){var q=document.createElement('button');q.setAttribute('data-svtalkp',dm);q.hidden=true;document.body.appendChild(q);q.click();q.remove();},160);}
+  if(el=a('[data-svback]')){halt();var ob2=SV.orders.filter(function(x){return x.id===el.dataset.svback;})[0];if(!ob2)return;undoHide();var inSh=!!el.closest('#svCm');if(inSh)cmClose();ob2.st='prep';both();if(inSh)undoS('Moved back to To do',function(){ob2.st='done';both();});return;}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
   if(el=a('[data-svctab]')){halt();SV.ctab=el.dataset.svctab;return redraw();}
   if(el=a('[data-svrng]')){halt();SV.rng=el.dataset.svrng;return resub();}
@@ -11991,8 +12009,8 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
       '<button type="button" class="cm-it sv-cmdel" data-svzdelok="'+el.dataset.svzdel+'"><span class="cm-ic">'+mS('x')+'</span><span><b>Remove</b></span></button>'+
       '<button type="button" class="cm-it" data-svcmx="1"><span class="cm-ic">'+mS('back')+'</span><span><b>Keep it</b></span></button>');}
   if(el=a('[data-svzdelok]')){halt();cmClose();var zd=zones(),zi3=+el.dataset.svzdelok,zn=zd[zi3];zd.splice(zi3,1);if(shop().deliv)delivSync(true);setTimeout(function(){done((zn?zn.n:'Place')+' removed');},180);return;}
-  if(el=a('[data-svhi]')){halt();var hi=+el.dataset.svhi;SV.hand[hi]=!SV.hand[hi];resub();return toastS(SV.hand[hi]?'You handle '+shop().items[hi][0]:aiN()+' sells '+shop().items[hi][0]);}
-  if(el=a('[data-svhall]')){halt();var it0=shop().items,allOn=aiSellN()===it0.length;SV.hand={};if(allOn)it0.forEach(function(_,i){SV.hand[i]=true;});SV.hf='all';resub();return toastS(allOn?'You handle every item':aiN()+' sells everything');}
+  if(el=a('[data-svhi]')){halt();var hi=+el.dataset.svhi;SV.hand[hi]=!SV.hand[hi];return resub();}
+  if(el=a('[data-svhall]')){halt();var it0=shop().items,allOn=aiSellN()===it0.length;SV.hand={};if(allOn)it0.forEach(function(_,i){SV.hand[i]=true;});SV.hf='all';return resub();}
   if(el=a('[data-svhf]')){halt();SV.hf=el.dataset.svhf;return resub();}
   if(el=a('[data-svof]')){halt();SV.of=el.dataset.svof;return redraw();}
   if(el=a('[data-svcat]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return;}
