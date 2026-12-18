@@ -12687,6 +12687,15 @@ function lSend(c,msg){lApi('/chat/send',{phone:c.id,message:msg[1]}).then(functi
     toastS(e.st===409?'They need to message you first':'Message not sent. Try again');});}
 function lHand(c,take){lApi(take?'/chat/takeover':'/chat/handback',{phone:c.id}).catch(function(){toastS('Couldn\'t save. Try again');});}
 
+/* s170: Follow changes only the Follow button and the follower count (it used to redraw the whole page, so everything blinked) */
+(function(){function fswap(box,html,id){if(!box)return false;var t=document.createElement('template');t.innerHTML=html;var R=t.content,ok=true,
+    olds=box.querySelectorAll('[data-mfollow="'+id+'"]'),news=R.querySelectorAll('[data-mfollow="'+id+'"]');if(olds.length!==news.length)return false;
+    [].forEach.call(olds,function(el,i){el.className=news[i].className;el.innerHTML=news[i].innerHTML;});
+    var m=box.querySelector('.sp-meta'),m2=R.querySelector('.sp-meta');if(m&&m2&&m.innerHTML!==m2.innerHTML)m.innerHTML=m2.innerHTML;return ok;}
+  window.doFollow=function(id){if(FOLLOW.has(id))FOLLOW.delete(id);else FOLLOW.add(id);saveFollow();
+    var sb=document.getElementById('mSub'),pg=document.getElementById('mPage');
+    if(CUR.s==='shop'&&!fswap(sb,m2Sub('shop',CUR.id),id)){var st=sb.scrollTop;sb.innerHTML=m2Sub('shop',CUR.id);sb.scrollTop=st;}
+    if(CUR.t==='live'&&!CUR.s&&(LVTAB==='following'||!fswap(pg,m2Page('live'),id))){var s2=pg.scrollTop;pg.innerHTML=m2Page('live');pg.scrollTop=s2;}};})();
 })();
 /* s35 debug readout, only with ?kb=1 in the link: shows what the phone reports about the keyboard */
 (function(){if(!/[?&]kb=1/.test(location.search))return;
