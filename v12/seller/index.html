@@ -11089,6 +11089,8 @@ html body.m2on.m2on.m2on.m2on.m-light .m-row2 .rt small.soon{background:#FBF1E2;
 /* s178: Closes soon tag in soft rose */
 html body.m2on.m2on.m2on.m2on.m2on .m-row2 .rt small.soon{background:rgba(255,107,107,.14);color:#FF8F8F}
 html body.m2on.m2on.m2on.m2on.m2on.m-light .m-row2 .rt small.soon{background:#FDECEC;color:#C23B3B}
+/* s180: Orders page empty state = the same card as Today's "No orders yet" */
+html body.m2on #mPage .sv-emo{margin-top:18px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11196,8 +11198,8 @@ function cnt(o){return o.items.reduce(function(s,i){return s+i[1];},0);}
 function its(n){return n+(n>1?' items':' item');}
 function sticker(){return '<button type="button" class="tk tk-y sv-tk'+(SV.open?'':' off')+'" data-svopen="1">'+(SV.open?'Open till 9pm':'Closed')+'</button>';}
 function near(){
-  var today=SV.orders.reduce(function(s,o){return s+tot(o);},0)+21500;
-  return '<div class="sv-near"><div class="t"><small>Balance</small><b data-svbal="1">'+(SV.hide?'₦ ••••':N(SV.balFrom!=null?SV.balFrom:SV.bal))+'</b><small style="margin:2px 0 0">'+(SV.hide?'₦ •••':N(today))+' sold today · '+(SV.orders.length+6)+' orders</small></div>'+
+  var LV=window.__svLive,today=SV.orders.reduce(function(s,o){return s+tot(o);},0)+(LV?0:21500),oc=SV.orders.length+(LV?0:6);
+  return '<div class="sv-near"><div class="t"><small>Balance</small><b data-svbal="1">'+(SV.hide?'₦ ••••':N(SV.balFrom!=null?SV.balFrom:SV.bal))+'</b><small style="margin:2px 0 0">'+(oc?(SV.hide?'₦ •••':N(today))+' sold today · '+oc+(oc>1?' orders':' order'):'No sales today')+'</small></div>'+
     '<button type="button" data-svsub="sWd">'+mS('wd')+'Withdraw</button></div>';
 }
 function chips(){return '<div class="m-row sv-chips">'+
@@ -11238,6 +11240,7 @@ function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.
   return '<div class="m-lst sv-oc" data-oc="'+o.id+'">'+row('data-svord="'+o.id+'"',face(o.who),o.who,sub,SV.hide?'₦ •••':N(tot(o)),c?oStat(o):'<span class="sv-ago">'+mn(o.m)+'</span>')+
     '<div class="sv-oci" role="button" data-svord="'+o.id+'">'+sh.map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(L.length>3?'<div class="mr">+'+(L.length-3)+' more</div>':'')+'</div>'+
     '<div class="g-act sv-oca"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>'+main+'</div></div>';}
+function emc(ic,t,p){return '<div class="m-card sv-emc sv-emo"><span class="sv-emi">'+mS(ic)+'</span><b>'+t+'</b><p>'+p+'</p><button type="button" class="mc" data-mshare="'+SHOP+'">'+mS('share')+'Share your shop</button></div>';}
 function pOrders(){
   var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
   var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep'||o.st==='ready';}),rd=td.filter(function(o){return o.st==='ready';}),fl=flow();
@@ -11248,8 +11251,8 @@ function pOrders(){
     (two?'<div class="m-row sv-chips sv-of">'+ch('all','grid','All')+ch('Delivery',fl==='book'?'home':'bike',howL('Delivery'))+ch('Pick up','store',howL('Pick up'))+'</div>':'')+
     (SV.tab==='todo'?
       (td.length?grp('New',nd)+(fl==='book'?grp('Today',go.filter(function(o){return !o.day;}))+grp('Upcoming',go.filter(function(o){return o.day;})):
-        grp('Accepted',go)):'<div class="m-empty"><span class="ei">'+mS('check')+'</span><b>Nothing to do</b></div>')
-      :(dn.length?'<div class="sv-gap"></div>'+lst(dn):'<div class="m-empty"><span class="ei">'+mS('receipt')+'</span><b>'+(fl==='book'?'No bookings yet':'No orders yet')+'</b></div>'));
+        grp('Accepted',go)):emc(SV.orders.length?'check':(fl==='book'?'clock':'receipt'),SV.orders.length?'Nothing to do':(fl==='book'?'No bookings yet':'No orders yet'),fl==='book'?'New bookings will show here':'New orders will show here'))
+      :(dn.length?'<div class="sv-gap"></div>'+lst(dn):emc(fl==='book'?'clock':'receipt',fl==='book'?'No bookings done yet':'No orders done yet',fl==='book'?'Finished bookings will show here':'Finished orders will show here')));
 }
 SV.oseen={};
 function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!o)return subHead('Order')+'<div class="m-empty"><b>We couldn\'t find that order</b></div>';
@@ -12717,8 +12720,8 @@ function lLoad(){if(!LIVE||LBUSY)return;LBUSY=1;lApi('/orders').then(function(d)
     L.forEach(function(o){var p=LPEND[o.id];if(p)o.st=p.st;});
     var sig=L.map(function(o){return o.id+o.st+o.m;}).join('|');if(sig===LSIG)return;LSIG=sig;
     var keep={};SV.orders.forEach(function(o){if(o.told)keep[o.id]=1;});L.forEach(function(o){if(keep[o.id])o.told=1;});
-    SV.orders=L;if(!lBusy())both();}).catch(function(e){LBUSY=0;if(e.st===401){LIVE=null;}});}
-function lMe(){LTRY=Date.now();lApi('/me').then(function(d){if(!d.shop)return;var first=!LIVE;LIVE=d.shop;if(first){SV.orders=[];SV.chats=[];LSIG='';CSIG='';lLoad();lChats();}}).catch(function(){});}
+    SV.orders=L;if(!lBusy())both();}).catch(function(e){LBUSY=0;if(e.st===401){LIVE=null;window.__svLive=0;}});}
+function lMe(){LTRY=Date.now();lApi('/me').then(function(d){if(!d.shop)return;var first=!LIVE;LIVE=d.shop;window.__svLive=1;if(first){SV.orders=[];SV.chats=[];LSIG='';CSIG='';lLoad();lChats();}}).catch(function(){});}
 /* a step goes to the server once the Undo is gone; Undo before then means nothing is sent */
 function lSave(o,was,now){var id=o.id,stage=was==='paid'||was==='claim'?'accepted':'delivered',p=LPEND[id];if(p)clearTimeout(p.t);
   var fire=function(){var q=LPEND[id];if(!q||q.fire)return;q.fire=1;lApi('/orders/'+encodeURIComponent(id)+'/stage',{stage:stage},q.keep).then(function(){if(LPEND[id]===q)delete LPEND[id];}).catch(function(e){if(LPEND[id]===q)delete LPEND[id];lFail(o,was,e.message);});};
