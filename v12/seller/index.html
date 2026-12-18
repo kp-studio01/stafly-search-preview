@@ -10842,6 +10842,30 @@ html body.m2on.m2on.m2on.m-light .sv-ob.dn{box-shadow:inset 0 0 0 1.5px rgba(18,
 html body.m2on.m2on.m2on .sv-ob.dn.ok{background:#1F9D55;box-shadow:inset 0 0 0 1.5px #1F9D55}
 html body.m2on.m2on.m2on .sv-ob.dn.ok svg{stroke-dashoffset:0}
 html body.m2on .m-row2 .rt small:has(.sv-ob){display:flex;justify-content:flex-end;margin-top:5px}
+
+/* s149: order cards on the Orders To do list */
+html body.m2on #mPage .sv-oc{padding:4px 16px 16px!important;margin-bottom:12px;overflow:hidden;transition:height .3s cubic-bezier(.32,.72,0,1),opacity .22s,margin .3s,padding .3s}
+html body.m2on #mPage .sv-oc.gone{height:0!important;opacity:0;margin-bottom:0;padding-top:0!important;padding-bottom:0!important}
+html body.m2on #mPage .sv-oc .m-row2{border:0!important}
+html body.m2on #mPage .sv-oc .m-row2::after,html body.m2on #mPage .sv-oc .m-row2::before{display:none!important}
+html body.m2on .sv-ago{font-size:12.5px;color:rgba(244,243,247,.5);font-weight:500}
+html body.m2on.m-light .sv-ago{color:#8A8A93}
+html body.m2on .sv-oci{margin:2px 0 0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:7px}
+html body.m2on.m-light .sv-oci{background:#F5F5F6}
+html body.m2on .sv-oci>div{display:flex;gap:10px;font-size:14px;line-height:19px;color:rgba(244,243,247,.86);min-width:0}
+html body.m2on.m-light .sv-oci>div{color:#2A2A30}
+html body.m2on .sv-oci b{flex:none;min-width:22px;font-weight:600;color:rgba(244,243,247,.55)}
+html body.m2on.m-light .sv-oci b{color:#8A8A93}
+html body.m2on .sv-oci span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.m2on .sv-oci .mr{font-size:13px;color:rgba(244,243,247,.5)}
+html body.m2on.m-light .sv-oci .mr{color:#8A8A93}
+html body.m2on .sv-oca{margin-top:14px!important}
+html body.m2on .sv-dnb{margin-left:auto;height:46px;padding:0 6px 0 20px;border-radius:23px;display:flex;align-items:center;gap:12px;font:600 14.5px "DM Sans",sans-serif;background:#F4F3F7;color:#121215;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+html body.m2on .sv-dnb:active{transform:scale(.97)}
+html body.m2on.m-light .sv-dnb{background:#121215;color:#fff}
+html body.m2on .sv-dnb i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1F9D55;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+html body.m2on .sv-dnb i svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+html body.m2on .sv-dnb.ok i{transform:scale(1.18)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -10979,10 +11003,19 @@ var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
 var OSUB={claim:'Check your bank app first',paid:'Accept it to start cooking',prep:'Mark it ready when it is packed',ready:'',done:'Handed over'};
 function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
 function oRow(o){return row('data-svord="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-ob go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-ob dn" role="button" aria-label="Done" data-svact="'+o.id+'"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></span>':oStat(o));}
+/* s149: To do orders are cards: who, what they ordered, total, and a clear button (Accept / Mark done). Peter: the circle didn't say "done". */
+function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.slice(0,3);
+  var sub=(bk&&o.at?esc(o.at):'#'+o.id)+'<i></i>'+howL(o.how)+(o.how==='Delivery'&&o.to?'<i></i>'+esc(o.to):'');
+  var main=c?'<button type="button" class="g-go" data-svoc="'+o.id+'">Payment received<i>'+mS('arrow')+'</i></button>'
+    :n?'<button type="button" class="g-go" data-svoc="'+o.id+'">Accept<i>'+mS('arrow')+'</i></button>'
+    :'<button type="button" class="sv-dnb" data-svoc="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>';
+  return '<div class="m-lst sv-oc" data-oc="'+o.id+'">'+row('data-svord="'+o.id+'"',face(o.who),o.who,sub,SV.hide?'₦ •••':N(tot(o)),c?oStat(o):'<span class="sv-ago">'+o.m+' min</span>')+
+    '<div class="sv-oci">'+sh.map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(L.length>3?'<div class="mr">+'+(L.length-3)+' more</div>':'')+'</div>'+
+    '<div class="g-act sv-oca"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>'+main+'</div></div>';}
 function pOrders(){
   var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
   var td=todo().filter(fit),dn=SV.orders.filter(function(o){return o.st==='done'&&fit(o);}),nd=needs().filter(fit),go=td.filter(function(o){return o.st==='prep'||o.st==='ready';}),rd=td.filter(function(o){return o.st==='ready';}),fl=flow();
-  var lst=function(L){return '<div class="m-lst">'+L.map(oRow).join('')+'</div>';},grp=function(t,L){return L.length?'<div class="m-sh"><b>'+t+'</b></div>'+lst(L):'';};
+  var lst=function(L){return '<div class="m-lst">'+L.map(oRow).join('')+'</div>';},grp=function(t,L){return L.length?'<div class="m-sh"><b>'+t+'</b></div>'+L.map(oCard).join(''):'';};
   var ch=function(k,ic,t){return '<button class="mc'+(f===k?' on':'')+'" type="button" data-svof="'+k+'">'+mS(ic)+t+'</button>';};
   return '<div class="m-h"><h1>'+(fl==='book'?'Bookings':'Orders')+'</h1><button class="m-circ" type="button" data-svsub="sCus" aria-label="Customers">'+mS('users')+'</button></div>'+
     '<div class="lv-tabs"><button type="button" data-svtab="todo" class="'+(SV.tab==='todo'?'on':'')+'">To do'+(td.length?' '+td.length:'')+'</button><button type="button" data-svtab="done" class="'+(SV.tab==='done'?'on':'')+'">Done'+(dn.length?' '+dn.length:'')+'</button></div>'+
@@ -11879,6 +11912,11 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svopen]')){halt();var orc=el.getBoundingClientRect();SV.open=!SV.open;both();if(SV.open){try{svConf(orc.left+orc.width/2,orc.top+orc.height/2);}catch(_){}}return toastS(SV.open?'Your shop is open':'Your shop is closed');}
   if(el=a('[data-svrdy]')){halt();var or=SV.orders.filter(function(x){return x.id===el.dataset.svrdy;})[0];if(!or)return;or.told=1;resub();return toastS(or.who.split(' ')[0]+' is told it\'s ready');}
   if((el=a('.sv-ob.dn'))&&!el.dataset.fire){halt();if(el.classList.contains('ok'))return;el.classList.add('ok');var ob=el;setTimeout(function(){ob.dataset.fire='1';ob.click();},340);return;}
+  if(el=a('[data-svoc]')){halt();var cd=el.closest('.sv-oc'),oid=el.dataset.svoc;if(!cd||cd.classList.contains('gone'))return;
+    if(el.classList.contains('sv-dnb'))el.classList.add('ok');
+    setTimeout(function(){cd.style.height=cd.offsetHeight+'px';void cd.offsetHeight;cd.classList.add('gone');
+      setTimeout(function(){var o=SV.orders.filter(function(x){return x.id===oid;})[0];if(!o)return;var was=o.st;next(o);both();
+        toastS(was==='claim'?'Payment confirmed':was==='paid'?(isBk()?'Booking accepted':'Order accepted'):(isBk()?'Booking done':'Order done'));},300);},el.classList.contains('sv-dnb')?260:0);return;}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
     var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?'On the way':o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
