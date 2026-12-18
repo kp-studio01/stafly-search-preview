@@ -12488,7 +12488,7 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
     times+='<p class="sv-bzg">'+g[0]+'</p><div class="sv-bzt">'+L.map(function(m){return '<button type="button" class="'+(m===BK.t?'on':'')+'" data-bkt="'+m+'">'+hmL(m)+'</button>';}).join('')+'</div>';});
   else times='<p class="sv-bzn">No times left on this day. Pick another day.</p>';
   var where=home?'<div class="m-sh"><b>Location</b></div><div class="sl-rad sv-bzr">'+
-    row(BK.w==='shop','data-bkw="shop"','At the venue',esc(v.place||v.name),'Free')+
+    row(BK.w==='shop','data-bkw="shop"','On-site',esc(v.place||v.name),'Free')+
     row(BK.w==='home','data-bkw="home"','Home service',v.deliv.to?'They come to '+esc(v.deliv.to.replace(/^any /,'your ')):'They come to you',N(v.deliv.fee||0)+(BK.S.length?' each':''))+'</div>':'';
   var cur=BK.t!=null?[{sel:BK.sel,d:BK.d,t:BK.t,cur:1}]:[],all=BK.S.map(function(s,ix){return {sel:s.sel,d:s.d,t:s.t,ix:ix};}).concat(cur).sort(function(a,b){return a.d-b.d||a.t-b.t;}),tot=0,rows='';
   all.forEach(function(s){var ix=s.ix;var p=bkPriceS(v,s.sel);tot+=p+fee1;
