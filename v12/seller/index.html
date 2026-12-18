@@ -11094,6 +11094,8 @@ html body.m2on #mPage .sv-emo{margin-top:18px}
 /* s181: Orders empty card fills the page down to the bottom bar */
 html body.m2on #mPage .sv-emo{justify-content:center;min-height:calc(100dvh - 252px);margin-bottom:0}
 html body.m2on #mPage:has(.sv-of) .sv-emo{min-height:calc(100dvh - 304px)}
+/* s182: empty Orders page doesn't scroll or bounce */
+html body.m2on #mPage:has(.sv-emo){overflow-y:hidden!important;overscroll-behavior:none;touch-action:none}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
