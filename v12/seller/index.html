@@ -10870,6 +10870,11 @@ html body.m2on .sv-dnb.ok i{transform:scale(1.18)}
 /* s151: Peter's screenshot: the purple button sat ~4px from the card's bottom edge (a stronger .dk .m-lst padding rule won) and its glow was cut off */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .m-lst.sv-oc{padding:4px 16px 18px!important;overflow:visible}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .m-lst.sv-oc.gone{overflow:hidden;padding-top:0!important;padding-bottom:0!important}
+
+/* s152: Peter: white "Mark done" with a green tick didn't fit the brand. Mark done = the same purple button as Accept, with a tick in its circle */
+html body.m2on .sv-dn2 i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+html body.m2on .sv-dn2 i{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+html body.m2on .sv-dn2.ok i{transform:scale(1.18)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11012,7 +11017,7 @@ function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.
   var sub=bk?esc(o.at||'')+'<i></i>'+howL(o.how):(o.how==='Delivery'&&o.to?'To '+esc(o.to):howL(o.how));
   var main=c?'<button type="button" class="g-go" data-svoc="'+o.id+'">Payment received<i>'+mS('arrow')+'</i></button>'
     :n?'<button type="button" class="g-go" data-svoc="'+o.id+'">Accept<i>'+mS('arrow')+'</i></button>'
-    :'<button type="button" class="sv-dnb" data-svoc="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>';
+    :'<button type="button" class="g-go sv-dn2" data-svoc="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>';
   return '<div class="m-lst sv-oc" data-oc="'+o.id+'">'+row('data-svord="'+o.id+'"',face(o.who),o.who,sub,SV.hide?'₦ •••':N(tot(o)),c?oStat(o):'<span class="sv-ago">'+o.m+' min</span>')+
     '<div class="sv-oci">'+sh.map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(L.length>3?'<div class="mr">+'+(L.length-3)+' more</div>':'')+'</div>'+
     '<div class="g-act sv-oca"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>'+main+'</div></div>';}
@@ -11917,10 +11922,10 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svrdy]')){halt();var or=SV.orders.filter(function(x){return x.id===el.dataset.svrdy;})[0];if(!or)return;or.told=1;resub();return toastS(or.who.split(' ')[0]+' is told it\'s ready');}
   if((el=a('.sv-ob.dn'))&&!el.dataset.fire){halt();if(el.classList.contains('ok'))return;el.classList.add('ok');var ob=el;setTimeout(function(){ob.dataset.fire='1';ob.click();},340);return;}
   if(el=a('[data-svoc]')){halt();var cd=el.closest('.sv-oc'),oid=el.dataset.svoc;if(!cd||cd.classList.contains('gone'))return;
-    if(el.classList.contains('sv-dnb'))el.classList.add('ok');
+    if(el.classList.contains('sv-dn2'))el.classList.add('ok');
     setTimeout(function(){cd.style.height=cd.offsetHeight+'px';void cd.offsetHeight;cd.classList.add('gone');
       setTimeout(function(){var o=SV.orders.filter(function(x){return x.id===oid;})[0];if(!o)return;var was=o.st;next(o);both();
-        /* s150: no toast here: it covered the To do / Done tabs, and the card moving already says it */},300);},el.classList.contains('sv-dnb')?260:0);return;}
+        /* s150: no toast here: it covered the To do / Done tabs, and the card moving already says it */},300);},el.classList.contains('sv-dn2')?260:0);return;}
   if(el=a('[data-svact]')){halt();var o=SV.orders.filter(function(x){return x.id===el.dataset.svact;})[0];if(!o)return;var was=o.st;next(o);both();
     var bk=isBk(),fl=flow();return toastS(was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):o.st==='ready'?(o.how==='Delivery'?'On the way':o.who.split(' ')[0]+' is told to come'):(bk?'Booking done':'Order done'));}
   if(el=a('[data-svtab]')){halt();SV.tab=el.dataset.svtab;return redraw();}
