@@ -3392,7 +3392,7 @@ function m2Refresh(){if(!$('#mChips'))return;$('#mChips').innerHTML=m2Chips();
   if(CUR.t==='places')m2PlacesList();m2Tabs();}
 function mLogo(v){return v.img?`<span class="logo mlg ph${isOpen(v)?'':' off'}" style="background:url(${v.img}) center/cover;--lg:url(${v.img})"></span>`:`<span class="logo mlg${isOpen(v)?'':' off'}">${S(ICON[v.cat])}</span>`;}
 function m2Shop(v,extra=''){const s=status(v),g=GROUPS[v.id];
-  return`<button class="m-row2${isOpen(v)?'':' closed'}" type="button" data-mshop="${v.id}">${mLogo(v)}<span class="tx"><b>${v.name}</b><span class="sb">${v.reviews>=3?`<span class="r">${v.rating.toFixed(1)}</span>${STAR}`:'<span class="r">New</span>'}<i></i>${catL(v.cat)}${v.deliv?'<i></i>Delivers':(v.pickup||!v.real)?'<i></i>Pick up':''}</span>${extra}</span><span class="rt">${sKnow(v)?`<b>${walk(v)} min</b>`:''}${s.k==='na'?'':s.k!=='open'?`<small class="${s.k}">${s.k==='shut'?s.t:'Closes soon'}</small>`:g?`<small class="gq">${S(MI.users)}${g.n+(joined.has(v.id)?1:0)}/${g.need}</small>`:sKnow(v)?`<small>${dtxt(v)}</small>`:''}</span></button>`;}
+  return`<button class="m-row2${isOpen(v)?'':' closed'}" type="button" data-mshop="${v.id}">${mLogo(v)}<span class="tx"><b>${v.name}</b><span class="sb">${v.reviews>=3?`<span class="r">${v.rating.toFixed(1)}</span>${STAR}`:'<span class="r">New</span>'}<i></i>${catL(v.cat)}${v.deliv?'<i></i>Delivers':(v.pickup||!v.real)?'<i></i>Pick up':''}</span>${extra}</span><span class="rt">${sKnow(v)?`<b>${walk(v)} min</b>`:''}${s.k==='na'?'':s.k!=='open'?`<small class="${s.k}">${s.k==='shut'?s.t:'<i></i>'+s.t}</small>`:g?`<small class="gq">${S(MI.users)}${g.n+(joined.has(v.id)?1:0)}/${g.need}</small>`:sKnow(v)?`<small>${dtxt(v)}</small>`:''}</span></button>`;}
 function m2PlacesList(){const el=$('#mList');if(!el)return;
   const pc=$('#mPChips');if(pc)pc.innerHTML=m2Chips();
   const tg=$('#mTg');if(tg)tg.innerHTML=[['open','Open now','clock'],['delivers','Delivers','bike'],['verified','Verified','shield']].map(([k,l,ic])=>`<button class="${st.f.has(k)?'on':''}" type="button" data-f="${k}">${mS(ic)}${l}</button>`).join('')+`<button class="${st.sort==='near'?'on':''}" type="button" data-near="1">${mS('nav')}Nearest</button>`;
@@ -11050,6 +11050,35 @@ html body.m2on #mPage .sv-emc p{margin:4px 0 16px;font-size:13.5px;color:rgba(25
 html body.m2on.m-light #mPage .sv-emc p{color:#6B6B75}
 html body.m2on #mPage .sv-emc .mc{height:40px}
 html body.m2on #mSub .sv-bzad{margin-top:12px}
+/* s172 calmer Book buttons: the purple stays for the one main button at the bottom */
+html body.m2on #mSub .sv-bkb{background:rgba(255,255,255,.09);color:#F4F3F7;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html body.m2on.m-light #mSub .sv-bkb{background:#F1F0F3;color:#121215;box-shadow:none}
+/* closing soon: amber dot + "Closes 9pm" */
+html body.m2on .m-row2 .rt small.soon{font-weight:600;gap:6px;white-space:nowrap}
+html body.m2on .m-row2 .rt small.soon i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;animation:svSoon 1.6s ease-in-out infinite}
+@keyframes svSoon{50%{opacity:.35}}
+/* Alerts list */
+html body.m2on #mSub .sv-nl{padding:4px 0;overflow:hidden}
+html body.m2on #mSub .sv-nr{position:relative;display:flex;align-items:flex-start;gap:14px;width:100%;padding:14px 16px;text-align:left;color:inherit;border:0;background:none}
+html body.m2on #mSub .sv-nr+.sv-nr{box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+html body.m2on.m-light #mSub .sv-nr+.sv-nr{box-shadow:inset 0 1px 0 #EFEDE9}
+html body.m2on #mSub .sv-na{position:relative;flex:none;width:46px;height:46px}
+html body.m2on #mSub .sv-na .logo{width:46px!important;height:46px!important;border-radius:50%!important}
+html body.m2on #mSub .sv-na .logo svg{width:20px;height:20px}
+html body.m2on #mSub .sv-nb{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#7551DC;color:#fff;box-shadow:0 0 0 2.5px #16161A}
+html body.m2on.m-light #mSub .sv-nb{box-shadow:0 0 0 2.5px #fff}
+html body.m2on #mSub .sv-nb svg{width:12px;height:12px}
+html body.m2on #mSub .sv-nt{flex:1;min-width:0}
+html body.m2on #mSub .sv-nh{display:flex;align-items:baseline;gap:10px}
+html body.m2on #mSub .sv-nh b{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.m2on #mSub .sv-nr:not(.un) .sv-nh b{font-weight:500}
+html body.m2on #mSub .sv-nh time{flex:none;font-size:12.5px;color:rgba(255,255,255,.45)}
+html body.m2on.m-light #mSub .sv-nh time{color:#8A8A93}
+html body.m2on #mSub .sv-nt p{margin:3px 0 0;font-size:14px;line-height:1.4;color:rgba(255,255,255,.62);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body.m2on.m-light #mSub .sv-nt p{color:#5E5E68}
+html body.m2on #mSub .sv-nd{position:absolute;right:16px;bottom:18px;width:8px;height:8px;border-radius:50%;background:#7551DC}
+html body.m2on #mSub .sv-nr.un .sv-nt{padding-right:14px}
+html body.m2on #mSub .sv-nr:active{background:rgba(255,255,255,.03)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12552,8 +12581,19 @@ function bkLast(){var L=BK.d;(BK.S||[]).forEach(function(s){if(s.d>L)L=s.d;});re
 function bkRep(v,dur){var L=bkLast(),q=[[7,'Same time next week'],[14,'Same time in 2 weeks']];
   return '<div class="sv-chips sv-bzq">'+q.map(function(x){var k=L+x[0],ok=BK.t!=null&&k<BKN&&bkFreeX(v,k,dur).indexOf(BK.t)>=0,on=BK.X&&BK.X.d===k&&BK.X.t===BK.t;
     return '<button type="button" class="mc'+(on?' on':'')+'"'+(ok?' data-bkxq="'+k+'"':' disabled')+'>'+mS('clock')+x[1]+'</button>';}).join('')+'</div>';}
-function bkXRe(first){var s=document.querySelector('#svCm .sv-bzds'),x=s?s.scrollLeft:0;cmShow(bkXSheet());var s2=document.querySelector('#svCm .sv-bzds');if(!s2)return;
-  if(first){var on=s2.querySelector('.on'),pv=on&&on.previousElementSibling;if(on)s2.scrollLeft=pv?pv.offsetLeft-s2.firstElementChild.offsetLeft:0;}else s2.scrollLeft=x;}
+/* s172: update a box in place (only what changed), so taps don't redraw and flash the page */
+function svMorph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.parentNode.replaceChild(b.cloneNode(true),a);return;}
+  if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return;}if(a.nodeType!==1)return;
+  var i,at;for(i=0;i<b.attributes.length;i++){at=b.attributes[i];if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);}
+  for(i=a.attributes.length-1;i>=0;i--){at=a.attributes[i];if(!b.hasAttribute(at.name))a.removeAttribute(at.name);}
+  if(a.nodeName==='INPUT'&&a!==document.activeElement){var nv=b.getAttribute('value')||'';if(a.value!==nv)a.value=nv;}
+  if(a.nodeName==='svg'||a.nodeName==='SVG'){if(a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML;return;}
+  var ac=[].slice.call(a.childNodes),bc=[].slice.call(b.childNodes);
+  for(i=0;i<Math.max(ac.length,bc.length);i++){if(!ac[i])a.appendChild(bc[i].cloneNode(true));else if(!bc[i])a.removeChild(ac[i]);else svMorph(ac[i],bc[i]);}}
+function svMorphIn(box,html){var t=document.createElement('template');t.innerHTML=html;var R=t.content,ac=[].slice.call(box.childNodes),bc=[].slice.call(R.childNodes);
+  for(var i=0;i<Math.max(ac.length,bc.length);i++){if(!ac[i])box.appendChild(bc[i].cloneNode(true));else if(!bc[i])box.removeChild(ac[i]);else svMorph(ac[i],bc[i]);}}
+function bkXRe(first){var pn=document.querySelector('#svCm.on .cm-p');if(pn&&pn.querySelector('.sv-bzds'))svMorphIn(pn,'<div class="cm-gr"></div>'+bkXSheet());else cmShow(bkXSheet());
+  var s2=document.querySelector('#svCm .sv-bzds');if(!s2||!first)return;var on=s2.querySelector('.on'),pv=on&&on.previousElementSibling;if(on){var to=pv?pv.offsetLeft-s2.firstElementChild.offsetLeft:0;if(pn)s2.scrollTo({left:to,behavior:'smooth'});else s2.scrollLeft=to;}}
 function bkFirst(v,dur,from){for(var k=from||0;k<BKN;k++)if(bkFree(v,k,dur).length)return k;return from||0;}
 function bkMon(k){var d=bkDay(k);return MOL[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
 function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return subHead('Book')+'<div class="m-empty"><b>We couldn\'t find this business</b></div>';
@@ -12606,7 +12646,7 @@ document.addEventListener('scroll',function(e){var t=e.target;if(!t||!t.classLis
   var m=t.parentNode.querySelector('.sv-bzm span')||t.parentNode.querySelector('.sv-bzxl');if(m){var L=bkMon(k);if(m.textContent!==L)m.textContent=L;}},true);
 SUBS.sBook=sBook;
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='svBkAd'&&BK)BK.addr=e.target.value;},true);
-function bkRe(keepX){var p=document.getElementById('mSub');if(!p)return;var y=p.scrollTop,ds=p.querySelector('.sv-bzds'),x=ds?ds.scrollLeft:0;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;var d2=p.querySelector('.sv-bzds');if(d2)d2.scrollLeft=x;}
+function bkRe(keepX){var p=document.getElementById('mSub');if(!p)return;var y=p.scrollTop,ds=p.querySelector('.sv-bzds'),x=ds?ds.scrollLeft:0;if(p.querySelector('.sv-bzds')){svMorphIn(p,m2Sub(CUR.s,CUR.id));return;}p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;var d2=p.querySelector('.sv-bzds');if(d2)d2.scrollLeft=x;}
 function bkDone(){var v=vOf(BK.sid),home=BK.w==='home'&&v.deliv,all=BK.S.concat(BK.t!=null?[{sel:BK.sel,d:BK.d,t:BK.t}]:[]).sort(function(a,b){return a.d-b.d||a.t-b.t;}),tot=0;
   all.forEach(function(s){tot+=bkPriceS(v,s.sel)+(home?v.deliv.fee||0:0);});
   var f=all[0],line=all.length>1?all.map(function(s){return bkDayL(s.d,1)+', '+hmL(s.t);}).join('<br>'):esc(bkNames(v,f.sel))+' · '+bkDayL(f.d,1)+', '+hmL(f.t);
@@ -12701,6 +12741,16 @@ function lSend(c,msg){lApi('/chat/send',{phone:c.id,message:msg[1]}).then(functi
     toastS(e.st===409?'They need to message you first':'Message not sent. Try again');});}
 function lHand(c,take){lApi(take?'/chat/takeover':'/chat/handback',{phone:c.id}).catch(function(){toastS('Couldn\'t save. Try again');});}
 
+/* s172: Alerts as a standard notification list: shop picture with a small type badge, title, two lines, time, unread dot */
+(function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='alerts'||typeof NOTES==='undefined')return h;
+  try{var t=document.createElement('template');t.innerHTML=h;var hd=t.content.querySelector('.m-h'),head=hd?hd.outerHTML:'';
+    var ago=function(at){var m=Math.round((Date.now()-at)/60000);return m<1?'Just now':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d';};
+    var row=function(av,badge,title,body,tm,attr,unread){return '<button type="button" class="sv-nr'+(unread?' un':'')+'" '+(attr||'')+'><span class="sv-na">'+av+(badge?'<i class="sv-nb">'+mS(badge)+'</i>':'')+'</span>'+
+      '<span class="sv-nt"><span class="sv-nh"><b>'+title+'</b><time>'+tm+'</time></span><p>'+body+'</p></span>'+(unread?'<em class="sv-nd"></em>':'')+'</button>';};
+    var nw=NOTES.map(function(n){var B=banOf(n),v=n.v;return row(v?mLogo(v):'<span class="logo mlg">'+mS('bell')+'</span>',n.kind==='group'?'users':'radio',B.lt||n.title,B.long,ago(n.at),B.go,1);}).join('');
+    var hi='<span class="logo mlg sv-nst">'+mS('info')+'</span>';
+    return head+(nw?'<div class="m-sh" style="margin-top:0"><b>New</b></div><div class="m-card sv-nl">'+nw+'</div>':'')+
+      '<div class="m-sh"'+(nw?'':' style="margin-top:0"')+'><b>Earlier</b></div><div class="m-card sv-nl">'+row(hi,'','Welcome to Stafly Search','Tap a pin to see a shop.','Today','data-mabout="1"',0)+'</div>';}catch(_){return h;}};})();
 /* s170: Follow changes only the Follow button and the follower count (it used to redraw the whole page, so everything blinked) */
 (function(){function fswap(box,html,id){if(!box)return false;var t=document.createElement('template');t.innerHTML=html;var R=t.content,ok=true,
     olds=box.querySelectorAll('[data-mfollow="'+id+'"]'),news=R.querySelectorAll('[data-mfollow="'+id+'"]');if(olds.length!==news.length)return false;
