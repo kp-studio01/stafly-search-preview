@@ -3548,9 +3548,14 @@ var FOLLOW=new Set();try{FOLLOW=new Set(JSON.parse(localStorage.getItem('stafly_
 function saveFollow(){try{localStorage.setItem('stafly_follow',JSON.stringify([...FOLLOW]));}catch(_){}try{profPush();}catch(_){}}
 const followers=v=>Math.round(v.orders*1.7+v.reviews*3+40);
 const fmtK=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'')+'k':String(n);
+/* n371: Follow changes only the Follow button and the follower count (a full redraw made the page blink) */
+function folSwap(box,html,id){if(!box)return false;const t=document.createElement('template');t.innerHTML=html;const R=t.content,
+  olds=box.querySelectorAll(`[data-mfollow="${id}"]`),news=R.querySelectorAll(`[data-mfollow="${id}"]`);if(olds.length!==news.length)return false;
+  olds.forEach((el,i)=>{el.className=news[i].className;el.innerHTML=news[i].innerHTML;});
+  const m=box.querySelector('.sp-meta'),m2=R.querySelector('.sp-meta');if(m&&m2&&m.innerHTML!==m2.innerHTML)m.innerHTML=m2.innerHTML;return true;}
 function doFollow(id){if(FOLLOW.has(id))FOLLOW.delete(id);else FOLLOW.add(id);saveFollow();
-  if(CUR.s==='shop'){const st=$('#mSub').scrollTop;$('#mSub').innerHTML=m2Sub('shop',CUR.id);$('#mSub').scrollTop=st;}
-  if(CUR.t==='live'&&!CUR.s){const st=$('#mPage').scrollTop;$('#mPage').innerHTML=m2Page('live');$('#mPage').scrollTop=st;}}
+  if(CUR.s==='shop'&&!folSwap($('#mSub'),m2Sub('shop',CUR.id),id)){const st=$('#mSub').scrollTop;$('#mSub').innerHTML=m2Sub('shop',CUR.id);$('#mSub').scrollTop=st;}
+  if(CUR.t==='live'&&!CUR.s&&(LVTAB==='following'||!folSwap($('#mPage'),m2Page('live'),id))){const st=$('#mPage').scrollTop;$('#mPage').innerHTML=m2Page('live');$('#mPage').scrollTop=st;}}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-mfollow]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();
   const id=el.dataset.mfollow;if(!USER)return authOpen('Sign in to follow shops.',{k:'follow',id});doFollow(id);},true);
 /* ---- Live: Following / Popular / Near you ---- */
