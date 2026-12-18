@@ -10993,6 +10993,41 @@ html body.m-light #svCm .sv-calb{background:#F1F0F3}
 html body.m-light #svCm .sv-calg button.td:after{background:#7551DC}
 #svCm .sv-calg button.on{background:#7551DC!important;color:#fff;opacity:1}
 #svCm .sv-calg button.on:after{background:#fff}
+
+/* s168 the same date tiles and time chips inside the "Add another date" picker */
+html body.m2on #svCm .sv-bzds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 2px}
+html body.m2on #svCm .sv-bzds::-webkit-scrollbar{display:none}
+html body.m2on #svCm .sv-bzd{flex:none;width:58px;height:70px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:rgba(255,255,255,.06);color:#F4F3F7;font-family:"DM Sans",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+html body.m2on #svCm .sv-bzd small{font-size:12px;font-weight:500;color:rgba(255,255,255,.5)}
+html body.m2on #svCm .sv-bzd b{font-size:19px;font-weight:600;line-height:1}
+html body.m2on #svCm .sv-bzd.on{background:#7551DC;color:#fff}
+html body.m2on #svCm .sv-bzd.on small{color:rgba(255,255,255,.75)}
+html body.m2on #svCm .sv-bzd.off{opacity:.3;cursor:default}
+html body.m2on #svCm .sv-bzd:active:not(.off),html body.m2on #svCm .sv-bzt button:active{transform:scale(.96)}
+html body.m2on.m-light #svCm .sv-bzd{background:#fff;color:#121215;box-shadow:inset 0 0 0 1px #E4E2DE}
+html body.m2on.m-light #svCm .sv-bzd small{color:#6B6B75}
+html body.m2on.m-light #svCm .sv-bzd.on{background:#7551DC;color:#fff;box-shadow:none}
+html body.m2on.m-light #svCm .sv-bzd.on small{color:rgba(255,255,255,.75)}
+html body.m2on #svCm .sv-bzt+.sv-bzg{margin-top:16px}
+html body.m2on.m-light #svCm .sv-bzg,html body.m2on.m-light #svCm .sv-bzn{color:#6B6B75}
+html body.m2on #svCm .sv-bzt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+html body.m2on #svCm .sv-bzt button{height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.06);color:#F4F3F7;font:500 14px "DM Sans",sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+html body.m2on #svCm .sv-bzt button.on{background:#7551DC;color:#fff}
+html body.m2on.m-light #svCm .sv-bzt button{background:#fff;color:#121215;box-shadow:inset 0 0 0 1px #E4E2DE}
+html body.m2on.m-light #svCm .sv-bzt button.on{background:#7551DC;color:#fff;box-shadow:none}
+html body.m2on #svCm .sv-bzn{margin:0 2px;font-size:14px;color:rgba(255,255,255,.5)}
+#svCm .sv-bzxl{margin:16px 2px 10px;font-size:13px;font-weight:500;color:rgba(255,255,255,.5)}
+html body.m-light #svCm .sv-bzxl{color:#6B6B75}
+#svCm .sv-bzds{margin:0 -20px;padding:0 20px 2px}
+#svCm .sv-bzxt{height:150px;overflow-y:auto;margin-top:16px;scrollbar-width:none}
+#svCm .sv-bzxt .sv-bzn{padding-top:8px}
+html body.m2on #svCm .sv-bzxok:disabled{opacity:1;background:#26262B!important;color:rgba(255,255,255,.4)!important}
+html body.m2on.m-light #svCm .sv-bzxok:disabled{background:#E6E5EA!important;color:#9A9AA3!important}
+#svCm .cm-hd:has(.sv-bzxh){display:block}
+#svCm .cm-hd>span.sv-bzxh:first-child{display:block;width:auto;height:auto}
+#svCm .sv-bzxh b{font-size:17px}
+#svCm .sv-bzxh small{margin-top:3px}
+html body.m2on #svCm .sv-bzxok:not(:disabled){background:#7551DC!important;color:#fff!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12470,6 +12505,15 @@ function bkPriceS(v,sel){return sel.reduce(function(a,i){return a+((v.items[i]||
 function bkNames(v,sel){return sel.map(function(i){return (v.items[i]||[''])[0];}).join(' + ');}
 /* free times that day, minus times that clash with sessions already in this booking */
 function bkFree(v,k,dur){return bkTimes(v,k,dur).filter(function(m){return !(BK.S||[]).some(function(s){var sd=bkDurS(v,s.sel);return s.d===k&&m<s.t+sd&&s.t<m+dur;});});}
+function bkFreeX(v,k,dur){return bkFree(v,k,dur).filter(function(m){return !(BK.t!=null&&k===BK.d&&m<BK.t+dur&&BK.t<m+dur);});}
+function bkXSheet(){var v=vOf(BK.sid),dur=bkDurS(v,BK.sel),X=BK.X,WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],days='';
+  for(var k=0;k<BKN;k++){var d=bkDay(k),n=bkFreeX(v,k,dur).length;days+='<button type="button" class="sv-bzd'+(k===X.d?' on':'')+(n?'':' off')+'" data-k="'+k+'"'+(n?' data-bkxd="'+k+'"':' disabled')+'><small>'+(k===0?'Today':WS[d.getDay()])+'</small><b>'+d.getDate()+'</b></button>';}
+  var T=bkFreeX(v,X.d,dur),times=T.length?'<div class="sv-bzt">'+T.map(function(m){return '<button type="button" class="'+(m===X.t?'on':'')+'" data-bkxt="'+m+'">'+hmL(m)+'</button>';}).join('')+'</div>':'<p class="sv-bzn">No times left on this day. Pick another day.</p>';
+  return '<div class="cm-hd"><span class="sv-bzxh"><b>Add another date</b><small>'+esc(bkNames(v,BK.sel))+' · '+durT(dur)+'</small></span></div>'+
+    '<p class="sv-bzxl">'+bkMon(X.d)+'</p><div class="sv-bzds">'+days+'</div><div class="sv-bzxt">'+times+'</div>'+
+    '<div class="cm-bt"><button type="button" class="cm-go sv-bzxok"'+(X.t==null?' disabled>Pick a time':' data-bkxok="1">Add '+bkDayL(X.d,1)+', '+hmL(X.t))+'</button></div>';}
+function bkXRe(first){var s=document.querySelector('#svCm .sv-bzds'),x=s?s.scrollLeft:0;cmShow(bkXSheet());var s2=document.querySelector('#svCm .sv-bzds');if(!s2)return;
+  if(first){var on=s2.querySelector('.on'),pv=on&&on.previousElementSibling;if(on)s2.scrollLeft=pv?pv.offsetLeft-s2.firstElementChild.offsetLeft:0;}else s2.scrollLeft=x;}
 function bkFirst(v,dur,from){for(var k=from||0;k<BKN;k++)if(bkFree(v,k,dur).length)return k;return from||0;}
 function bkMon(k){var d=bkDay(k);return MOL[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
 function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return subHead('Book')+'<div class="m-empty"><b>We couldn\'t find this business</b></div>';
@@ -12493,14 +12537,14 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
   var cur=BK.t!=null?[{sel:BK.sel,d:BK.d,t:BK.t,cur:1}]:[],all=BK.S.map(function(s,ix){return {sel:s.sel,d:s.d,t:s.t,ix:ix};}).concat(cur).sort(function(a,b){return a.d-b.d||a.t-b.t;}),tot=0,rows='';
   all.forEach(function(s){var ix=s.ix;var p=bkPriceS(v,s.sel);tot+=p+fee1;
     rows+='<div class="sv-bzss"><span><b>'+esc(bkNames(v,s.sel))+'</b>'+bkDayL(s.d,1)+', '+hmL(s.t)+' · '+durT(bkDurS(v,s.sel))+'</span><b>'+N(p)+'</b>'+(s.cur?'':'<button type="button" class="sv-bzx" data-bkrm="'+ix+'" aria-label="Remove">'+mS('x')+'</button>')+'</div>';});
-  var sum=all.length?'<div class="m-sh"><b>Summary</b>'+(all.length>1?'<span>'+all.length+' sessions</span>':'')+'</div><div class="m-card ck-sum sv-bzs">'+rows+
+  var sum=all.length?'<div class="m-sh"><b>Summary</b>'+(all.length>1?'<span>'+all.length+' appointments</span>':'')+'</div><div class="m-card ck-sum sv-bzs">'+rows+
     (fee1?'<div><span>Home service'+(all.length>1?' × '+all.length:'')+'</span><b>'+N(fee1*all.length)+'</b></div>':'')+
     '<div class="tot"><span>Total</span><b>'+N(tot)+'</b></div></div>'+
-    (BK.t!=null?'<button type="button" class="sv-bzadd" data-bkadd="1">'+mS('plus')+'Add another session</button>':'')+
+    (BK.t!=null?'<button type="button" class="sv-bzadd" data-bkadd="1">'+mS('plus')+'Add another date</button>':'')+
     '<p class="m-via sv-bkpay">You pay at your appointment</p>':'';
-  var go=BK.t!=null||BK.S.length?'<button type="button" class="g-go sv-bkgo" data-bkok="1">'+(all.length>1?'Book '+all.length+' sessions · ':'Book for ')+N(tot)+'<i>'+mS('arrow')+'</i></button>':'<button type="button" class="g-go sv-bkgo" disabled>Choose a time</button>';
+  var go=BK.t!=null||BK.S.length?'<button type="button" class="g-go sv-bkgo" data-bkok="1">'+(all.length>1?'Book '+all.length+' appointments · ':'Book for ')+N(tot)+'<i>'+mS('arrow')+'</i></button>':'<button type="button" class="g-go sv-bkgo" disabled>Choose a time</button>';
   return subHead('Book')+'<div class="sv-bkh">'+mLogo(v)+'<div><b>'+esc(v.name)+'</b><span>'+esc(v.place||'')+'</span></div></div>'+
-    '<div class="m-sh"><b>'+(BK.S.length?'Session '+(BK.S.length+1):'Services')+'</b><span>'+(BK.sel.length>1?BK.sel.length+' picked · '+durT(dur):'Pick one or more')+'</span></div><div class="sl-rad sv-bzr">'+svc+'</div>'+
+    '<div class="m-sh"><b>'+'Services'+'</b><span>'+(BK.sel.length>1?BK.sel.length+' picked · '+durT(dur):'Pick one or more')+'</span></div><div class="sl-rad sv-bzr">'+svc+'</div>'+
     '<div class="m-sh"><b>Date</b><button type="button" class="sv-bzm" data-bkcal="1"><span>'+bkMon(BK.d)+'</span>'+mS('chev')+'</button></div><div class="sv-bzds">'+days+'</div>'+
     '<div class="m-sh"><b>Time</b></div>'+times+where+sum+
     '<div class="m-foot sv-bkf"><div class="g-act">'+go+'</div></div>';}
@@ -12518,13 +12562,13 @@ function bkCalOpen(off){var s=document.querySelector('#svCm.on .sv-cal');if(s){s
 function bkStrip(){var p=document.getElementById('mSub'),ds=p&&p.querySelector('.sv-bzds'),on=ds&&ds.querySelector('.on');if(on)ds.scrollLeft=Math.max(0,on.offsetLeft-ds.clientWidth/2+on.offsetWidth/2);}
 document.addEventListener('scroll',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('sv-bzds'))return;var b=t.querySelectorAll('.sv-bzd'),x=t.scrollLeft+24,k=0;
   for(var i=0;i<b.length;i++){if(b[i].offsetLeft+b[i].offsetWidth>x){k=+b[i].dataset.k;break;}}
-  var m=t.parentNode.querySelector('.sv-bzm span');if(m){var L=bkMon(k);if(m.textContent!==L)m.textContent=L;}},true);
+  var m=t.parentNode.querySelector('.sv-bzm span')||t.parentNode.querySelector('.sv-bzxl');if(m){var L=bkMon(k);if(m.textContent!==L)m.textContent=L;}},true);
 SUBS.sBook=sBook;
 function bkRe(keepX){var p=document.getElementById('mSub');if(!p)return;var y=p.scrollTop,ds=p.querySelector('.sv-bzds'),x=ds?ds.scrollLeft:0;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;var d2=p.querySelector('.sv-bzds');if(d2)d2.scrollLeft=x;}
 function bkDone(){var v=vOf(BK.sid),home=BK.w==='home'&&v.deliv,all=BK.S.concat(BK.t!=null?[{sel:BK.sel,d:BK.d,t:BK.t}]:[]).sort(function(a,b){return a.d-b.d||a.t-b.t;}),tot=0;
   all.forEach(function(s){tot+=bkPriceS(v,s.sel)+(home?v.deliv.fee||0:0);});
   var f=all[0],line=all.length>1?all.map(function(s){return bkDayL(s.d,1)+', '+hmL(s.t);}).join('<br>'):esc(bkNames(v,f.sel))+' · '+bkDayL(f.d,1)+', '+hmL(f.t);
-  cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">'+(all.length>1?all.length+' sessions booked':'You\'re booked')+'</h3><p class="cm-sub sv-in d1">'+line+'<br>'+(home?'Home service':esc(v.place||v.name))+'</p></div>'+
+  cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">'+(all.length>1?all.length+' appointments booked':'You\'re booked')+'</h3><p class="cm-sub sv-in d1">'+line+'<br>'+(home?'Home service':esc(v.place||v.name))+'</p></div>'+
     '<div class="ck-sum sv-rc sv-in d2"><div><span>Pay at your appointment'+(all.length>1?'s':'')+'</span><b>'+N(tot)+'</b></div><div><span>Booking code</span><b>SF-B'+String(Math.floor(bkSeed(BK.sid+f.d+f.t)*9e4)+1e4)+'</b></div></div>'+
     '<p class="m-via sv-in d2" style="margin:12px 0 0">We sent the details to your WhatsApp</p>'+
     '<div class="cm-bt sv-in d3"><button type="button" class="cm-go" data-bkend="1">Done</button></div>');}
@@ -12552,7 +12596,10 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('[data-bkcal]')){e.preventDefault();e.stopImmediatePropagation();var t0=bkDay(0),d=bkDay(BK.d);return bkCalOpen((d.getFullYear()-t0.getFullYear())*12+d.getMonth()-t0.getMonth());}
   if(el=t.closest('[data-bkcm]')){e.preventDefault();e.stopImmediatePropagation();if(el.disabled)return;return bkCalOpen(+el.dataset.bkcm);}
   if(el=t.closest('[data-bkcd]')){e.preventDefault();e.stopImmediatePropagation();BK.d=+el.dataset.bkcd;BK.t=null;cmClose();bkRe();return setTimeout(bkStrip,30);}
-  if(el=t.closest('[data-bkadd]')){e.preventDefault();e.stopImmediatePropagation();BK.S.push({sel:BK.sel.slice(),d:BK.d,t:BK.t});BK.t=null;var v2=vOf(BK.sid);BK.d=bkFirst(v2,bkDurS(v2,BK.sel),BK.d);bkRe();var p=document.getElementById('mSub'),h=p&&p.querySelector('.sv-bzr');if(p&&h)p.scrollTo({top:Math.max(0,h.offsetTop-90),behavior:'smooth'});return;}
+  if(el=t.closest('[data-bkadd]')){e.preventDefault();e.stopImmediatePropagation();var v3=vOf(BK.sid),dx=bkDurS(v3,BK.sel),k0=BK.d+1;for(;k0<BKN&&!bkFreeX(v3,k0,dx).length;k0++);if(k0>=BKN)k0=BK.d;BK.X={d:k0,t:null};return bkXRe(1);}
+  if(el=t.closest('[data-bkxd]')){e.preventDefault();e.stopImmediatePropagation();BK.X.d=+el.dataset.bkxd;BK.X.t=null;return bkXRe();}
+  if(el=t.closest('[data-bkxt]')){e.preventDefault();e.stopImmediatePropagation();BK.X.t=+el.dataset.bkxt;return bkXRe();}
+  if(el=t.closest('[data-bkxok]')){e.preventDefault();e.stopImmediatePropagation();BK.S.push({sel:BK.sel.slice(),d:BK.X.d,t:BK.X.t});BK.X=null;cmClose();bkRe();var p4=document.getElementById('mSub'),sm=p4&&p4.querySelector('.sv-bzs');if(sm)setTimeout(function(){p4.scrollTo({top:Math.max(0,sm.offsetTop-120),behavior:'smooth'});},60);return;}
   if(el=t.closest('[data-bkrm]')){e.preventDefault();e.stopImmediatePropagation();BK.S.splice(+el.dataset.bkrm,1);return bkRe();}
   if(el=t.closest('[data-bkt]')){e.preventDefault();e.stopImmediatePropagation();BK.t=+el.dataset.bkt;return bkRe();}
   if(el=t.closest('[data-bkw]')){e.preventDefault();e.stopImmediatePropagation();BK.w=el.dataset.bkw;return bkRe();}
