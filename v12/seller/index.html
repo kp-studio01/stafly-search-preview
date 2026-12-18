@@ -4207,7 +4207,7 @@ return fetch(LIVE.base+'/api/w/'+LIVE.sid+'/shop').then(r=>r.ok?r.json():null).t
   v.about=['Message us and our assistant replies right away'];{const ab=words(d.about).slice(0,600).replace(/\.$/,'');if(ab)v.about=[ab];}
   if(safeUrl(d.avatar))v.img=SCDN(safeUrl(d.avatar),120);v.cover=SCDN(safeUrl(d.cover),640);
   v.place=clean(d.location);staflyPin(v);staflySpot(v,d);
-  const it=(d.items||[]).filter(i=>!i.soldOut&&clean(i.name)).map(i=>[(function(t){return String(t==null?'':t).replace(/[<>`\\]/g,'').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/\s*&\s*/g,' & ').replace(/\s+/g,' ').trim().slice(0,160);})(i.name),Math.max(0,Number(i.price)||0),/\/images\/[^/]+\.png$/.test(String(i.img||''))?'':SCDN(safeUrl(i.img),600),clean(i.desc||''),clean(i.cat||i.category||''),(Array.isArray(i.imgs)?i.imgs:[]).map(safeUrl).filter(Boolean).slice(0,3).map(function(u){return SCDN(u,600);}),String(i.key||'').replace(/[^\w.\-]/g,'').slice(0,80)]);if(it.length)v.items=it.slice(0,30);
+  const it=(d.items||[]).filter(i=>!i.soldOut&&clean(i.name)).map(i=>[(function(t){return String(t==null?'':t).replace(/[<>`\\]/g,'').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/\s*&\s*/g,' & ').replace(/\s+/g,' ').trim().slice(0,160);})(i.name),Math.max(0,Number(i.price)||0),/\/images\/[^/]+\.png$/.test(String(i.img||''))?'':SCDN(safeUrl(i.img),600),clean(i.desc||''),clean(i.cat||i.category||''),(Array.isArray(i.imgs)?i.imgs:[]).map(safeUrl).filter(Boolean).slice(0,3).map(function(u){return SCDN(u,600);}),String(i.key||'').replace(/[^\w.\-]/g,'').slice(0,80)]);if(it.length)v.items=it.slice(0,30);v.bookable=!!d.bookable;if(v.bookable){const MN={};(d.items||[]).forEach(i=>{if(i&&i.key)MN[String(i.key)]=Number(i.minutes)||0;});v.items.forEach(x=>{const m=MN[x[6]];if(m>=15&&m<=600)x.dur=m;});}
   v.wa=waDigits(d.whatsapp);try{REACH[v.id]=!v.wa?'stafly':(d.reach==='whatsapp'||d.reach==='stafly'?d.reach:'both');}catch(e){}
   v.deliv=typeof d.campusFee==='number'&&d.campusFee>=0?{fee:Math.round(d.campusFee),eta:'',to:''}:null;v.pickup=!!d.pickup;v.fol=Math.max(0,Number(d.followers)||0);try{v.fol0=FOLLOW.has(v.id)?1:0;}catch(_){v.fol0=0;}
   const hh=d.hours;if(hh&&Number.isFinite(hh.openMin)&&Number.isFinite(hh.closeMin)){v.hours=[hh.openMin,Math.max(hh.closeMin,hh.openMin+1)];v.days=Array.isArray(hh.days)?hh.days:null;v.closedToday=!!hh.closedToday;}else{v.hours=null;v.days=null;v.closedToday=false;}
@@ -11096,6 +11096,12 @@ html body.m2on #mPage .sv-emo{justify-content:center;min-height:calc(100dvh - 25
 html body.m2on #mPage:has(.sv-of) .sv-emo{min-height:calc(100dvh - 304px)}
 /* s182: empty Orders page doesn't scroll or bounce */
 html body.m2on #mPage:has(.sv-emo){overflow-y:hidden!important;overscroll-behavior:none;touch-action:none}
+/* s183: real bookings: cancel link on a booking, busy Book button */
+html body.m2on #mSub .sv-bkx{display:block;margin:14px auto 0;background:none;border:0;padding:10px 14px;font:inherit;font-size:14px;font-weight:500;color:#FF8F8F;cursor:pointer}
+html body.m2on.m-light #mSub .sv-bkx{color:#C23B3B}
+html body.m2on #svCm .cm-go.sv-bkxg{background:#D64545!important;color:#fff!important;box-shadow:none!important}
+html body.m2on #mSub [data-bkok].sv-busy{opacity:.7;pointer-events:none}
+html body.m2on #mSub .sv-tkx .tkx-stub b{white-space:nowrap}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11154,7 +11160,7 @@ var FLOWT={restaurant:'make',buka:'make',snacks:'make',grill:'make',drinks:'make
   clothes:'stock',shoes:'stock',thrift:'stock',phones:'stock',laptops:'stock',accessories:'stock',pharmacy:'stock',stationery:'stock',books:'stock',supermarket:'stock',provisions:'stock',minimart:'stock',general:'stock'},
   FLOWC={food:'make',printing:'make',fashion:'stock',gadgets:'stock',stores:'stock'},
   MAKEW={restaurant:'Cooking',buka:'Cooking',grill:'Cooking',snacks:'Baking',drinks:'Making',tailor:'Sewing',print:'Printing',binding:'Binding',typing:'Typing',laundry:'Washing'};
-function flow(){var K=kd(),t=K.t[0];return (t&&FLOWT[t])||FLOWC[K.c]||'book';}
+function flow(){if(window.__svLiveBk)return 'book';var K=kd(),t=K.t[0];return (t&&FLOWT[t])||FLOWC[K.c]||'book';}
 function isBk(){return flow()==='book';}
 function mkW(){var K=kd();return MAKEW[K.t[0]]||(K.c==='food'?'Cooking':'Making');}
 function howL(h){return isBk()?(h==='Delivery'?'Home service':'In shop'):(h==='Delivery'?'Delivery':'Pick up');}
@@ -11243,7 +11249,7 @@ function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.
     :n?'<button type="button" class="g-go" data-svoc="'+o.id+'">Accept<i>'+mS('arrow')+'</i></button>'
     :'<button type="button" class="sv-dnb sv-dn2" data-svoc="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>';
   return '<div class="m-lst sv-oc" data-oc="'+o.id+'">'+row('data-svord="'+o.id+'"',face(o.who),o.who,sub,SV.hide?'₦ •••':N(tot(o)),c?oStat(o):'<span class="sv-ago">'+mn(o.m)+'</span>')+
-    '<div class="sv-oci" role="button" data-svord="'+o.id+'">'+sh.map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(L.length>3?'<div class="mr">+'+(L.length-3)+' more</div>':'')+'</div>'+
+    '<div class="sv-oci" role="button" data-svord="'+o.id+'">'+sh.map(function(i){return '<div>'+(o.bk?'':'<b>'+i[1]+'×</b>')+'<span>'+esc(i[0])+'</span></div>';}).join('')+(L.length>3?'<div class="mr">+'+(L.length-3)+' more</div>':'')+'</div>'+
     '<div class="g-act sv-oca"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>'+main+'</div></div>';}
 function emc(ic,t,p){return '<div class="m-card sv-emc sv-emo"><span class="sv-emi">'+mS(ic)+'</span><b>'+t+'</b><p>'+p+'</p><button type="button" class="mc" data-mshare="'+SHOP+'">'+mS('share')+'Share your shop</button></div>';}
 function pOrders(){
@@ -11276,12 +11282,13 @@ function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!
     '<h2 class="tkx-h sv-oh '+o.st+'">'+stW(o)+'</h2><p class="tkx-sub">'+sub+'</p>'+seg+
    '</div><div class="tkx-cut"></div>'+
    '<div class="tkx-stub"><div><small>'+(bk?'Booking code':'Order code')+'</small><b>SF-'+(o.n||o.id)+'</b></div>'+
-    (done?'<span class="tkx-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+(bk?'Done':'Handed over')+'</span>':'<div class="sv-stt"><small>'+(o.st==='claim'?'To check':'Paid')+'</small><b>'+N(tot(o))+'</b></div>')+'</div>'+
+    (done?'<span class="tkx-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+(bk?'Done':'Handed over')+'</span>':'<div class="sv-stt"><small>'+(o.st==='claim'?'To check':o.bk?'To pay':'Paid')+'</small><b>'+N(tot(o))+'</b></div>')+'</div>'+
   '</div>'+
   '<div class="m-sh"><b>'+(bk?'What they booked':'What they ordered')+'</b><span>'+(o.how==='Delivery'?esc(o.to):howL('Pick up'))+'</span></div>'+
   '<div class="m-card ck-sum" style="padding:10px 18px">'+o.items.map(function(i){return '<div><span>'+(i[1]>1?i[1]+' × ':'')+esc(i[0])+'</span><b>'+N(i[1]*i[2])+'</b></div>';}).join('')+
    (o.how==='Delivery'?'<div><span>'+howL('Delivery')+'</span><b>'+N(o.fee!=null?o.fee:dFee())+'</b></div>':'<div><span>'+howL('Pick up')+'</span><b>Free</b></div>')+
-   '<div><span>Paid by</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+
+   '<div><span>'+(o.bk?'Pays':'Paid by')+'</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+
+  (o.bk&&o.live&&!done?'<button type="button" class="sv-bkx" data-svbkx="'+o.id+'">Cancel booking</button>':'')+
   (a?'<div class="m-foot sv-ofoot"><div class="g-act">'+(!bk&&o.how!=='Delivery'&&(o.st==='prep'||o.st==='ready')?'<button type="button" class="g-ghost" data-svrdy="'+o.id+'">'+(o.told?'Told them':'Tell them it\'s ready')+'</button>':'<button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>')+
     (o.st==='prep'||o.st==='ready'?'<button type="button" class="sv-dnb sv-dn2" data-svact="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>':'<button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button>')+'</div></div>'
    :done?'<div class="m-foot sv-ofoot"><div class="g-act"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button><button type="button" class="g-ghost sv-mvb" data-svback="'+o.id+'">Not done? Move back</button></div></div>':'');}
@@ -12557,7 +12564,7 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
 /* s162: service businesses (lashes, nails, hair, tutoring, health) are booked, not ordered.
    Their page says Services and Book instead of Menu and +, and Book opens a page to pick the service, day, time and where. */
 var BKC={beauty:1,health:1,study:1},BK=null;
-function bookable(v){return !!v&&!!(v.bookable||BKC[v.cat])&&!(window.SELLM&&v.id===SHOP);}
+function bookable(v){return !!v&&!!(v.real?v.bookable:(v.bookable||BKC[v.cat]))&&!(window.SELLM&&v.id===SHOP);}
 function bkDur(v,i){var it=v.items[i]||[];if(it.dur)return it.dur;var n=String(it[0]||'').toLowerCase();
   return /braid|weave|wig|lash ext|extension/.test(n)?120:/gel|nail|acrylic/.test(n)?90:/refill|pedicure|manicure|trim|lesson|class|check/.test(n)?60:60;}
 function durT(m){return m<60?m+' min':m%60?Math.floor(m/60)+' h '+(m%60)+' min':(m/60)+' h';}
@@ -12591,7 +12598,7 @@ function bkFree(v,k,dur){return bkTimes(v,k,dur).filter(function(m){return !(BK.
 function bkFreeX(v,k,dur){return bkFree(v,k,dur).filter(function(m){return !(BK.t!=null&&k===BK.d&&m<BK.t+dur&&BK.t<m+dur);});}
 function bkXSheet(){var v=vOf(BK.sid),dur=bkDurS(v,BK.sel),X=BK.X,WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],days='';
   for(var k=0;k<BKN;k++){var d=bkDay(k),n=bkFreeX(v,k,dur).length;days+='<button type="button" class="sv-bzd'+(k===X.d?' on':'')+(n?'':' off')+'" data-k="'+k+'"'+(n?' data-bkxd="'+k+'"':' disabled')+'><small>'+(k===0?'Today':WS[d.getDay()])+'</small><b>'+d.getDate()+'</b></button>';}
-  var T=bkFreeX(v,X.d,dur),times=T.length?'<div class="sv-bzt">'+bkSlots(v,X.d).map(function(m){return bkChip(m,T,X.t,dur,'data-bkxt');}).join('')+'</div>':'<p class="sv-bzn">No times left on this day. Pick another day.</p>';
+  var T=bkFreeX(v,X.d,dur),times=T.length?'<div class="sv-bzt">'+bkSlots(v,X.d).map(function(m){return bkChip(m,T,X.t,dur,'data-bkxt');}).join('')+'</div>':'<p class="sv-bzn">'+bkNoT(v,dur)+'</p>';
   return '<div class="cm-hd"><span class="sv-bzxh"><b>Add another date</b><small>'+esc(bkNames(v,BK.sel))+' · '+durT(dur)+'</small></span></div>'+
     bkRep(v,dur)+'<p class="sv-bzxl">'+bkMon(X.d)+'</p><div class="sv-bzds">'+days+'</div><div class="sv-bzxt">'+times+'</div>'+
     '<div class="cm-bt"><button type="button" class="cm-go sv-bzxok"'+(X.t==null?' disabled>Pick a time':' data-bkxok="1">Add '+bkDayL(X.d,1)+', '+hmL(X.t))+'</button></div>';}
@@ -12628,7 +12635,7 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
   var G=[['Morning',0,720],['Afternoon',720,1020],['Evening',1020,1440]],times='',SL=bkSlots(v,BK.d);
   if(T.length)G.forEach(function(g){var L=SL.filter(function(m){return m>=g[1]&&m<g[2];});if(!L.length)return;
     times+='<p class="sv-bzg">'+g[0]+'</p><div class="sv-bzt">'+L.map(function(m){return bkChip(m,T,BK.t,dur,'data-bkt');}).join('')+'</div>';});
-  else times='<p class="sv-bzn">No times left on this day. Pick another day.</p>';
+  else times='<p class="sv-bzn">'+bkNoT(v,dur)+'</p>';
   var where=home?'<div class="m-sh"><b>Location</b></div><div class="sl-rad sv-bzr">'+
     row(BK.w==='shop','data-bkw="shop"','On-site',esc(v.place||v.name),'Free')+
     row(BK.w==='home','data-bkw="home"','Home service',esc(v.name)+' comes to you',N(v.deliv.fee||0)+(BK.S.length?' each':''))+'</div>'+
@@ -12669,9 +12676,44 @@ function bkDone(){var v=vOf(BK.sid),home=BK.w==='home'&&v.deliv,all=BK.S.concat(
   all.forEach(function(s){tot+=bkPriceS(v,s.sel)+(home?v.deliv.fee||0:0);});
   var f=all[0],line=all.length>1?all.map(function(s){return bkDayL(s.d,1)+', '+hmL(s.t);}).join('<br>'):esc(bkNames(v,f.sel))+' · '+bkDayL(f.d,1)+', '+hmL(f.t);
   cmShow('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">'+(all.length>1?all.length+' appointments booked':'You\'re booked')+'</h3><p class="cm-sub sv-in d1">'+line+'<br>'+(home?'Home service · '+esc(BK.addr||''):esc(v.place||v.name))+'</p></div>'+
-    '<div class="ck-sum sv-rc sv-in d2"><div><span>Pay at your appointment'+(all.length>1?'s':'')+'</span><b>'+N(tot)+'</b></div><div><span>Booking code</span><b>SF-B'+String(Math.floor(bkSeed(BK.sid+f.d+f.t)*9e4)+1e4)+'</b></div></div>'+
+    '<div class="ck-sum sv-rc sv-in d2"><div><span>Pay at your appointment'+(all.length>1?'s':'')+'</span><b>'+N(tot)+'</b></div><div><span>Booking code</span><b>'+(BK.ref?esc(BK.ref):'SF-B'+String(Math.floor(bkSeed(BK.sid+f.d+f.t)*9e4)+1e4))+'</b></div></div>'+
     '<p class="m-via sv-in d2" style="margin:12px 0 0">We sent the details to your WhatsApp</p>'+
     '<div class="cm-bt sv-in d3"><button type="button" class="cm-go" data-bkend="1">Done</button></div>');}
+/* s183: real bookings. A real shop that takes bookings gets its open times from the server (its own hours minus every booking
+   already taken, the whole visit has to fit), and Book saves there. Made-up shops keep the made-up times. */
+var BKR={},BKRB={};
+function bkReal(v){return !!(v&&v.real&&v.bookable&&v.sid);}
+function bkYmd(k){var d=bkDay(k);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function bkApi(){return window.staflyApi||'https://kp-assistant.onrender.com';}
+function bkRGet(v,dur){var key=v.sid+'|'+dur,r=BKR[key],had=!!(r&&r.ok);
+  if((!r||Date.now()-r.at>60000)&&!BKRB[key]){BKRB[key]=1;
+    fetch(bkApi()+'/api/w/'+encodeURIComponent(v.sid)+'/slots?from='+bkYmd(0)+'&days='+BKN+'&mins='+dur).then(function(x){return x.ok?x.json():null;}).then(function(j){BKRB[key]=0;if(!j||!j.days){BKR[key]=BKR[key]||{at:Date.now(),m:{},err:1};return bkRefresh(v);}
+      var m={};j.days.forEach(function(x){m[x.d]=x;});BKR[key]={at:Date.now(),m:m,ok:1};bkRefresh(v,!had);}).catch(function(){BKRB[key]=0;BKR[key]=BKR[key]||{at:Date.now(),m:{},err:1};bkRefresh(v);});}
+  return r||null;}
+function bkAnyR(v){var r=BK&&BK.sid===v.id?BKR[v.sid+'|'+bkDurS(v,BK.sel)]:null;if(r)return r;for(var x in BKR)if(x.indexOf(v.sid+'|')===0)return BKR[x];return null;}
+function bkRefresh(v,first){if(!BK||BK.sid!==v.id)return;if(first&&BK.t==null&&!(BK.S||[]).length)BK.d=null;
+  if(CUR.s==='sBook'&&document.querySelector('#mSub .sv-bzds'))bkRe();if(BK.X&&document.querySelector('#svCm.on .sv-bzds'))bkXRe();}
+function bkNoT(v,dur){if(bkReal(v)){var r=BKR[v.sid+'|'+dur];if(!r)return 'Getting open times…';if(r.err)return 'Couldn\'t load times. Check your connection';}return 'No times left on this day. Pick another day.';}
+var _bkT=bkTimes,_bkS=bkSlots;
+bkTimes=function(v,k,dur){if(!bkReal(v))return _bkT(v,k,dur);var r=bkRGet(v,dur),x=r&&r.m[bkYmd(k)];return x?x.open.slice():[];};
+bkSlots=function(v,k){if(!bkReal(v))return _bkS(v,k);var r=bkAnyR(v),x=r&&r.m[bkYmd(k)];return x?x.all.slice():[];};
+var _bkDone=bkDone,BKGO=0;
+bkDone=function(){var v=vOf(BK.sid);if(!bkReal(v))return _bkDone();if(BKGO)return;
+  if(!(window.USER&&USER.wa)){try{return authOpen('Sign in to book.',{k:'nav',o:Object.assign({},CUR)});}catch(_){return toastS('Sign in to book');}}
+  var home=BK.w==='home'&&v.deliv,all=BK.S.concat(BK.t!=null?[{sel:BK.sel,d:BK.d,t:BK.t}]:[]);if(!all.length)return;
+  var keys=BK.sel.map(function(i){return (v.items[i]||[])[6];}).filter(Boolean);if(keys.length!==BK.sel.length)return toastS('Refresh and try again');
+  if(all.some(function(a){return a.sel.join()!==BK.sel.join();}))return toastS('Book one set of services at a time');
+  var k='';try{k=localStorage.getItem('stafly_key')||'';}catch(_){}
+  var bt=document.querySelector('#mSub [data-bkok]');BKGO=1;if(bt){bt.disabled=true;bt.classList.add('sv-busy');}
+  fetch(bkApi()+'/api/w/'+encodeURIComponent(v.sid)+'/book',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},k?{'X-Stafly-Key':k}:{}),
+    body:JSON.stringify({vid:window.staflyVid?staflyVid():'',keys:keys,appts:all.map(function(a){return {date:bkYmd(a.d),time:a.t};}),where:home?'home':'shop',addr:home?String(BK.addr||''):'',name:(USER&&USER.name)||''})})
+  .then(function(x){return x.json().catch(function(){return {};}).then(function(j){j.__st=x.status;return j;});})
+  .then(function(j){BKGO=0;if(bt){bt.disabled=false;bt.classList.remove('sv-busy');}
+    if(j.__st===200&&j.ok){BKR={};BK.ref=j.ref;return _bkDone();}
+    if(j.signin){try{return authOpen('Sign in to book.',{k:'nav',o:Object.assign({},CUR)});}catch(_){}}
+    if(j.__st===409){BKR={};BK.t=null;bkRe();}
+    toastS(String(j.error||'Couldn\'t book. Try again').slice(0,70));})
+  .catch(function(){BKGO=0;if(bt){bt.disabled=false;bt.classList.remove('sv-busy');}toastS('No connection. Try again');});};
 /* the shop page of a service business: Services + Book */
 (function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='shop')return h;var v=vOf(id);if(!bookable(v))return h;
   try{var t=document.createElement('template');t.innerHTML=h;var R=t.content;
@@ -12720,20 +12762,31 @@ function lMap(x){var t0=x.createdAt?Date.parse(x.createdAt):Date.now(),tl=x.time
     pay:x.paidVia==='transfer'?'Bank transfer':'Card',st:STM[x.stage],m:Math.max(0,Math.round((Date.now()-since)/60000)),items:(x.items||[]).map(function(i){return [String(i.name||'Item'),+i.qty||1,+i.price||0];}),
     fee:x.pickup?0:(+x.deliveryFee||0),total:+x.total||0,tel:x.phone||'',live:1};}
 function lBusy(){return document.querySelector('.sv-oc.gone,#svCm.on')||document.getElementById('mSub')&&document.querySelector('.sv-snap');}
-function lLoad(){if(!LIVE||LBUSY)return;LBUSY=1;lApi('/orders').then(function(d){LBUSY=0;
-    var L=(d.orders||[]).filter(function(x){return STM[x.stage];}).map(lMap);
+function lMapB(x){var p=String(x.date||'').split('-'),dt=new Date(+p[0],(+p[1]||1)-1,+p[2]||1),hm=String(x.time||'0:0').split(':'),t=(+hm[0]||0)*60+(+hm[1]||0),td=bkYmd(0),home=x.where==='home',fee=home?(+x.fee||0):0;
+  return {id:String(x.id),n:String(x.reference||x.id).replace(/^SF-/,'').replace(/[^A-Za-z0-9]/g,'').slice(-8).toUpperCase(),who:x.customerName||'Buyer',to:home?(x.addr||''):'',how:home?'Delivery':'Pick up',pay:'At the appointment',
+    st:x.status==='done'?'done':'prep',m:Math.max(0,Math.round((Date.now()-(Date.parse(x.doneAt||x.createdAt)||Date.now()))/60000)),items:[[String(x.offeringName||'Booking'),1,+x.price||0]],fee:fee,total:(+x.price||0)+fee,tel:x.phone||'',live:1,bk:1,
+    at:(x.date===td?'Today':WK[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()])+', '+hmL(t),day:x.date!==td?1:0,k:x.date+String(t+10000)};}
+function lLoad(){if(!LIVE||LBUSY)return;LBUSY=1;(LIVE.bookable?lApi('/bookings').then(function(d){return {bk:1,L:(d.bookings||[]).concat((d.recent||[]).filter(function(x){return x.status==='done';})).map(lMapB)};}):lApi('/orders').then(function(d){return {L:(d.orders||[]).filter(function(x){return STM[x.stage];}).map(lMap)};})).then(function(r){LBUSY=0;
+    var L=r.L;if(r.bk)L.sort(function(a,b){return a.st===b.st?(a.st==='done'?a.m-b.m:a.k<b.k?-1:1):a.st==='done'?1:-1;});
     L.forEach(function(o){var p=LPEND[o.id];if(p)o.st=p.st;});
     var sig=L.map(function(o){return o.id+o.st+o.m;}).join('|');if(sig===LSIG)return;LSIG=sig;
     var keep={};SV.orders.forEach(function(o){if(o.told)keep[o.id]=1;});L.forEach(function(o){if(keep[o.id])o.told=1;});
-    SV.orders=L;if(!lBusy())both();}).catch(function(e){LBUSY=0;if(e.st===401){LIVE=null;window.__svLive=0;}});}
-function lMe(){LTRY=Date.now();lApi('/me').then(function(d){if(!d.shop)return;var first=!LIVE;LIVE=d.shop;window.__svLive=1;if(first){SV.orders=[];SV.chats=[];LSIG='';CSIG='';lLoad();lChats();}}).catch(function(){});}
+    SV.orders=L;if(!lBusy())both();}).catch(function(e){LBUSY=0;if(e.st===401){LIVE=null;window.__svLive=0;window.__svLiveBk=0;}});}
+function lMe(){LTRY=Date.now();lApi('/me').then(function(d){if(!d.shop)return;var first=!LIVE;LIVE=d.shop;window.__svLive=1;window.__svLiveBk=!!d.shop.bookable;if(first){SV.orders=[];SV.chats=[];LSIG='';CSIG='';lLoad();lChats();}}).catch(function(){});}
 /* a step goes to the server once the Undo is gone; Undo before then means nothing is sent */
 function lSave(o,was,now){var id=o.id,stage=was==='paid'||was==='claim'?'accepted':'delivered',p=LPEND[id];if(p)clearTimeout(p.t);
-  var fire=function(){var q=LPEND[id];if(!q||q.fire)return;q.fire=1;lApi('/orders/'+encodeURIComponent(id)+'/stage',{stage:stage},q.keep).then(function(){if(LPEND[id]===q)delete LPEND[id];}).catch(function(e){if(LPEND[id]===q)delete LPEND[id];lFail(o,was,e.message);});};
+  var fire=function(){var q=LPEND[id];if(!q||q.fire)return;q.fire=1;(o.bk?lApi('/bookings/'+encodeURIComponent(id)+'/done',{},q.keep):lApi('/orders/'+encodeURIComponent(id)+'/stage',{stage:stage},q.keep)).then(function(){if(LPEND[id]===q)delete LPEND[id];}).catch(function(e){if(LPEND[id]===q)delete LPEND[id];lFail(o,was,e.message);});};
   LPEND[id]={st:o.st,t:setTimeout(fire,now?0:5400),fire:0,go:fire};}
 function lCancel(o){var p=LPEND[o.id];if(!p||p.fire)return false;clearTimeout(p.t);delete LPEND[o.id];return true;}
 function lBack(o){var p=LPEND[o.id];if(p&&!p.fire){clearTimeout(p.t);delete LPEND[o.id];return;}
-  lApi('/orders/'+encodeURIComponent(o.id)+'/stage',{stage:'back'}).catch(function(e){lFail(o,'done',e.message);});}
+  (o.bk?lApi('/bookings/'+encodeURIComponent(o.id)+'/done',{back:1}):lApi('/orders/'+encodeURIComponent(o.id)+'/stage',{stage:'back'})).catch(function(e){lFail(o,'done',e.message);});}
+/* s183: the seller cancels a real booking; the buyer gets a WhatsApp message from the server */
+window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)return;
+  if(el=t.closest('[data-svbkx]')){e.preventDefault();e.stopImmediatePropagation();var o=SV.orders.filter(function(x){return x.id===el.dataset.svbkx;})[0];if(!o)return;
+    return cmShow('<div class="cm-c"><h3>Cancel this booking?</h3><p class="cm-sub">'+esc(o.who.split(' ')[0])+' gets a WhatsApp message. This can\'t be undone.</p></div><div class="cm-bt"><button type="button" class="cm-no" data-svcmx="1">Keep it</button><button type="button" class="cm-go sv-bkxg" data-svbkxok="'+o.id+'">Cancel booking</button></div>');}
+  if(el=t.closest('[data-svbkxok]')){e.preventDefault();e.stopImmediatePropagation();var id=el.dataset.svbkxok;el.disabled=true;
+    lApi('/bookings/'+encodeURIComponent(id)+'/cancel',{}).then(function(){SV.orders=SV.orders.filter(function(x){return x.id!==id;});LSIG='';cmClose();toastS('Booking cancelled');setTimeout(function(){if(CUR.s==='sOrd')history.back();else both();},250);})
+      .catch(function(er){el.disabled=false;cmClose();toastS(er.message&&er.message.length<60?er.message:'Couldn\'t cancel. Check your connection');});}},true);
 function lFail(o,was,msg){if(was)o.st=was;both();toastS(msg&&msg.length<60?msg:'Couldn\'t save. Check your connection');}
 addEventListener('pagehide',function(){Object.keys(LPEND).forEach(function(id){var p=LPEND[id];if(p&&!p.fire){clearTimeout(p.t);p.keep=1;p.go();}});});
 setInterval(function(){if(!window.SELLM||document.hidden)return;if(!LIVE){if(Date.now()-LTRY>60000)lMe();return;}lLoad();lChats();if(CUR.s==='sTalk'){var c=cById(CUR.id);if(c&&c.live){c.loaded=0;lThread(c);}}},20000);
