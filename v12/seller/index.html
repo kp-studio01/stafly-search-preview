@@ -19,7 +19,7 @@ window.staflyKey=get;
 })();
 </script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><script>addEventListener("popstate",function(e){if(window.svPop&&window.svPop(e))e.stopImmediatePropagation();});</script><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><meta name="robots" content="noindex"><script>(function(){var m=/[?&]at=(\d{1,2})(?:[:.]|%3A)?(\d{2})?/.exec(location.search);if(m)window.__svAt=(+m[1])*60+(+(m[2]||0));})();addEventListener("popstate",function(e){if(window.svPop&&window.svPop(e))e.stopImmediatePropagation();});</script><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Stafly Search · OAU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -2820,7 +2820,7 @@ const youKnown=()=>!!((window.USER&&USER.hk&&LM[USER.hk])||window.__gpsYou||youG
 window.sKnow=v=>sPin(v)&&!(v&&v.real&&!youKnown());
 })();
 </script><script>
-const NOW={min:13*60+20};
+const NOW={min:window.__svAt!=null?window.__svAt:13*60+20};
 /* Campus landmarks, exact positions from OpenStreetMap (pulled 6 Nov 2026). */
 const LM={
   moremi:{ll:[7.5196478,4.5185962],n:'Moremi Hall'},
@@ -2935,7 +2935,7 @@ const V=[
 const $=s=>document.querySelector(s);
 const naira=v=>typeof v==='string'?'from ₦'+Number(v.replace('from ','')).toLocaleString('en-NG'):'₦'+v.toLocaleString('en-NG');
 const tfmt=m=>{const h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?'pm':'am';return (((h+11)%12)+1)+(mm?':'+String(mm).padStart(2,'0'):'')+ap;};
-function status(v){if(!v||!v.hours)return{k:'na',t:'Hours not set'};const[o,c]=v.hours,n=v.real?(()=>{const d=new Date(Date.now()+3600000);return d.getUTCHours()*60+d.getUTCMinutes();})():NOW.min;const wd=new Date(Date.now()+3600000).getUTCDay();if(v.closedToday||(v.days&&!v.days.includes(wd))){const nx=v.days&&v.days.length?v.days.map(x=>(x-wd+7)%7||7).sort((a,b)=>a-b)[0]:1;return{k:'shut',t:'Opens '+(nx===1?'tomorrow':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(wd+nx)%7])+' '+tfmt(o)};}if(n>=o&&n<c)return c-n<=60?{k:'soon',t:'Closes '+tfmt(c)}:{k:'open',t:'Open \u2019til '+tfmt(c)};return{k:'shut',t:n<o?'Opens '+tfmt(o):'Opens '+tfmt(o)+' tomorrow'};}
+function status(v){if(!v||!v.hours)return{k:'na',t:'Hours not set'};const[o,c]=v.hours,n=v.real&&window.__svAt==null?(()=>{const d=new Date(Date.now()+3600000);return d.getUTCHours()*60+d.getUTCMinutes();})():NOW.min;const wd=new Date(Date.now()+3600000).getUTCDay();if(v.closedToday||(v.days&&!v.days.includes(wd))){const nx=v.days&&v.days.length?v.days.map(x=>(x-wd+7)%7||7).sort((a,b)=>a-b)[0]:1;return{k:'shut',t:'Opens '+(nx===1?'tomorrow':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(wd+nx)%7])+' '+tfmt(o)};}if(n>=o&&n<c)return c-n<=60?{k:'soon',t:'Closes '+tfmt(c)}:{k:'open',t:'Open \u2019til '+tfmt(c)};return{k:'shut',t:n<o?'Opens '+tfmt(o):'Opens '+tfmt(o)+' tomorrow'};}
 const isOpen=v=>{const k=status(v).k;return k==='open'||k==='soon';};
 const logo=(v,extra='')=>`<span class="logo ${extra}" style="background:${v.bg}">${v.mono}</span>`;
 let YOU=null;
@@ -3036,7 +3036,7 @@ function render(){
     <span class="side">${S(SHIELD,'i tb '+v.tier)}${v.reviews>=3?`<span class="rt num">${STAR}${v.rating.toFixed(1)}</span>`:`<span class="rt new">New</span>`}</span>
     <button class="rchat" type="button" data-chat="${v.id}" aria-label="Chat to ${v.name}">${S(CHAT)}</button>
   </div>`;};
-  const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)),na=results.filter(r=>status(r.v).k==='na');
+  const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)&&status(r.v).k!=='na'),na=results.filter(r=>status(r.v).k==='na');
   $('#list').innerHTML=n?(op.length?`<div class="sec">Open near you<span>${op.length} open</span></div>`:'')+op.map(rowH).join('')+(cl.length?`<div class="sec">Opening later<span>${cl.length}</span></div>`:'')+cl.map(rowH).join(''):`<div class="empty"><b>No match yet</b>Try another word.</div>`;
   const ids=new Set(results.map(r=>r.v.id));
   for(const id in markers)markers[id].getElement().classList.toggle('fade',!ids.has(id));
@@ -3392,11 +3392,11 @@ function m2Refresh(){if(!$('#mChips'))return;$('#mChips').innerHTML=m2Chips();
   if(CUR.t==='places')m2PlacesList();m2Tabs();}
 function mLogo(v){return v.img?`<span class="logo mlg ph${isOpen(v)?'':' off'}" style="background:url(${v.img}) center/cover;--lg:url(${v.img})"></span>`:`<span class="logo mlg${isOpen(v)?'':' off'}">${S(ICON[v.cat])}</span>`;}
 function m2Shop(v,extra=''){const s=status(v),g=GROUPS[v.id];
-  return`<button class="m-row2${isOpen(v)?'':' closed'}" type="button" data-mshop="${v.id}">${mLogo(v)}<span class="tx"><b>${v.name}</b><span class="sb">${v.reviews>=3?`<span class="r">${v.rating.toFixed(1)}</span>${STAR}`:'<span class="r">New</span>'}<i></i>${catL(v.cat)}${v.deliv?'<i></i>Delivers':(v.pickup||!v.real)?'<i></i>Pick up':''}</span>${extra}</span><span class="rt">${sKnow(v)?`<b>${walk(v)} min</b>`:''}${s.k==='na'?'':s.k!=='open'?`<small class="${s.k}">${s.k==='shut'?s.t:'<i></i>'+s.t}</small>`:g?`<small class="gq">${S(MI.users)}${g.n+(joined.has(v.id)?1:0)}/${g.need}</small>`:sKnow(v)?`<small>${dtxt(v)}</small>`:''}</span></button>`;}
+  return`<button class="m-row2${isOpen(v)?'':' closed'}" type="button" data-mshop="${v.id}">${mLogo(v)}<span class="tx"><b>${v.name}</b><span class="sb">${v.reviews>=3?`<span class="r">${v.rating.toFixed(1)}</span>${STAR}`:'<span class="r">New</span>'}<span class="dv"><i></i>${catL(v.cat)}</span>${v.deliv?'<span class="dv"><i></i>Delivers</span>':(v.pickup||!v.real)?'<span class="dv"><i></i>Pick up</span>':''}</span>${extra}</span><span class="rt">${sKnow(v)?`<b>${walk(v)} min</b>`:''}${s.k==='na'?'':s.k!=='open'?`<small class="${s.k}">${s.k==='shut'?s.t.replace(' tomorrow',''):'<i></i>'+s.t}</small>`:g?`<small class="gq">${S(MI.users)}${g.n+(joined.has(v.id)?1:0)}/${g.need}</small>`:sKnow(v)?`<small>${dtxt(v)}</small>`:''}</span></button>`;}
 function m2PlacesList(){const el=$('#mList');if(!el)return;
   const pc=$('#mPChips');if(pc)pc.innerHTML=m2Chips();
   const tg=$('#mTg');if(tg)tg.innerHTML=[['open','Open now','clock'],['delivers','Delivers','bike'],['verified','Verified','shield']].map(([k,l,ic])=>`<button class="${st.f.has(k)?'on':''}" type="button" data-f="${k}">${mS(ic)}${l}</button>`).join('')+`<button class="${st.sort==='near'?'on':''}" type="button" data-near="1">${mS('nav')}Nearest</button>`;
-  const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)),na=results.filter(r=>status(r.v).k==='na');
+  const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)&&status(r.v).k!=='na'),na=results.filter(r=>status(r.v).k==='na');
   const hit=r=>r.hit?`<span class="ht">${r.hit[0]} · <b>${naira(r.hit[1])}</b></span>`:'';
   const fb=$('#mFb');if(fb){const n=st.f.size+(st.sort==='near'?1:0);fb.innerHTML=mS('sliders')+(n?`<em>${n}</em>`:'');}
   el.innerHTML=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div><div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div><div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(na.length?`<div class="m-sh"><b>Hours not set</b><span>${na.length}</span></div><div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`;}
@@ -11079,6 +11079,9 @@ html body.m2on.m-light #mSub .sv-nt p{color:#5E5E68}
 html body.m2on #mSub .sv-nd{position:absolute;right:16px;bottom:18px;width:8px;height:8px;border-radius:50%;background:#7551DC}
 html body.m2on #mSub .sv-nr.un .sv-nt{padding-right:14px}
 html body.m2on #mSub .sv-nr:active{background:rgba(255,255,255,.03)}
+/* s173: Places meta line drops whole words (dot + word) instead of cutting them */
+.m-row2 .sb:has(>.dv){flex-wrap:wrap;row-gap:30px;height:19px;align-content:flex-start;line-height:19px}
+.m-row2 .sb .dv{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
