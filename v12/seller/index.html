@@ -10897,6 +10897,7 @@ html body.m2on #mPage [data-svlp].sv-lp{transform:scale(.98);transition-duration
 #svCm .cm-hd small{display:block;font-weight:500;opacity:.6;font-size:12.5px;margin-top:2px}
 html body.m2on #mSub .sv-hle{padding:28px 0}
 html body.m2on .g-act .sv-mvb{margin-left:auto}
+html body.m2on #mPage .sv-oci{cursor:pointer;-webkit-tap-highlight-color:transparent}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11041,7 +11042,7 @@ function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.
     :n?'<button type="button" class="g-go" data-svoc="'+o.id+'">Accept<i>'+mS('arrow')+'</i></button>'
     :'<button type="button" class="sv-dnb sv-dn2" data-svoc="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>';
   return '<div class="m-lst sv-oc" data-oc="'+o.id+'">'+row('data-svord="'+o.id+'"',face(o.who),o.who,sub,SV.hide?'₦ •••':N(tot(o)),c?oStat(o):'<span class="sv-ago">'+o.m+' min</span>')+
-    '<div class="sv-oci">'+sh.map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(L.length>3?'<div class="mr">+'+(L.length-3)+' more</div>':'')+'</div>'+
+    '<div class="sv-oci" role="button" data-svord="'+o.id+'">'+sh.map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(L.length>3?'<div class="mr">+'+(L.length-3)+' more</div>':'')+'</div>'+
     '<div class="g-act sv-oca"><button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>'+main+'</div></div>';}
 function pOrders(){
   var v=shop(),two=!!(v.deliv&&v.pickup),f=two?SV.of||'all':'all',fit=function(o){return f==='all'||o.how===f;};
