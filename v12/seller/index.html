@@ -10410,7 +10410,7 @@ html body.m2on.m2on.m2on.m2on.m2on .m-bask em i{background:rgba(255,255,255,.16)
 #svCm .sv-alfb .m-cta{flex:1;height:52px;margin:0}
 #svCm .sv-alfb .m-cta[disabled]{opacity:.5}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als .al-grid{min-height:0!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:last-child{min-height:calc(100dvh - 300px)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-als:last-child{min-height:calc(100dvh - 252px)}
 /* s82: + / stepper move to the price row (not over the picture); stepper purple when the item is in the basket; header spacing */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-alh{margin:0 0 16px}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top .mi-cats{margin-top:14px}
@@ -11091,6 +11091,9 @@ html body.m2on.m2on.m2on.m2on.m2on .m-row2 .rt small.soon{background:rgba(255,10
 html body.m2on.m2on.m2on.m2on.m2on.m-light .m-row2 .rt small.soon{background:#FDECEC;color:#C23B3B}
 /* s180: Orders page empty state = the same card as Today's "No orders yet" */
 html body.m2on #mPage .sv-emo{margin-top:18px}
+/* s181: Orders empty card fills the page down to the bottom bar */
+html body.m2on #mPage .sv-emo{justify-content:center;min-height:calc(100dvh - 252px);margin-bottom:0}
+html body.m2on #mPage:has(.sv-of) .sv-emo{min-height:calc(100dvh - 304px)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
