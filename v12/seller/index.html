@@ -10882,17 +10882,17 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-d
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-dnb.sv-dn2 i,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-dnb.sv-dn2 i{background:rgba(255,255,255,.16)!important;color:#fff!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-dnb.sv-dn2 i svg{stroke:#fff!important}
 
-/* s156 Undo bar = Search's own notice pill (#cmTo): white on dark, black on light, sits just above the menu bar */
-#svU{position:fixed;left:50%;bottom:100px;z-index:9100;transform:translate(-50%,12px);opacity:0;pointer-events:none;display:flex;align-items:center;max-width:calc(100vw - 32px);height:44px;padding:0 4px 0 18px;border-radius:999px;background:#fff;color:#121215;font:600 14px "DM Sans",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;white-space:nowrap}
-#svU.in{opacity:1;transform:translate(-50%,0)}
+/* s157 Undo bar: back to the dark bar Peter liked (s155), lined up with the menu bar (same left edge, width, glass and ring) */
+#svU{position:fixed;left:16px;bottom:100px;z-index:9100;transform:translateY(8px);opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;height:52px;padding:0 8px 0 22px;border-radius:26px;font:500 14px "DM Sans",system-ui,sans-serif;background:rgba(11,11,14,.86);color:#F4F3F7;-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 0 0 1px rgba(255,255,255,.043),0 10px 30px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
+#svU.in{opacity:1;transform:none}
 #svU.in button{pointer-events:auto}
-#svU span{overflow:hidden;text-overflow:ellipsis}
-#svU button{margin-left:10px;height:36px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#7551DC;font:700 14px "DM Sans",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#svU button:active{background:rgba(117,81,220,.12)}
-body.m-light #svU{background:#121215;color:#fff}
-body.m-light #svU button{color:#B9A4FF}
-body.m-light #svU button:active{background:rgba(185,164,255,.16)}
+#svU span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:14px}
+#svU button{height:38px;padding:0 16px;border-radius:19px;border:0;background:transparent;color:#B9A4FF;font:600 14px "DM Sans",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#svU button:active{background:rgba(185,164,255,.14)}
+body.m-light #svU{background:#121215;color:#fff;box-shadow:0 8px 24px rgba(18,18,21,.22)}
 @media (prefers-reduced-motion:reduce){#svU{transition:opacity .2s}}
+html body.m2on #mPage [data-svlp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .3s ease}
+html body.m2on #mPage [data-svlp].sv-lp{transform:scale(.98);transition-duration:.45s}
 #svCm .sv-cmf{flex:none;display:flex}
 #svCm .cm-hd small{display:block;font-weight:500;opacity:.6;font-size:12.5px;margin-top:2px}
 html body.m2on #mSub .sv-hle{padding:28px 0}
@@ -11033,7 +11033,7 @@ var TAG={claim:'Check',paid:'New',prep:'',ready:'',done:''};
    page, drawn with the buyer's order ticket (tkx). */
 var OSUB={claim:'Check your bank app first',paid:'Accept it to start cooking',prep:'Mark it ready when it is packed',ready:'',done:'Handed over'};
 function oStat(o){return '<em class="sv-os '+o.st+'">'+stW(o)+'</em>';}
-function oRow(o){return row((o.st==='done'?'data-svdone':'data-svord')+'="'+o.id+'"',face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-ob go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-ob dn" role="button" aria-label="Done" data-svact="'+o.id+'"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></span>':oStat(o));}
+function oRow(o){return row('data-svord="'+o.id+'"'+(o.st==='done'?' data-svlp="'+o.id+'"':''),face(o.who),o.who,(isBk()&&o.at?esc(o.at):'#'+o.id+'<i></i>'+its(cnt(o)))+'<i></i>'+howL(o.how),SV.hide?'₦ •••':N(tot(o)),o.st==='done'?ago(o.m):o.st==='paid'?'<span class="sv-ob go" role="button" data-svact="'+o.id+'">Accept</span>':o.st==='prep'||o.st==='ready'?'<span class="sv-ob dn" role="button" aria-label="Done" data-svact="'+o.id+'"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></span>':oStat(o));}
 /* s149: To do orders are cards: who, what they ordered, total, and a clear button (Accept / Mark done). Peter: the circle didn't say "done". */
 function oCard(o){var bk=isBk(),c=o.st==='claim',n=o.st==='paid',L=o.items,sh=L.slice(0,3);
   var sub=bk?esc(o.at||'')+'<i></i>'+howL(o.how):(o.how==='Delivery'&&o.to?'To '+esc(o.to):howL(o.how));
@@ -11865,9 +11865,19 @@ function undoS(t,fn){var T=document.getElementById('svT');if(T)T.classList.remov
 /* s156: the pill only catches taps on Undo; any other tap or scroll closes it, so it never steals a tap meant for a button under it */
 document.addEventListener('pointerdown',function(e){var o=document.getElementById('svU');if(o&&o.classList.contains('in')&&!e.target.closest('#svU button'))undoHide();},true);
 document.addEventListener('scroll',function(){var o=document.getElementById('svU');if(o&&o.classList.contains('in')&&Date.now()-(o._at||0)>600)undoHide();},true);
+/* s157: long press a Done order (about half a second) for its options */
+(function(){var tm=0,x0=0,y0=0,fired=0,row=null;
+  function stop(){clearTimeout(tm);tm=0;if(row)row.classList.remove('sv-lp');row=null;}
+  document.addEventListener('pointerdown',function(e){var r=e.target.closest&&e.target.closest('[data-svlp]');if(!r)return;fired=0;row=r;x0=e.clientX;y0=e.clientY;r.classList.add('sv-lp');
+    tm=setTimeout(function(){fired=Date.now();var id=r.dataset.svlp;stop();var q=document.createElement('button');q.setAttribute('data-svdone',id);q.hidden=true;document.body.appendChild(q);q.click();q.remove();},480);},true);
+  document.addEventListener('pointermove',function(e){if(tm&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8))stop();},true);
+  ['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,function(){if(tm)stop();},true);});
+  document.addEventListener('click',function(e){if(fired&&Date.now()-fired<700&&e.target.closest&&e.target.closest('[data-svlp]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();fired=0;}},true);
+  document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('[data-svlp]'))e.preventDefault();},true);})();
 function undoPlace(o){var H=innerHeight,top=H,sub=document.getElementById('mSub'),onSub=sub&&CUR.s&&sub.getBoundingClientRect().width>0&&getComputedStyle(sub).visibility!=='hidden';
   var f=onSub?sub.querySelector('.m-foot'):document.getElementById('mTabs');if(f){var r=f.getBoundingClientRect();if(r.height&&r.top<H)top=r.top;}
-  o.style.bottom=Math.max(16,H-top+10)+'px';}
+  o.style.bottom=Math.max(16,H-top+8)+'px';var n=document.getElementById('mTabs'),nr=n&&!onSub?n.getBoundingClientRect():null;
+  if(nr&&nr.width){o.style.left=nr.left+'px';o.style.width=nr.width+'px';}else{o.style.left='16px';o.style.width=(innerWidth-32)+'px';}}
 function undoHide(){var o=document.getElementById('svU');if(o){o._fn=null;o.classList.remove('in');clearTimeout(o._t);}}
 function undoMsg(o,was){var bk=isBk();return was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):(bk?'Booking done':'Order done');}
 function undoFor(o,was,told){return function(){o.st=was;if(told!==undefined)o.told=told;both();};}
