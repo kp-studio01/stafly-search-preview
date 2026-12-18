@@ -10893,11 +10893,15 @@ body.m-light #svU{background:#121215;color:#fff;box-shadow:0 8px 24px rgba(18,18
 @media (prefers-reduced-motion:reduce){#svU{transition:opacity .2s}}
 html body.m2on #mPage [data-svlp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .3s ease}
 html body.m2on #mPage [data-svlp].sv-lp{transform:scale(.98);transition-duration:.45s}
-#svCm .sv-cmf{flex:none;display:flex}
+#svCm .cm-hd:has(.sv-cmf){gap:14px}
+#svCm .sv-cmf{flex:none;display:flex;width:40px!important;height:40px!important;min-width:0!important}
+#svCm .sv-cmf .sv-fc{width:40px!important;height:40px!important;flex:none}
 #svCm .cm-hd small{display:block;font-weight:500;opacity:.6;font-size:12.5px;margin-top:2px}
 html body.m2on #mSub .sv-hle{padding:28px 0}
 html body.m2on .g-act .sv-mvb{margin-left:auto}
 html body.m2on #mPage .sv-oci{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* s159: the copy of the old page used for the slide keeps every box where it was: no entrance animation runs again inside it */
+.sv-snap,.sv-snap *{animation:none!important;transition:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12388,8 +12392,10 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
     /* s140: View Transitions (s139) failed on Peter's Samsung Browser (old page not drawn: the Shop tab showed through). Back to a copied old page,
        but the copy now sits ON TOP of the real page for a moment before anything changes, so while the phone draws the copy the real page still
        shows underneath (Peter's s138 recording: ~70ms empty screen while the copy was drawn). Only then the new page is built and the slide starts. */
+    /* s159: skipping drawing a box hides it in a way that stops its inner top/bottom margins spilling out, which moved the rows under it. Only do it for boxes where that can't happen. */
+    var cvBad=function(e){var c=getComputedStyle(e),bfc=/flex|grid|flow-root|table/.test(c.display)||c.overflow!=='visible';if(bfc)return false;return !(parseFloat(c.paddingTop)+parseFloat(c.borderTopWidth)>0&&parseFloat(c.paddingBottom)+parseFloat(c.borderBottomWidth)>0);};
     var fwd=!!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id)),y=S.scrollTop,snap=S.cloneNode(true);
-    try{var VH=innerHeight,sk=S.children,ck=snap.children;for(var i=0;i<sk.length&&i<ck.length;i++){var R=sk[i].getBoundingClientRect();if(R.height>0&&(R.bottom<-80||R.top>VH+80)){ck[i].style.contentVisibility='hidden';ck[i].style.containIntrinsicSize=Math.round(R.width)+'px '+Math.round(R.height)+'px';}}}catch(_){}
+    try{var VH=innerHeight,sk=S.children,ck=snap.children;for(var i=0;i<sk.length&&i<ck.length;i++){var R=sk[i].getBoundingClientRect();if(R.height>0&&(R.bottom<-80||R.top>VH+80)&&!cvBad(sk[i])){/* s159: the size given here is the inside size (no padding/border); giving the full size made padded boxes 40px taller, so the copy jumped down */var cs=getComputedStyle(sk[i]),ph=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth),pw=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);ck[i].style.contentVisibility='hidden';ck[i].style.containIntrinsicSize=Math.max(0,R.width-pw).toFixed(2)+'px '+Math.max(0,R.height-ph).toFixed(2)+'px';}}}catch(_){}
     snap.inert=true;snap.classList.add('sv-snap');snap.setAttribute('aria-hidden','true');snap.style.pointerEvents='none';
     var z=parseInt(getComputedStyle(S).zIndex,10);if(isNaN(z))z=1;
     snap.style.zIndex=z+1;snap.style.transform='translate3d(0,0,0)';
