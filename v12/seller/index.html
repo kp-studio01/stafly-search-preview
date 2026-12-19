@@ -12903,6 +12903,8 @@ function rvTags(v,good){var c=(v&&v.cat)||'';
   if(c==='food')return good?['Tasty','Hot','Good portion','Well packed','On time']:['Cold','Small portion','Late','Wrong order','Badly packed'];
   if(c==='beauty')return good?['Neat work','On time','Friendly','Clean place','Worth it']:['Late','Rushed','Rough','Not as shown','Too pricey'];
   return good?['Good quality','On time','Friendly','Worth it']:['Late','Poor quality','Rude','Not as shown'];}
+/* s213: Peter asked to clear test reviews: wipe saved reviews once per reset code */
+try{if(localStorage.getItem('stafly_rvreset')!=='1'){localStorage.removeItem('stafly_myrev');localStorage.setItem('stafly_rvreset','1');}}catch(_){}
 function rvMine(){try{return JSON.parse(localStorage.getItem('stafly_myrev')||'{}')||{};}catch(_){return {};}}
 function rvSave(m){try{localStorage.setItem('stafly_myrev',JSON.stringify(m));}catch(_){}}
 function rvOrders(){try{return (window.__SFO&&__SFO.MINE)||[];}catch(_){return [];}}
