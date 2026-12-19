@@ -12744,7 +12744,7 @@ bkDone=function(){var v=vOf(BK.sid);if(!bkReal(v))return _bkDone();if(BKGO)retur
     [].forEach.call(R.querySelectorAll('.m-sh'),function(sh){var b=sh.querySelector('b'),tx=b?b.textContent:'';
       if(tx==='How you want it'){var n=sh.nextElementSibling;if(n&&n.classList.contains('od'))n.remove();sh.remove();}
       else if(tx==='Menu'){b.textContent='Services';var sp=sh.querySelector('span');if(sp)sp.textContent='';}});
-    [].forEach.call(R.querySelectorAll('.mi-row'),function(r){var i=+(r.getAttribute('data-mitem')||0);r.removeAttribute('data-mitem');r.setAttribute('data-bkgo',id+'~'+i);
+    [].forEach.call(R.querySelectorAll('.mi-row'),function(r){var i=+(r.getAttribute('data-mitem')||0);if((v.items[i]||{}).off){r.remove();return;}r.removeAttribute('data-mitem');r.setAttribute('data-bkgo',id+'~'+i);
       var sm=r.querySelector('.pp small');if(sm)sm.textContent=sm.textContent+' · '+durT(bkDur(v,i));
       var qa=r.querySelector('.qa');if(qa)qa.innerHTML='<button type="button" class="sv-bkb" data-bkgo="'+id+'~'+i+'">Book</button>';});
     [].forEach.call(R.querySelectorAll('.sp-info span'),function(sp){if(sp.textContent==='delivery')sp.textContent='home service';});
@@ -12843,18 +12843,18 @@ function bkOn(){return !!window.SELLM&&isBk();}
 function bkCall(path,body){return window.__svLiveBk?lApi(path,body):new Promise(function(r){setTimeout(function(){r({});},250);});}
 function bkEditing(){return /^(sAdd|sEdit|sHours|sDeliv)$/.test(CUR.s||'')||!!document.querySelector('#svCm.on');}
 function lSyncBk(d){var v=shop();if(!v||!d||HPEND||bkEditing())return false;
-  var off=d.offerings||{},items=Object.keys(off).map(function(k){var o=off[k]||{},ph=(o.photos||[]).filter(Boolean),it=[String(o.name||k),+o.price||0,ph[0]||undefined,o.description||undefined,undefined,ph.slice(1),k];it.dur=+o.durationMinutes||60;return it;});
+  var off=d.offerings||{},items=Object.keys(off).map(function(k){var o=off[k]||{},ph=(o.photos||[]).filter(Boolean),it=[String(o.name||k),+o.price||0,ph[0]||undefined,o.description||undefined,undefined,ph.slice(1),k];it.dur=+o.durationMinutes||60;if(o.paused)it.off=1;return it;});
   var W=DAYS.map(function(){return {on:0,o:540,c:1200};}),wa=d.weeklyAvailability||[],h=d.hours;
   if(wa.length)wa.forEach(function(w){var x=W[(+w.day+6)%7],o=bkMin(w.startTime),c=bkMin(w.endTime);if(!x.on){x.on=1;x.o=o;x.c=c;}else{x.o=Math.min(x.o,o);x.c=Math.max(x.c,c);}});
   else if(h&&h.days)h.days.forEach(function(dy){var x=W[(+dy+6)%7];x.on=1;x.o=+h.open;x.c=+h.close>+h.open?+h.close:1440;});
-  var fee=typeof d.homeFee==='number'?d.homeFee:null,sig=JSON.stringify([items.map(function(it){return [it[6],it[0],it[1],it[3]||'',it.dur,it[2]||'',it[5]];}),W,fee,LIVE&&LIVE.name]);
+  var fee=typeof d.homeFee==='number'?d.homeFee:null,sig=JSON.stringify([items.map(function(it){return [it[6],it[0],it[1],it[3]||'',it.dur,it[2]||'',it[5],it.off?1:0];}),W,fee,LIVE&&LIVE.name]);
   if(sig===BSIG)return false;BSIG=sig;
   v.items=items;SV.sold={};SV.hand={};SV.wk=W;HSKIP=1;hSync();HSKIP=0;v.bkFee=fee;v.deliv=fee==null?null:{fee:fee,eta:'',to:'all halls'};SV.kind={c:'beauty',t:[],o:[],slots:true,pick:false};v.cat='beauty';if(LIVE&&LIVE.name)v.name=LIVE.name;
   return true;}
 /* Shop tab: each service shows price and how long; tap opens it */
 var _ml=menuList;menuList=function(v,all){if(!bkOn())return _ml.apply(this,arguments);
   if(!v.items.length)return '<div class="m-empty sv-bke"><span class="ei">'+mS('calD')+'</span><b>No services yet</b></div>';
-  return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,all?999:6).map(function(it,i){return '<div class="m-price mi-row sv-bkr" role="button" tabindex="0" data-svbke="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+N(it[1])+' · '+durT(bkDur(v,i))+'</small></span><span class="sv-chev">'+mS('chev')+'</span></div>';}).join('')+
+  return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,all?999:6).map(function(it,i){return '<div class="m-price mi-row sv-bkr'+(it.off?' sv-so':'')+'" role="button" tabindex="0" data-svbke="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(it.off?'Paused':N(it[1])+' · '+durT(bkDur(v,i)))+'</small></span>'+sw(!it.off,'data-svbkp="'+i+'"','Taking bookings')+'</div>';}).join('')+
     (all||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' services</span>'+mS('chev')+'</button>')+'</div>';};
 /* Add or edit a service */
 function bkDraft(i){var d=SV.bdraft;if(d&&d.i===String(i))return d;var it=i==='new'?null:shop().items[+i];
@@ -12894,6 +12894,10 @@ addEventListener('pagehide',function(){if(HT)bkWeek(1);});
 document.addEventListener('input',function(e){if(e.target&&/^svB[npd]$/.test(e.target.id))bkKeep();},true);
 document.addEventListener('change',function(e){if(e.target&&/^svB[hm]$/.test(e.target.id))bkKeep();},true);
 window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest||!bkOn())return;var halt=function(){e.preventDefault();e.stopImmediatePropagation();};
+  if(el=t.closest('#mPage [data-svbkp]')){halt();var pi=+el.dataset.svbkp,pv=shop(),pit=pv.items[pi];if(!pit)return;var off=!pit.off,row=el.closest('.sv-bkr'),
+      paint=function(o){if(o)pit.off=1;else delete pit.off;el.classList.toggle('on',!o);el.setAttribute('aria-checked',!o);if(row){row.classList.toggle('sv-so',!!o);var sm=row.querySelector('.pp small');if(sm)sm.textContent=o?'Paused':N(pit[1])+' · '+durT(bkDur(pv,pi));}};
+    paint(off);toastS(off?pit[0]+' is paused':pit[0]+' is back on');HPEND=1;
+    (window.__svLiveBk?lApi('/services/'+encodeURIComponent(pit[6])+'/pause',{off:off}):bkCall()).then(function(){HPEND=0;BSIG='';}).catch(function(er){HPEND=0;paint(!off);bkErr(er);});return;}
   if(el=t.closest('#mPage [data-svbke],#mSub [data-svbke]')){halt();SV.bdraft=null;var ix=el.dataset.svbke,it0=shop().items[+ix],go0=false,go=function(){if(go0)return;go0=true;goSub('sEdit',ix);};
     /* s188: the service's photos are decoded before its page slides in, so the slide doesn't stall on them */
     var L0=it0?[it0[2]].concat(it0[5]||[]).filter(Boolean):[];if(!L0.length)return go();
