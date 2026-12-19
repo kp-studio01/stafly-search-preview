@@ -11897,13 +11897,16 @@ var SH=null,SHI=-1,SHP=false,SHSKIP=false;
 function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV.sold[SHI];
   if(!SH){SH=document.createElement('div');SH.id='svSh';SH.className='mi-sh sv-sh';document.body.appendChild(SH);}
   SH.innerHTML='<div class="sc" data-svshx="1"></div><div class="bx" role="dialog" aria-label="'+esc(it[0])+'">'+
-    (it[2]?shGal([it[2]].concat(it[5]||[]).filter(Boolean)):'<div class="ph ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</div>')+
+    (it[2]?shPh([it[2]].concat(it[5]||[]).filter(Boolean)):'<div class="ph ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</div>')+
     '<button type="button" class="x" data-svshx="1" aria-label="Close">×</button>'+
     (bkOn()?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+' · '+durT(bkDur(v,SHI))+(it.off?'<span class="sv-sot">Paused</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' booked this week')+'</p></div>'+
       '<div class="mi-ft"><div class="sv-stk"><b>Taking bookings</b>'+sw(!it.off,'data-svbkp="'+SHI+'"','Taking bookings')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>'
     :'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+(so?'<span class="sv-sot">Sold out</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' sold this week')+'</p></div>'+
     '<div class="mi-ft"><div class="sv-stk"><b>In stock</b>'+sw(!so,'data-svsold="'+SHI+'"','In stock')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>');
   SH.classList.add('on');}
+/* s196: the photo works like the buyer sheet: one photo with small thumbnails to switch; tap = full screen (all photos), tap again or phone back = normal */
+var SHPI=0;
+function shPh(L){var pi=Math.min(SHPI,L.length-1);return '<div class="ph" style="background-image:url(&quot;'+L[pi]+'&quot;)">'+(L.length>1?'<div class="pk">'+L.map(function(u,n){return '<button type="button" data-svpic="'+n+'" class="'+(n===pi?'on':'')+'" style="background-image:url(&quot;'+u+'&quot;)" aria-label="Photo '+(n+1)+'"></button>';}).join('')+'</div>':'')+'</div>';}
 function shGal(L){if(L.length<2)return '<div class="ph" data-svpv="0" style="background-image:url(&quot;'+L[0]+'&quot;)"></div>';
   return '<div class="ph sv-gal"><div class="sv-gt">'+L.map(function(u,n){return '<div class="sv-gi" data-svpv="'+n+'" style="background-image:url(&quot;'+u+'&quot;)"></div>';}).join('')+'</div><div class="sv-gd">'+L.map(function(_,n){return '<i'+(n?'':' class="on"')+'></i>';}).join('')+'</div></div>';}
 function shPics(){var it=shop().items[SHI];return it?[it[2]].concat(it[5]||[]).filter(Boolean):[];}
@@ -11914,12 +11917,13 @@ function pvClose(){var P=document.getElementById('svPv');if(P)P.classList.remove
 function gDots(t,d){if(!d)return;var k=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));d.querySelectorAll('i').forEach(function(x,j){x.classList.toggle('on',j===k);});}
 document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('sv-gt'))gDots(t,t.parentNode.querySelector('.sv-gd'));},true);
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el;
-  if(el=t.closest('#svSh .ph:not(.ic)')){e.preventDefault();e.stopImmediatePropagation();var gt=el.querySelector('.sv-gt');return pvOpen(gt?Math.round(gt.scrollLeft/Math.max(1,gt.clientWidth)):0);}
+  if(el=t.closest('#svSh [data-svpic]')){e.preventDefault();e.stopImmediatePropagation();SHPI=+el.dataset.svpic;var L=shPics(),ph=SH.querySelector('.bx>.ph');if(ph&&L[SHPI]){ph.style.backgroundImage='url("'+L[SHPI]+'")';ph.querySelectorAll('[data-svpic]').forEach(function(b){b.classList.toggle('on',+b.dataset.svpic===SHPI);});}return;}
+  if(el=t.closest('#svSh .ph:not(.ic)')){e.preventDefault();e.stopImmediatePropagation();SH.classList.toggle('big');return;}
   if(el=t.closest('#svPv [data-svpvx]')){e.preventDefault();e.stopImmediatePropagation();return pvClose();}},true);
-function shOpen(i){SHI=+i;shDraw();if(!SHP){try{history.pushState(Object.assign({},history.state||{},{svsh:1}),'');SHP=true;}catch(_){}}}
-function shRaw(){if(SH)SH.classList.remove('on');SHI=-1;pvClose();}
+function shOpen(i){SHI=+i;SHPI=0;if(SH)SH.classList.remove('big');shDraw();if(!SHP){try{history.pushState(Object.assign({},history.state||{},{svsh:1}),'');SHP=true;}catch(_){}}}
+function shRaw(){if(SH)SH.classList.remove('on','big');SHI=-1;pvClose();}
 function shClose(){shRaw();if(SHP){SHP=false;SHSKIP=true;history.back();}}
-(function(){var _ap=window.m2Apply;window.m2Apply=function(){if(SHSKIP){SHSKIP=false;return;}if(SHP&&SHI>-1){SHP=false;shRaw();return;}return _ap.apply(this,arguments);};})();
+(function(){var _ap=window.m2Apply;window.m2Apply=function(){if(SHSKIP){SHSKIP=false;return;}if(SHP&&SHI>-1){SHP=false;if(SH&&SH.classList.contains('big')){SH.classList.remove('big');try{history.pushState(Object.assign({},history.state||{},{svsh:1}),'');SHP=true;}catch(_){}return;}shRaw();return;}return _ap.apply(this,arguments);};})();
 
 /* Withdraw from balance */
 function fee(a){return a<=5000?10:a<=50000?25:50;}
