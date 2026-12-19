@@ -11240,6 +11240,13 @@ html body.m2on.m-light #mSub .sv-rvc2.done>p{border-top-color:rgba(18,18,21,.07)
 /* s212: rating sheet shows what you ordered (order card item box), no hint line before a star */
 html body.m2on #svCm .sv-rvoi{margin:16px 0 0;text-align:left}
 html body.m2on #svCm .sv-rvst.big{margin:16px 0 2px}
+/* s214: star word pops over the tapped star then fades; page behind the rating sheet is blurred */
+html body.m2on #svCm .sv-rvst.big{position:relative}
+html body.m2on #svCm .sv-rvtip{position:absolute;top:-30px;left:50%;transform:translate(-50%,6px) scale(.92);opacity:0;padding:6px 12px;border-radius:999px;background:#fff;color:#121215;font:600 13px/1.2 "DM Sans",sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.2,.9,.3,1.2)}
+html body.m2on #svCm .sv-rvtip.on{opacity:1;transform:translate(-50%,0) scale(1)}
+html body.m2on.m-light #svCm .sv-rvtip{background:#121215;color:#fff;box-shadow:0 6px 18px rgba(18,18,21,.18)}
+html body.m2on #svCm:has(.sv-rvact) .cm-bg{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body.m2on #svCm .sv-rvst.big{margin-top:30px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12923,7 +12930,7 @@ function rvSheet(){var o=rvOrders().find(function(x){return x.ref===RV.ref;}),v=
     '<h3 class="sv-rvt">'+q+'</h3><p class="cm-sub sv-rvit">'+esc(v.name)+'</p>'+
     /* s212: what you ordered, in the same box as the seller's order cards (1× Name) */
     (function(){var Q=rvItemsQ(o);if(!Q.length)return '';return '<div class="sv-oci sv-rvoi">'+Q.slice(0,3).map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(Q.length>3?'<div class="mr">+'+(Q.length-3)+' more</div>':'')+'</div>';})()+
-    rvStars(n,1)+(n?'<p class="sv-rvw on">'+RWORD[n]+'</p>':'')+'</div>';
+    rvStars(n,1)+'</div>';
   if(n){var T=rvTags(v,n>=4);h+='<div class="sv-rvq"><p class="sv-rvh">'+(n>=4?'What went well?':'What went wrong?')+'</p><div class="sv-rvtg">'+T.map(function(t){var on=RV.t.indexOf(t)>=0;return '<button type="button" class="mc'+(on?' on':'')+'" aria-pressed="'+on+'" data-rvt="'+esc(t)+'">'+mS('check')+'<span>'+esc(t)+'</span></button>';}).join('')+'</div>'+
     '<textarea class="sv-rvx" id="svRvx" rows="1" maxlength="300" placeholder="Add a comment">'+esc(RV.x||'')+'</textarea></div>';}
   return h+'<div class="g-act sv-oca sv-rvact"><button type="button" class="g-ghost" data-rvno="1">Not now</button><button type="button" class="g-go sv-rvgo" data-rvgo="1">Send review<i>'+mS('arrow')+'</i></button></div>';}
@@ -12931,10 +12938,15 @@ function rvOpen(ref,n){var m=rvMine();if(m[ref]&&m[ref].rating)return;RV={ref:re
   m[ref]=Object.assign({},m[ref],{asked:Date.now()});rvSave(m);
   /* on a main screen there is no page under the panel: it gets its own Back step, so the phone's Back closes it and stays in Search */
   if(!CUR.s&&!RVP){try{history.pushState(Object.assign({},history.state||{},{rvp:1}),'');RVP=true;}catch(_){}}
-  cmShow(rvSheet());rvWatch();}
+  cmShow(rvSheet());rvWatch();if(n)setTimeout(function(){rvTip(n);},320);}
 var RVP=false,RVSKIP=false,RVW=false;
 (function(){var _sp=window.svPop;window.svPop=function(e){if(RVSKIP){RVSKIP=false;return true;}if(RVP&&document.querySelector('#svCm.on')){RVP=false;RV=null;cmClose();return true;}return _sp?_sp(e):false;};})();
 function rvWatch(){if(RVW)return;var b=document.getElementById('svCm');if(!b)return;RVW=true;new MutationObserver(function(){if(!b.classList.contains('on')&&RVP){RVP=false;RVSKIP=true;try{history.back();}catch(_){RVSKIP=false;}}}).observe(b,{attributes:true,attributeFilter:['class']});}
+/* s214: the star word (Great, Good...) pops up over the star you tapped, then fades away (Search's toast pill look) */
+var RVTT=0;function rvTip(n,txt){var st=document.querySelector('#svCm .sv-rvst.big');if(!st)return;var old=st.querySelector('.sv-rvtip');if(old)old.remove();clearTimeout(RVTT);
+  var b=st.querySelector('[data-rvs="'+(n||3)+'"]');if(!b)return;var tp=document.createElement('span');tp.className='sv-rvtip';tp.textContent=txt||RWORD[n];st.appendChild(tp);
+  var x=b.offsetLeft+b.offsetWidth/2,w=tp.offsetWidth,W=st.offsetWidth;x=Math.max(w/2,Math.min(W-w/2,x));tp.style.left=x+'px';
+  requestAnimationFrame(function(){tp.classList.add('on');});RVTT=setTimeout(function(){tp.classList.remove('on');setTimeout(function(){tp.remove();},260);},1300);}
 function rvRe(){var pn=document.querySelector('#svCm.on .cm-p');if(!pn||!RV)return;var ta=document.getElementById('svRvx');if(ta)RV.x=ta.value;var y=pn.scrollTop;cmSwap(rvSheet());pn.scrollTop=y;rvGrow(document.getElementById('svRvx'));}
 /* the shop page shows the buyer's own review first (preview: kept on this phone; real: saved on the server) */
 var RVAP={};
@@ -12947,10 +12959,10 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('#mSub [data-rvcard]')){halt();var s0=t.closest('[data-rvs]');return rvOpen(el.dataset.rvcard,s0?+s0.dataset.rvs:0);}
   if(el=t.closest('#svCm [data-rvok]')){halt();return cmClose();}
   if(!RV||!t.closest('#svCm'))return;
-  if(el=t.closest('[data-rvs]')){halt();var n=+el.dataset.rvs,was=RV.n;if((was>=4)!==(n>=4))RV.t=[];RV.n=n;return rvRe();}
+  if(el=t.closest('[data-rvs]')){halt();var n=+el.dataset.rvs,was=RV.n;if((was>=4)!==(n>=4))RV.t=[];RV.n=n;rvRe();return rvTip(n);}
   if(el=t.closest('[data-rvt]')){halt();var tg=el.dataset.rvt,i=RV.t.indexOf(tg);if(i>=0)RV.t.splice(i,1);else RV.t.push(tg);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',String(i<0));return;}
   if(el=t.closest('[data-rvno]')){halt();RV=null;return cmClose();}
-  if(el=t.closest('[data-rvgo]')){halt();if(!RV.n){var st=document.querySelector('#svCm .sv-rvst.big'),w=document.querySelector('#svCm .sv-rvw');if(st&&st.animate)st.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],{duration:360,easing:'ease-out'});if(!w&&st){w=document.createElement('p');w.className='sv-rvw';st.after(w);}if(w){w.textContent='Pick a star first';w.classList.add('on');}return;}var ta=document.getElementById('svRvx'),o=rvOrders().find(function(x){return x.ref===RV.ref;});if(!o)return cmClose();
+  if(el=t.closest('[data-rvgo]')){halt();if(!RV.n){var st=document.querySelector('#svCm .sv-rvst.big'),w=document.querySelector('#svCm .sv-rvw');if(st&&st.animate)st.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],{duration:360,easing:'ease-out'});rvTip(3,'Pick a star first');return;}var ta=document.getElementById('svRvx'),o=rvOrders().find(function(x){return x.ref===RV.ref;});if(!o)return cmClose();
     var m=rvMine();m[RV.ref]={shop:o.shop,rating:RV.n,tags:RV.t.slice(),text:ta?ta.value.trim().slice(0,300):'',at:Date.now()};rvSave(m);RV=null;rvApply();
     cmSwap('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">Thanks for your review</h3><p class="cm-sub sv-in d1">It helps other students choose.</p></div><div class="g-act sv-oca sv-rvact sv-in d2"><button type="button" class="g-go sv-rvgo sv-rvdn" data-rvok="1">Done<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button></div>');
     try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
