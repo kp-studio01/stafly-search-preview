@@ -11254,6 +11254,9 @@ html body.m2on #mSub .sv-rvl .rv-h b .sv-os{margin-left:8px;vertical-align:2px}
 html body.m2on #mSub .sv-rvs .g-act{margin-top:12px}
 html body.m2on #mSub .sv-rvtabs{margin:0 0 14px}
 html body.m2on #mSub .sv-rvq{margin:4px 0 18px}
+/* s219: Reviews tabs (All / Needs you / No reply / Hidden): fit four on small phones, count as a small purple dot */
+html body.m2on #mSub .sv-rvtabs button{flex:1 1 auto;font-size:13.5px;padding:0 9px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+html body.m2on #mSub .sv-rvtabs .sv-rvn{font-style:normal;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#7551DC;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -13025,11 +13028,16 @@ function srCard(x){var st=x.st==='wait'?'<em class="sv-os claim">Waiting</em>':x
   return '<div class="rv-it sv-rvs"><div class="rv-h"><span class="rv-av">'+(window.sfFace?sfFace(x.who):'')+'</span><div><b>'+(x.html?x.who:esc(x.who))+st+'</b><div class="rv-s">'+srStars(x.n)+'<span>'+srWhen(x)+'</span></div></div></div>'+
     '<p>'+(x.html?x.txt:esc(x.txt))+'</p>'+(x.reply?'<div class="rv-rp"><b>'+esc(shop().name)+'</b>'+(x.html&&!srGet()[x.k]?x.reply:esc(x.reply))+'</div>':'')+
     '<div class="g-act sv-oca">'+act+'</div></div>';}
-function sRev(){var v=shop();rvApply(v.id);var L=srList(v),W=L.filter(function(x){return x.st==='wait';}),tab=SV.rvtab==='you'&&W.length?'you':'all',S=tab==='you'?W:L;
+function sRev(){var v=shop();rvApply(v.id);var L=srList(v),W=L.filter(function(x){return x.st==='wait';}),
+  /* s219: proper tabs so sellers can sort reviews (Peter): All / Needs you / No reply / Hidden */
+  F={all:L,you:W,nr:L.filter(function(x){return x.st==='show'&&!x.reply;}),hid:L.filter(function(x){return x.st==='hide';})},
+  tab=F[SV.rvtab]?SV.rvtab:'all',S=F[tab],
+  E={all:['star','No reviews yet'],you:['check','All caught up'],nr:['chat','Every review has a reply'],hid:['star','Nothing hidden']}[tab];
   var sum=v.reviews&&tab==='all'?'<div class="rv-sum"><div class="rv-big"><b>'+v.rating.toFixed(1)+'</b>'+srStars(Math.round(v.rating))+'<span>'+v.reviews+' review'+(v.reviews===1?'':'s')+'</span></div><div class="rv-bars">'+(v.dist||rvDist(v.rating)).map(function(p,i){return '<div><span>'+(5-i)+'</span><i><u style="width:'+p+'%"></u></i></div>';}).join('')+'</div></div>':'';
+  function tb(k,t){return '<button type="button" data-svrvtab="'+k+'" class="'+(tab===k?'on':'')+'">'+t+'</button>';}
   return subHead('Reviews')+
-    (W.length?'<div class="lv-tabs sv-rvtabs"><button type="button" data-svrvtab="all" class="'+(tab==='all'?'on':'')+'">All</button><button type="button" data-svrvtab="you" class="'+(tab==='you'?'on':'')+'">Needs you '+W.length+'</button></div>':'')+
-    (S.length||sum?'<div class="m-card rv2 sv-rvl">'+sum+S.map(srCard).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('star')+'</span><b>No reviews yet</b></div>');}
+    '<div class="lv-tabs sv-rvtabs">'+tb('all','All')+tb('you','Needs you'+(W.length?'<em class="sv-rvn">'+W.length+'</em>':''))+tb('nr','No reply')+tb('hid','Hidden')+'</div>'+
+    (S.length||sum?'<div class="m-card rv2 sv-rvl">'+sum+S.map(srCard).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS(E[0])+'</span><b>'+E[1]+'</b></div>');}
 function sRevR(k){var v=shop(),x=srList(v).find(function(y){return y.k===k;});if(!x)return subHead('Reply');
   return slPage('Reply to '+esc(String(x.html?x.who:x.who).split(' ')[0]),'<div class="m-card rv2 sv-rvq"><div class="rv-it"><div class="rv-h"><span class="rv-av">'+(window.sfFace?sfFace(x.who):'')+'</span><div><b>'+(x.html?x.who:esc(x.who))+'</b><div class="rv-s">'+srStars(x.n)+'<span>'+srWhen(x)+'</span></div></div></div><p>'+(x.html?x.txt:esc(x.txt))+'</p></div></div>'+
     '<textarea class="sl-box sv-ta" id="svRvR" rows="4" maxlength="400" placeholder="Your reply">'+esc(x.reply&&!x.html?x.reply:(srGet()[k]||{}).reply||'')+'</textarea>','Send reply','data-svrvsend="'+esc(k)+'"');}
