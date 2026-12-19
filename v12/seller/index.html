@@ -11116,6 +11116,11 @@ html body.m2on .sv-sl .sv-dsel .sl-box{margin:0;appearance:none;-webkit-appearan
 html body.m2on .sv-sl .sv-dsel option{color:#121215}
 html body.m2on .sv-sl .sv-dsel svg{position:absolute;right:16px;top:50%;width:18px;height:18px;margin-top:-9px;transform:rotate(90deg);opacity:.5;pointer-events:none}
 html body.m2on.m-light #mSub .sv-sl .sv-dsel select.sl-box{color:#4E4E57}
+/* s190: back from All products: our page slide already moves the page, so Search's own alBack fade (rows from opacity 0) made it blink */
+html body #mSub.al-back>:not(.m-foot){animation:none!important}
+/* s190: light shop page: thin dark line under the white curve (cover edge showing on phones with odd pixel sizes) */
+html body.m2on.m-light .sp-cover{overflow:clip;overflow-clip-margin:3px}
+html body.m2on.m-light .sp-cover::after{bottom:-3px;height:31px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
