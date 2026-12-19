@@ -11116,11 +11116,15 @@ html body.m2on .sv-sl .sv-dsel .sl-box{margin:0;appearance:none;-webkit-appearan
 html body.m2on .sv-sl .sv-dsel option{color:#121215}
 html body.m2on .sv-sl .sv-dsel svg{position:absolute;right:16px;top:50%;width:18px;height:18px;margin-top:-9px;transform:rotate(90deg);opacity:.5;pointer-events:none}
 html body.m2on.m-light #mSub .sv-sl .sv-dsel select.sl-box{color:#4E4E57}
-/* s190: back from All products: our page slide already moves the page, so Search's own alBack fade (rows from opacity 0) made it blink */
-html body #mSub.al-back>:not(.m-foot){animation:none!important}
 /* s190: light shop page: thin dark line under the white curve (cover edge showing on phones with odd pixel sizes) */
 html body.m2on.m-light .sp-cover{overflow:clip;overflow-clip-margin:3px}
 html body.m2on.m-light .sp-cover::after{bottom:-3px;height:31px}
+/* s192: Peter's recording: on back, All products cards went blank for 2 frames. The page copy used for the slide is a NEW copy, so Search's
+   card rise-in (alRise, from opacity 0) started again on it. The copy must show the page exactly as it was: no animations inside it. */
+html body .sv-snap,html body .sv-snap *{animation:none!important;transition:none!important}
+/* s192: back from All products uses Search's own move (no page copy), but rows don't fade up from blank: they are there and just settle in from the left */
+@keyframes svAlBack{from{transform:translateX(-36px)}to{transform:none}}
+html body #mSub.al-back>:not(.m-foot){animation-name:svAlBack!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12979,7 +12983,7 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
 
 /* s133/s134: inner page to inner page slides like a phone app (push right-to-left, back left-to-right).
    s134: the new page is built off-screen first; the slide only starts once the browser has drawn it (no jump), slower ease. */
-(function(){if(typeof m2Apply!=='function')return;var _ap=m2Apply,LAST=null,RUN=null;
+(function(){if(typeof m2Apply!=='function')return;var _ap=m2Apply,LAST=null,RUN=null,ALY={};
   /* s191: phone back key/gesture where the browser drew NO slide of its own (popstate hasUAVisualTransition false): use our back slide, so the page doesn't swap in one frame */
   var noUA=function(){var e=window.event;return !!(e&&e.type==='popstate'&&e.hasUAVisualTransition===false);};
   /* s136: Search fades a new page's rows in; during a slide (or after the phone's own back slide) that fade made a second, fighting animation and blank rows. Rows are simply there. */
@@ -12989,6 +12993,11 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
   m2Apply=function(){var S=document.getElementById('mSub'),was=LAST,nu=CUR&&CUR.s?{s:CUR.s,id:CUR.id}:null;LAST=nu;
     if(RUN){RUN();RUN=null;}
     var go=window.SELLM&&S&&was&&nu&&(was.s!==nu.s||String(was.id)!==String(nu.id))&&document.body.classList.contains('m-subon');
+    /* s192: shop page <-> All products: Search has its own motion for this (al-in / al-back, as on /next). Our page copy made the cards vanish for 2 frames on Peter's phone, so no copy here. */
+    if(go&&String(was.id)===String(nu.id)&&((was.s==='all'&&nu.s==='shop')||(was.s==='shop'&&nu.s==='all'))){
+      /* the shop page comes back at the spot it was left (in the same frame, so it never shows its top first) */
+      if(nu.s==='all'){ALY[was.id]=S.scrollTop;return _ap.apply(this,arguments);}
+      var r1=_ap.apply(this,arguments),yy=ALY[nu.id];if(yy!=null){S.scrollTop=yy;}return r1;}
     /* s135: a back that the phone itself did (edge swipe or back key) already has the browser's own slide: don't add a second one */
     var phone=false;if(go&&!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id))&&!(window.__svBk&&Date.now()-window.__svBk<1200)&&!noUA()){go=false;phone=true;}
     window.__svBk=0;
