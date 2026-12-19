@@ -11128,6 +11128,8 @@ html body #mSub.al-back>:not(.m-foot){animation-name:svAlBack!important}
 /* s194: All services: Book pill on the photo takes the card colour, like the round + on All products */
 html body.m2on #mSub .al-c .sv-alb .sv-bkb{height:34px;padding:0 15px;background:#0E0E11;color:#fff;box-shadow:none;font-size:13px}
 html body.m2on.m-light #mSub .al-c .sv-alb .sv-bkb{background:#fff;color:#121215}
+/* s195: service sheet: one full-width Book button */
+html body.m2on #miSh .mi-ft .sv-mibk{flex:1;width:100%}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12758,7 +12760,7 @@ bkDone=function(){var v=vOf(BK.sid);if(!bkReal(v))return _bkDone();if(BKGO)retur
   var h=_s.apply(this,arguments);
   if(k==='all'){var va=vOf(id);if(!bookable(va))return h;
     try{var ta=document.createElement('template');ta.innerHTML=h;
-      [].forEach.call(ta.content.querySelectorAll('.al-c'),function(c){var i=+(c.getAttribute('data-mitem')||0);if((va.items[i]||{}).off){c.remove();return;}c.removeAttribute('data-mitem');c.classList.remove('in');c.setAttribute('data-bkgo',id+'~'+i);
+      [].forEach.call(ta.content.querySelectorAll('.al-c'),function(c){var i=+(c.getAttribute('data-mitem')||0);if((va.items[i]||{}).off){c.remove();return;}c.classList.remove('in');
         var qa=c.querySelector('.qa');if(qa){qa.innerHTML='<button type="button" class="sv-bkb" data-bkgo="'+id+'~'+i+'">Book</button>';qa.classList.add('sv-alb');}
         var sm=c.querySelector('.pp small');if(sm)sm.textContent=sm.textContent+' · '+durT(bkDur(va,i));});
       h=ta.innerHTML;}catch(_){}
@@ -12769,12 +12771,22 @@ bkDone=function(){var v=vOf(BK.sid);if(!bkReal(v))return _bkDone();if(BKGO)retur
     [].forEach.call(R.querySelectorAll('.m-sh'),function(sh){var b=sh.querySelector('b'),tx=b?b.textContent:'';
       if(tx==='How you want it'){var n=sh.nextElementSibling;if(n&&n.classList.contains('od'))n.remove();sh.remove();}
       else if(tx==='Menu'){b.textContent='Services';var sp=sh.querySelector('span');if(sp)sp.textContent='';}});
-    [].forEach.call(R.querySelectorAll('.mi-row'),function(r){var i=+(r.getAttribute('data-mitem')||0);if((v.items[i]||{}).off){r.remove();return;}r.removeAttribute('data-mitem');r.setAttribute('data-bkgo',id+'~'+i);
+    [].forEach.call(R.querySelectorAll('.mi-row'),function(r){var i=+(r.getAttribute('data-mitem')||0);if((v.items[i]||{}).off){r.remove();return;}
       var sm=r.querySelector('.pp small');if(sm)sm.textContent=sm.textContent+' · '+durT(bkDur(v,i));
       var qa=r.querySelector('.qa');if(qa)qa.innerHTML='<button type="button" class="sv-bkb" data-bkgo="'+id+'~'+i+'">Book</button>';});
     [].forEach.call(R.querySelectorAll('.sp-info span'),function(sp){if(sp.textContent==='delivery')sp.textContent='home service';});
     h=t.innerHTML;h=h.replace(/See all (\d+) products?/,function(_,n){return 'See all '+n+(n==='1'?' service':' services');});h=h.replace(/<button type="button" class="m-bask"[\s\S]*?<\/button>/,'<button class="m-cta" type="button" data-bkgo="'+id+'~">'+mS('clock')+'Book a time</button>');}catch(_){}
   return h;};})();
+/* s195: tapping a service opens its sheet (photos, details) like a product; the sheet's button is Book, not quantity + Add */
+(function(){var busy=false;function fix(){var sh=document.getElementById('miSh');if(!sh||busy||!window.miIT)return;var IT=miIT();if(!IT)return;var v=vOf(IT.id);if(!bookable(v))return;
+    var ft=sh.querySelector('.mi-ft');if(!ft||ft.querySelector('[data-bkgo]'))return;busy=true;
+    ft.innerHTML='<button type="button" class="ad sv-mibk" data-bkgo="'+v.id+'~'+IT.k+'">Book</button>';
+    var pr=sh.querySelector('.in .pr');if(pr&&pr.textContent.indexOf('·')<0)pr.textContent=pr.textContent+' · '+durT(bkDur(v,IT.k));
+    busy=false;}
+  function start(){var sh=document.getElementById('miSh');if(!sh)return setTimeout(start,300);new MutationObserver(fix).observe(sh,{childList:true,subtree:true});}start();
+  window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)return;el=t.closest('#miSh [data-bkgo]');if(!el)return;if(window.SELLM&&String(el.dataset.bkgo).split('~')[0]===SHOP)return;
+    e.preventDefault();e.stopImmediatePropagation();var a=el.dataset.bkgo.split('~'),x=document.querySelector('#miSh [data-mix]');BK={sid:a[0],i:+a[1],d:null,t:null,w:'shop'};
+    if(x)x.click();setTimeout(function(){m2Nav({t:CUR.t,s:'sBook',id:el.dataset.bkgo});},140);},true);})();
 if(typeof mFoot==='function'){var _f2=mFoot;mFoot=function(v){var h=_f2.apply(this,arguments);if(!bookable(v))return h;
   return h.replace(/<button class="m-cta" type="button" data-mtalk="([^"]+)">[\s\S]*?Chat here to order<\/button>/,function(_,id){return '<button class="m-cta" type="button" data-bkgo="'+id+'~">'+mS('clock')+'Book a time</button>';});};}
 window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)return;
