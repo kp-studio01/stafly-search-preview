@@ -11347,6 +11347,24 @@ html body.m2on .sv-isrc2 .r b{font-size:14.5px;font-weight:600;font-variant-nume
 html body.m2on .sv-isrc2 .r small{width:38px;text-align:right;font-size:12.5px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
 html body.m2on.m-light .sv-isrc2 .r small{color:#6B6B75}
 @media (prefers-reduced-motion:reduce){html body.m2on .sv-isrc2 .bar .sg{animation:none}}
+
+/* s223: item sheet with no photo: no second grey block; a dashed Add a photo box in the sheet's own colour (opens Edit) */
+html body.m2on #svSh .ph.sv-noph{background:transparent!important;height:auto!important;min-height:0!important;padding:76px 22px 4px;display:block}
+html body.m2on #svSh .sv-addph{width:100%;height:150px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.16);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,255,255,.72);font:inherit;font-size:14.5px;-webkit-tap-highlight-color:transparent}
+html body.m2on #svSh .sv-addph svg{width:26px;height:26px}
+html body.m2on #svSh .sv-addph b{font-weight:600}
+html body.m2on.m-light #svSh .sv-addph{border-color:rgba(18,18,21,.2);color:#6B6B75}
+/* s223: Insights colours cut down to Stafly's own: ink/greys + one purple. Changes are grey text with an arrow, no green/amber; order sources = purple + two greys */
+html body.m2on .sv-insb em,html body.m2on .sv-insb em.dn{background:rgba(255,255,255,.1);color:#fff}
+html body.m2on.m-light .sv-insb em,html body.m2on.m-light .sv-insb em.dn{background:rgba(255,255,255,.2);color:#fff}
+html body.m2on .sv-ingr em,html body.m2on .sv-ingr em.dn,html body.m2on .sv-ingr em.nw{color:rgba(255,255,255,.55);font-weight:500}
+html body.m2on.m-light .sv-ingr em,html body.m2on.m-light .sv-ingr em.dn,html body.m2on.m-light .sv-ingr em.nw{color:#6B6B75}
+html body.m2on .sv-ingr em:not(.dn):not(.nw){color:#fff;font-weight:600}
+html body.m2on.m-light .sv-ingr em:not(.dn):not(.nw){color:#121215}
+html body.m2on:not(.m-light) #mSub .sv-isrc2 .c1{background:rgba(255,255,255,.34)}html body.m2on:not(.m-light) #mSub .sv-isrc2 .c2{background:rgba(255,255,255,.14)}
+html body.m2on.m-light #mSub .sv-isrc2 .c1{background:#A3A2AA}html body.m2on.m-light #mSub .sv-isrc2 .c2{background:#E3E2E6}
+html body.m2on #svSh .ph.ic.sv-noph svg{width:26px;height:26px;opacity:1}
+html body.m2on #svSh .ph.ic.sv-noph::before,html body.m2on #svSh .ph.ic.sv-noph::after{content:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12154,7 +12172,7 @@ var SH=null,SHI=-1,SHP=false,SHSKIP=false;
 function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV.sold[SHI];
   if(!SH){SH=document.createElement('div');SH.id='svSh';SH.className='mi-sh sv-sh';document.body.appendChild(SH);}
   SH.innerHTML='<div class="sc" data-svshx="1"></div><div class="bx" role="dialog" aria-label="'+esc(it[0])+'">'+
-    (it[2]?shPh([it[2]].concat(it[5]||[]).filter(Boolean)):'<div class="ph ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</div>')+
+    (it[2]?shPh([it[2]].concat(it[5]||[]).filter(Boolean)):'<div class="ph ic sv-noph"><button type="button" class="sv-addph" data-svedit="'+SHI+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg><b>Add a photo</b></button></div>')+
     '<button type="button" class="x" data-svshx="1" aria-label="Close">×</button>'+
     (bkOn()?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+' · '+durT(bkDur(v,SHI))+(it.off?'<span class="sv-sot">Paused</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' booked this week')+'</p></div>'+
       '<div class="mi-ft"><div class="sv-stk"><b>Taking bookings</b>'+sw(!it.off,'data-svbkp="'+SHI+'"','Taking bookings')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>'
