@@ -12980,6 +12980,8 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
 /* s133/s134: inner page to inner page slides like a phone app (push right-to-left, back left-to-right).
    s134: the new page is built off-screen first; the slide only starts once the browser has drawn it (no jump), slower ease. */
 (function(){if(typeof m2Apply!=='function')return;var _ap=m2Apply,LAST=null,RUN=null;
+  /* s191: phone back key/gesture where the browser drew NO slide of its own (popstate hasUAVisualTransition false): use our back slide, so the page doesn't swap in one frame */
+  var noUA=function(){var e=window.event;return !!(e&&e.type==='popstate'&&e.hasUAVisualTransition===false);};
   /* s136: Search fades a new page's rows in; during a slide (or after the phone's own back slide) that fade made a second, fighting animation and blank rows. Rows are simply there. */
   var fin=function(){var M=document.getElementById('mSub');if(!M||!M.getAnimations)return;M.getAnimations({subtree:true}).forEach(function(a){if(a.id==='svSl'||(window.CSSAnimation&&a instanceof CSSAnimation)||(window.CSSTransition&&a instanceof CSSTransition))return;try{a.finish();}catch(e){}});};
   var NOF=0,_an=Element.prototype.animate;
@@ -12988,7 +12990,7 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
     if(RUN){RUN();RUN=null;}
     var go=window.SELLM&&S&&was&&nu&&(was.s!==nu.s||String(was.id)!==String(nu.id))&&document.body.classList.contains('m-subon');
     /* s135: a back that the phone itself did (edge swipe or back key) already has the browser's own slide: don't add a second one */
-    var phone=false;if(go&&!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id))&&!(window.__svBk&&Date.now()-window.__svBk<1200)){go=false;phone=true;}
+    var phone=false;if(go&&!(CUR.pv&&CUR.pv.s===was.s&&String(CUR.pv.id)===String(was.id))&&!(window.__svBk&&Date.now()-window.__svBk<1200)&&!noUA()){go=false;phone=true;}
     window.__svBk=0;
     var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
     if(phone){NOF=Date.now()+400;var r0=_ap.apply(this,arguments);
