@@ -11130,6 +11130,8 @@ html body.m2on #mSub .al-c .sv-alb .sv-bkb{height:34px;padding:0 15px;background
 html body.m2on.m-light #mSub .al-c .sv-alb .sv-bkb{background:#fff;color:#121215}
 /* s195: service sheet: one full-width Book button */
 html body.m2on #miSh .mi-ft .sv-mibk{flex:1;width:100%}
+/* s197: Book page service rows carry the service photo */
+html body.m2on #mSub .sv-bzr span.mi-th{flex:none;width:52px;height:52px;border-radius:12px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12671,8 +12673,9 @@ function sBook(key){var a=String(key||'').split('~'),v=vOf(a[0]);if(!v)return su
   var dur=bkDurS(v,BK.sel);if(BK.d==null)BK.d=bkFirst(v,dur);
   var T=bkFree(v,BK.d,dur);if(BK.t!=null&&T.indexOf(BK.t)<0)BK.t=null;
   var home=!!v.deliv,fee1=home&&BK.w==='home'?(v.deliv.fee||0):0;
-  function row(on,attr,title,sub,right,cls){return '<button type="button" class="'+(on?'on':'')+'" '+attr+'><span><b>'+title+'</b>'+sub+'</span>'+(right?'<em>'+right+'</em>':'')+'<i class="'+(cls||'')+'">'+(cls?mS('check'):'')+'</i></button>';}
-  var svc=v.items.map(function(x,i){return row(BK.sel.indexOf(i)>=0,'data-bki="'+i+'"',esc(x[0]),durT(bkDur(v,i)),N(x[1]),'sv-bzc');}).join('');
+  function row(on,attr,title,sub,right,cls,th){return '<button type="button" class="'+(on?'on':'')+'" '+attr+'>'+(th||'')+'<span><b>'+title+'</b>'+sub+'</span>'+(right?'<em>'+right+'</em>':'')+'<i class="'+(cls||'')+'">'+(cls?mS('check'):'')+'</i></button>';}
+  /* s197: each service shows its photo, so buyers know which one it is; paused services are left out */
+  var svc=v.items.map(function(x,i){if(x.off&&BK.sel.indexOf(i)<0)return '';return row(BK.sel.indexOf(i)>=0,'data-bki="'+i+'"',esc(x[0]),durT(bkDur(v,i)),N(x[1]),'sv-bzc',itemThumb(x,v));}).join('');
   var WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],days='';
   for(var k=0;k<BKN;k++){var d=bkDay(k),n=bkFree(v,k,dur).length;
     days+='<button type="button" class="sv-bzd'+(k===BK.d?' on':'')+(n?'':' off')+'" data-k="'+k+'"'+(n?' data-bkd="'+k+'"':' disabled')+'><small>'+(k===0?'Today':WS[d.getDay()])+'</small><b>'+d.getDate()+'</b></button>';}
@@ -12797,7 +12800,11 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('[data-bkgo]')){e.preventDefault();e.stopImmediatePropagation();var a=el.dataset.bkgo.split('~');BK=null;if(a[1]!==''){BK={sid:a[0],i:+a[1],d:null,t:null,w:'shop'};}
     return m2Nav({t:CUR.t,s:'sBook',id:el.dataset.bkgo});}
   if(!(CUR.s==='sBook'))return;
-  if(el=t.closest('[data-bki]')){e.preventDefault();e.stopImmediatePropagation();var i=+el.dataset.bki,x=BK.sel.indexOf(i);if(x>=0){if(BK.sel.length>1)BK.sel.splice(x,1);}else{BK.sel.push(i);BK.sel.sort(function(a,b){return a-b;});}
+  if(el=t.closest('[data-bki]')){e.preventDefault();e.stopImmediatePropagation();var i=+el.dataset.bki,x=BK.sel.indexOf(i);if(x>=0){if(BK.sel.length>1)BK.sel.splice(x,1);}else{
+      /* s197: one visit must fit in a day the shop is open: a service that makes it too long is not added */
+      var vx=vOf(BK.sid),nx=BK.sel.concat([i]),dn=bkDurS(vx,nx),fits=false;for(var kk=0;kk<BKN&&!fits;kk++)if(bkFree(vx,kk,dn).length)fits=true;
+      if(!fits)return toastS('Too long for one visit. Book it on another date');
+      BK.sel.push(i);BK.sel.sort(function(a,b){return a-b;});}
     var v=vOf(BK.sid),dur=bkDurS(v,BK.sel);if(!bkFree(v,BK.d,dur).length)BK.d=bkFirst(v,dur,BK.d);return bkRe();}
   if(el=t.closest('[data-bkd]')){e.preventDefault();e.stopImmediatePropagation();BK.d=+el.dataset.bkd;BK.t=null;return bkRe();}
   if(el=t.closest('[data-bkcal]')){e.preventDefault();e.stopImmediatePropagation();var t0=bkDay(0),d=bkDay(BK.d);return bkCalOpen((d.getFullYear()-t0.getFullYear())*12+d.getMonth()-t0.getMonth());}
