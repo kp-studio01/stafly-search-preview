@@ -11894,8 +11894,10 @@ function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV
   SH.innerHTML='<div class="sc" data-svshx="1"></div><div class="bx" role="dialog" aria-label="'+esc(it[0])+'">'+
     (it[2]?shGal([it[2]].concat(it[5]||[]).filter(Boolean)):'<div class="ph ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</div>')+
     '<button type="button" class="x" data-svshx="1" aria-label="Close">×</button>'+
-    '<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+(so?'<span class="sv-sot">Sold out</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' sold this week')+'</p></div>'+
-    '<div class="mi-ft"><div class="sv-stk"><b>In stock</b>'+sw(!so,'data-svsold="'+SHI+'"','In stock')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>';
+    (bkOn()?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+' · '+durT(bkDur(v,SHI))+(it.off?'<span class="sv-sot">Paused</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' booked this week')+'</p></div>'+
+      '<div class="mi-ft"><div class="sv-stk"><b>Taking bookings</b>'+sw(!it.off,'data-svbkp="'+SHI+'"','Taking bookings')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>'
+    :'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+(so?'<span class="sv-sot">Sold out</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' sold this week')+'</p></div>'+
+    '<div class="mi-ft"><div class="sv-stk"><b>In stock</b>'+sw(!so,'data-svsold="'+SHI+'"','In stock')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>');
   SH.classList.add('on');}
 function shGal(L){if(L.length<2)return '<div class="ph" data-svpv="0" style="background-image:url(&quot;'+L[0]+'&quot;)"></div>';
   return '<div class="ph sv-gal"><div class="sv-gt">'+L.map(function(u,n){return '<div class="sv-gi" data-svpv="'+n+'" style="background-image:url(&quot;'+u+'&quot;)"></div>';}).join('')+'</div><div class="sv-gd">'+L.map(function(_,n){return '<i'+(n?'':' class="on"')+'></i>';}).join('')+'</div></div>';}
@@ -12280,7 +12282,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
     if(c.live)lHand(c,1);c.mine=1;resub();qaPop(false);return toastS('Amara is paused');}
   if(el=a('[data-svq]')){halt();var c2=cById(CUR.id);if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svshx]')){halt();return shClose();}
-  if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
+  if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;SV.bdraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
   if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];var shOn=SH&&SH.classList.contains('on');if(shOn){var so2=!!SV.sold[i],it2=shop().items[i];document.querySelectorAll('.mi-row[data-svitem="'+i+'"]').forEach(function(r){r.classList.toggle('sv-so',so2);var sm=r.querySelector('.pp small');if(sm)sm.textContent=so2?'Sold out':N(it2[1]);var k2=r.querySelector('.sv-sw[data-svsold]');if(k2){k2.classList.toggle('on',!so2);k2.setAttribute('aria-checked',String(!so2));}});}else{redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();}if(SHI===i&&SH){var so=!!SV.sold[i],k=SH.querySelector('.sv-sw[data-svsold]');if(k){k.classList.toggle('on',!so);k.setAttribute('aria-checked',String(!so));}var pr=SH.querySelector('.in .pr'),tg=pr&&pr.querySelector('.sv-sot');if(pr){if(so&&!tg)pr.insertAdjacentHTML('beforeend','<span class="sv-sot">Sold out</span>');if(!so&&tg)tg.remove();}}return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
   if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
   if((el=a('.sv-swr:not(.sv-hr)'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
@@ -12903,11 +12905,14 @@ addEventListener('pagehide',function(){if(HT)bkWeek(1);});
 document.addEventListener('input',function(e){if(e.target&&/^svB[npd]$/.test(e.target.id))bkKeep();},true);
 document.addEventListener('change',function(e){if(e.target&&/^svB[hm]$/.test(e.target.id))bkKeep();},true);
 window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest||!bkOn())return;var halt=function(){e.preventDefault();e.stopImmediatePropagation();};
-  if(el=t.closest('#mPage [data-svbkp]')){halt();var pi=+el.dataset.svbkp,pv=shop(),pit=pv.items[pi];if(!pit)return;var off=!pit.off,row=el.closest('.sv-bkr'),
-      paint=function(o){if(o)pit.off=1;else delete pit.off;el.classList.toggle('on',!o);el.setAttribute('aria-checked',!o);if(row){row.classList.toggle('sv-so',!!o);var sm=row.querySelector('.pp small');if(sm)sm.textContent=o?'Paused':N(pit[1])+' · '+durT(bkDur(pv,pi));}};
+  if(el=t.closest('#mPage [data-svbkp],#svSh [data-svbkp]')){halt();var pi=+el.dataset.svbkp,pv=shop(),pit=pv.items[pi];if(!pit)return;var off=!pit.off,
+      paint=function(o){if(o)pit.off=1;else delete pit.off;
+        document.querySelectorAll('#mPage [data-svbkp="'+pi+'"],#svSh [data-svbkp="'+pi+'"]').forEach(function(k){k.classList.toggle('on',!o);k.setAttribute('aria-checked',!o);var row=k.closest('.sv-bkr');if(row){row.classList.toggle('sv-so',!!o);var sm=row.querySelector('.pp small');if(sm)sm.textContent=o?'Paused':N(pit[1])+' · '+durT(bkDur(pv,pi));}});
+        if(SH&&SHI===pi){var pr=SH.querySelector('.in .pr'),tg=pr&&pr.querySelector('.sv-sot');if(pr){if(o&&!tg)pr.insertAdjacentHTML('beforeend','<span class="sv-sot">Paused</span>');if(!o&&tg)tg.remove();}}};
     paint(off);toastS(off?pit[0]+' is paused':pit[0]+' is back on');HPEND=1;
     (window.__svLiveBk?lApi('/services/'+encodeURIComponent(pit[6])+'/pause',{off:off}):bkCall()).then(function(){HPEND=0;BSIG='';}).catch(function(er){HPEND=0;paint(!off);bkErr(er);});return;}
-  if(el=t.closest('#mPage [data-svbke],#mSub [data-svbke]')){halt();SV.bdraft=null;var ix=el.dataset.svbke,it0=shop().items[+ix],go0=false,go=function(){if(go0)return;go0=true;goSub('sEdit',ix);};
+  if(el=t.closest('#mPage [data-svbke]')){halt();return shOpen(+el.dataset.svbke);}
+  if(el=t.closest('#mSub [data-svbke]')){halt();SV.bdraft=null;var ix=el.dataset.svbke,it0=shop().items[+ix],go0=false,go=function(){if(go0)return;go0=true;goSub('sEdit',ix);};
     /* s188: the service's photos are decoded before its page slides in, so the slide doesn't stall on them */
     var L0=it0?[it0[2]].concat(it0[5]||[]).filter(Boolean):[];if(!L0.length)return go();
     Promise.all(L0.map(function(u){var im=new Image();im.src=u;return im.decode?im.decode().catch(function(){}):null;})).then(go);setTimeout(go,160);return;}
