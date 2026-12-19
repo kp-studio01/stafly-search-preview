@@ -4649,7 +4649,7 @@ function setQty(v,k,d){if(CART.shop!==v.id)CART={shop:v.id,q:{}};const n=Math.ma
 const isReal=v=>!!v.sid;
 const fee=v=>{const z=window.svZoneFee&&window.svZoneFee(v,CK.hall);if(z!=null)return z;return v.deliv?Number(v.deliv.fee)||0:0;};
 let GR={};/* open groups per shop from the server */window.__ck={gr:GR,get CK(){return CK},get MINE(){return MINE},get TK(){return TK},tk:function(r){return tkFetch(r)},api:API,save:function(){sv('stafly_ck',CK)}};/*m368*/
-window.groupsFor=groupsFor;function groupsFor(v){if(isReal(v))return GR[v.id]||[];const g=GROUPS[v.id];return g?[{id:'demo',hall:g.hall,size:g.need,joined:g.n,share:share(v,g.n+1),demo:1}]:[];}
+window.groupsFor=groupsFor;function groupsFor(v){if(isReal(v))return GR[v.id]||[];if(window.svDemoGroups)return svDemoGroups(v,share);const g=GROUPS[v.id];return g?[{id:'demo',hall:g.hall,size:g.need,joined:g.n,share:share(v,g.n+1),demo:1}]:[];}
 function delivery(v){if(CK.mode==='pick')return 0;if(!v.deliv)return 0;if(CK.mode==='solo')return fee(v);if(CK.mode==='new')return fee(v);const g=groupsFor(v).find(x=>x.id===CK.mode);return g?g.share:fee(v);}
 function rer(){const p=$('#mSub');if(!p)return;const y=p.scrollTop,a=document.activeElement,aid=a&&a.dataset&&a.dataset.ck,pos=a&&a.selectionStart;var svOld=window.svBeforeRer?svBeforeRer():null;p.innerHTML=m2Sub(CUR.s,CUR.id);p.scrollTop=y;if(window.svAfterRer)svAfterRer(svOld);if(aid){const i=p.querySelector('[data-ck="'+aid+'"]');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}}}}
 /* ---- shop page: + buttons on the menu, basket bar in place of the footer ---- */
@@ -4849,7 +4849,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const a=t.closest('[data-madd]'),d=t.closest('[data-mdec]');
   if((a||d)&&v){e.preventDefault();e.stopImmediatePropagation();setQty(v,+(a||d).dataset[a?'madd':'mdec'],a?1:-1);ERR='';if(window.svQtyInPlace&&svQtyInPlace(v,+(a||d).dataset[a?'madd':'mdec'],a||d,{q:cartOf(v.id),count:count,baskHtml:baskHtml,PLUS:PLUS,MINUS:MINUS}))return;return rer();}
   if(t.closest('[data-mbask]')){e.preventDefault();e.stopImmediatePropagation();ERR='';return m2Nav({t:CUR.t,s:'cart',id:t.closest('[data-mbask]').dataset.mbask});}
-  const md=t.closest('[data-ckmode]');if(md){e.preventDefault();e.stopImmediatePropagation();CK.mode=md.dataset.ckmode;if(CK.mode!=='solo'&&CK.mode!=='new'){const g=groupsFor(v).find(x=>x.id===CK.mode);if(g&&!CK.hall)CK.hall=g.hall;}sv('stafly_ck',CK);return rer();}
+  const md=t.closest('[data-ckmode]');if(md){e.preventDefault();e.stopImmediatePropagation();CK.mode=md.dataset.ckmode;if(CK.mode!=='solo'&&CK.mode!=='new'){const g=groupsFor(v).find(x=>x.id===CK.mode);if(g)CK.hall=g.hall;}sv('stafly_ck',CK);return rer();}
   const hl=t.closest('[data-ckhall]');if(hl){e.preventDefault();e.stopImmediatePropagation();CK.hall=hl.dataset.ckhall;sv('stafly_ck',CK);return rer();}
   if(t.closest('[data-mpay]')&&v&&!BUSY){e.preventDefault();e.stopImmediatePropagation();return pay(v);}
 },true);
@@ -5940,7 +5940,7 @@ function joinFx(id,v,cb){var g=GROUPS[id],c=document.querySelector('#mSub .gp-ca
 var _m=m2Sub;m2Sub=function(k,id){if(k==='grp')return page(id);return _m.apply(this,arguments);};
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
   var go=t.closest('[data-gpgo]');if(go){e.preventDefault();e.stopImmediatePropagation();var id=go.dataset.gpgo,v=vOf(id);
-    try{var CK=window.__ck.CK,G=groupsFor(v);if(G[0]){CK.mode=G[0].id;if(!CK.hall)CK.hall=G[0].hall;window.__ck.save();}}catch(_){}/*m368*/
+    try{var CK=window.__ck.CK,G=groupsFor(v),G0=window.svPickG?svPickG(v,G):G[0];if(G0){CK.mode=G0.id;CK.hall=G0.hall;window.__ck.save();}}catch(_){}/*m368*/
     var my=mine(id,v);if(joined.has(id)&&my.length){window.GPFOR='';m2Nav({t:CUR.t,s:'cart',id:id});return;}
     window.ALLQ='';window.MCAT=window.MCAT||{};MCAT[id]='';window.GPFOR=id;m2Nav({t:CUR.t,s:'all',id:id});return;}
   var sh=t.closest('[data-gpshare]');if(sh){e.preventDefault();e.stopImmediatePropagation();var v2=vOf(sh.dataset.gpshare),g=GROUPS[sh.dataset.gpshare];
@@ -12943,6 +12943,31 @@ function rvCheck(){if(window.SELLM||CUR.s||document.querySelector('#svCm.on,#miS
 (function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='all'||typeof h!=='string'||h.indexOf('gp-chip')<0)return h;
   var m=h.match(/<div class="gp-chip">[\s\S]*?<\/span><\/div>/);if(!m)return h;var t=h.indexOf('<div class="al-top"');if(t<0||h.indexOf(m[0])<t)return h;
   h=h.replace(m[0],'');t=h.indexOf('<div class="al-top"');return h.slice(0,t)+m[0].replace('class="gp-chip"','class="gp-chip sv-gpc"')+h.slice(t);};})();
+/* s206: a shop can have more than one open group (e.g. one to Moremi, one to Awo). The shop page lists each one; tapping one opens that group,
+   and Pick your items / checkout use the one you picked. Real shops: every open group from the server. Preview shops: a second made-up group. */
+var GBASE={},GSEL={},DEMO2={mamatee:[{hall:'Awolowo Hall',n:1,need:4,closes:28,faces:['#FFD7B5']}]};
+try{Object.keys(GROUPS).forEach(function(k){if(!GROUPS[k].real)GBASE[k]=GROUPS[k];});}catch(_){}
+function gLeft(t){return Math.max(1,Math.round((t-Date.now())/60000));}
+function gReal(v,g){var o={real:1,gid:g.id,hall:String(g.hall||'One place').replace(/[<>]/g,''),need:Math.max(2,Math.min(12,+g.size||4)),n:Math.max(0,+g.joined||0),fee:Math.max(0,+g.fee||0),share:Math.max(0,+g.share||0),closesAt:Date.parse(g.closesAt)||Date.now()+60000,faces:[]};
+  Object.defineProperty(o,'closes',{get:function(){return gLeft(this.closesAt);},enumerable:true});return o;}
+function gAll(id){var v=vOf(id);if(!v)return[];
+  if(v.sid){var L=((window.__ck&&window.__ck.gr)||{})[id]||[];return L.map(function(g){return gReal(v,g);});}
+  var b=GBASE[id];return b?[b].concat(DEMO2[id]||[]):[];}
+window.svDemoGroups=function(v,share){return gAll(v.id).map(function(g,i){return{id:i?'demo'+i:'demo',hall:g.hall,size:g.need,joined:g.n,share:share(v,g.n+1),demo:1};});};
+function gKey(id,g,i){return g.real?g.gid:(i?'demo'+i:'demo');}
+window.svPickG=function(v,G){var k=GSEL[v.id];return(k&&G.find(function(x){return x.id===k;}))||G[0];};
+function gSelect(id,i){var L=gAll(id),g=L[i];if(!g)return;GSEL[id]=gKey(id,g,i);var cur=GROUPS[id];if(g.real?(!cur||cur.gid!==g.gid):cur!==g)GROUPS[id]=g;}
+/* a real group page drawn again after the 30s refresh keeps the group you picked */
+(function(){var _s=m2Sub;m2Sub=function(k,id){if(k==='grp'&&GSEL[id]){var L=gAll(id);for(var i=0;i<L.length;i++)if(gKey(id,L[i],i)===GSEL[id]){var cur=GROUPS[id];if(!cur||(L[i].real?cur.gid!==L[i].gid:cur!==L[i]))GROUPS[id]=L[i];break;}}
+  var h=_s.apply(this,arguments);
+  if(k==='shop'&&typeof h==='string'){var L2=gAll(id);if(L2.length>1){var v=vOf(id),cur=GROUPS[id];
+      var m=h.match(new RegExp('<button type="button" class="od-opt" data-mjoin="'+id.replace(/[^a-z0-9_-]/gi,'')+'">[\\s\\S]*?<\\/button>'));
+      if(m){var sh=(window.groupsFor?window.groupsFor(v):[]),fee=v.deliv&&v.deliv.fee;
+        var rows=L2.map(function(g,i){var gs=sh[i]||{};
+          return '<button type="button" class="od-opt" data-mjoin="'+esc(id)+'" data-svgi="'+i+'"><span class="od-ic g">'+mS('users')+'</span><div><b>Group order</b><span>'+(g.n)+' of '+g.need+' to '+esc(g.hall)+' · '+g.closes+' min left</span></div><em>'+N(g.real?g.share:(gs.share||0))+(fee?'<s>'+N(fee)+'</s>':'')+'</em></button>';}).join('');
+        h=h.replace(m[0],rows);}}}
+  return h;};})();
+window.addEventListener('click',function(e){var t=e.target,el=t&&t.closest&&t.closest('#mSub [data-svgi]');if(!el)return;e.preventDefault();e.stopImmediatePropagation();var id=el.dataset.mjoin;gSelect(id,+el.dataset.svgi);m2Nav({t:CUR.t,s:'grp',id:id});},true);
 /* s195: tapping a service opens its sheet (photos, details) like a product; the sheet's button is Book, not quantity + Add */
 (function(){var busy=false;function fix(){var sh=document.getElementById('miSh');if(!sh||busy||!window.miIT)return;var IT=miIT();if(!IT)return;var v=vOf(IT.id);if(!bookable(v))return;
     var ft=sh.querySelector('.mi-ft');if(!ft||ft.querySelector('.sv-mibk'))return;busy=true;
