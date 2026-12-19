@@ -11132,6 +11132,9 @@ html body.m2on.m-light #mSub .al-c .sv-alb .sv-bkb{background:#fff;color:#121215
 html body.m2on #miSh .mi-ft .sv-mibk{flex:1;width:100%}
 /* s197: Book page service rows carry the service photo */
 html body.m2on #mSub .sv-bzr span.mi-th{flex:none;width:52px;height:52px;border-radius:12px}
+/* s198: long service names stay on one line (Search's rule for product names); the full name is in the service sheet */
+html body.m2on #mSub .sv-bzr span b,html body.m2on #mSub .sv-bzss span b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.m2on #mSub .sv-bzr .mi-th{cursor:zoom-in}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12786,12 +12789,17 @@ bkDone=function(){var v=vOf(BK.sid);if(!bkReal(v))return _bkDone();if(BKGO)retur
   return h;};})();
 /* s195: tapping a service opens its sheet (photos, details) like a product; the sheet's button is Book, not quantity + Add */
 (function(){var busy=false;function fix(){var sh=document.getElementById('miSh');if(!sh||busy||!window.miIT)return;var IT=miIT();if(!IT)return;var v=vOf(IT.id);if(!bookable(v))return;
-    var ft=sh.querySelector('.mi-ft');if(!ft||ft.querySelector('[data-bkgo]'))return;busy=true;
-    ft.innerHTML='<button type="button" class="ad sv-mibk" data-bkgo="'+v.id+'~'+IT.k+'">Book</button>';
+    var ft=sh.querySelector('.mi-ft');if(!ft||ft.querySelector('.sv-mibk'))return;busy=true;
+    /* s198: opened from the Book page, the button adds or removes the service there */
+    if(CUR.s==='sBook'&&BK&&BK.sid===v.id){var on=BK.sel&&BK.sel.indexOf(IT.k)>=0;ft.innerHTML='<button type="button" class="ad sv-mibk'+(on?' rm':'')+'" data-svbkpk="'+IT.k+'">'+(on?'Remove':'Add')+'</button>';}
+    else ft.innerHTML='<button type="button" class="ad sv-mibk" data-bkgo="'+v.id+'~'+IT.k+'">Book</button>';
     var pr=sh.querySelector('.in .pr');if(pr&&pr.textContent.indexOf('·')<0)pr.textContent=pr.textContent+' · '+durT(bkDur(v,IT.k));
     busy=false;}
   function start(){var sh=document.getElementById('miSh');if(!sh)return setTimeout(start,300);new MutationObserver(fix).observe(sh,{childList:true,subtree:true});}start();
-  window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)return;el=t.closest('#miSh [data-bkgo]');if(!el)return;if(window.SELLM&&String(el.dataset.bkgo).split('~')[0]===SHOP)return;
+  window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)return;
+    if(el=t.closest('#miSh [data-svbkpk]')){e.preventDefault();e.stopImmediatePropagation();var k=el.dataset.svbkpk,x=document.querySelector('#miSh [data-mix]');if(x)x.click();
+      setTimeout(function(){var r=document.querySelector('#mSub [data-bki="'+k+'"]');if(r)r.click();},140);return;}
+    el=t.closest('#miSh [data-bkgo]');if(!el)return;if(window.SELLM&&String(el.dataset.bkgo).split('~')[0]===SHOP)return;
     e.preventDefault();e.stopImmediatePropagation();var a=el.dataset.bkgo.split('~'),x=document.querySelector('#miSh [data-mix]');BK={sid:a[0],i:+a[1],d:null,t:null,w:'shop'};
     if(x)x.click();setTimeout(function(){m2Nav({t:CUR.t,s:'sBook',id:el.dataset.bkgo});},140);},true);})();
 if(typeof mFoot==='function'){var _f2=mFoot;mFoot=function(v){var h=_f2.apply(this,arguments);if(!bookable(v))return h;
@@ -12800,6 +12808,9 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('[data-bkgo]')){e.preventDefault();e.stopImmediatePropagation();var a=el.dataset.bkgo.split('~');BK=null;if(a[1]!==''){BK={sid:a[0],i:+a[1],d:null,t:null,w:'shop'};}
     return m2Nav({t:CUR.t,s:'sBook',id:el.dataset.bkgo});}
   if(!(CUR.s==='sBook'))return;
+  /* s198: the photo on a service row opens that service's sheet (photos, full name, details) */
+  if((el=t.closest('#mSub .sv-bzr [data-bki] .mi-th'))&&window.miIT){e.preventDefault();e.stopImmediatePropagation();var rb=el.closest('[data-bki]'),k0=+rb.dataset.bki,S0=document.getElementById('mSub'),tmp=document.createElement('span'),oid=CUR.id;
+    tmp.setAttribute('data-mitem',k0);tmp.hidden=true;S0.appendChild(tmp);CUR.id=BK.sid;try{tmp.click();}finally{CUR.id=oid;tmp.remove();}return;}
   if(el=t.closest('[data-bki]')){e.preventDefault();e.stopImmediatePropagation();var i=+el.dataset.bki,x=BK.sel.indexOf(i);if(x>=0){if(BK.sel.length>1)BK.sel.splice(x,1);}else{
       /* s197: one visit must fit in a day the shop is open: a service that makes it too long is not added */
       var vx=vOf(BK.sid),nx=BK.sel.concat([i]),dn=bkDurS(vx,nx),fits=false;for(var kk=0;kk<BKN&&!fits;kk++)if(bkFree(vx,kk,dn).length)fits=true;
