@@ -11249,6 +11249,11 @@ html body.m2on #svCm:has(.sv-rvact) .cm-bg{-webkit-backdrop-filter:blur(10px);ba
 html body.m2on #svCm .sv-rvst.big{margin-top:30px}
 /* s215: Peter "why white?": star word pill uses the picked-tag colour (dark #2E2E35, light ink) */
 html body.m2on #svCm .sv-rvtip{background:#2E2E35 linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,0));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 6px 18px rgba(0,0,0,.35)}
+/* s216: seller Reviews page */
+html body.m2on #mSub .sv-rvl .rv-h b .sv-os{margin-left:8px;vertical-align:2px}
+html body.m2on #mSub .sv-rvs .g-act{margin-top:12px}
+html body.m2on #mSub .sv-rvtabs{margin:0 0 14px}
+html body.m2on #mSub .sv-rvq{margin:4px 0 18px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12224,7 +12229,7 @@ var _drw=m2Drawer;m2Drawer=function(){_drw();var D=$('#mDrawer');
   var v=shop(),thm=D.querySelector('.m-thm'),foot=D.querySelector('.m-df');
   D.innerHTML='<div class="m-dh sv-dh">'+mLogo(v)+'<div><b>'+esc(v.name)+'</b><span>Selling on Stafly</span></div></div>'+
     '<div class="m-dg">'+row1('data-mtab="sToday"','home','Today')+row1('data-mtab="sOrders"','receipt',isBk()?'Bookings':'Orders',todo().length)+row1('data-mtab="sChats"','chat','Chats',youChats().length)+row1('data-mtab="sShop"','store','Shop')+'</div>'+
-    '<div class="m-dl">Run your shop</div><div class="m-dg">'+row1('data-svsub="sIns"','up','Insights')+row1('data-svsub="sCus"','users','Customers')+row1('data-svsub="sPay"','tag','Payments')+row1('data-svsub="sAmara"','zap','Teach Amara')+row1('data-svsub="sSet"','sliders','Settings')+'</div>'+
+    '<div class="m-dl">Run your shop</div><div class="m-dg">'+row1('data-svsub="sIns"','up','Insights')+row1('data-svsub="sCus"','users','Customers')+row1('data-svrvgo="all"','star','Reviews',(function(){try{return srWait(shop()).length;}catch(_){return 0;}})())+row1('data-svsub="sPay"','tag','Payments')+row1('data-svsub="sAmara"','zap','Teach Amara')+row1('data-svsub="sSet"','sliders','Settings')+'</div>'+
     '<div class="m-dl">Try as</div><div class="m-thm sv-try">'+[['food','Food'],['clothes','Clothes'],['hair','Hair salon']].map(function(x){return '<button type="button" data-svtry="'+x[0]+'" class="'+((SV.tryK||'food')===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
     '<div class="m-dl">Appearance</div>'+(thm?thm.outerHTML:'')+
     '<div class="m-dg">'+row1('data-svmode="0"','swap','Switch to buying')+'</div>'+(foot?foot.outerHTML:'');};
@@ -12972,7 +12977,7 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
 function rvGrow(ta){if(!ta)return;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';}
 document.addEventListener('input',function(e){if(RV&&e.target&&e.target.id==='svRvx'){RV.x=e.target.value;rvGrow(e.target);}},true);
 /* the order page: a Rate card once it's delivered; after rating, your stars */
-(function(){var _s=m2Sub;m2Sub=function(k,id){if(k==='shop')rvApply();var h=_s.apply(this,arguments);
+(function(){var _s=m2Sub;m2Sub=function(k,id){if(k==='shop')rvApply(id);var h=_s.apply(this,arguments);
   /* s205: the shop page offers "Rate your order" under Reviews when you have a delivered order from it that you haven't rated (reviews only from real orders) */
   if(k==='shop'&&typeof h==='string'&&!(SELLM&&id===SHOP)){var mine=rvMine(),ro=rvOrders().filter(function(o){return o&&o.shop===id&&rvDone(o)&&!(mine[o.ref]&&mine[o.ref].rating)&&Date.now()-(o.at||0)<14*864e5;})[0];
     if(ro){var rc='<div class="m-card sv-rvc sv-rvcs" role="button" tabindex="0" data-rvcard="'+esc(ro.ref)+'"><b>How was your order?</b><span>Rate it to help other students</span>'+rvStars(0)+'</div>';
@@ -12989,6 +12994,68 @@ document.addEventListener('input',function(e){if(RV&&e.target&&e.target.id==='sv
 function rvCheck(){if(window.SELLM||CUR.s||document.querySelector('#svCm.on,#miSh.on,.mi-sh.on'))return;var m=rvMine(),now=Date.now();
   var o=rvOrders().find(function(x){var r=m[x.ref];return x&&x.ref&&rvDone(x)&&!(r&&(r.rating||r.asked))&&now-(x.at||0)<7*864e5;});if(o)rvOpen(o.ref,0);}
 (function(){var _a=window.m2Apply;window.m2Apply=function(){var r=_a.apply(this,arguments);setTimeout(rvCheck,900);return r;};setTimeout(rvCheck,2500);setInterval(rvCheck,20000);})();
+/* s216: SELLERS SEE THEIR REVIEWS (Peter "What about sellers?"). Menu > Reviews, and new ones under Needs you on Today.
+   Same rule as the server (R89): 4-5 stars show on the shop by themselves; 1-3 stars wait for the seller (Show on shop / Keep hidden).
+   The seller can reply; the reply shows under the review on the shop page (Search's own owner-reply quote).
+   Preview: made-up reviews + your own test reviews; the seller's choices are kept on this phone (stafly_sellrev). */
+var SRK='stafly_sellrev';
+function srGet(){try{return JSON.parse(localStorage.getItem(SRK)||'{}')||{};}catch(_){return {};}}
+function srSet(m){try{localStorage.setItem(SRK,JSON.stringify(m));}catch(_){}}
+var SRDEMO={mamatee:[{k:'d1',who:'Kunle Adeyemi',n:2,txt:'Cold · Late. Rice was cold by the time it got to Moremi.',m:95},{k:'d2',who:'Bisi Ola',n:3,txt:'Small portion',m:340}]};
+function srBase(v){if(!v._rv0)v._rv0={rev:(v.rev||[]).slice(),n:v.reviews||0,r:v.rating||0};return v._rv0;}
+function srMeName(){try{return (window.USER&&USER.name)?String(USER.name).split(' ')[0]:'You';}catch(_){return 'You';}}
+function srList(v){var b=srBase(v),S=srGet(),L=[],m=rvMine();
+  Object.keys(m).forEach(function(ref){var r=m[ref];if(!r||!r.rating||r.shop!==v.id)return;var s=S[ref]||{},txt=(r.tags&&r.tags.length?r.tags.join(' · '):'')+(r.text?(r.tags&&r.tags.length?'. ':'')+r.text:'');
+    L.push({k:ref,who:srMeName(),n:r.rating,txt:txt||RWORD[r.rating],m:Math.max(0,Math.round((Date.now()-(r.at||Date.now()))/60000)),reply:s.reply||'',st:r.rating>=4?'show':(s.st||'wait'),mine:1});});
+  (SRDEMO[v.id]||[]).forEach(function(d){var s=S[d.k]||{};L.push({k:d.k,who:d.who,n:d.n,txt:d.txt,m:d.m,reply:s.reply||'',st:s.st||'wait'});});
+  L.sort(function(a,b){return a.m-b.m;});
+  b.rev.forEach(function(r,i){var s=S['r'+i]||{};L.push({k:'r'+i,who:r[0],n:r[1],txt:r[2],when:r[3],reply:s.reply!=null?s.reply:(r[4]||''),st:'show',base:1,html:1});});
+  return L;}
+function srWait(v){return srList(v).filter(function(x){return x.st==='wait';});}
+function srWhen(x){return x.when||(x.m<1?'Just now':mn(x.m)+' ago');}
+/* the buyer's shop page: only reviews that are shown, with the seller's replies */
+rvApply=function(id){var v=id?vOf(id):null;if(!v)return;var b=srBase(v),L=srList(v).filter(function(x){return x.st==='show';});
+  v.rev=L.map(function(x){var t=x.html?x.txt:esc(x.txt);return [x.html?x.who:esc(x.who),x.n,t,srWhen(x),x.reply?(x.html&&!srGet()[x.k]?x.reply:esc(x.reply)):undefined];});
+  var add=L.filter(function(x){return !x.base;});if(add.length){var s=b.r*b.n;add.forEach(function(x){s+=x.n;});v.reviews=b.n+add.length;v.rating=s/v.reviews;}else{v.reviews=b.n;v.rating=b.r;}};
+function srStars(n){return '<span class="stz">'+[1,2,3,4,5].map(function(i){return RSTAR.replace('<svg','<svg class="'+(i<=n?'':'off')+'"');}).join('')+'</span>';}
+function srCard(x){var st=x.st==='wait'?'<em class="sv-os claim">Waiting</em>':x.st==='hide'?'<em class="sv-os done">Hidden</em>':'';
+  var act=x.st==='wait'?'<button type="button" class="g-ghost" data-svrvh="'+esc(x.k)+'">Keep hidden</button><button type="button" class="g-go" data-svrvs="'+esc(x.k)+'">Show on shop<i>'+mS('arrow')+'</i></button>'
+    :x.st==='hide'?'<button type="button" class="g-ghost" data-svrvs="'+esc(x.k)+'">Show on shop</button>'
+    :'<button type="button" class="g-ghost" data-svrvr="'+esc(x.k)+'">'+(x.reply?'Edit reply':'Reply')+'</button>';
+  return '<div class="rv-it sv-rvs"><div class="rv-h"><span class="rv-av">'+(window.sfFace?sfFace(x.who):'')+'</span><div><b>'+(x.html?x.who:esc(x.who))+st+'</b><div class="rv-s">'+srStars(x.n)+'<span>'+srWhen(x)+'</span></div></div></div>'+
+    '<p>'+(x.html?x.txt:esc(x.txt))+'</p>'+(x.reply?'<div class="rv-rp"><b>'+esc(shop().name)+'</b>'+(x.html&&!srGet()[x.k]?x.reply:esc(x.reply))+'</div>':'')+
+    '<div class="g-act sv-oca">'+act+'</div></div>';}
+function sRev(){var v=shop();rvApply(v.id);var L=srList(v),W=L.filter(function(x){return x.st==='wait';}),tab=SV.rvtab==='you'&&W.length?'you':'all',S=tab==='you'?W:L;
+  var sum=v.reviews&&tab==='all'?'<div class="rv-sum"><div class="rv-big"><b>'+v.rating.toFixed(1)+'</b>'+srStars(Math.round(v.rating))+'<span>'+v.reviews+' review'+(v.reviews===1?'':'s')+'</span></div><div class="rv-bars">'+(v.dist||rvDist(v.rating)).map(function(p,i){return '<div><span>'+(5-i)+'</span><i><u style="width:'+p+'%"></u></i></div>';}).join('')+'</div></div>':'';
+  return subHead('Reviews')+
+    (W.length?'<div class="lv-tabs sv-rvtabs"><button type="button" data-svrvtab="all" class="'+(tab==='all'?'on':'')+'">All</button><button type="button" data-svrvtab="you" class="'+(tab==='you'?'on':'')+'">Needs you '+W.length+'</button></div>':'')+
+    (S.length||sum?'<div class="m-card rv2 sv-rvl">'+sum+S.map(srCard).join('')+'</div>':'<div class="m-empty"><span class="ei">'+mS('star')+'</span><b>No reviews yet</b></div>');}
+function sRevR(k){var v=shop(),x=srList(v).find(function(y){return y.k===k;});if(!x)return subHead('Reply');
+  return slPage('Reply to '+esc(String(x.html?x.who:x.who).split(' ')[0]),'<div class="m-card rv2 sv-rvq"><div class="rv-it"><div class="rv-h"><span class="rv-av">'+(window.sfFace?sfFace(x.who):'')+'</span><div><b>'+(x.html?x.who:esc(x.who))+'</b><div class="rv-s">'+srStars(x.n)+'<span>'+srWhen(x)+'</span></div></div></div><p>'+(x.html?x.txt:esc(x.txt))+'</p></div></div>'+
+    '<textarea class="sl-box sv-ta" id="svRvR" rows="4" maxlength="400" placeholder="Your reply">'+esc(x.reply&&!x.html?x.reply:(srGet()[k]||{}).reply||'')+'</textarea>','Send reply','data-svrvsend="'+esc(k)+'"');}
+SUBS.sRev=sRev;SUBS.sRevR=sRevR;
+function srSetK(k,o){var S=srGet();S[k]=Object.assign({},S[k],o);srSet(S);}
+document.addEventListener('click',function(e){if(!window.SELLM)return;var t=e.target,el;if(!t.closest)return;
+  function halt(){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}
+  if(el=t.closest('[data-svrvtab]')){halt();SV.rvtab=el.dataset.svrvtab;return srRedraw();}
+  if(el=t.closest('[data-svrvs]')){halt();srSetK(el.dataset.svrvs,{st:'show'});toastS('Now on your shop');return srRedraw();}
+  if(el=t.closest('[data-svrvh]')){halt();srSetK(el.dataset.svrvh,{st:'hide'});toastS('Kept hidden');return srRedraw();}
+  if(el=t.closest('[data-svrvr]')){halt();return goSub('sRevR',el.dataset.svrvr);}
+  if(el=t.closest('[data-svrvsend]')){halt();var r=(document.getElementById('svRvR')||{}).value||'';r=r.trim();if(r.length<2)return toastS('Write your reply');
+    srSetK(el.dataset.svrvsend,{reply:r.slice(0,400)});history.back();return setTimeout(function(){toastS('Reply posted');},120);}
+},true);
+function srRedraw(){var s=document.getElementById('mSub');if(!s||CUR.s!=='sRev'){if(CUR.t==='sToday'&&!CUR.s)redraw();return;}var y=s.scrollTop;s.innerHTML=m2Sub('sRev');s.scrollTop=y;}
+/* menu row + Today "Needs you" rows for reviews waiting */
+(function(){var _t=PAGES.sToday;PAGES.sToday=function(){var h=_t.apply(this,arguments),v=shop();if(!v)return h;var W=srWait(v);if(!W.length)return h;
+  var rows=W.map(function(x){return row('data-svrvgo="you"',face(x.who),x.who,x.n+' star'+(x.n>1?'s':'')+'<i></i>'+esc(x.txt),srWhen(x).replace(' ago',''),'waiting');}).join('');
+  var i=h.indexOf('<div class="m-sh"><b>Needs you</b></div><div class="m-lst">');
+  if(i>=0){var j=h.indexOf('</div>',h.indexOf('<div class="m-lst">',i)),k=i;
+    /* rows are buttons inside the list: put review rows at the end of that list */
+    var e=h.indexOf('<div class="m-sh"><b>On Live</b>');if(e>i){var c=h.lastIndexOf('</div>',e);return h.slice(0,c)+rows+h.slice(c);}}
+  i=h.indexOf('<div class="m-sh"><b>On Live</b>');var add='<div class="m-sh"><b>Needs you</b></div><div class="m-lst">'+rows+'</div>';return i>=0?h.slice(0,i)+add+h.slice(i):h+add;};})();
+/* the first Today was drawn before this code ran: draw it again once */
+try{if(window.SELLM&&CUR&&CUR.t==='sToday')setTimeout(redraw,0);}catch(_){}
+document.addEventListener('click',function(e){var t=e.target,el=t.closest&&t.closest('[data-svrvgo]');if(!el)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();SV.rvtab=el.dataset.svrvgo;goSub('sRev');},true);
 /* s201: group order "Pick your items": the group tag sat inside the sticky search + chips bar and broke it (bar came loose over the food). It now sits above the bar. */
 (function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='all'||typeof h!=='string'||h.indexOf('gp-chip')<0)return h;
   var m=h.match(/<div class="gp-chip">[\s\S]*?<\/span><\/div>/);if(!m)return h;var t=h.indexOf('<div class="al-top"');if(t<0||h.indexOf(m[0])<t)return h;
