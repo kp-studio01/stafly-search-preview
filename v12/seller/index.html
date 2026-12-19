@@ -12137,11 +12137,14 @@ window.svQtyInPlace=function(v,k,el,F){try{
   if(CUR.s!=='all'&&CUR.s!=='shop')return false;var m=document.getElementById('mSub');if(!m)return false;
   var qa=el.closest('.qa'),host=qa&&(qa.closest('.al-c')||qa.closest('.mi-row'));if(!host)return false;
   var total=F.count(v),foot=m.querySelector('.m-foot'),bk=foot&&foot.querySelector('.m-bask');
+  /* s203: group order pick page: the footer is the group one (Back to group / Group + Check out); take it from a fresh draw so it never doubles */
+  var gpm=(foot&&foot.classList.contains('gp-af'))||(window.GPFOR&&window.GPFOR===v.id);
   if(CUR.s==='shop'&&(!bk||!total))return false;
   var n=F.q[k]||0,ad=qa.querySelector('[data-madd]'),lab=ad?ad.getAttribute('aria-label'):'Add';
   var h='<span class="qa'+(n?' on':'')+'">'+(n?'<button type="button" class="qb'+(n===1?' bin':'')+'" data-mdec="'+k+'" aria-label="'+(n===1?'Remove':'One less')+'">'+(n===1&&window.SVBIN?SVBIN:F.MINUS)+'</button><span class="qn">'+n+'</span>':'')+'<button type="button" class="qb add'+(n?'':' sv-addp')+'" data-madd="'+k+'" aria-label="'+lab+'">'+F.PLUS+'</button></span>';
   var tp=document.createElement('template');tp.innerHTML=h;var nq=tp.content.firstChild;qa.replaceWith(nq);
   if(host.classList.contains('al-c'))host.classList.toggle('in',!!n);
+  if(gpm){var hh=m2Sub('all',v.id),fi=hh.lastIndexOf('<div class="m-foot');if(fi>=0){var tf=document.createElement('template');tf.innerHTML=hh.slice(fi);var nf=tf.content.firstElementChild;m.querySelectorAll('.m-foot').forEach(function(x,i){if(i)x.remove();});var of=m.querySelector('.m-foot');if(of)of.replaceWith(nf);else m.appendChild(nf);}return true;}
   if(total){var tb=document.createElement('template');tb.innerHTML=F.baskHtml(v);var nb=tb.content.firstChild;
     if(bk){var s1=bk.querySelector('span'),s2=nb.querySelector('span'),i1=bk.querySelector('em i'),i2=nb.querySelector('em i');if(s1&&s2)s1.textContent=s2.textContent;if(i1&&i2)i1.textContent=i2.textContent;}
     else{var f=document.createElement('div');f.className='m-foot';f.appendChild(nb);m.appendChild(f);}}
