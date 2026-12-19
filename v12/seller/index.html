@@ -11109,6 +11109,13 @@ html body.m2on .sv-bke{margin:8px 16px 0}
 /* s185: how long a service takes = an even 3 x 3 grid (no ragged rows) */
 html body.m2on .sv-sl .sl-tags.sv-bkdur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 html body.m2on .sv-sl .sl-tags.sv-bkdur button{width:100%;margin:0;padding:0 6px;justify-content:center;text-align:center;white-space:nowrap}
+/* s186: how long it takes = hours + minutes, any length (same boxes as Name and Price) */
+html body.m2on .sv-sl .sv-dur{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+html body.m2on .sv-sl .sv-dsel{position:relative;display:block}
+html body.m2on .sv-sl .sv-dsel .sl-box{margin:0;appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer}
+html body.m2on .sv-sl .sv-dsel option{color:#121215}
+html body.m2on .sv-sl .sv-dsel svg{position:absolute;right:16px;top:50%;width:18px;height:18px;margin-top:-9px;transform:rotate(90deg);opacity:.5;pointer-events:none}
+html body.m2on.m-light #mSub .sv-sl .sv-dsel select.sl-box{color:#4E4E57}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12842,11 +12849,12 @@ var _ml=menuList;menuList=function(v,all){if(!bkOn())return _ml.apply(this,argum
 /* Add or edit a service */
 function bkDraft(i){var d=SV.bdraft;if(d&&d.i===String(i))return d;var it=i==='new'?null:shop().items[+i];
   var im=it?[it[2]].concat(it[5]||[]).filter(Boolean):[];return SV.bdraft={i:String(i),n:it?it[0]:'',p:it?fmtA(it[1]):'',m:it?bkDur(shop(),+i):0,d:it?(it[3]||''):'',imgs:im.slice(),o:im.slice()};}
-function bkKeep(){var d=SV.bdraft;if(!d||!document.getElementById('svBn'))return;d.n=document.getElementById('svBn').value;d.p=document.getElementById('svBp').value;d.d=document.getElementById('svBd').value;var o=document.querySelector('#mSub .sv-bkdur .on');d.m=o?+o.dataset.svbkdur:0;}
-function bkSvc(i){var nw=i==='new',d=bkDraft(i),L=BKDUR.slice();if(d.m&&L.indexOf(d.m)<0){L.push(d.m);L.sort(function(a,b){return a-b;});}
+function bkKeep(){var d=SV.bdraft;if(!d||!document.getElementById('svBn'))return;d.n=document.getElementById('svBn').value;d.p=document.getElementById('svBp').value;d.d=document.getElementById('svBd').value;var bh=document.getElementById('svBh'),bm=document.getElementById('svBm');if(bh&&bm)d.m=(+bh.value)*60+(+bm.value);}
+function bkSvc(i){var nw=i==='new',d=bkDraft(i);if(nw&&d.m===0&&!d.n)d.m=60;var hh=Math.min(12,Math.floor(d.m/60)),mm=d.m%60-(d.m%5),H=[],M=[],k;
+  for(k=0;k<=12;k++)H.push('<option value="'+k+'"'+(k===hh?' selected':'')+'>'+k+' h</option>');for(k=0;k<60;k+=5)M.push('<option value="'+k+'"'+(k===mm?' selected':'')+'>'+k+' min</option>');
   return slPage(nw?'Add a service':'Edit service',phBox('b',d.imgs)+'<h2 class="sl-h2">Name</h2><input class="sl-box" id="svBn" type="text" maxlength="60" placeholder="e.g. Knotless braids" value="'+esc(d.n)+'">'+
     '<h2 class="sl-h2">Price</h2><label class="sl-box sl-ph"><span>₦</span><input class="sv-amt" id="svBp" type="text" inputmode="numeric" placeholder="e.g. 8,000" value="'+esc(d.p)+'"></label>'+
-    '<h2 class="sl-h2">How long it takes</h2><div class="sl-tags sv-ity sv-bkdur">'+L.map(function(m){return '<button type="button" class="'+(m===d.m?'on':'')+'" data-svbkdur="'+m+'">'+durT(m)+'</button>';}).join('')+'</div>'+
+    '<h2 class="sl-h2">How long it takes</h2><div class="sv-dur"><label class="sv-dsel"><select class="sl-box" id="svBh" aria-label="Hours">'+H.join('')+'</select>'+mS('chev')+'</label><label class="sv-dsel"><select class="sl-box" id="svBm" aria-label="Minutes">'+M.join('')+'</select>'+mS('chev')+'</label></div>'+
     '<h2 class="sl-h2">Description <em>Optional</em></h2><textarea class="sl-box sv-ta" id="svBd" rows="3" maxlength="300" placeholder="e.g. Waist length, bring your own hair">'+esc(d.d)+'</textarea>'+
     (nw?'':'<button type="button" class="sv-del" data-svbkrm="'+i+'">Remove service</button>'),nw?'Add service':'Save','data-svbks="'+i+'"');}
 var _sA=SUBS.sAdd,_sE=SUBS.sEdit,_sD=SUBS.sDeliv,_sS=SUBS.sSet;
@@ -12874,12 +12882,13 @@ function bkWeek(keep){clearTimeout(HT);HT=0;var week=[];wk().forEach(function(d,
 var _hs=hSync;hSync=function(){_hs();if(!window.__svLiveBk||HSKIP)return;HPEND=1;clearTimeout(HT);HT=setTimeout(bkWeek,700);};
 addEventListener('pagehide',function(){if(HT)bkWeek(1);});
 document.addEventListener('input',function(e){if(e.target&&/^svB[npd]$/.test(e.target.id))bkKeep();},true);
+document.addEventListener('change',function(e){if(e.target&&/^svB[hm]$/.test(e.target.id))bkKeep();},true);
 window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest||!bkOn())return;var halt=function(){e.preventDefault();e.stopImmediatePropagation();};
   if(el=t.closest('#mPage [data-svbke],#mSub [data-svbke]')){halt();SV.bdraft=null;return goSub('sEdit',el.dataset.svbke);}
   if(el=t.closest('#mSub [data-svbkdur]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return bkKeep();}
   if(el=t.closest('#mSub [data-svbkhs]')){halt();var on=!el.classList.contains('on');el.classList.toggle('on',on);el.setAttribute('aria-checked',on);var x=document.getElementById('svHfX');if(x)x.classList.toggle('on',on);if(on)setTimeout(function(){var i=document.getElementById('svHf');if(i&&!i.value)i.focus();},260);return;}
   if(el=t.closest('#mSub [data-svbks]')){halt();bkKeep();var d=SV.bdraft||{},i=el.dataset.svbks,nw=i==='new',v=shop(),it=nw?null:v.items[+i],n=String(d.n||'').trim(),p=+String(d.p||'').replace(/\D/g,'');
-    if(!nw&&!it)return;if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');if(!d.m)return toastS('Pick how long it takes');
+    if(!nw&&!it)return;if(n.length<2)return toastS('Add a name');if(!p)return toastS('Add a price');if(!(d.m>=5))return toastS('Pick how long it takes');
     var key=nw?bkSlug(n):(it[6]||bkSlug(n)),ds=String(d.d||'').trim();el.disabled=true;
     var IM=(d.imgs||[]).filter(Boolean).slice(0,3);
     return bkCall('/services',{key:key,name:n,price:p,durationMinutes:d.m,description:ds}).then(function(){return bkPhotos(key,IM,d.o||[]);}).then(function(){var ni=[n,p,IM[0]||undefined,ds||undefined,undefined,IM.slice(1),key];ni.dur=d.m;
