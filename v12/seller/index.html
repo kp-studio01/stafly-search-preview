@@ -12905,7 +12905,7 @@ function rvSheet(){var o=rvOrders().find(function(x){return x.ref===RV.ref;}),v=
     rvStars(n,1)+'<p class="sv-rvw'+(n?' on':'')+'">'+(n?RWORD[n]:'Tap a star to rate')+'</p></div>';
   if(n){var T=rvTags(v,n>=4);h+='<div class="sv-rvq"><p class="sv-rvh">'+(n>=4?'What went well?':'What went wrong?')+'</p><div class="sv-rvtg">'+T.map(function(t){var on=RV.t.indexOf(t)>=0;return '<button type="button" class="mc'+(on?' on':'')+'" aria-pressed="'+on+'" data-rvt="'+esc(t)+'">'+mS('check')+'<span>'+esc(t)+'</span></button>';}).join('')+'</div>'+
     '<textarea class="sv-rvx" id="svRvx" rows="1" maxlength="300" placeholder="Add a comment (optional)">'+esc(RV.x||'')+'</textarea></div>';}
-  return h+'<div class="cm-bt"><button type="button" class="cm-no" data-rvno="1">Not now</button><button type="button" class="cm-go sv-rvgo" data-rvgo="1">Send review</button></div>';}
+  return h+'<div class="g-act sv-oca sv-rvact"><button type="button" class="g-ghost" data-rvno="1">Not now</button><button type="button" class="g-go sv-rvgo" data-rvgo="1">Send review<i>'+mS('arrow')+'</i></button></div>';}
 function rvOpen(ref,n){var m=rvMine();if(m[ref]&&m[ref].rating)return;RV={ref:ref,n:n||0,t:[],x:''};var o=rvOrders().find(function(x){return x.ref===ref;});if(!o)return;
   m[ref]=Object.assign({},m[ref],{asked:Date.now()});rvSave(m);
   /* on a main screen there is no page under the panel: it gets its own Back step, so the phone's Back closes it and stays in Search */
@@ -12931,7 +12931,7 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('[data-rvno]')){halt();RV=null;return cmClose();}
   if(el=t.closest('[data-rvgo]')){halt();if(!RV.n){var st=document.querySelector('#svCm .sv-rvst.big'),w=document.querySelector('#svCm .sv-rvw');if(st&&st.animate)st.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],{duration:360,easing:'ease-out'});if(w){w.textContent='Pick a star first';w.classList.add('on');}return;}var ta=document.getElementById('svRvx'),o=rvOrders().find(function(x){return x.ref===RV.ref;});if(!o)return cmClose();
     var m=rvMine();m[RV.ref]={shop:o.shop,rating:RV.n,tags:RV.t.slice(),text:ta?ta.value.trim().slice(0,300):'',at:Date.now()};rvSave(m);RV=null;rvApply();
-    cmSwap('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">Thanks for your review</h3><p class="cm-sub sv-in d1">It helps other students choose.</p></div><div class="cm-bt sv-in d2"><button type="button" class="cm-go" data-rvok="1">Done</button></div>');
+    cmSwap('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">Thanks for your review</h3><p class="cm-sub sv-in d1">It helps other students choose.</p></div><div class="g-act sv-oca sv-rvact sv-in d2"><button type="button" class="g-go sv-rvgo sv-rvdn" data-rvok="1">Done<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button></div>');
     try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
     if(CUR.s==='track'||CUR.s==='shop')setTimeout(function(){try{resub();}catch(_){}},400);return;}},true);
 function rvGrow(ta){if(!ta)return;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';}
