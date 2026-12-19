@@ -11317,7 +11317,7 @@ function pChats(){
    built from Search's own parts: the chat page, the Sell steps' form pieces,
    Places rows, the Explore card. Made-up data; nothing leaves the phone. */
 /* s48: several posts can be on Live at once, each with its own numbers */
-SV.lives=[{text:'Smoky grilled chicken just came off the fire. Wedges, coleslaw and egg on the side.',photo:'live-1.jpg?v=1',m:240,views:38,asks:6},
+SV.lives=[{text:'Smoky grilled chicken just came off the fire. Wedges, coleslaw and egg on the side.',photo:'live-1.jpg?v=2',m:240,views:38,asks:6},
  {text:'Jollof is ready again. Chicken or turkey, ₦2,500 a plate.',photo:null,m:410,views:61,asks:9},
  {text:'Moi moi and pap from 7am tomorrow. Tell us now so we keep yours.',photo:null,m:620,views:24,asks:3}];
 SV.li=0;
@@ -11355,7 +11355,7 @@ function livePost(){var v=shop(),L=SV.live;
 
 /* s41: Today shows Live as one row with the Live ring buyers see on Search;
    the full post, Take down and Post new live on their own page. */
-SV.past=[['Suya skewers and chips are ready. ₦3,500 a plate.',52,9,'Yesterday',1500,'live-2.jpg?v=1'],['Fried rice and turkey is ready. Order before 2pm',41,7,'Fri',4300],['Moi moi is back today',31,4,'Wed',7200]];
+SV.past=[['Suya skewers and chips are ready. ₦3,500 a plate.',52,9,'Yesterday',1500,'live-2.jpg?v=2'],['Fried rice and turkey is ready. Order before 2pm',41,7,'Fri',4300],['Moi moi is back today',31,4,'Wed',7200]];
 function ring(v,ph,on){return '<span class="lv-st sv-lst'+(on?' new':'')+'"><span class="rg">'+(ph?'<span class="logo mlg sv-lph" style="--ph:url(&quot;'+ph+'&quot;)"></span>':mLogo(v))+'</span></span>';}
 function liveRow(){var v=shop(),A=LV();
   if(!A.length)return '<div class="m-lst">'+linkRow('data-svsub="sLive"','radio','Nothing on Live','Post a photo and a line','Post')+'</div>';
@@ -12174,7 +12174,7 @@ function ownShop(){return window.SELLM&&CUR&&(CUR.s==='shop'||CUR.s==='all')&&CU
 if(typeof mFoot==='function'){var _foot=mFoot;mFoot=function(v){if(window.SELLM&&v&&v.id===SHOP)return '<button class="m-cta" type="button" data-svedshop="1">'+mS('pen')+'Edit shop</button><p class="m-via">This is how buyers see your shop.</p>';return _foot.apply(this,arguments);};}
 window.addEventListener('click',function(e){if(!ownShop())return;var t=e.target;if(!t.closest)return;
   if(t.closest('[data-svedshop]')){e.preventDefault();e.stopImmediatePropagation();SV.shd=null;m2Nav({t:CUR.t,s:'sDetails',id:null});return;}
-  if(t.closest('[data-msave],[data-mfollow],[data-mtalk],[data-mjoin],[data-madd],[data-mdec],[data-chat],#miSh .ad,#miSh [data-miq],#miSh .mi-qb')){e.preventDefault();e.stopImmediatePropagation();toastS('Only buyers can do this');}},true);
+  if(t.closest('[data-bkgo],[data-msave],[data-mfollow],[data-mtalk],[data-mjoin],[data-madd],[data-mdec],[data-chat],#miSh .ad,#miSh [data-miq],#miSh .mi-qb')){e.preventDefault();e.stopImmediatePropagation();toastS('Only buyers can do this');}},true);
 document.addEventListener('click',function(e){var t=e.target,a=function(q){return t.closest&&t.closest(q);},el,halt=function(){e.stopImmediatePropagation();e.preventDefault();};
   if(el=a('[data-svmode]')){halt();return mode(el.dataset.svmode==='1');}
   if(el=a('[data-svgo]')){halt();return mode(true);}
@@ -12555,14 +12555,14 @@ var DEMO={
    {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,items:[['Slides',1,6500]]},
    {id:'1042',who:'Ada Nwosu',to:'Moremi Hall',how:'Delivery',pay:'Card',st:'done',m:210,items:[['Two-piece set',1,16500],['Tote bag',1,7000]]}]},
  hair:{c:'beauty',t:'hair',
-  prof:{name:'Glow by Tolu',img:'glow/logo.jpg?v=1',cover:'glow/cover.jpg?v=1',tag:'Braids and nails, done neat',about:['Knotless, Fulani and boho braids, plus nails','Home service in every hall']},
-  lives:[{text:'Fulani braids with a heart part. Saturday times still open, book in Search.',photo:'glow/fulani.jpg?v=1',m:95,views:52,asks:7},
-   {text:'Fresh stiletto set. Nude ombre with white lines.',photo:'glow/stiletto.jpg?v=1',m:380,views:41,asks:4},
-   {text:'Boho braids, curly ends, hair included.',photo:'glow/boho.jpg?v=1',m:700,views:30,asks:3}],
-  past:[['Knotless braids, mid-back. Hair included.',47,6,'Yesterday',1500,'glow/knotless.jpg?v=1'],['Coffin nails with gold flakes',38,5,'Fri',4300,'glow/coffin.jpg?v=1'],['Braided ponytail, done in 3 hours',29,4,'Wed',7200,'glow/ponytail.jpg?v=1']],
+  prof:{deliv:{fee:1000,eta:'',to:'all halls'},bkFee:1000,name:'Glow by Tolu',img:'glow/logo.jpg?v=1',cover:'glow/cover.jpg?v=1',tag:'Braids and nails, done neat',about:['Knotless, Fulani and boho braids, plus nails','Home service in every hall']},
+  lives:[{text:'Fulani braids with a heart part. Saturday times still open, book in Search.',photo:'glow/fulani.jpg?v=2',m:95,views:52,asks:7},
+   {text:'Fresh stiletto set. Nude ombre with white lines.',photo:'glow/stiletto.jpg?v=2',m:380,views:41,asks:4},
+   {text:'Boho braids, curly ends, hair included.',photo:'glow/boho.jpg?v=2',m:700,views:30,asks:3}],
+  past:[['Knotless braids, mid-back. Hair included.',47,6,'Yesterday',1500,'glow/knotless.jpg?v=2'],['Coffin nails with gold flakes',38,5,'Fri',4300,'glow/coffin.jpg?v=2'],['Braided ponytail, done in 3 hours',29,4,'Wed',7200,'glow/ponytail.jpg?v=2']],
   dur:{'Knotless braids (medium)':300,'Fulani braids':240,'Boho braids':360,'Braided ponytail':180,'Box braids':300,'Cornrows':90,'Stiletto nails':120,'Coffin nails':90},
-  items:[['Knotless braids (medium)',18000,'glow/knotless.jpg?v=1','Mid-back length. Hair included.','Braids'],['Fulani braids',16000,'glow/fulani.jpg?v=1','Two feed-in braids with a heart part.','Braids'],['Boho braids',22000,'glow/boho.jpg?v=1','Knotless with curly ends. Hair included.','Braids'],['Braided ponytail',12000,'glow/ponytail.jpg?v=1','Sleek feed-in ponytail.','Braids'],['Box braids',15000,'','','Braids'],['Cornrows',6000,'','','Braids'],
-   ['Stiletto nails',9000,'glow/stiletto.jpg?v=1','Nude ombre with white line art.','Nails'],['Coffin nails',8500,'glow/coffin.jpg?v=1','Brown and nude with gold flakes.','Nails'],
+  items:[['Knotless braids (medium)',18000,'glow/knotless.jpg?v=2','Mid-back length. Hair included.','Braids'],['Fulani braids',16000,'glow/fulani.jpg?v=2','Two feed-in braids with a heart part.','Braids'],['Boho braids',22000,'glow/boho.jpg?v=2','Knotless with curly ends. Hair included.','Braids'],['Braided ponytail',12000,'glow/ponytail.jpg?v=2','Sleek feed-in ponytail.','Braids'],['Box braids',15000,'','','Braids'],['Cornrows',6000,'','','Braids'],
+   ['Stiletto nails',9000,'glow/stiletto.jpg?v=2','Nude ombre with white line art.','Nails'],['Coffin nails',8500,'glow/coffin.jpg?v=2','Brown and nude with gold flakes.','Nails'],
    ['Wig install',10000,'','','Wigs'],['Wig revamp',7000,'','','Wigs'],['Frontal styling',9000,'','','Wigs'],
    ['Wash and blow dry',5000,'','','Natural hair'],['Silk press',9000,'','','Natural hair'],['Retwist',8000,'','','Natural hair'],
    ['Extensions (3 packs)',6000,'','','Extras'],['Edges and gel',2000,'','','Extras'],['Take down',3000,'','','Extras']],
@@ -12576,7 +12576,7 @@ var DEMO={
    {id:'1042',who:'Ada Nwosu',to:'',how:'Pick up',pay:'Card',st:'done',m:210,at:'Yesterday, 1 pm',day:0,items:[['Boho braids',1,22000]]}]}};
 DEMO.food={c:'food',t:'restaurant',orders:JSON.parse(JSON.stringify(SV.orders))};
 function tryAs(k){var D=DEMO[k];if(!D)return;var v=shop(),K=kd();if(!DEMO.food.items)DEMO.food.items=(v.items||[]).slice();
-  var PK=['name','img','cover','tag','about'];if(!DEMO.food.prof){DEMO.food.prof={};PK.forEach(function(x){DEMO.food.prof[x]=v[x];});}
+  var PK=['name','img','cover','tag','about','deliv','bkFee'];if(!DEMO.food.prof){DEMO.food.prof={};PK.forEach(function(x){DEMO.food.prof[x]=v[x];});}
   var P=D.prof||DEMO.food.prof;PK.forEach(function(x){v[x]=P[x];});
   if(!DEMO.food.lives){DEMO.food.lives=SV.lives;DEMO.food.past=SV.past;}SV.lives=D.lives||DEMO.food.lives;SV.past=D.past||DEMO.food.past;SV.li=0;
   K.c=D.c;K.t=[D.t];K.o=[];K.slots=false;kApply();v.cat=D.c;v.type=D.t;v.items=D.items.map(function(it){var c=it.slice();if(D.dur&&D.dur[it[0]])c.dur=D.dur[it[0]];return c;});SV.orders=JSON.parse(JSON.stringify(D.orders));SV.sold={};SV.oseen={};SV.tryK=k;SV.tab='todo';SV.of='all';}
@@ -12588,7 +12588,7 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
 /* s162: service businesses (lashes, nails, hair, tutoring, health) are booked, not ordered.
    Their page says Services and Book instead of Menu and +, and Book opens a page to pick the service, day, time and where. */
 var BKC={beauty:1,health:1,study:1},BK=null;
-function bookable(v){return !!v&&!!(v.real?v.bookable:(v.bookable||BKC[v.cat]))&&!(window.SELLM&&v.id===SHOP);}
+function bookable(v){if(v&&window.SELLM&&v.id===SHOP)return isBk();/* s188: View as buyers shows Services and Book, like buyers see it */return !!v&&!!(v.real?v.bookable:(v.bookable||BKC[v.cat]));}
 function bkDur(v,i){var it=v.items[i]||[];if(it.dur)return it.dur;var n=String(it[0]||'').toLowerCase();
   return /braid|weave|wig|lash ext|extension/.test(n)?120:/gel|nail|acrylic/.test(n)?90:/refill|pedicure|manicure|trim|lesson|class|check/.test(n)?60:60;}
 function durT(m){return m<60?m+' min':m%60?Math.floor(m/60)+' h '+(m%60)+' min':(m/60)+' h';}
@@ -12849,7 +12849,7 @@ function lSyncBk(d){var v=shop();if(!v||!d||HPEND||bkEditing())return false;
   else if(h&&h.days)h.days.forEach(function(dy){var x=W[(+dy+6)%7];x.on=1;x.o=+h.open;x.c=+h.close>+h.open?+h.close:1440;});
   var fee=typeof d.homeFee==='number'?d.homeFee:null,sig=JSON.stringify([items.map(function(it){return [it[6],it[0],it[1],it[3]||'',it.dur,it[2]||'',it[5]];}),W,fee,LIVE&&LIVE.name]);
   if(sig===BSIG)return false;BSIG=sig;
-  v.items=items;SV.sold={};SV.hand={};SV.wk=W;HSKIP=1;hSync();HSKIP=0;v.bkFee=fee;SV.kind={c:'beauty',t:[],o:[],slots:true,pick:false};v.cat='beauty';if(LIVE&&LIVE.name)v.name=LIVE.name;
+  v.items=items;SV.sold={};SV.hand={};SV.wk=W;HSKIP=1;hSync();HSKIP=0;v.bkFee=fee;v.deliv=fee==null?null:{fee:fee,eta:'',to:'all halls'};SV.kind={c:'beauty',t:[],o:[],slots:true,pick:false};v.cat='beauty';if(LIVE&&LIVE.name)v.name=LIVE.name;
   return true;}
 /* Shop tab: each service shows price and how long; tap opens it */
 var _ml=menuList;menuList=function(v,all){if(!bkOn())return _ml.apply(this,arguments);
@@ -12894,7 +12894,10 @@ addEventListener('pagehide',function(){if(HT)bkWeek(1);});
 document.addEventListener('input',function(e){if(e.target&&/^svB[npd]$/.test(e.target.id))bkKeep();},true);
 document.addEventListener('change',function(e){if(e.target&&/^svB[hm]$/.test(e.target.id))bkKeep();},true);
 window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest||!bkOn())return;var halt=function(){e.preventDefault();e.stopImmediatePropagation();};
-  if(el=t.closest('#mPage [data-svbke],#mSub [data-svbke]')){halt();SV.bdraft=null;return goSub('sEdit',el.dataset.svbke);}
+  if(el=t.closest('#mPage [data-svbke],#mSub [data-svbke]')){halt();SV.bdraft=null;var ix=el.dataset.svbke,it0=shop().items[+ix],go0=false,go=function(){if(go0)return;go0=true;goSub('sEdit',ix);};
+    /* s188: the service's photos are decoded before its page slides in, so the slide doesn't stall on them */
+    var L0=it0?[it0[2]].concat(it0[5]||[]).filter(Boolean):[];if(!L0.length)return go();
+    Promise.all(L0.map(function(u){var im=new Image();im.src=u;return im.decode?im.decode().catch(function(){}):null;})).then(go);setTimeout(go,160);return;}
   if(el=t.closest('#mSub [data-svbkdur]')){halt();[].forEach.call(el.parentNode.children,function(b){b.classList.toggle('on',b===el);});return bkKeep();}
   if(el=t.closest('#mSub [data-svbkhs]')){halt();var on=!el.classList.contains('on');el.classList.toggle('on',on);el.setAttribute('aria-checked',on);var x=document.getElementById('svHfX');if(x)x.classList.toggle('on',on);if(on)setTimeout(function(){var i=document.getElementById('svHf');if(i&&!i.value)i.focus();},260);return;}
   if(el=t.closest('#mSub [data-svbks]')){halt();bkKeep();var d=SV.bdraft||{},i=el.dataset.svbks,nw=i==='new',v=shop(),it=nw?null:v.items[+i],n=String(d.n||'').trim(),p=+String(d.p||'').replace(/\D/g,'');
@@ -12910,8 +12913,20 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest|
     return (window.__svLiveBk?lApi('/services/'+encodeURIComponent(rit[6])+'/remove',{}):bkCall()).then(function(){var v2=shop();v2.items=v2.items.filter(function(x){return x!==rit;});SV.sold={};BSIG='';SV.bdraft=null;cmClose();setTimeout(function(){done('Service removed');},200);})
       .catch(function(er){el.disabled=false;cmClose();bkErr(er);});}
   if(el=t.closest('#mSub [data-svbkhf]')){halt();var sw2=document.querySelector('#mSub [data-svbkhs]'),hon=!!(sw2&&sw2.classList.contains('on')),raw=val('svHf').replace(/\D/g,''),fee=hon?(raw===''?0:+raw):null;el.disabled=true;
-    return bkCall('/home-fee',{fee:fee}).then(function(r){shop().bkFee=r&&r.homeFee!==undefined?r.homeFee:fee;BSIG='';el.disabled=false;SV.fromSave=true;done(fee==null?'Home service is off':'Saved');}).catch(function(er){el.disabled=false;bkErr(er);});}
+    return bkCall('/home-fee',{fee:fee}).then(function(r){var hv=shop();hv.bkFee=r&&r.homeFee!==undefined?r.homeFee:fee;hv.deliv=hv.bkFee==null?null:{fee:hv.bkFee,eta:'',to:'all halls'};BSIG='';el.disabled=false;SV.fromSave=true;done(fee==null?'Home service is off':'Saved');}).catch(function(er){el.disabled=false;bkErr(er);});}
 },true);
+/* s188: coming back from an inner page (or closing a sheet) keeps the page where it was */
+(function(){var M=document.getElementById('mPage');if(!M||typeof m2Apply!=='function')return;var PY={},WAS=null,SY=null;
+  M.addEventListener('scroll',function(){if(window.SELLM&&CUR&&!CUR.s&&!document.body.classList.contains('m-subon'))PY[CUR.t]=M.scrollTop;},{passive:true});
+  document.addEventListener('pointerdown',function(e){var S=document.getElementById('mSub');if(S&&e.target.closest&&e.target.closest('#mSub .mi-row,#mSub [data-mitem]'))SY={s:CUR.s,id:CUR.id,y:S.scrollTop};},true);
+  var _ap=m2Apply;m2Apply=function(){var from=WAS,r=_ap.apply(this,arguments);WAS=CUR&&CUR.s?CUR.s:null;
+    try{if(window.SELLM&&CUR){if(!CUR.s&&from&&PY[CUR.t]>0){var y=PY[CUR.t];if(Math.abs(M.scrollTop-y)>4)M.scrollTop=y;requestAnimationFrame(function(){if(!CUR.s&&Math.abs(M.scrollTop-y)>4)M.scrollTop=y;});}
+      var S=document.getElementById('mSub');if(SY&&S&&CUR.s===SY.s&&String(CUR.id)===String(SY.id)&&!document.querySelector('#miSh.on')){var y2=SY.y;SY=null;if(Math.abs(S.scrollTop-y2)>4)S.scrollTop=y2;requestAnimationFrame(function(){if(Math.abs(S.scrollTop-y2)>4)S.scrollTop=y2;});}}}catch(_){}
+    return r;};})();
+/* s188: service and item thumbnails are decoded while the phone is idle */
+(function(){var done={};function pre(){if(!window.SELLM)return;var v=typeof shop==='function'&&shop();if(!v||!v.items)return;var L=[];v.items.forEach(function(it){[it[2]].concat(it[5]||[]).forEach(function(u){if(u&&!done[u]){done[u]=1;L.push(u);}});});
+  var i=0,step=function(){if(i>=L.length)return;var im=new Image();im.src=L[i++];(im.decode?im.decode():Promise.resolve()).catch(function(){}).then(function(){(window.requestIdleCallback||setTimeout)(step);});};(window.requestIdleCallback||setTimeout)(step);}
+  setInterval(pre,4000);setTimeout(pre,1500);})();
 /* s172: Alerts as a standard notification list: shop picture with a small type badge, title, two lines, time, unread dot */
 (function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='alerts'||typeof NOTES==='undefined')return h;
   try{var t=document.createElement('template');t.innerHTML=h;var hd=t.content.querySelector('.m-h'),head=hd?hd.outerHTML:'';
