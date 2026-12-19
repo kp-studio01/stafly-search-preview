@@ -11220,6 +11220,23 @@ html body.m2on #svCm .sv-rvx:focus{box-shadow:0 0 0 1px rgba(255,255,255,.28)!im
 html body.m2on.m-light #svCm .sv-rvx,html body.m2on.m-light #svCm .cm-bt .cm-no[data-rvno]{background:#fff!important;box-shadow:0 0 0 1px rgba(18,18,21,.08),0 6px 18px rgba(18,18,21,.035)!important;color:#121215!important}
 html body.m2on.m-light #svCm .sv-rvx::placeholder{color:#A3A3AB}
 html body.m2on.m-light #svCm .sv-rvx:focus{box-shadow:0 0 0 1.5px #121215!important}
+/* s211: order page rate card */
+html body.m2on #mSub .sv-rvc2{display:block;padding:16px 16px 12px}
+html body.m2on #mSub .sv-rvc2 .sv-rvhd{display:flex;align-items:center;gap:12px}
+html body.m2on #mSub .sv-rvc2 .sv-rvlg2{flex:none;display:block}
+html body.m2on #mSub .sv-rvc2 .sv-rvlg2>.logo{width:44px!important;height:44px!important;border-radius:13px!important;margin:0!important;opacity:1!important;filter:none!important}
+html body.m2on #mSub .sv-rvc2 .sv-rvhd>div{min-width:0;display:grid;gap:2px}
+html body.m2on #mSub .sv-rvc2 .sv-rvhd b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.m2on #mSub .sv-rvc2 .sv-rvhd>div>span{font-size:13.5px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.m2on #mSub .sv-rvc2:not(.done)>.sv-rvst{justify-content:space-between;margin:14px -4px 0;gap:0}
+html body.m2on #mSub .sv-rvc2:not(.done)>.sv-rvst button{width:52px;height:52px}
+html body.m2on #mSub .sv-rvc2:not(.done)>.sv-rvst svg{width:36px;height:36px}
+html body.m2on #mSub .sv-rvc2.done{padding:16px}
+html body.m2on #mSub .sv-rvc2.done .sv-rvhd .sv-rvst{justify-content:flex-start;margin:0 0 0 -4px;gap:0}
+html body.m2on #mSub .sv-rvc2.done .sv-rvhd .sv-rvst button{width:20px;height:20px}
+html body.m2on #mSub .sv-rvc2.done .sv-rvhd .sv-rvst svg{width:16px;height:16px}
+html body.m2on #mSub .sv-rvc2.done>p{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45}
+html body.m2on.m-light #mSub .sv-rvc2.done>p{border-top-color:rgba(18,18,21,.07)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12940,8 +12957,11 @@ document.addEventListener('input',function(e){if(RV&&e.target&&e.target.id==='sv
       h=h.replace(/(<div class="m-sh"><b>Reviews<\/b>[\s\S]*?<\/div>)/,'$1'+rc);}}
   if(k!=='track')return h;
   var o=rvOrders().find(function(x){return x.ref===id;});if(!o||!rvDone(o))return h;var r=rvMine()[id],card;
-  if(r&&r.rating)card='<div class="m-sh"><b>Your review</b></div><div class="m-card sv-rvc done">'+rvStars(r.rating)+'<p>'+esc((r.tags||[]).join(' · ')||RWORD[r.rating])+(r.text?'<br><span>'+esc(r.text)+'</span>':'')+'</p></div>';
-  else card='<div class="m-card sv-rvc" role="button" tabindex="0" data-rvcard="'+esc(id)+'"><b>How was it?</b><span>Rate your order</span>'+rvStars(0)+'</div>';
+  /* s211: Peter "make this better": section title like "What you ordered", shop logo row, big stars across the card */
+  var v=vOf(o.shop),q=v&&v.cat==='beauty'?'How was your visit?':v&&v.cat==='food'?'How was your food?':'How was your order?',lg=v?'<span class="sv-rvlg2">'+mLogo(v).replace(/ off(?=")/,'')+'</span>':'';
+  if(r&&r.rating)card='<div class="m-sh"><b>Your review</b></div><div class="m-card sv-rvc sv-rvc2 done"><div class="sv-rvhd">'+lg+'<div><b>'+esc(v?v.name:'')+'</b>'+rvStars(r.rating)+'</div></div>'+
+    ((r.tags&&r.tags.length)||r.text?'<p>'+esc((r.tags||[]).join(' · '))+(r.text?((r.tags&&r.tags.length)?'<br>':'')+'<span>'+esc(r.text)+'</span>':'')+'</p>':'')+'</div>';
+  else card='<div class="m-sh"><b>Rate your order</b></div><div class="m-card sv-rvc sv-rvc2" role="button" tabindex="0" data-rvcard="'+esc(id)+'"><div class="sv-rvhd">'+lg+'<div><b>'+q+'</b><span>'+esc(v?v.name:'')+'</span></div></div>'+rvStars(0)+'</div>';
   var f=h.lastIndexOf('<div class="m-foot">');return f>0?h.slice(0,f)+card+h.slice(f):h+card;};})();
 /* pops up once, the next time the buyer is on a main screen after delivery (within 7 days) */
 function rvCheck(){if(window.SELLM||CUR.s||document.querySelector('#svCm.on,#miSh.on,.mi-sh.on'))return;var m=rvMine(),now=Date.now();
