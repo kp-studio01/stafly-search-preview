@@ -11237,6 +11237,9 @@ html body.m2on #mSub .sv-rvc2.done .sv-rvhd .sv-rvst button{width:20px;height:20
 html body.m2on #mSub .sv-rvc2.done .sv-rvhd .sv-rvst svg{width:16px;height:16px}
 html body.m2on #mSub .sv-rvc2.done>p{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45}
 html body.m2on.m-light #mSub .sv-rvc2.done>p{border-top-color:rgba(18,18,21,.07)}
+/* s212: rating sheet shows what you ordered (order card item box), no hint line before a star */
+html body.m2on #svCm .sv-rvoi{margin:16px 0 0;text-align:left}
+html body.m2on #svCm .sv-rvst.big{margin:16px 0 2px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12904,6 +12907,8 @@ function rvMine(){try{return JSON.parse(localStorage.getItem('stafly_myrev')||'{
 function rvSave(m){try{localStorage.setItem('stafly_myrev',JSON.stringify(m));}catch(_){}}
 function rvOrders(){try{return (window.__SFO&&__SFO.MINE)||[];}catch(_){return [];}}
 function rvDone(o){try{if(o.demo)return __SFO.demoStage(o)==='delivered';var d=__SFO.TK&&__SFO.TK[o.ref];return !!(d&&d.stage==='delivered');}catch(_){return false;}}
+function rvItemsQ(o){var v=vOf(o.shop),L=[];try{var d=(__SFO.TK&&__SFO.TK[o.ref])||{},its=d.items||o.items||[];its.forEach(function(i){if(i&&i.name)L.push([i.name,i.qty||i.q||1]);});
+  if(!L.length&&o.q&&v)Object.keys(o.q).forEach(function(k){if(v.items[k])L.push([v.items[k][0],o.q[k]]);});}catch(_){}return L;}
 function rvItems(o){var v=vOf(o.shop),L=[];try{var d=(__SFO.TK&&__SFO.TK[o.ref])||{},its=d.items||o.items||[];its.forEach(function(i){if(i&&i.name)L.push(i.name);});
   if(!L.length&&o.q&&v)Object.keys(o.q).forEach(function(k){if(v.items[k])L.push(v.items[k][0]);});}catch(_){}return L;}
 var RV=null;
@@ -12913,9 +12918,10 @@ function rvSheet(){var o=rvOrders().find(function(x){return x.ref===RV.ref;}),v=
   var M=v.items||[],th=its.slice(0,4).map(function(nm){var it=M.find(function(x){return x&&x[0]===nm;})||[nm,0,''];return itemThumb(it,v);}).join('')+(its.length>4?'<span class="mi-th sv-rvmore">+'+(its.length-4)+'</span>':'');
   var q=v.cat==='beauty'?'How was your visit?':v.cat==='food'?'How was your food?':'How was your order?';
   var h='<div class="cm-c sv-rv"><div class="sv-rvlg">'+mLogo(v)+'</div>'+
-    '<h3 class="sv-rvt">'+q+'</h3><p class="cm-sub sv-rvit">'+esc(v.name)+' · '+its.length+' item'+(its.length===1?'':'s')+'</p>'+
-    (th.indexOf('mi-th ph')>=0?'<div class="sv-rvths">'+th+'</div>':'')+
-    rvStars(n,1)+'<p class="sv-rvw'+(n?' on':'')+'">'+(n?RWORD[n]:'Tap a star to rate')+'</p></div>';
+    '<h3 class="sv-rvt">'+q+'</h3><p class="cm-sub sv-rvit">'+esc(v.name)+'</p>'+
+    /* s212: what you ordered, in the same box as the seller's order cards (1× Name) */
+    (function(){var Q=rvItemsQ(o);if(!Q.length)return '';return '<div class="sv-oci sv-rvoi">'+Q.slice(0,3).map(function(i){return '<div><b>'+i[1]+'×</b><span>'+esc(i[0])+'</span></div>';}).join('')+(Q.length>3?'<div class="mr">+'+(Q.length-3)+' more</div>':'')+'</div>';})()+
+    rvStars(n,1)+(n?'<p class="sv-rvw on">'+RWORD[n]+'</p>':'')+'</div>';
   if(n){var T=rvTags(v,n>=4);h+='<div class="sv-rvq"><p class="sv-rvh">'+(n>=4?'What went well?':'What went wrong?')+'</p><div class="sv-rvtg">'+T.map(function(t){var on=RV.t.indexOf(t)>=0;return '<button type="button" class="mc'+(on?' on':'')+'" aria-pressed="'+on+'" data-rvt="'+esc(t)+'">'+mS('check')+'<span>'+esc(t)+'</span></button>';}).join('')+'</div>'+
     '<textarea class="sv-rvx" id="svRvx" rows="1" maxlength="300" placeholder="Add a comment">'+esc(RV.x||'')+'</textarea></div>';}
   return h+'<div class="g-act sv-oca sv-rvact"><button type="button" class="g-ghost" data-rvno="1">Not now</button><button type="button" class="g-go sv-rvgo" data-rvgo="1">Send review<i>'+mS('arrow')+'</i></button></div>';}
@@ -12942,7 +12948,7 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
   if(el=t.closest('[data-rvs]')){halt();var n=+el.dataset.rvs,was=RV.n;if((was>=4)!==(n>=4))RV.t=[];RV.n=n;return rvRe();}
   if(el=t.closest('[data-rvt]')){halt();var tg=el.dataset.rvt,i=RV.t.indexOf(tg);if(i>=0)RV.t.splice(i,1);else RV.t.push(tg);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',String(i<0));return;}
   if(el=t.closest('[data-rvno]')){halt();RV=null;return cmClose();}
-  if(el=t.closest('[data-rvgo]')){halt();if(!RV.n){var st=document.querySelector('#svCm .sv-rvst.big'),w=document.querySelector('#svCm .sv-rvw');if(st&&st.animate)st.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],{duration:360,easing:'ease-out'});if(w){w.textContent='Pick a star first';w.classList.add('on');}return;}var ta=document.getElementById('svRvx'),o=rvOrders().find(function(x){return x.ref===RV.ref;});if(!o)return cmClose();
+  if(el=t.closest('[data-rvgo]')){halt();if(!RV.n){var st=document.querySelector('#svCm .sv-rvst.big'),w=document.querySelector('#svCm .sv-rvw');if(st&&st.animate)st.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],{duration:360,easing:'ease-out'});if(!w&&st){w=document.createElement('p');w.className='sv-rvw';st.after(w);}if(w){w.textContent='Pick a star first';w.classList.add('on');}return;}var ta=document.getElementById('svRvx'),o=rvOrders().find(function(x){return x.ref===RV.ref;});if(!o)return cmClose();
     var m=rvMine();m[RV.ref]={shop:o.shop,rating:RV.n,tags:RV.t.slice(),text:ta?ta.value.trim().slice(0,300):'',at:Date.now()};rvSave(m);RV=null;rvApply();
     cmSwap('<div class="cm-c sv-wst"><div class="sv-okw">'+OKSVG+'</div><h3 class="sv-in d1">Thanks for your review</h3><p class="cm-sub sv-in d1">It helps other students choose.</p></div><div class="g-act sv-oca sv-rvact sv-in d2"><button type="button" class="g-go sv-rvgo sv-rvdn" data-rvok="1">Done<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button></div>');
     try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
