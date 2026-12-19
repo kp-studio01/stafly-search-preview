@@ -11125,6 +11125,9 @@ html body .sv-snap,html body .sv-snap *{animation:none!important;transition:none
 /* s192: back from All products uses Search's own move (no page copy), but rows don't fade up from blank: they are there and just settle in from the left */
 @keyframes svAlBack{from{transform:translateX(-36px)}to{transform:none}}
 html body #mSub.al-back>:not(.m-foot){animation-name:svAlBack!important}
+/* s194: All services: Book pill on the photo takes the card colour, like the round + on All products */
+html body.m2on #mSub .al-c .sv-alb .sv-bkb{height:34px;padding:0 15px;background:#0E0E11;color:#fff;box-shadow:none;font-size:13px}
+html body.m2on.m-light #mSub .al-c .sv-alb .sv-bkb{background:#fff;color:#121215}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12750,7 +12753,18 @@ bkDone=function(){var v=vOf(BK.sid);if(!bkReal(v))return _bkDone();if(BKGO)retur
     toastS(String(j.error||'Couldn\'t book. Try again').slice(0,70));})
   .catch(function(){BKGO=0;if(bt){bt.disabled=false;bt.classList.remove('sv-busy');}toastS('No connection. Try again');});};
 /* the shop page of a service business: Services + Book */
-(function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='shop')return h;var v=vOf(id);if(!bookable(v))return h;
+(function(){var _s=m2Sub;m2Sub=function(k,id){
+  /* s194: a service business has no basket: no basket bar (Book a time instead), and All products books instead of adding */
+  var h=_s.apply(this,arguments);
+  if(k==='all'){var va=vOf(id);if(!bookable(va))return h;
+    try{var ta=document.createElement('template');ta.innerHTML=h;
+      [].forEach.call(ta.content.querySelectorAll('.al-c'),function(c){var i=+(c.getAttribute('data-mitem')||0);if((va.items[i]||{}).off){c.remove();return;}c.removeAttribute('data-mitem');c.classList.remove('in');c.setAttribute('data-bkgo',id+'~'+i);
+        var qa=c.querySelector('.qa');if(qa){qa.innerHTML='<button type="button" class="sv-bkb" data-bkgo="'+id+'~'+i+'">Book</button>';qa.classList.add('sv-alb');}
+        var sm=c.querySelector('.pp small');if(sm)sm.textContent=sm.textContent+' · '+durT(bkDur(va,i));});
+      h=ta.innerHTML;}catch(_){}
+    h=h.replace('<h1>All products</h1>','<h1>All services</h1>').replace(/(\d+) products?</,function(_,n){return n+(n==='1'?' service':' services')+'<';});
+    return h.replace(/<button type="button" class="m-bask"[\s\S]*?<\/button>/,'<button class="m-cta" type="button" data-bkgo="'+id+'~">'+mS('clock')+'Book a time</button>');}
+  if(k!=='shop')return h;var v=vOf(id);if(!bookable(v))return h;
   try{var t=document.createElement('template');t.innerHTML=h;var R=t.content;
     [].forEach.call(R.querySelectorAll('.m-sh'),function(sh){var b=sh.querySelector('b'),tx=b?b.textContent:'';
       if(tx==='How you want it'){var n=sh.nextElementSibling;if(n&&n.classList.contains('od'))n.remove();sh.remove();}
@@ -12759,7 +12773,7 @@ bkDone=function(){var v=vOf(BK.sid);if(!bkReal(v))return _bkDone();if(BKGO)retur
       var sm=r.querySelector('.pp small');if(sm)sm.textContent=sm.textContent+' · '+durT(bkDur(v,i));
       var qa=r.querySelector('.qa');if(qa)qa.innerHTML='<button type="button" class="sv-bkb" data-bkgo="'+id+'~'+i+'">Book</button>';});
     [].forEach.call(R.querySelectorAll('.sp-info span'),function(sp){if(sp.textContent==='delivery')sp.textContent='home service';});
-    h=t.innerHTML;}catch(_){}
+    h=t.innerHTML;h=h.replace(/See all (\d+) products?/,function(_,n){return 'See all '+n+(n==='1'?' service':' services');});h=h.replace(/<button type="button" class="m-bask"[\s\S]*?<\/button>/,'<button class="m-cta" type="button" data-bkgo="'+id+'~">'+mS('clock')+'Book a time</button>');}catch(_){}
   return h;};})();
 if(typeof mFoot==='function'){var _f2=mFoot;mFoot=function(v){var h=_f2.apply(this,arguments);if(!bookable(v))return h;
   return h.replace(/<button class="m-cta" type="button" data-mtalk="([^"]+)">[\s\S]*?Chat here to order<\/button>/,function(_,id){return '<button class="m-cta" type="button" data-bkgo="'+id+'~">'+mS('clock')+'Book a time</button>';});};}
