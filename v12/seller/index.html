@@ -11170,7 +11170,7 @@ html body.m2on #mSub .sv-rvc.done p{margin:0;font-size:14px;line-height:1.45}
 html body.m2on #mSub .sv-rvc.done p span{opacity:.6}
 
 /* s200: rating details redone (Peter: tags + words didn't look standard) */
-html body.m2on #svCm .sv-rvq{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.07);text-align:center}
+html body.m2on #svCm .sv-rvq{margin-top:18px;text-align:center}
 html body.m2on.m-light #svCm .sv-rvq{border-top-color:#EDEDF0}
 html body.m2on #svCm .sv-rvh{margin:0 0 14px;font-size:15px;font-weight:600;color:#F4F3F7}
 html body.m2on.m-light #svCm .sv-rvh{color:#121215}
@@ -11188,6 +11188,30 @@ html body.m2on #svCm .sv-rvx:focus{box-shadow:inset 0 0 0 1px rgba(244,243,247,.
 html body.m2on.m-light #svCm .sv-rvx{background:#F5F5F6;box-shadow:none;color:#121215}
 html body.m2on.m-light #svCm .sv-rvx::placeholder{color:#8A8A93}
 html body.m2on.m-light #svCm .sv-rvx:focus{box-shadow:inset 0 0 0 1px #C9C9CF}
+
+/* s201: rating sheet header = the shop's cover + logo on the edge + photos of the order */
+html body.m2on #svCm .cm-p:has(.sv-rvhd)>.cm-gr{position:absolute;left:50%;top:10px;margin:0;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,.55)}
+html body.m2on #svCm .sv-rv{padding-top:0}
+html body.m2on #svCm .sv-rvhd{position:relative;height:118px;margin:-10px -20px 44px}
+html body.m2on #svCm .sv-rvcv{position:absolute;inset:0;overflow:hidden;border-radius:28px 28px 0 0;background:#232a22}
+html body.m2on #svCm .sv-rvcv>img,html body.m2on #svCm .sv-rvcv>div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html body.m2on #svCm .sv-rvcv.blur>img{filter:blur(24px) saturate(1.1);transform:scale(2);opacity:.8}
+html body.m2on #svCm .sv-rvsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,16,.1) 0%,rgba(14,14,16,.45) 55%,#0E0E10 100%)}
+html body.m2on.m-light #svCm .sv-rvsh{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.25) 45%,#fff 100%)}
+html body.m2on #svCm .sv-rvhd .sv-rvlg{position:absolute;left:50%;bottom:-36px;margin:0;transform:translateX(-50%);z-index:2;border-radius:22px;box-shadow:0 0 0 4px #0E0E10}
+html body.m2on.m-light #svCm .sv-rvhd .sv-rvlg{box-shadow:0 0 0 4px #fff}
+html body.m2on #svCm .sv-rvhd .sv-rvlg>*{width:72px!important;height:72px!important;border-radius:22px}
+html body.m2on #svCm .sv-rvt{margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+html body.m2on #svCm .sv-rvit{margin:0 0 14px;font-size:14px}
+html body.m2on #svCm .sv-rvths{display:flex;justify-content:center;gap:8px;margin:0 0 6px}
+html body.m2on #svCm .sv-rvths .mi-th{flex:none;width:52px;height:52px;border-radius:14px;background-size:cover;background-position:center;display:grid;place-items:center;background-color:#232328}
+html body.m2on.m-light #svCm .sv-rvths .mi-th{background-color:#F2F2F4}
+html body.m2on #svCm .sv-rvths .mi-th svg{width:22px;height:22px;opacity:.6}
+html body.m2on #svCm .sv-rvmore{font-size:14px;font-weight:600;color:rgba(244,243,247,.7)}
+html body.m2on.m-light #svCm .sv-rvmore{color:#6B6B75}
+html body.m2on #svCm .sv-rvst.big{margin:16px 0 4px}
+html body.m2on.m-light #svCm .sv-rvcv{background:#F2F0EC}html body.m2on.m-light #svCm .sv-rvcv.blur>img{opacity:.6;filter:blur(24px) saturate(1.35) brightness(1.08)}
+html body.m2on #mSub .gp-chip.sv-gpc{display:flex;width:max-content;margin:0 auto 10px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12857,8 +12881,14 @@ function rvItems(o){var v=vOf(o.shop),L=[];try{var d=(__SFO.TK&&__SFO.TK[o.ref])
 var RV=null;
 function rvStars(n,big){return '<div class="sv-rvst'+(big?' big':'')+'">'+[1,2,3,4,5].map(function(i){return '<button type="button" class="'+(i<=n?'on':'')+'" data-rvs="'+i+'" aria-label="'+i+' star'+(i>1?'s':'')+'">'+RSTAR+'</button>';}).join('')+'</div>';}
 function rvSheet(){var o=rvOrders().find(function(x){return x.ref===RV.ref;}),v=o&&vOf(o.shop);if(!v)return '';var n=RV.n||0,its=rvItems(o);
-  var h='<div class="cm-c sv-rv"><div class="sv-rvlg">'+mLogo(v)+'</div><h3>How was '+esc(v.name)+'?</h3>'+(its.length?'<p class="cm-sub sv-rvit">'+esc(its.slice(0,3).join(', '))+(its.length>3?' and more':'')+'</p>':'')+
-    rvStars(n,1)+'<p class="sv-rvw'+(n?' on':'')+'">'+(n?RWORD[n]:'Tap a star')+'</p></div>';
+  /* s201: the shop's cover at the top (its logo blurred when it has no cover), logo on the edge, photos of what was ordered */
+  var cv=v.cover!==undefined?v.cover:'',im=cv||v.img,ph=im?'<img src="'+esc(im)+'" alt="">':spNoCover(v);
+  var M=v.items||[],th=its.slice(0,4).map(function(nm){var it=M.find(function(x){return x&&x[0]===nm;})||[nm,0,''];return itemThumb(it,v);}).join('')+(its.length>4?'<span class="mi-th sv-rvmore">+'+(its.length-4)+'</span>':'');
+  var q=v.cat==='beauty'?'How was your visit?':v.cat==='food'?'How was your food?':'How was your order?';
+  var h='<div class="cm-c sv-rv"><div class="sv-rvhd"><div class="sv-rvcv'+(im&&!cv?' blur':'')+'">'+ph+'<span class="sv-rvsh"></span></div><div class="sv-rvlg">'+mLogo(v)+'</div></div>'+
+    '<h3 class="sv-rvt">'+q+'</h3><p class="cm-sub sv-rvit">'+esc(v.name)+' · '+its.length+' item'+(its.length===1?'':'s')+'</p>'+
+    (th.indexOf('mi-th ph')>=0?'<div class="sv-rvths">'+th+'</div>':'')+
+    rvStars(n,1)+'<p class="sv-rvw'+(n?' on':'')+'">'+(n?RWORD[n]:'Tap a star to rate')+'</p></div>';
   if(n){var T=rvTags(v,n>=4);h+='<div class="sv-rvq"><p class="sv-rvh">'+(n>=4?'What went well?':'What went wrong?')+'</p><div class="sv-rvtg">'+T.map(function(t){var on=RV.t.indexOf(t)>=0;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-rvt="'+esc(t)+'">'+mS('check')+'<span>'+esc(t)+'</span></button>';}).join('')+'</div>'+
     '<textarea class="sv-rvx" id="svRvx" rows="1" maxlength="300" placeholder="Add a comment (optional)">'+esc(RV.x||'')+'</textarea></div>';}
   return h+'<div class="cm-bt"><button type="button" class="cm-no" data-rvno="1">Not now</button><button type="button" class="cm-go sv-rvgo" data-rvgo="1"'+(n?'':' disabled')+'>Send</button></div>';}
@@ -12902,6 +12932,10 @@ document.addEventListener('input',function(e){if(RV&&e.target&&e.target.id==='sv
 function rvCheck(){if(window.SELLM||CUR.s||document.querySelector('#svCm.on,#miSh.on,.mi-sh.on'))return;var m=rvMine(),now=Date.now();
   var o=rvOrders().find(function(x){var r=m[x.ref];return x&&x.ref&&rvDone(x)&&!(r&&(r.rating||r.asked))&&now-(x.at||0)<7*864e5;});if(o)rvOpen(o.ref,0);}
 (function(){var _a=window.m2Apply;window.m2Apply=function(){var r=_a.apply(this,arguments);setTimeout(rvCheck,900);return r;};setTimeout(rvCheck,2500);setInterval(rvCheck,20000);})();
+/* s201: group order "Pick your items": the group tag sat inside the sticky search + chips bar and broke it (bar came loose over the food). It now sits above the bar. */
+(function(){var _s=m2Sub;m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='all'||typeof h!=='string'||h.indexOf('gp-chip')<0)return h;
+  var m=h.match(/<div class="gp-chip">[\s\S]*?<\/span><\/div>/);if(!m)return h;var t=h.indexOf('<div class="al-top"');if(t<0||h.indexOf(m[0])<t)return h;
+  h=h.replace(m[0],'');t=h.indexOf('<div class="al-top"');return h.slice(0,t)+m[0].replace('class="gp-chip"','class="gp-chip sv-gpc"')+h.slice(t);};})();
 /* s195: tapping a service opens its sheet (photos, details) like a product; the sheet's button is Book, not quantity + Add */
 (function(){var busy=false;function fix(){var sh=document.getElementById('miSh');if(!sh||busy||!window.miIT)return;var IT=miIT();if(!IT)return;var v=vOf(IT.id);if(!bookable(v))return;
     var ft=sh.querySelector('.mi-ft');if(!ft||ft.querySelector('.sv-mibk'))return;busy=true;
