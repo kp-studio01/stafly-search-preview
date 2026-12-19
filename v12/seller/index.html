@@ -13021,7 +13021,7 @@ function srStars(n){return '<span class="stz">'+[1,2,3,4,5].map(function(i){retu
 function srCard(x){var st=x.st==='wait'?'<em class="sv-os claim">Waiting</em>':x.st==='hide'?'<em class="sv-os done">Hidden</em>':'';
   var act=x.st==='wait'?'<button type="button" class="g-ghost" data-svrvh="'+esc(x.k)+'">Keep hidden</button><button type="button" class="g-go" data-svrvs="'+esc(x.k)+'">Show on shop<i>'+mS('arrow')+'</i></button>'
     :x.st==='hide'?'<button type="button" class="g-ghost" data-svrvs="'+esc(x.k)+'">Show on shop</button>'
-    :'<button type="button" class="g-ghost" data-svrvr="'+esc(x.k)+'">'+(x.reply?'Edit reply':'Reply')+'</button>';
+    :(x.n<=3&&!x.base?'<button type="button" class="g-ghost" data-svrvh="'+esc(x.k)+'" data-svrvon="1">Hide from shop</button>':'')+'<button type="button" class="g-ghost" data-svrvr="'+esc(x.k)+'">'+(x.reply?'Edit reply':'Reply')+'</button>';
   return '<div class="rv-it sv-rvs"><div class="rv-h"><span class="rv-av">'+(window.sfFace?sfFace(x.who):'')+'</span><div><b>'+(x.html?x.who:esc(x.who))+st+'</b><div class="rv-s">'+srStars(x.n)+'<span>'+srWhen(x)+'</span></div></div></div>'+
     '<p>'+(x.html?x.txt:esc(x.txt))+'</p>'+(x.reply?'<div class="rv-rp"><b>'+esc(shop().name)+'</b>'+(x.html&&!srGet()[x.k]?x.reply:esc(x.reply))+'</div>':'')+
     '<div class="g-act sv-oca">'+act+'</div></div>';}
@@ -13039,7 +13039,7 @@ document.addEventListener('click',function(e){if(!window.SELLM)return;var t=e.ta
   function halt(){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}
   if(el=t.closest('[data-svrvtab]')){halt();SV.rvtab=el.dataset.svrvtab;return srRedraw();}
   if(el=t.closest('[data-svrvs]')){halt();srSetK(el.dataset.svrvs,{st:'show'});toastS('Now on your shop');return srRedraw();}
-  if(el=t.closest('[data-svrvh]')){halt();srSetK(el.dataset.svrvh,{st:'hide'});toastS('Kept hidden');return srRedraw();}
+  if(el=t.closest('[data-svrvh]')){halt();srSetK(el.dataset.svrvh,{st:'hide'});toastS(el.dataset.svrvon?'Hidden from your shop':'Kept hidden');return srRedraw();}
   if(el=t.closest('[data-svrvr]')){halt();return goSub('sRevR',el.dataset.svrvr);}
   if(el=t.closest('[data-svrvsend]')){halt();var r=(document.getElementById('svRvR')||{}).value||'';r=r.trim();if(r.length<2)return toastS('Write your reply');
     srSetK(el.dataset.svrvsend,{reply:r.slice(0,400)});history.back();return setTimeout(function(){toastS('Reply posted');},120);}
