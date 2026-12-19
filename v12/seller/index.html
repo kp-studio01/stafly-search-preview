@@ -11211,6 +11211,7 @@ html body.m2on #svCm .sv-rvx{margin-top:18px;background:#18181C;box-shadow:inset
 html body.m2on.m-light #svCm .sv-rvx{background:#F5F5F6;box-shadow:none}
 html body.m2on #svCm .cm-bt .sv-rvgo{background:#7551DC!important;color:#fff!important;box-shadow:none!important;font-weight:600}
 html body.m2on #mSub .gp-chip.sv-gpc{display:flex;width:max-content;margin:0 auto 10px}
+html body.m2on #mSub .sv-rvc.sv-rvcs{margin-bottom:12px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12924,7 +12925,12 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest)
 function rvGrow(ta){if(!ta)return;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';}
 document.addEventListener('input',function(e){if(RV&&e.target&&e.target.id==='svRvx'){RV.x=e.target.value;rvGrow(e.target);}},true);
 /* the order page: a Rate card once it's delivered; after rating, your stars */
-(function(){var _s=m2Sub;m2Sub=function(k,id){if(k==='shop')rvApply();var h=_s.apply(this,arguments);if(k!=='track')return h;
+(function(){var _s=m2Sub;m2Sub=function(k,id){if(k==='shop')rvApply();var h=_s.apply(this,arguments);
+  /* s205: the shop page offers "Rate your order" under Reviews when you have a delivered order from it that you haven't rated (reviews only from real orders) */
+  if(k==='shop'&&typeof h==='string'&&!(SELLM&&id===SHOP)){var mine=rvMine(),ro=rvOrders().filter(function(o){return o&&o.shop===id&&rvDone(o)&&!(mine[o.ref]&&mine[o.ref].rating)&&Date.now()-(o.at||0)<14*864e5;})[0];
+    if(ro){var rc='<div class="m-card sv-rvc sv-rvcs" role="button" tabindex="0" data-rvcard="'+esc(ro.ref)+'"><b>How was your order?</b><span>Rate it to help other students</span>'+rvStars(0)+'</div>';
+      h=h.replace(/(<div class="m-sh"><b>Reviews<\/b>[\s\S]*?<\/div>)/,'$1'+rc);}}
+  if(k!=='track')return h;
   var o=rvOrders().find(function(x){return x.ref===id;});if(!o||!rvDone(o))return h;var r=rvMine()[id],card;
   if(r&&r.rating)card='<div class="m-sh"><b>Your review</b></div><div class="m-card sv-rvc done">'+rvStars(r.rating)+'<p>'+esc((r.tags||[]).join(' · ')||RWORD[r.rating])+(r.text?'<br><span>'+esc(r.text)+'</span>':'')+'</p></div>';
   else card='<div class="m-card sv-rvc" role="button" tabindex="0" data-rvcard="'+esc(id)+'"><b>How was it?</b><span>Rate your order</span>'+rvStars(0)+'</div>';
