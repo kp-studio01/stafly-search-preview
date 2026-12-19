@@ -13394,6 +13394,18 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     if(on){clearTimeout(tm);tm=0;return;}
     if(!window.SELLM)return;b.classList.add('sv-nobf');clearTimeout(tm);tm=setTimeout(function(){tm=0;if(!b.classList.contains('m-subon'))b.classList.remove('sv-nobf');},560);}).observe(b,{attributes:true,attributeFilter:['class']});})();
 
+
+/* s218: Search's share sheet had no Back step, so the phone's Back moved the page behind it (Peter: "it keeps switching pages").
+   Now opening it adds one Back step: Back closes the sheet; closing it any other way takes that step away again. */
+(function(){var SHP=false,SHSKIP=false,SHW=false;
+  function wrap(){if(typeof window.shareOpen!=='function'||window.shareOpen._sv)return setTimeout(wrap,300);var _o=window.shareOpen;
+    window.shareOpen=function(id){var r=_o.apply(this,arguments);var sh=document.getElementById('shSheet');
+      if(sh&&!SHP){try{history.pushState(Object.assign({},history.state||{},{shp:1}),'');SHP=true;}catch(_){}}
+      if(sh&&!SHW){SHW=true;new MutationObserver(function(){if(!sh.classList.contains('on')&&SHP){SHP=false;SHSKIP=true;try{history.back();}catch(_){SHSKIP=false;}}}).observe(sh,{attributes:true,attributeFilter:['class']});}
+      return r;};window.shareOpen._sv=1;}
+  wrap();
+  var _sp=window.svPop;window.svPop=function(e){if(SHSKIP){SHSKIP=false;return true;}var sh=document.getElementById('shSheet');
+    if(SHP&&sh&&sh.classList.contains('on')){SHP=false;var s=document.getElementById('shScrim');if(s)s.click();return true;}return _sp?_sp(e):false;};})();
 </script>
 </body>
 </html>
