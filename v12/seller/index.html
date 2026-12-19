@@ -12900,7 +12900,7 @@ function rvSheet(){var o=rvOrders().find(function(x){return x.ref===RV.ref;}),v=
     (th.indexOf('mi-th ph')>=0?'<div class="sv-rvths">'+th+'</div>':'')+
     rvStars(n,1)+'<p class="sv-rvw'+(n?' on':'')+'">'+(n?RWORD[n]:'Tap a star to rate')+'</p></div>';
   if(n){var T=rvTags(v,n>=4);h+='<div class="sv-rvq"><p class="sv-rvh">'+(n>=4?'What went well?':'What went wrong?')+'</p><div class="sv-rvtg">'+T.map(function(t){var on=RV.t.indexOf(t)>=0;return '<button type="button" class="mc'+(on?' on':'')+'" aria-pressed="'+on+'" data-rvt="'+esc(t)+'">'+mS('check')+'<span>'+esc(t)+'</span></button>';}).join('')+'</div>'+
-    '<textarea class="sv-rvx" id="svRvx" rows="1" maxlength="300" placeholder="Add a comment (optional)">'+esc(RV.x||'')+'</textarea></div>';}
+    '<textarea class="sv-rvx" id="svRvx" rows="1" maxlength="300" placeholder="Add a comment">'+esc(RV.x||'')+'</textarea></div>';}
   return h+'<div class="g-act sv-oca sv-rvact"><button type="button" class="g-ghost" data-rvno="1">Not now</button><button type="button" class="g-go sv-rvgo" data-rvgo="1">Send review<i>'+mS('arrow')+'</i></button></div>';}
 function rvOpen(ref,n){var m=rvMine();if(m[ref]&&m[ref].rating)return;RV={ref:ref,n:n||0,t:[],x:''};var o=rvOrders().find(function(x){return x.ref===ref;});if(!o)return;
   m[ref]=Object.assign({},m[ref],{asked:Date.now()});rvSave(m);
