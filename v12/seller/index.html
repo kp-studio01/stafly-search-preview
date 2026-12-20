@@ -11348,12 +11348,6 @@ html body.m2on .sv-isrc2 .r small{width:38px;text-align:right;font-size:12.5px;c
 html body.m2on.m-light .sv-isrc2 .r small{color:#6B6B75}
 @media (prefers-reduced-motion:reduce){html body.m2on .sv-isrc2 .bar .sg{animation:none}}
 
-/* s223: item sheet with no photo: no second grey block; a dashed Add a photo box in the sheet's own colour (opens Edit) */
-html body.m2on #svSh .ph.sv-noph{background:transparent!important;height:auto!important;min-height:0!important;padding:76px 22px 4px;display:block}
-html body.m2on #svSh .sv-addph{width:100%;height:150px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.16);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,255,255,.72);font:inherit;font-size:14.5px;-webkit-tap-highlight-color:transparent}
-html body.m2on #svSh .sv-addph svg{width:26px;height:26px}
-html body.m2on #svSh .sv-addph b{font-weight:600}
-html body.m2on.m-light #svSh .sv-addph{border-color:rgba(18,18,21,.2);color:#6B6B75}
 /* s223: Insights colours cut down to Stafly's own: ink/greys + one purple. Changes are grey text with an arrow, no green/amber; order sources = purple + two greys */
 html body.m2on .sv-insb em,html body.m2on .sv-insb em.dn{background:rgba(255,255,255,.1);color:#fff}
 html body.m2on.m-light .sv-insb em,html body.m2on.m-light .sv-insb em.dn{background:rgba(255,255,255,.2);color:#fff}
@@ -11363,8 +11357,67 @@ html body.m2on .sv-ingr em:not(.dn):not(.nw){color:#fff;font-weight:600}
 html body.m2on.m-light .sv-ingr em:not(.dn):not(.nw){color:#121215}
 html body.m2on:not(.m-light) #mSub .sv-isrc2 .c1{background:rgba(255,255,255,.34)}html body.m2on:not(.m-light) #mSub .sv-isrc2 .c2{background:rgba(255,255,255,.14)}
 html body.m2on.m-light #mSub .sv-isrc2 .c1{background:#A3A2AA}html body.m2on.m-light #mSub .sv-isrc2 .c2{background:#E3E2E6}
-html body.m2on #svSh .ph.ic.sv-noph svg{width:26px;height:26px;opacity:1}
-html body.m2on #svSh .ph.ic.sv-noph::before,html body.m2on #svSh .ph.ic.sv-noph::after{content:none!important}
+/* s224: Insights v4 */
+html body.m2on #mSub .sv-ins4{margin:6px 2px 20px}
+html body.m2on #mSub .sv-h4 small{display:block;font-size:13px;color:rgba(255,255,255,.55)}
+html body.m2on #mSub .sv-h4 b{display:block;font-size:40px;font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:6px 0 8px;color:#F4F3F7;font-variant-numeric:tabular-nums}
+html body.m2on #mSub .sv-h4 p{margin:0;font-size:13.5px;color:rgba(255,255,255,.55)}
+html body.m2on #mSub .sv-h4 p i,html body.m2on #mSub .sv-g4 p i{font-style:normal;font-weight:600;color:#F4F3F7}
+html body.m2on.m-light #mSub .sv-h4 small,html body.m2on.m-light #mSub .sv-h4 p{color:#6B6B75}
+html body.m2on.m-light #mSub .sv-h4 b,html body.m2on.m-light #mSub .sv-h4 p i,html body.m2on.m-light #mSub .sv-g4 p i{color:#121215}
+html body.m2on #mSub .sv-c4{position:relative;margin:22px 0 0}
+html body.m2on #mSub .sv-c4 .gl{position:absolute;left:0;right:0;top:34px;height:150px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+html body.m2on #mSub .sv-c4 .gl span{display:block;height:0;border-top:1px dashed rgba(255,255,255,.09);position:relative}
+html body.m2on #mSub .sv-c4 .gl span:last-child{border-top-style:solid;border-color:rgba(255,255,255,.12)}
+html body.m2on.m-light #mSub .sv-c4 .gl span{border-color:#E4E3E8}
+html body.m2on.m-light #mSub .sv-c4 .gl span:last-child{border-color:#D9D8DD}
+html body.m2on #mSub .sv-c4 .gl em{position:absolute;right:0;top:-7px;font-style:normal;font-size:10.5px;line-height:14px;color:rgba(255,255,255,.42);background:transparent;font-variant-numeric:tabular-nums}
+html body.m2on.m-light #mSub .sv-c4 .gl em{color:#8A8A93}
+html body.m2on #mSub .sv-c4 .sv-ichw{position:relative;margin:0 40px 0 0;padding-top:34px}
+html body.m2on #mSub .sv-c4 .sv-ich{display:flex;align-items:flex-end;gap:10px;height:150px}
+html body.m2on #mSub .sv-c4 .sv-ich.thin{gap:3px}
+html body.m2on #mSub .sv-c4 .sv-ich button{flex:1;height:100%;width:auto;display:flex;align-items:flex-end;padding:0;margin:0;min-width:0;background:none!important;border:0;border-radius:0;box-shadow:none!important;color:inherit;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
+html body.m2on #mSub .sv-c4 .sv-ich u{display:block;width:100%;border-radius:7px 7px 2px 2px;background:rgba(255,255,255,.1);transform-origin:50% 100%;animation:svGrow .6s cubic-bezier(.2,.8,.2,1) both;transition:background .25s}
+html body.m2on #mSub .sv-c4 .sv-ich.thin u{border-radius:3px 3px 1px 1px}
+html body.m2on.m-light #mSub .sv-c4 .sv-ich u{background:#E4E3E8}
+html body.m2on #mSub .sv-c4 .sv-ich button.on u,html body.m2on.m-light #mSub .sv-c4 .sv-ich button.on u{background:#7551DC}
+html body.m2on #mSub .sv-c4 .sv-itip{background:#2E2E35;color:#fff;z-index:2}
+html body.m2on.m-light #mSub .sv-c4 .sv-itip{background:#121215;color:#fff}
+html body.m2on #mSub .sv-ins4 .sv-ichx{display:flex;gap:10px;margin:10px 40px 0 0}
+html body.m2on #mSub .sv-ins4 .sv-ichx.thin{justify-content:space-between}
+html body.m2on #mSub .sv-ins4 .sv-ichx span{flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,.42);white-space:nowrap;min-width:0}
+html body.m2on #mSub .sv-ins4 .sv-ichx.thin span{flex:none}
+html body.m2on #mSub .sv-ins4 .sv-ichx span.on{color:#F4F3F7;font-weight:600}
+html body.m2on.m-light #mSub .sv-ins4 .sv-ichx span{color:#8A8A93}
+html body.m2on.m-light #mSub .sv-ins4 .sv-ichx span.on{color:#121215}
+html body.m2on #mSub .sv-g4{display:grid;grid-template-columns:1fr 1fr;padding:0;margin:0 0 10px;overflow:hidden}
+html body.m2on #mSub .sv-g4>div{padding:16px 18px 15px;min-width:0}
+html body.m2on #mSub .sv-g4>div:nth-child(odd){border-right:1px solid rgba(255,255,255,.06)}
+html body.m2on #mSub .sv-g4>div:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.06)}
+html body.m2on.m-light #mSub .sv-g4>div{border-color:#EFEDE9}
+html body.m2on #mSub .sv-g4 span{display:block;font-size:12.5px;color:rgba(255,255,255,.55)}
+html body.m2on #mSub .sv-g4 b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;margin:5px 0 4px;color:#F4F3F7;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body.m2on #mSub .sv-g4 p{margin:0;font-size:12.5px;color:rgba(255,255,255,.55)}
+html body.m2on #mSub .sv-g4 p>i:only-child:not(.up):not(.dn){font-weight:500;color:rgba(255,255,255,.55)}
+html body.m2on.m-light #mSub .sv-g4 span,html body.m2on.m-light #mSub .sv-g4 p,html body.m2on.m-light #mSub .sv-g4 p>i:only-child:not(.up):not(.dn){color:#6B6B75}
+html body.m2on.m-light #mSub .sv-g4 b{color:#121215}
+html body.m2on #mSub .sv-b4{padding:2px 18px}
+html body.m2on #mSub .sv-b4 .r{display:flex;align-items:center;gap:14px;width:100%;padding:15px 0;margin:0;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+html body.m2on #mSub .sv-b4 .r+.r{border-top:1px solid rgba(255,255,255,.06)}
+html body.m2on.m-light #mSub .sv-b4 .r+.r{border-color:#EFEDE9}
+html body.m2on #mSub .sv-b4 em{font-style:normal;width:16px;flex:none;font-size:15px;font-weight:600;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums}
+html body.m2on.m-light #mSub .sv-b4 em{color:#8A8A93}
+html body.m2on #mSub .sv-b4 .mi-th{width:44px;height:44px;flex:none}
+html body.m2on #mSub .sv-b4 .nm{flex:1;min-width:0}
+html body.m2on #mSub .sv-b4 .nm b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#F4F3F7}
+html body.m2on #mSub .sv-b4 .nm small{display:block;font-size:12.5px;color:rgba(255,255,255,.55);margin-top:2px}
+html body.m2on.m-light #mSub .sv-b4 .nm b{color:#121215}html body.m2on.m-light #mSub .sv-b4 .nm small{color:#6B6B75}
+html body.m2on #mSub .sv-b4 .nm i{display:block;height:4px;max-width:170px;margin-top:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+html body.m2on.m-light #mSub .sv-b4 .nm i{background:#EFEDE9}
+html body.m2on #mSub .sv-b4 .nm u{display:block;height:100%;border-radius:99px;background:#7551DC;transform-origin:0 50%;animation:svGrowX .7s cubic-bezier(.2,.8,.2,1) .15s both}
+html body.m2on #mSub .sv-b4 strong{flex:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:#F4F3F7}
+html body.m2on.m-light #mSub .sv-b4 strong{color:#121215}
+@media (prefers-reduced-motion:reduce){html body.m2on #mSub .sv-c4 .sv-ich u,html body.m2on #mSub .sv-b4 .nm u{animation:none}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11791,37 +11844,43 @@ function insSeries(k,R){var L,P;
   else{L=[];P=[];var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];for(var d=29;d>=0;d--){var dt=new Date(Date.now()-d*864e5),w=dt.getDay();L.push(d?dt.getDate()+' '+M[dt.getMonth()]:'Today');P.push(10+((d*7)%5)+(w===5||w===6?4:0)+(29-d)/10);}}
   var sm=P.reduce(function(a,b){return a+b;},0);return L.map(function(l,i){return [l,Math.round(P[i]/sm*R/100)*100];});}
 function insCap(x,peak){return (peak?'Busiest: ':'')+x[0]+' · '+N(x[1]);}
-function sIns(){var k=SV.rng||'1',r=RNG[k],v=shop(),pc=Math.round((r[0]-r[3])/r[3]*100),S=insSeries(k,r[0]),mx=0,pk=0;
+function insK(x){return x>=1e6?'₦'+(x/1e6).toFixed(1).replace(/\.0$/,'')+'m':'₦'+Math.round(x/1000)+'k';}
+/* s224: Insights v4 (Peter: "far better... quality ui"). Fewer boxes: sales and chart sit on the page itself, chart has a quiet scale,
+   numbers in ONE card split 2x2, best sellers ranked by plain numbers, colours = ink/white, greys and one purple */
+function sIns(){var k=SV.rng||'1',r=RNG[k],q=RNGP[k],v=shop(),pc=Math.round((r[0]-r[3])/r[3]*100),S=insSeries(k,r[0]),mx=0,pk=0;
   S.forEach(function(x,i){if(x[1]>mx){mx=x[1];pk=i;}});
-  var thin=S.length>10;
-  var chart='<div class="sv-ichw"><div class="sv-ich'+(thin?' thin':'')+'">'+S.map(function(x,i){return '<button type="button" class="'+(i===pk?'on':'')+'" data-svib="'+i+'" data-c="'+esc(thin?x[0]+' · '+N(x[1]):N(x[1]))+'" aria-label="'+esc(x[0]+' '+N(x[1]))+'"><u style="height:'+Math.max(3,Math.round(x[1]/mx*76))+'%;animation-delay:'+(thin?i*12:i*40)+'ms"></u></button>';}).join('')+'</div>'+
-    '<span class="sv-itip" id="svItip">'+esc(thin?S[pk][0]+' · '+N(S[pk][1]):N(S[pk][1]))+'</span></div>'+
+  var st=Math.pow(10,Math.floor(Math.log10(mx/2))),stp=[1,2,2.5,5,10].map(function(m){return m*st;}).filter(function(z){return z*2>=mx;})[0]||mx/2,top=stp*2,thin=S.length>10;
+  function ar(d){return '<i class="'+(d<0?'dn':'up')+'">'+(d<0?'↓':'↑')+' '+Math.abs(d)+'</i>';}
+  var chart='<div class="sv-c4"><div class="gl"><span><em>'+insK(top)+'</em></span><span><em>'+insK(stp)+'</em></span><span></span></div>'+
+    '<div class="sv-ichw"><div class="sv-ich'+(thin?' thin':'')+'">'+S.map(function(x,i){return '<button type="button" class="'+(i===pk?'on':'')+'" data-svib="'+i+'" data-c="'+esc(thin?x[0]+' · '+N(x[1]):N(x[1]))+'" aria-label="'+esc(x[0]+' '+N(x[1]))+'"><u style="height:'+Math.max(2,Math.round(x[1]/top*100))+'%;animation-delay:'+(thin?i*12:i*40)+'ms"></u></button>';}).join('')+'</div>'+
+    '<span class="sv-itip" id="svItip">'+esc(thin?S[pk][0]+' · '+N(S[pk][1]):N(S[pk][1]))+'</span></div></div>'+
     '<div class="sv-ichx'+(thin?' thin':'')+'">'+(thin?'<span>'+S[0][0]+'</span><span>'+S[15][0]+'</span><span>Today</span>':S.map(function(x,i){return '<span class="'+(i===pk?'on':'')+'">'+x[0]+'</span>';}).join(''))+'</div>';
-  var hero='<div class="sv-near sv-ins"><small>Sales '+r[2]+'</small><div class="sv-insb"><b id="svInsN" data-n="'+r[0]+'">'+N(r[0])+'</b><em class="'+(pc<0?'dn':'')+'">'+(pc<0?'':'+')+pc+'%</em><span>vs '+r[4]+'</span></div>'+chart+'</div>';
-  var q=RNGP[k],av=Math.round(r[0]/r[1]/10)*10,avp=Math.round(r[3]/q[0]/10)*10;
-  function dl(a,b,pts){var d=pts?a-b:Math.round((a-b)/b*100);return '<em class="'+(d<0?'dn':'')+'">'+(d<0?'↓ ':'↑ ')+Math.abs(d)+(pts?' pts':'%')+'</em>';}
-  function tile(lb,val,d){return '<div><span>'+lb+'</span><b>'+val+'</b>'+d+'</div>';}
-  var info='<div class="sv-ingr">'+tile('Orders',r[1],dl(r[1],q[0]))+tile('Average order',N(av),dl(av,avp))+tile('Customers',r[5],'<em class="nw">'+r[6]+' new</em>')+tile('Came back',q[2]+'%',dl(q[2],q[3],1))+'</div>';
-  var FD={Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Today:'Today'},tipT=k==='1'?'Lunch is your rush':k==='7'?FD[S[pk][0]]+' is your best day':'Weekends sell more';
+  var hero='<div class="sv-h4"><small>Sales '+r[2]+'</small><b id="svInsN" data-n="'+r[0]+'">'+N(r[0])+'</b><p>'+ar(pc).replace('</i>','%</i>')+' vs '+r[4]+'</p></div>';
+  var av=Math.round(r[0]/r[1]/10)*10,avp=Math.round(r[3]/q[0]/10)*10;
+  function dl(a,b,pts){var d=pts?a-b:Math.round((a-b)/b*100);return ar(d).replace('</i>',(pts?' pts':'%')+'</i>');}
+  function tile(lb,val,d){return '<div><span>'+lb+'</span><b>'+val+'</b><p>'+d+'</p></div>';}
+  var info='<div class="m-card sv-g4">'+tile('Orders',r[1],dl(r[1],q[0]))+tile('Average order',N(av),dl(av,avp))+tile('Customers',r[5],'<i>'+r[6]+' new</i>')+tile('Came back',q[2]+'%',dl(q[2],q[3],1))+'</div>';
+  var FD={Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Today:'Today'};
+  var tipT=k==='1'?'Lunch is your rush':k==='7'?FD[S[pk][0]]+' is your best day':'Weekends sell more';
   var tipS=k==='1'?'12pm brings in '+N(S[pk][1])+'. Have '+esc(v.items[0][0].split(' and ')[0].toLowerCase())+' ready by 11:30.':k==='7'?'You made '+N(S[pk][1])+'. Post on Live that morning.':'Fridays and Saturdays bring in the most. Post on Live before noon.';
   var tip='<div class="m-lst sv-intipw"><button type="button" class="m-row2 sv-intip" data-svsub="sLive"><span class="logo mlg">'+mS('zap')+'</span><span class="tx"><b>'+tipT+'</b><span class="sb">'+tipS+'</span></span></button></div>';
-  var src=[['Stafly Search',.54,'search'],['WhatsApp chat',.36,'chat'],['Live posts',.10,'radio']].map(function(x){return [x[0],Math.round(x[1]*r[1]),x[2]];});src[0][1]=r[1]-src[1][1]-src[2][1];
+  var best=[[0,.31],[3,.24],[4,.18],[1,.14],[2,.08]].map(function(x){var it=v.items[x[0]],n=Math.max(1,Math.round(x[1]*r[0]/it[1]));return [it,n,x[0],n*it[1]];}).sort(function(a,b){return b[3]-a[3];});
+  var bestH='<div class="m-sh"><b>Best sellers</b><span>by sales</span></div><div class="m-card sv-b4">'+best.map(function(b,bi){return '<button type="button" class="r" data-svitem="'+b[2]+'"><em>'+(bi+1)+'</em>'+(b[0][2]?itemThumb(b[0],v):'')+'<span class="nm"><b>'+esc(b[0][0])+'</b><small>'+b[1]+' sold</small><i><u style="width:'+Math.round(b[3]/best[0][3]*100)+'%"></u></i></span><strong>'+N(b[3])+'</strong></button>';}).join('')+'</div>';
+  var src=[['Stafly Search',.54],['WhatsApp chat',.36],['Live posts',.10]].map(function(x){return [x[0],Math.round(x[1]*r[1])];});src[0][1]=r[1]-src[1][1]-src[2][1];
   var srcH='<div class="m-sh"><b>Where orders came from</b><span></span></div><div class="m-card sv-isrc2"><div class="bar">'+src.map(function(x,i){return '<span class="sg c'+i+'" style="width:'+(x[1]/r[1]*100).toFixed(1)+'%"></span>';}).join('')+'</div>'+
     src.map(function(x,i){return '<div class="r"><i class="c'+i+'"></i><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+Math.round(x[1]/r[1]*100)+'%</small></div>';}).join('')+'</div>';
-  var best=[[0,.31],[3,.24],[4,.18],[1,.14],[2,.08]].map(function(x){var it=v.items[x[0]],n=Math.max(1,Math.round(x[1]*r[0]/it[1]));return [it,n,x[0],n*it[1]];}).sort(function(a,b){return b[3]-a[3];});
-  var bestH='<div class="m-sh"><b>Best sellers</b><span>by sales</span></div><div class="m-card mi-list sv-mi" style="padding:4px 16px">'+best.map(function(b,bi){return '<div class="m-price mi-row" data-svitem="'+b[2]+'">'+(b[0][2]?itemThumb(b[0],v):'<span class="mi-th sv-rk">'+(bi+1)+'</span>')+'<span class="pp">'+esc(b[0][0])+'<small>'+b[1]+' sold</small><i class="sv-ishr"><u style="width:'+Math.round(b[3]/best[0][3]*100)+'%"></u></i></span><b class="sv-amt">'+N(b[3])+'</b></div>';}).join('')+'</div>';
-  var hrs=[['8am',4],['10am',11],['12pm',36],['2pm',28],['4pm',14],['6pm',22],['8pm',9]],hm=36,hk=k==='7'?4:16;
+  var hrs=[['8am',4],['10am',11],['12pm',36],['2pm',28],['4pm',14],['6pm',22],['8pm',9]],hm=36;
   var busy=k==='1'?'':'<div class="m-sh"><b>Busy hours</b><span>orders</span></div><div class="m-card rv2 sv-bars"><div class="rv-bars">'+hrs.map(function(h){return '<div><span>'+h[0]+'</span><i><u style="width:'+Math.round(h[1]/hm*100)+'%"></u></i><em>'+Math.round(h[1]/124*r[1])+'</em></div>';}).join('')+'</div></div>';
   var rv='';try{rvApply(v.id);rv=v.reviews?v.rating.toFixed(1)+' stars · '+v.reviews+' reviews':'No reviews yet';}catch(_){}
   return subHead('Insights')+
     '<div class="lv-tabs"><button type="button" data-svrng="1" class="'+(k==='1'?'on':'')+'">Today</button><button type="button" data-svrng="7" class="'+(k==='7'?'on':'')+'">7 days</button><button type="button" data-svrng="30" class="'+(k==='30'?'on':'')+'">30 days</button></div>'+
-    hero+info+tip+bestH+srcH+busy+
+    '<div class="sv-ins4">'+hero+chart+'</div>'+info+tip+bestH+srcH+busy+
     '<div class="m-sh"><b>Buyers</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sCus"','users','Customers',r[5]+' people<i></i>'+r[6]+' new','')+linkRow('data-svrvgo="all"','star','Reviews',rv,'')+linkRow('data-svsub="sAmara"','zap','Amara','Answered 94% of chats alone','')+'</div>';}
 /* tap a bar: it lights up and the line under the chart says its time and sales (no redraw) */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mSub [data-svib]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   var c=b.parentNode.querySelector('.on');if(c)c.classList.remove('on');b.classList.add('on');insTip(b,1);
-  var L=b.closest('.sv-near').querySelectorAll('.sv-ichx:not(.thin) span'),i=+b.dataset.svib;for(var j=0;j<L.length;j++)L[j].classList.toggle('on',j===i);},true);
+  var L=b.closest('.sv-ins4').querySelectorAll('.sv-ichx:not(.thin) span'),i=+b.dataset.svib;for(var j=0;j<L.length;j++)L[j].classList.toggle('on',j===i);},true);
 /* the price pill sits over the picked bar; it slides when you tap another one */
 function insRM(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function insTip(b,anim){var w=b&&b.closest('.sv-ichw'),t=w&&w.querySelector('.sv-itip');if(!t)return;var u=b.querySelector('u');t.textContent=b.dataset.c;
@@ -12172,7 +12231,7 @@ var SH=null,SHI=-1,SHP=false,SHSKIP=false;
 function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV.sold[SHI];
   if(!SH){SH=document.createElement('div');SH.id='svSh';SH.className='mi-sh sv-sh';document.body.appendChild(SH);}
   SH.innerHTML='<div class="sc" data-svshx="1"></div><div class="bx" role="dialog" aria-label="'+esc(it[0])+'">'+
-    (it[2]?shPh([it[2]].concat(it[5]||[]).filter(Boolean)):'<div class="ph ic sv-noph"><button type="button" class="sv-addph" data-svedit="'+SHI+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg><b>Add a photo</b></button></div>')+
+    (it[2]?shPh([it[2]].concat(it[5]||[]).filter(Boolean)):'<div class="ph ic">'+(typeof ICON!=='undefined'&&ICON[v.cat]?S(ICON[v.cat]):mS('store'))+'</div>')+
     '<button type="button" class="x" data-svshx="1" aria-label="Close">×</button>'+
     (bkOn()?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+' · '+durT(bkDur(v,SHI))+(it.off?'<span class="sv-sot">Paused</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' booked this week')+'</p></div>'+
       '<div class="mi-ft"><div class="sv-stk"><b>Taking bookings</b>'+sw(!it.off,'data-svbkp="'+SHI+'"','Taking bookings')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>'
