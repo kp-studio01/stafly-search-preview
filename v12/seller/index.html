@@ -13515,7 +13515,9 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest|
 (function(){var M=document.getElementById('mPage');if(!M||typeof m2Apply!=='function')return;var PY={},WAS=null,SY=null;
   M.addEventListener('scroll',function(){if(window.SELLM&&CUR&&!CUR.s&&!document.body.classList.contains('m-subon'))PY[CUR.t]=M.scrollTop;},{passive:true});
   document.addEventListener('pointerdown',function(e){var S=document.getElementById('mSub');if(S&&e.target.closest&&e.target.closest('#mSub .mi-row,#mSub [data-mitem]'))SY={s:CUR.s,id:CUR.id,y:S.scrollTop};},true);
-  var _ap=m2Apply;m2Apply=function(){var from=WAS,r=_ap.apply(this,arguments);WAS=CUR&&CUR.s?CUR.s:null;
+  /* s238: the saved spot is only for coming BACK (phone back / back arrow). Opening a page fresh (from the menu) always starts at the top.
+     Since s230 the item sheet closes without redrawing, so a spot saved when touching a row stayed and the next fresh open of Insights started halfway down (Peter's video). */
+  var _ap=m2Apply;m2Apply=function(){var ev=window.event;if(SY&&!(ev&&ev.type==='popstate'))SY=null;var from=WAS,r=_ap.apply(this,arguments);WAS=CUR&&CUR.s?CUR.s:null;
     try{if(window.SELLM&&CUR){if(!CUR.s&&from&&PY[CUR.t]>0){var y=PY[CUR.t];if(Math.abs(M.scrollTop-y)>4)M.scrollTop=y;requestAnimationFrame(function(){if(!CUR.s&&Math.abs(M.scrollTop-y)>4)M.scrollTop=y;});}
       var S=document.getElementById('mSub');if(SY&&S&&CUR.s===SY.s&&String(CUR.id)===String(SY.id)&&!document.querySelector('#miSh.on')){var y2=SY.y;SY=null;if(Math.abs(S.scrollTop-y2)>4)S.scrollTop=y2;requestAnimationFrame(function(){if(Math.abs(S.scrollTop-y2)>4)S.scrollTop=y2;});}}}catch(_){}
     return r;};})();
