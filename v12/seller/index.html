@@ -11390,12 +11390,12 @@ html body.m2on .sv-sh.sv-shi .sv-shin{margin-top:18px;padding-top:18px;border-to
 html body.m2on.m-light .sv-sh.sv-shi .sv-shin{border-color:#EFEDE9}
 html body.m2on .sv-sh.sv-shi .bx>.in{height:auto!important;min-height:0!important}
 html body.m2on .sv-sh.sv-shi .bx>.ph{flex:none;height:200px}
-/* s234: number box labels: the change says what it is against ("↑ 6% vs last week"), number part bright, rest grey */
-html body.m2on #mSub .sv-ingr em,html body.m2on #mSub .sv-ingr em.dn,html body.m2on #mSub .sv-ingr em.nw{display:block;font-size:12.5px;font-weight:400;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.m2on.m-light #mSub .sv-ingr em,html body.m2on.m-light #mSub .sv-ingr em.dn,html body.m2on.m-light #mSub .sv-ingr em.nw{color:#8A8A93}
-html body.m2on #mSub .sv-ingr em i{font-style:normal;font-weight:600;color:#fff}
-html body.m2on.m-light #mSub .sv-ingr em i{color:#121215}
-html body.m2on #mSub .sv-ingr span{font-size:13px;font-weight:500}
+/* s235: number boxes: label with the same change pill as the sales card's "+8%" beside it, then the number */
+html body.m2on #mSub .sv-ingr .t9{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+html body.m2on #mSub .sv-ingr .t9>span{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body.m2on #mSub .sv-ingr b{margin:12px 0 2px}
+html body.m2on #mSub .sv-ingr .t9 em,html body.m2on #mSub .sv-ingr .t9 em.dn,html body.m2on #mSub .sv-ingr .t9 em.nw{flex:none;font-style:normal;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff;white-space:nowrap}
+html body.m2on.m-light #mSub .sv-ingr .t9 em,html body.m2on.m-light #mSub .sv-ingr .t9 em.dn,html body.m2on.m-light #mSub .sv-ingr .t9 em.nw{background:#F0EFF3;color:#121215}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11834,9 +11834,9 @@ function sIns(){document.body.classList.toggle('sv-still',!(INSA&&Date.now()-INS
     '<div class="sv-ichx'+(thin?' thin':'')+'">'+(thin?'<span>'+S[0][0]+'</span><span>'+S[15][0]+'</span><span>Today</span>':S.map(function(x,i){return '<span class="'+(i===pk?'on':'')+'">'+x[0]+'</span>';}).join(''))+'</div>';
   var hero='<div class="sv-near sv-ins"><small>Sales '+r[2]+'</small><div class="sv-insb"><b id="svInsN" data-n="'+r[0]+'">'+N(r[0])+'</b><em class="'+(pc<0?'dn':'')+'">'+(pc<0?'':'+')+pc+'%</em><span>vs '+r[4]+'</span></div>'+chart+'</div>';
   var q=RNGP[k],av=Math.round(r[0]/r[1]/10)*10,avp=Math.round(r[3]/q[0]/10)*10;
-  function dl(a,b,pts){var d=pts?a-b:Math.round((a-b)/b*100);return '<em class="'+(d<0?'dn':'')+'"><i>'+(d<0?'↓ ':'↑ ')+Math.abs(d)+(pts?' pts':'%')+'</i> vs '+r[4]+'</em>';}
-  function tile(lb,val,d){return '<div><span>'+lb+'</span><b>'+val+'</b>'+d+'</div>';}
-  var info='<div class="sv-ingr">'+tile('Orders',r[1],dl(r[1],q[0]))+tile('Average order',N(av),dl(av,avp))+tile('Customers',r[5],'<em class="nw"><i>'+r[6]+' new</i> '+(k==='1'?'today':k==='7'?'this week':'this month')+'</em>')+tile('Came back',q[2]+'%',dl(q[2],q[3],1))+'</div>';
+  function dl(a,b,pts){var d=pts?a-b:Math.round((a-b)/b*100);return '<em class="'+(d<0?'dn':'')+'">'+(d<0?'−':'+')+Math.abs(d)+(pts?' pts':'%')+'</em>';}
+  function tile(lb,val,d){return '<div><div class="t9"><span>'+lb+'</span>'+d+'</div><b>'+val+'</b></div>';}
+  var info='<div class="sv-ingr">'+tile('Orders',r[1],dl(r[1],q[0]))+tile('Average order',N(av),dl(av,avp))+tile('Customers',r[5],'<em class="nw">'+r[6]+' new</em>')+tile('Came back',q[2]+'%',dl(q[2],q[3],1))+'</div>';
   var src=[['Stafly Search',.54,'search'],['WhatsApp chat',.36,'chat'],['Live posts',.10,'radio']].map(function(x){return [x[0],Math.round(x[1]*r[1]),x[2]];});src[0][1]=r[1]-src[1][1]-src[2][1];
   var srcH='<div class="m-sh"><b>Where orders came from</b><span></span></div><div class="m-card sv-isrc2"><div class="bar">'+src.map(function(x,i){return '<span class="sg c'+i+'" style="width:'+(x[1]/r[1]*100).toFixed(1)+'%"></span>';}).join('')+'</div>'+
     src.map(function(x,i){return '<div class="r"><i class="c'+i+'"></i><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+Math.round(x[1]/r[1]*100)+'%</small></div>';}).join('')+'</div>';
