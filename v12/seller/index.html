@@ -2723,7 +2723,7 @@ function back(x){if(typeof x==='string')return ORIG[x]||x;if(Array.isArray(x))re
 function undo(){OFF=true;try{localStorage.setItem('stafly_cdn_off','1');}catch(_){}
   try{(typeof V!=='undefined'?V:[]).forEach(function(v){v.img=back(v.img);v.cover=back(v.cover);(v.items||[]).forEach(function(it){it[2]=back(it[2]);it[5]=back(it[5]);});});
     try{(typeof DROPS!=='undefined'?DROPS:[]).forEach(function(d){d.img=back(d.img);(d.slides||[]).forEach(function(x){x.img=back(x.img);});});}catch(_){}
-    try{render();}catch(_){}try{m2Apply();}catch(_){}}catch(_){}}
+    try{render();}catch(_){}try{(window.svData||m2Apply)();}catch(_){}}catch(_){}}
 if(CLD){var im=new Image(),done=false;
   im.onload=function(){done=true;try{localStorage.removeItem('stafly_cdn_off');}catch(_){}OFF=false;};
   im.onerror=function(){done=true;undo();};
@@ -3373,10 +3373,10 @@ function m2Nav(nu){nu=Object.assign({t:'explore',s:null,id:null,sel:null},nu);tr
 function m2Open(id){const nu={t:'explore',s:null,id:null,sel:id};if(CUR.sel&&CUR.t==='explore'&&!CUR.s){CUR=nu;history.replaceState(CUR,'','#');}else{CUR=nu;history.pushState(CUR,'','#');}m2Apply();}
 function m2Unsel(){if(CUR.sel){CUR=Object.assign({},CUR,{sel:null});history.replaceState(CUR,'','#'+(CUR.t==='explore'?'':CUR.t));}document.body.classList.remove('m-sheeton');}
 addEventListener('popstate',e=>{if(!window.__m2)return;CUR=Object.assign({t:'explore',s:null,id:null,sel:null},e.state||{});if(window.M2FAST){window.M2FAST--;return;}m2Apply();});
-function m2Apply(){const b=document.body;if(CUR.s&&window.__subY){try{$('#mSub').scrollTop=0;}catch(_){}window.__subY=0;}b.classList.remove('m-drw');
+function m2Apply(){const b=document.body,_dt=!!(window.__svData&&window.svSwap);if(!_dt){if(CUR.s&&window.__subY){try{$('#mSub').scrollTop=0;}catch(_){}window.__subY=0;}b.classList.remove('m-drw');}
   const pg=CUR.t!=='explore';b.classList.toggle('m-pgon',pg);b.classList.toggle('m-subon',!!CUR.s);{const _so=$('#mSub');if(_so){if(CUR.s){if(_so.classList.contains('cx-off'))_so.classList.remove('cx-off');}else if(!_so.classList.contains('cx-off')&&_so.querySelector('.cx-hero'))_so.classList.add('cx-off');}}
-  const _pv=window.M2PV||{},_same=pg&&_pv.t===CUR.t&&_pv.s!==CUR.s&&$('#mPage').firstElementChild;window.M2PV={t:CUR.t,s:CUR.s};if(pg&&!_same){const _h=m2Page(CUR.t);$('#mPage').innerHTML=_h;window.M2PH=_h;$('#mPage').scrollTop=0;}if(_same&&!CUR.s){const _k=CUR.t;setTimeout(()=>{if(CUR.t!==_k||CUR.s)return;const P=$('#mPage'),y=P.scrollTop,_h=m2Page(_k);if(_h!==window.M2PH){P.innerHTML=_h;window.M2PH=_h;P.scrollTop=y;if(_k==='places'){const sl=[...P.querySelectorAll('#mPChips,#mTg')].map(e=>e.scrollLeft);m2PlacesList();P.querySelectorAll('#mPChips,#mTg').forEach((e,i)=>e.scrollLeft=sl[i]||0);}}},480);}
-  if(CUR.s){$('#mSub').innerHTML=m2Sub(CUR.s,CUR.id);if(CUR.s==='alerts'){UNSEEN=0;}}
+  const _pv=window.M2PV||{},_same=pg&&_pv.t===CUR.t&&_pv.s!==CUR.s&&$('#mPage').firstElementChild;window.M2PV={t:CUR.t,s:CUR.s};if(pg&&!_same){const _h=m2Page(CUR.t);if(_dt){svSwap('mPage',_h);window.M2PH=_h;}else{$('#mPage').innerHTML=_h;window.M2PH=_h;$('#mPage').scrollTop=0;}}if(_same&&!CUR.s){const _k=CUR.t;setTimeout(()=>{if(CUR.t!==_k||CUR.s)return;const P=$('#mPage'),y=P.scrollTop,_h=m2Page(_k);if(_h!==window.M2PH){P.innerHTML=_h;window.M2PH=_h;P.scrollTop=y;if(_k==='places'){const sl=[...P.querySelectorAll('#mPChips,#mTg')].map(e=>e.scrollLeft);m2PlacesList();P.querySelectorAll('#mPChips,#mTg').forEach((e,i)=>e.scrollLeft=sl[i]||0);}}},480);}
+  if(CUR.s){if(_dt)svSwap('mSub',m2Sub(CUR.s,CUR.id));else $('#mSub').innerHTML=m2Sub(CUR.s,CUR.id);if(CUR.s==='alerts'){UNSEEN=0;}}
   if(CUR.sel&&!pg&&!CUR.s)m2Sheet(CUR.sel);else m2Hide();
   m2Tabs();m2Top();
   if(CUR.t==='places'&&!_same)m2PlacesList();
@@ -3399,7 +3399,7 @@ function m2PlacesList(){const el=$('#mList');if(!el)return;
   const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)&&status(r.v).k!=='na'),na=results.filter(r=>status(r.v).k==='na');
   const hit=r=>r.hit?`<span class="ht">${r.hit[0]} · <b>${naira(r.hit[1])}</b></span>`:'';
   const fb=$('#mFb');if(fb){const n=st.f.size+(st.sort==='near'?1:0);fb.innerHTML=mS('sliders')+(n?`<em>${n}</em>`:'');}
-  el.innerHTML=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div><div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div><div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(na.length?`<div class="m-sh"><b>Hours not set</b><span>${na.length}</span></div><div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`;}
+  const _lh=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div><div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div><div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(na.length?`<div class="m-sh"><b>Hours not set</b><span>${na.length}</span></div><div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`;if(el._h!==_lh){el._h=_lh;el.innerHTML=_lh;}}
 const back=()=>`<button class="m-circ" type="button" data-mback="1" aria-label="Back">${mS('back')}</button>`;
 function m2Page(t){
   if(t==='places')return`<div class="m-h"><h1>Places</h1><button class="m-circ" type="button" data-mtab="explore" aria-label="Map">${mS('compass')}</button></div>
@@ -4139,7 +4139,7 @@ function topField(){const top=document.querySelector('.m-top');if(!top)return;
 const _apply=m2Apply;m2Apply=function(){
   if(DK()&&CUR.t==='explore'){CUR=Object.assign({},CUR,{t:'places'});history.replaceState(CUR,'','#'+(CUR.s?CUR.s+(CUR.id?'/'+CUR.id:''):'places'));}
   const _wasSub=document.body.classList.contains('m-subon');_apply();if(!DK())return;document.body.classList.add('m-pgon');topField();mark2();
-  /*m340*/clearTimeout(window.__flyT);if(CUR.s==='shop'&&CUR.id){const _id=CUR.id;window.__flyT=setTimeout(()=>{if(CUR.s==='shop'&&CUR.id===_id)fly(_id);},_wasSub?90:420);}};
+  /*m340*/if(window.__svData)return;clearTimeout(window.__flyT);if(CUR.s==='shop'&&CUR.id){const _id=CUR.id;window.__flyT=setTimeout(()=>{if(CUR.s==='shop'&&CUR.id===_id)fly(_id);},_wasSub?90:420);}};
 document.addEventListener('focusin',e=>{if(DK()&&e.target.id==='mQ'&&CUR.t!=='places'){m2Nav({t:'places'});setTimeout(()=>{const q=$('#mQ');q&&q.focus();},30);}});
 /* pins open the shop beside the list */
 const _open=m2Open;m2Open=function(id){if(!DK())return _open(id);m2Nav({t:CUR.t==='explore'?'places':CUR.t,s:'shop',id});};
@@ -4196,7 +4196,7 @@ const clean=t=>String(t==null?'':t).replace(/[<>"'`&\\]/g,'').replace(/\s+/g,' '
 const safeUrl=u=>{u=String(u||'');return /^https:\/\/[^\s"'<>`()\\]+$/.test(u)?u:'';};
 const html=t=>esc(t).replace(/\n/g,'<br>');
 function waDigits(w){let d=String(w||'').replace(/\D/g,'').slice(0,15);if(/^0[789]\d{9}$/.test(d))d='234'+d.slice(1);return d;}
-function redraw(){try{drawMarkers();}catch(e){}try{render();}catch(e){}try{m2Apply();}catch(e){}}
+function redraw(){try{drawMarkers();}catch(e){}try{render();}catch(e){}try{(window.svData||m2Apply)();}catch(e){}}
 /* only connect when that account really is Foodhunt */
 fetch(LIVE.base+'/api/w/'+LIVE.sid+'/config').then(r=>r.ok?r.json():null).then(c=>{if(!c||(LIVE.check&&!LIVE.check.test(c.businessName||'')))return;ON=true;v.sid=LIVE.sid;
 /* 1) real details: name, photo, tagline, menu, prices */
@@ -4277,7 +4277,7 @@ fetch(BASE+'/api/search/shops').then(r=>r.ok?r.json():null).then(d=>{if(!d||!Arr
       near,off,noloc:pin?0:1,place:loc,hours:null,deliv:typeof s.campusFee==='number'&&s.campusFee>=0?{fee:Math.round(s.campusFee),eta:'',to:''}:null,pickup:!!s.pickup,fol:Math.max(0,Number(s.followers)||0),tag:clean(s.headline)||('Order from '+name+' on Stafly'),
       about:['Message us and our assistant replies right away'],items:[],rev:[],real:1});staflySpot(V[V.length-1],s);added++;
     staflyLiveShop({base:BASE,sid:s.sid,id:'s_'+s.sid});});
-  if(added){try{placeVendors();}catch(_){}try{drawMarkers();}catch(_){}try{render();}catch(_){}try{m2Apply();}catch(_){}}}).catch(()=>{});
+  if(added){try{placeVendors();}catch(_){}try{drawMarkers();}catch(_){}try{render();}catch(_){}try{(window.svData||m2Apply)();}catch(_){}}}).catch(()=>{});
 })();
 </script><script>
 /* v76: the shop card on the map can slide down to a small bar and back up */
@@ -4745,7 +4745,7 @@ function tkPage(ref){const o=MINE.find(x=>x.ref===ref),d=tkData(ref);
   <div class="m-foot">${mFoot(v)}</div>`;}
 
 /* v149: premium ticket */
-const TKSEEN={};(function(){const _a=window.m2Apply;window.m2Apply=function(){try{if(CUR&&CUR.s==='track')delete TKSEEN[CUR.id];}catch(_){}return _a.apply(this,arguments);};})();
+const TKSEEN={};(function(){const _a=window.m2Apply;window.m2Apply=function(){try{if(!window.__svData&&CUR&&CUR.s==='track')delete TKSEEN[CUR.id];}catch(_){}return _a.apply(this,arguments);};})();
 function tkCode(ref){return 'SF-'+String(ref||'').replace(/[^A-Za-z0-9]/g,'').slice(-6).toUpperCase();}
 function tkLink(ref){return location.origin+location.pathname+'#track/'+encodeURIComponent(ref);}
 function tkQR(txt){try{if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount();let d='';
@@ -5055,6 +5055,7 @@ const closeRaw=()=>{sh.classList.remove('on','big','open');IT=null;};
 const close=()=>{closeRaw();if(MIPUSH){MIPUSH=false;MISKIP=true;history.back();}};
 const miPush=()=>{if(MIPUSH)return;try{history.pushState(Object.assign({},history.state||{},{mi:1}),'');MIPUSH=true;}catch(_){}};
 (function(){const _ap=window.m2Apply;window.m2Apply=function(){
+  if(window.__svData)return _ap.apply(this,arguments);
   if(MISKIP){MISKIP=false;return;}
   if(MIPUSH&&IT){MIPUSH=false;if(sh.classList.contains('big')){sh.classList.remove('big');miPush();return;}closeRaw();return;}
   return _ap.apply(this,arguments);};})();;
@@ -8327,7 +8328,7 @@ window.profApply=function(p){var r=P.apply(this,arguments);
     if(ch)localStorage.setItem('stafly_user',JSON.stringify(USER));
     if(p.spot&&(p.spot.hall||p.spot.spot)){var a=[];try{a=JSON.parse(localStorage.getItem('stafly_spots')||'[]');}catch(_){}if(!Array.isArray(a))a=[];
       a=a.filter(function(x){return !(x.hall===p.spot.hall&&!x.spot&&p.spot.spot);});if(!a.some(function(x){return x.hall===p.spot.hall&&(x.spot||'')===(p.spot.spot||'');})){a.unshift({hall:p.spot.hall,spot:p.spot.spot||'',pin:p.spot.pin||''});ch=1;}localStorage.setItem('stafly_spots',JSON.stringify(a.slice(0,6)));}
-    if(ch){try{m2Apply();}catch(_){}}}}catch(e){}
+    if(ch){try{(window.svData||m2Apply)();}catch(_){}}}}catch(e){}
   return r;};
 })();
 </script>
@@ -11527,7 +11528,7 @@ function cnt(o){return o.items.reduce(function(s,i){return s+i[1];},0);}
 function its(n){return n+(n>1?' items':' item');}
 function sticker(){return '<button type="button" class="tk tk-y sv-tk'+(SV.open?'':' off')+'" data-svopen="1">'+(SV.open?'Open till 9pm':'Closed')+'</button>';}
 function near(){
-  var LV=window.__svLive,today=SV.orders.reduce(function(s,o){return s+tot(o);},0)+(LV?0:21500),oc=SV.orders.length+(LV?0:6);
+  var LV=window.__svLive||LHINT,today=SV.orders.reduce(function(s,o){return s+tot(o);},0)+(LV?0:21500),oc=SV.orders.length+(LV?0:6);
   return '<div class="sv-near"><div class="t"><small>Balance</small><b data-svbal="1">'+(SV.hide?'₦ ••••':N(SV.balFrom!=null?SV.balFrom:SV.bal))+'</b><small style="margin:2px 0 0">'+(oc?(SV.hide?'₦ •••':N(today))+' sold today · '+oc+(oc>1?' orders':' order'):'No sales today')+'</small></div>'+
     '<button type="button" data-svsub="sWd">'+mS('wd')+'Withdraw</button></div>';
 }
@@ -11850,7 +11851,7 @@ function insCap(x,peak){return (peak?'Busiest: ':'')+x[0]+' · '+N(x[1]);}
    Coming BACK to Insights (phone back or the back arrow) shows it as it was, with no second grow (Peter: "when I go back it slides up") */
 var INSA=0;window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-svsub="sIns"],[data-svrng]'))INSA=Date.now();},true);
 function insStill(){return document.body.classList.contains('sv-still');}
-function sIns(){document.body.classList.toggle('sv-still',!(INSA&&Date.now()-INSA<700));var k=SV.rng||'1',r=RNG[k],v=shop(),pc=Math.round((r[0]-r[3])/r[3]*100),S=insSeries(k,r[0]),mx=0,pk=0;
+function sIns(){var k=SV.rng||'1',r=RNG[k],v=shop(),pc=Math.round((r[0]-r[3])/r[3]*100),S=insSeries(k,r[0]),mx=0,pk=0;
   S.forEach(function(x,i){if(x[1]>mx){mx=x[1];pk=i;}});
   var thin=S.length>10;
   var chart='<div class="sv-ichw"><div class="sv-ich'+(thin?' thin':'')+'">'+S.map(function(x,i){return '<button type="button" class="'+(i===pk?'on':'')+'" data-svib="'+i+'" data-c="'+esc(thin?x[0]+' · '+N(x[1]):N(x[1]))+'" aria-label="'+esc(x[0]+' '+N(x[1]))+'"><u style="height:'+Math.max(3,Math.round(x[1]/mx*76))+'%;animation-delay:'+(thin?i*12:i*40)+'ms"></u></button>';}).join('')+'</div>'+
@@ -11890,9 +11891,23 @@ function insTip(b,anim){var w=b&&b.closest('.sv-ichw'),t=w&&w.querySelector('.sv
   var MINH=insMinH(b.parentNode),top=1e9;[].forEach.call(b.parentNode.children,function(o){if(o.offsetLeft+o.offsetWidth<x||o.offsetLeft>x+tw)return;var uu=o.querySelector('u'),H=o.offsetHeight,px=Math.max(MINH,parseFloat(uu.style.height)/100*H);top=Math.min(top,o.offsetTop+H-px);});
   var y=Math.max(0,Math.round(top-t.offsetHeight-10));if(!anim)t.style.transition='none';t.style.transform='translate('+x+'px,'+y+'px)';if(!anim){void t.offsetWidth;t.style.transition='';}t.classList.add('on');}
 /* after Insights draws: place the pill once the bars have grown, and count the total up from the last one you saw */
-var INSN=0;function insAfter(){var s=document.getElementById('mSub');if(!s)return;var b=s.querySelector('.sv-ich button.on');if(b){if(insRM()||insStill())insTip(b,0);else setTimeout(function(){insTip(b,0);},460);}
+var INSN=0;function insAfter(){var s=document.getElementById('mSub');if(!s)return;
+  /* bars grow and the total counts only right after a tap on Insights or on a range. Any other draw (Back, fresh data) shows the page still. */
+  document.body.classList.toggle('sv-still',!(INSA&&Date.now()-INSA<700));
+  var b=s.querySelector('.sv-ich button.on');if(b){if(insRM()||insStill())insTip(b,0);else setTimeout(function(){insTip(b,0);},460);}
   var n=document.getElementById('svInsN');if(!n)return;var to=+n.dataset.n,from=INSN;INSN=to;if(!from||from===to||insRM()||insStill()){n.innerHTML=insSp(N(to));return;}
-  var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/520),e=1-Math.pow(1-k,3);n.innerHTML=insSp(N(Math.round((from+(to-from)*e)/100)*100));if(k<1)requestAnimationFrame(f);else n.innerHTML=insSp(N(to));})(t0);}
+  /* s239: while the total counts, its width changes on every frame. That used to push "vs last month" on and off a second line, so the chart and
+     everything under it shook (Peter's video, 30 days). The row is now measured once with the final number, held at that size, and the pill and
+     words stay where they will end up; they only step aside if a wider number would touch them. */
+  var row=n.parentNode,K=[].filter.call(row.children,function(c){return c!==n;}),P=null;
+  try{row.style.position='relative';var H=row.getBoundingClientRect().height,nt=n.offsetTop,nm=nt+n.offsetHeight/2;
+    P=K.map(function(c){return {el:c,l:c.offsetLeft,t:c.offsetTop,w:c.offsetWidth,same:c.offsetTop<nm&&c.offsetTop+c.offsetHeight>nm};});
+    row.style.height=H+'px';row.style.flexWrap='nowrap';row.style.alignItems='flex-start';n.style.marginTop=nt+'px';n.style.whiteSpace='nowrap';
+    P.forEach(function(o){o.el.style.position='absolute';o.el.style.left=o.l+'px';o.el.style.top=o.t+'px';o.el.style.whiteSpace='nowrap';o.el.style.transition='opacity .12s';});}catch(_){P=null;}
+  var place=function(){if(!P)return;var x=n.offsetLeft+n.offsetWidth+8,W=row.clientWidth;P.forEach(function(o){if(!o.same)return;var l=Math.max(o.l,x);o.el.style.left=l+'px';o.el.style.opacity=l+o.w>W+1?'0':'';x=l+o.w+8;});};
+  var free=function(){row.style.position=row.style.height=row.style.flexWrap=row.style.alignItems='';n.style.marginTop=n.style.whiteSpace='';K.forEach(function(c){c.style.position=c.style.left=c.style.top=c.style.whiteSpace=c.style.opacity='';setTimeout(function(){c.style.transition='';},160);});};
+  var t0=performance.now();(function f(t){if(!n.isConnected)return;var k=Math.min(1,(t-t0)/520),e=1-Math.pow(1-k,3);
+    if(k<1){n.innerHTML=insSp(N(Math.round((from+(to-from)*e)/100)*100));place();requestAnimationFrame(f);}else{n.innerHTML=insSp(N(to));free();}})(t0);}
 (function w(){var m=document.getElementById('mSub');if(!m)return setTimeout(w,400);new MutationObserver(function(){var n=document.getElementById('svInsN');if(n&&!n._d){n._d=1;insAfter();}}).observe(m,{childList:true});})();
 
 /* Customers */
@@ -12272,7 +12287,7 @@ function shClose(){shRaw();if(SHP){SHP=false;SHSKIP=true;history.back();}}
 (function(){var _sp=window.svPop;window.svPop=function(e){if(SHSKIP){SHSKIP=false;return true;}
   if(SHP&&SHI>-1){SHP=false;if(SH&&SH.classList.contains('big')){SH.classList.remove('big');try{history.pushState(Object.assign({},history.state||{},{svsh:1}),'');SHP=true;}catch(_){}return true;}shRaw();return true;}
   return _sp?_sp(e):false;};})();
-(function(){var _ap=window.m2Apply;window.m2Apply=function(){if(SHSKIP){SHSKIP=false;return;}if(SHP&&SHI>-1){SHP=false;if(SH&&SH.classList.contains('big')){SH.classList.remove('big');try{history.pushState(Object.assign({},history.state||{},{svsh:1}),'');SHP=true;}catch(_){}return;}shRaw();return;}return _ap.apply(this,arguments);};})();
+(function(){var _ap=window.m2Apply;window.m2Apply=function(){if(window.__svData)return _ap.apply(this,arguments);if(SHSKIP){SHSKIP=false;return;}if(SHP&&SHI>-1){SHP=false;if(SH&&SH.classList.contains('big')){SH.classList.remove('big');try{history.pushState(Object.assign({},history.state||{},{svsh:1}),'');SHP=true;}catch(_){}return;}shRaw();return;}return _ap.apply(this,arguments);};})();
 
 /* Withdraw from balance */
 function fee(a){return a<=5000?10:a<=50000?25:50;}
@@ -12498,6 +12513,38 @@ function patchChat(s){var f=s.querySelector('form[data-svform="'+CUR.id+'"]'),th
   [].slice.call(cp.children).forEach(function(x){if(x!==f)x.remove();});[].slice.call(ncp.children).forEach(function(x){if(x.tagName!=='FORM')cp.insertBefore(x,f);});
   s.scrollTop=y;return true;}
 function both(){redraw();resub();}
+/* s239: A REDRAW THAT COMES FROM THE SERVER IS NOT A PAGE CHANGE (Peter: "whenever I click on menu on the sellers page it quickly goes").
+   Search redrew the whole app with m2Apply() each time the server answered: the shop list, then every real shop, one by one. m2Apply is the
+   page-change step: it closes the menu, sends an inner page back to its top, closes an open item sheet and builds every row again. So for the first
+   seconds after opening (longer on a slow line) the menu closed by itself and pages jumped. It never showed in our tests because they ran with no server.
+   Now a server answer goes through svData (Search's answers) or liveDraw (this shop's orders and chats): the screen is touched only if what it shows
+   really changed, in place, with the menu and the scroll left alone, never during a page slide, never under an open sheet, never while a box is being typed in. */
+var DRAWN={};
+['mPage','mSub'].forEach(function(id){var el=document.getElementById(id),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!el||!d||!d.set)return;
+  try{Object.defineProperty(el,'innerHTML',{configurable:true,enumerable:true,get:function(){return d.get.call(this);},set:function(h){h=String(h);DRAWN[id]=h;d.set.call(this,h);}});}catch(_){}});
+window.svDrawn=function(id){return DRAWN[id];};
+/* the one way fresh data goes onto a page that is already open: only if it changed, with the scroll spot and any text typed but not yet saved kept */
+function swap(id,h){var el=document.getElementById(id);if(!el)return false;h=String(h);if(h===DRAWN[id])return false;
+  var y=el.scrollTop,F=[].filter.call(el.querySelectorAll('input,textarea'),function(i){return (i.id||i.name)&&i.value!==i.defaultValue&&!/^(checkbox|radio|file|hidden|range)$/i.test(i.type||'');}).map(function(i){return [i.id?'#'+(window.CSS&&CSS.escape?CSS.escape(i.id):i.id):'[name="'+String(i.name).replace(/"/g,'')+'"]',i.value];});
+  el.innerHTML=h;el.scrollTop=y;
+  F.forEach(function(o){try{var i=el.querySelector(o[0]);if(i&&i.value===i.defaultValue)i.value=o[1];}catch(_){}});
+  return true;}
+window.svSwap=swap;
+function typing(){var a=document.activeElement;if(!a||a===document.body)return false;var P=$('#mPage'),S=$('#mSub');if(!((P&&P.contains(a))||(S&&S.contains(a))))return false;
+  return !!a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|reset|range|file|color)$/i.test(a.type||'text'));}
+function sliding(){return !!(window.__svVTp||document.querySelector('.sv-snap'));}
+function sheetUp(){return !!document.querySelector('#svSh.on,#miSh.on,#svCm.on,#shSheet.on,.sv-oc.gone')||document.body.classList.contains('m-authon');}
+var DT=0,DN=0,LT=0,LN=0;
+window.svData=function(){clearTimeout(DT);
+  if(sliding()||sheetUp()||typing()){if(DN++<600)DT=setTimeout(window.svData,700);return;}
+  DN=0;window.__svData=1;try{m2Apply();}catch(_){}window.__svData=0;};
+function liveDraw(){clearTimeout(LT);
+  if(sliding()||typing()||document.querySelector('.sv-oc.gone,#svCm.on')){if(LN++<600)LT=setTimeout(liveDraw,700);return;}
+  LN=0;var S=$('#mSub');
+  try{var h=m2Page(CUR.t);if(swap('mPage',h))window.M2PH=h;}catch(_){}
+  try{m2Tabs();}catch(_){}
+  if(!S||!CUR.s)return;if(CUR.s==='sTalk'&&patchChat(S))return;
+  try{swap('mSub',m2Sub(CUR.s,CUR.id));}catch(_){}}
 function goSub(k,id){var s=$('#mSub'),y=s?s.scrollTop:0;document.body.classList.remove('m-drw');m2Nav({t:CUR.t,s:k,id:id||null});if(s&&y){
   /* s143: while the slide waits to start, the old page must stay where it was (Peter saw the top of Edit shop flash before What you sell). Go to the top only once the new page is in. */
   if(window.__svVTp)window.addEventListener('sv-applied',function(){s.scrollTop=0;},{once:true});else s.scrollTop=0;}}
@@ -12706,6 +12753,9 @@ document.addEventListener('input',function(e){if(!window.SELLM)return;var t=e.ta
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('[data-svform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
   var t=f.querySelector('#svMsg').value.trim();if(!t)return;var c=cById(f.dataset.svform);if(c)send(c,t);var i=$('#svMsg');if(i)i.focus();},true);
 
+/* s239: a phone known to own a real shop (set when the server last said so, for this signed-in visitor) never shows the made-up orders, not even for a second */
+var LKEY='stafly_svlive',LHINT=false,SV0={o:SV.orders,c:SV.chats};
+try{if(window.USER&&USER.wa&&window.staflyVid&&localStorage.getItem(LKEY)&&localStorage.getItem(LKEY)===staflyVid()){SV.orders=[];SV.chats=[];LHINT=true;}}catch(_){}
 /* the Sell steps end in the seller's own shop, not the old dashboard */
 var _sell=window.sellPage;if(_sell)window.sellPage=sellPage=function(){return _sell().replace(/<a class="sl-next" href="[^"]*dashboard"[^>]*>Go to your dashboard<\/a>/,'<button class="sl-next" type="button" data-svgo="1">Open your shop</button>');};
 
@@ -12948,7 +12998,7 @@ var DEMO={
    {id:'1044',who:'Bisi Lawal',to:'Mozambique Hall',how:'Delivery',pay:'Bank transfer',st:'done',m:95,at:'Today, 9 am',day:0,items:[['Box braids',1,15000]]},
    {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,at:'Yesterday, 5 pm',day:0,items:[['Wash and blow dry',1,5000]]},
    {id:'1042',who:'Ada Nwosu',to:'',how:'Pick up',pay:'Card',st:'done',m:210,at:'Yesterday, 1 pm',day:0,items:[['Boho braids',1,22000]]}]}};
-DEMO.food={c:'food',t:'restaurant',orders:JSON.parse(JSON.stringify(SV.orders))};
+DEMO.food={c:'food',t:'restaurant',orders:JSON.parse(JSON.stringify(SV0.o))};
 function tryAs(k){var D=DEMO[k];if(!D)return;var v=shop(),K=kd();if(!DEMO.food.items)DEMO.food.items=(v.items||[]).slice();
   var PK=['name','img','cover','tag','about','deliv','bkFee'];if(!DEMO.food.prof){DEMO.food.prof={};PK.forEach(function(x){DEMO.food.prof[x]=v[x];});}
   var P=D.prof||DEMO.food.prof;PK.forEach(function(x){v[x]=P[x];});
@@ -13379,13 +13429,19 @@ function lMapB(x){var p=String(x.date||'').split('-'),dt=new Date(+p[0],(+p[1]||
   return {id:String(x.id),n:String(x.reference||x.id).replace(/^SF-/,'').replace(/[^A-Za-z0-9]/g,'').slice(-8).toUpperCase(),who:x.customerName||'Buyer',to:home?(x.addr||''):'',how:home?'Delivery':'Pick up',pay:'At the appointment',
     st:x.status==='done'?'done':'prep',m:Math.max(0,Math.round((Date.now()-(Date.parse(x.doneAt||x.createdAt)||Date.now()))/60000)),items:[[String(x.offeringName||'Booking'),1,+x.price||0]],fee:fee,total:(+x.price||0)+fee,tel:x.phone||'',live:1,bk:1,
     at:(x.date===td?'Today':WK[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()])+', '+hmL(t),day:x.date!==td?1:0,k:x.date+String(t+10000)};}
-function lLoad(){if(!LIVE||LBUSY)return;LBUSY=1;(LIVE.bookable?lApi('/bookings').then(function(d){if(lSyncBk(d)&&!lBusy())setTimeout(both,0);return {bk:1,L:(d.bookings||[]).concat((d.recent||[]).filter(function(x){return x.status==='done';})).map(lMapB)};}):lApi('/orders').then(function(d){return {L:(d.orders||[]).filter(function(x){return STM[x.stage];}).map(lMap)};})).then(function(r){LBUSY=0;
+function lLoad(){if(!LIVE||LBUSY)return;LBUSY=1;(LIVE.bookable?lApi('/bookings').then(function(d){if(lSyncBk(d))setTimeout(liveDraw,0);return {bk:1,L:(d.bookings||[]).concat((d.recent||[]).filter(function(x){return x.status==='done';})).map(lMapB)};}):lApi('/orders').then(function(d){return {L:(d.orders||[]).filter(function(x){return STM[x.stage];}).map(lMap)};})).then(function(r){LBUSY=0;
     var L=r.L;if(r.bk)L.sort(function(a,b){return a.st===b.st?(a.st==='done'?a.m-b.m:a.k<b.k?-1:1):a.st==='done'?1:-1;});
     L.forEach(function(o){var p=LPEND[o.id];if(p)o.st=p.st;});
     var sig=L.map(function(o){return o.id+o.st+o.m;}).join('|');if(sig===LSIG)return;LSIG=sig;
     var keep={};SV.orders.forEach(function(o){if(o.told)keep[o.id]=1;});L.forEach(function(o){if(keep[o.id])o.told=1;});
-    SV.orders=L;if(!lBusy())both();}).catch(function(e){LBUSY=0;if(e.st===401){LIVE=null;window.__svLive=0;window.__svLiveBk=0;}});}
-function lMe(){LTRY=Date.now();lApi('/me').then(function(d){if(!d.shop)return;var first=!LIVE;LIVE=d.shop;window.__svLive=1;window.__svLiveBk=!!d.shop.bookable;if(first){SV.orders=[];SV.chats=[];LSIG='';CSIG='';lLoad();lChats();}}).catch(function(){});}
+    SV.orders=L;liveDraw();}).catch(function(e){LBUSY=0;if(e.st===401){LIVE=null;window.__svLive=0;window.__svLiveBk=0;try{localStorage.removeItem(LKEY);}catch(_){}}});}
+/* s239: Peter's video: the made-up orders stayed on Today after his real shop was recognised, then vanished half a second after coming back from a page.
+   The swap now shows the moment the server says "this person owns a shop". A phone that is known to own a shop starts with no made-up orders at all (LKEY). */
+function lNoShop(){try{localStorage.removeItem(LKEY);}catch(_){}if(LHINT&&!LIVE){LHINT=false;SV.orders=JSON.parse(JSON.stringify(SV0.o));SV.chats=SV0.c;liveDraw();}}
+function lMe(){LTRY=Date.now();lApi('/me').then(function(d){
+    if(!d.shop)return lNoShop();
+    var first=!LIVE;LIVE=d.shop;window.__svLive=1;window.__svLiveBk=!!d.shop.bookable;try{localStorage.setItem(LKEY,window.staflyVid?staflyVid():'1');}catch(_){}
+    if(first){SV.orders=[];SV.chats=[];LSIG='';CSIG='';liveDraw();lLoad();lChats();}}).catch(function(e){/* 401 = this person owns no shop (the server's own answer). No answer at all (offline) changes nothing. */if(e&&e.st===401)lNoShop();});}
 /* a step goes to the server once the Undo is gone; Undo before then means nothing is sent */
 function lSave(o,was,now){var id=o.id,stage=was==='paid'||was==='claim'?'accepted':'delivered',p=LPEND[id];if(p)clearTimeout(p.t);
   var fire=function(){var q=LPEND[id];if(!q||q.fire)return;q.fire=1;(o.bk?lApi('/bookings/'+encodeURIComponent(id)+'/done',{},q.keep):lApi('/orders/'+encodeURIComponent(id)+'/stage',{stage:stage},q.keep)).then(function(){if(LPEND[id]===q)delete LPEND[id];}).catch(function(e){if(LPEND[id]===q)delete LPEND[id];lFail(o,was,e.message);});};
@@ -13418,7 +13474,7 @@ function lChats(){if(!LIVE)return;lApi('/chats').then(function(d){var old={};SV.
         L:o&&o.loaded&&o.at===at?o.L:[[x.last_message_role==='user'?'them':'amara',lTxt({content:x.last_message_preview||''}),hm(at)]],loaded:!!(o&&o.loaded&&o.at===at)};
       return c;});
     var sig=L.map(function(c){return c.id+c.at+c.you;}).join('|');if(sig===CSIG)return;CSIG=sig;SV.chats=L;
-    if(CUR.s==='sTalk'){var oc=cById(CUR.id);if(oc&&!oc.loaded)lThread(oc);return;}if(!lBusy())both();m2Tabs();}).catch(function(){});}
+    if(CUR.s==='sTalk'){var oc=cById(CUR.id);if(oc&&!oc.loaded)lThread(oc);return;}liveDraw();}).catch(function(){});}
 function lThread(c){if(c.loading)return;c.loading=1;lApi('/chat?phone='+encodeURIComponent(c.id)).then(function(d){c.loading=0;
     c.L=(d.history||[]).map(function(m){return [lRole(m),lTxt(m),hm(m.at)];});c.loaded=1;if(CUR.s==='sTalk'&&CUR.id===c.id)chatRedraw();}).catch(function(){c.loading=0;});}
 function lSend(c,msg){lApi('/chat/send',{phone:c.id,message:msg[1]}).then(function(){c.at=Date.now();}).catch(function(e){var k=c.L.indexOf(msg);if(k>=0)c.L.splice(k,1);if(CUR.s==='sTalk'&&CUR.id===c.id)chatRedraw();
@@ -13517,7 +13573,7 @@ window.addEventListener('click',function(e){var t=e.target,el;if(!t||!t.closest|
   document.addEventListener('pointerdown',function(e){var S=document.getElementById('mSub');if(S&&e.target.closest&&e.target.closest('#mSub .mi-row,#mSub [data-mitem]'))SY={s:CUR.s,id:CUR.id,y:S.scrollTop};},true);
   /* s238: the saved spot is only for coming BACK (phone back / back arrow). Opening a page fresh (from the menu) always starts at the top.
      Since s230 the item sheet closes without redrawing, so a spot saved when touching a row stayed and the next fresh open of Insights started halfway down (Peter's video). */
-  var _ap=m2Apply;m2Apply=function(){var ev=window.event;if(SY&&!(ev&&ev.type==='popstate'))SY=null;var from=WAS,r=_ap.apply(this,arguments);WAS=CUR&&CUR.s?CUR.s:null;
+  var _ap=m2Apply;m2Apply=function(){if(window.__svData)return _ap.apply(this,arguments);/* s239: a server redraw is not a page change */var ev=window.event;if(SY&&!(ev&&ev.type==='popstate'))SY=null;var from=WAS,r=_ap.apply(this,arguments);WAS=CUR&&CUR.s?CUR.s:null;
     try{if(window.SELLM&&CUR){if(!CUR.s&&from&&PY[CUR.t]>0){var y=PY[CUR.t];if(Math.abs(M.scrollTop-y)>4)M.scrollTop=y;requestAnimationFrame(function(){if(!CUR.s&&Math.abs(M.scrollTop-y)>4)M.scrollTop=y;});}
       var S=document.getElementById('mSub');if(SY&&S&&CUR.s===SY.s&&String(CUR.id)===String(SY.id)&&!document.querySelector('#miSh.on')){var y2=SY.y;SY=null;if(Math.abs(S.scrollTop-y2)>4)S.scrollTop=y2;requestAnimationFrame(function(){if(Math.abs(S.scrollTop-y2)>4)S.scrollTop=y2;});}}}catch(_){}
     return r;};})();
@@ -13575,7 +13631,8 @@ window.SVBIN='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12
   var fin=function(){var M=document.getElementById('mSub');if(!M||!M.getAnimations)return;M.getAnimations({subtree:true}).forEach(function(a){if(a.id==='svSl'||(window.CSSAnimation&&a instanceof CSSAnimation)||(window.CSSTransition&&a instanceof CSSTransition))return;try{a.finish();}catch(e){}});};
   var NOF=0,_an=Element.prototype.animate;
   if(_an)Element.prototype.animate=function(k,o){var a=_an.apply(this,arguments);try{if(NOF&&Date.now()<NOF&&!(o&&o.id==='svSl')){var M=document.getElementById('mSub');if(M&&M.contains(this))a.finish();}}catch(e){}return a;};
-  m2Apply=function(){var S=document.getElementById('mSub'),was=LAST,nu=CUR&&CUR.s?{s:CUR.s,id:CUR.id}:null;LAST=nu;
+  m2Apply=function(){if(window.__svData)return _ap.apply(this,arguments);/* s239: a server redraw is not a page change */
+    var S=document.getElementById('mSub'),was=LAST,nu=CUR&&CUR.s?{s:CUR.s,id:CUR.id}:null;LAST=nu;
     if(RUN){RUN();RUN=null;}
     var go=window.SELLM&&S&&was&&nu&&(was.s!==nu.s||String(was.id)!==String(nu.id))&&document.body.classList.contains('m-subon');
     /* s192: shop page <-> All products: Search has its own motion for this (al-in / al-back, as on /next). Our page copy made the cards vanish for 2 frames on Peter's phone, so no copy here. */
