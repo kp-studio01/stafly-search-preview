@@ -3481,7 +3481,7 @@ function m2Sheet(id){const v=vOf(id),s=status(v),d=dropOf(id),g=GROUPS[id],fx=sp
   for(const k in markers){const el=markers[k].getElement();el.classList.toggle('sel',k===id);el.style.zIndex=k===id?5:'';}
   const mn=Math.min(...v.items.map(i=>typeof i[1]==='string'?Number(i[1].replace('from ','')):i[1]));
   $('#mSheet').innerHTML=`<div class="m-grab" data-mmin="1" role="button" aria-label="Show less"></div>
-   <div class="m-who" data-mshop="${id}" role="button">${mLogo(v)}<div class="nm"><b><span>${v.name}</span>${vt(v)}</b><span class="m-rate">${rateTxt(v)} · ${catL(v.cat)}</span>${v.place?`<span class="m-loc">${v.place}</span>`:''}</div>${mS('chev')}</div>
+   <div class="m-who" data-mshop="${id}" role="button">${mLogo(v)}<div class="nm"><b><span>${v.name}</span>${vt(v)}</b><span class="m-rate">${rateTxt(v)} ·<span class="m-loc">${v.place||catL(v.cat)}</span></span></div>${mS('chev')}</div>
    ${fx.length?`<div class="sp-info" data-tk="${id}">${fx.join('')}</div>`:''}
    <div class="m-list">
      ${d?`<button class="m-li lv" type="button" data-lvgo="${id}">${mS('radio')}<span>${d.t}</span><em>Live</em>${mS('chev')}</button>`:''}
@@ -4306,11 +4306,19 @@ new MutationObserver(()=>{if(B.classList.contains('m-sheetmin'))B.classList.remo
 sh.addEventListener('click',e=>{const min=B.classList.contains('m-sheetmin');
   if(e.target.closest('[data-mmin]')){e.stopPropagation();e.preventDefault();setMin(!min);return;}
   if(min&&!e.target.closest('button,a')){e.stopPropagation();e.preventDefault();setMin(false);}},true);
-/* swipe down to tuck it away, swipe up to bring it back */
-let y0=null,t0=0;
-sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;t0=sh.scrollTop;},{passive:true});
-sh.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;const min=B.classList.contains('m-sheetmin');
-  if(!min&&dy>60&&t0<=0)setMin(true);else if(min&&dy<-30)setMin(false);},{passive:true});
+/* n376: the card follows the finger. Drag it down to tuck it away, up to bring it back; on release it settles on the nearer side,
+   and a quick flick goes the way of the flick. A drag only starts when the card's own content is at its top. */
+let y0=null,max=0,ty=0,on=false,ly=0,lt=0,vy=0;
+sh.addEventListener('touchstart',e=>{y0=null;on=false;if(e.touches.length!==1||!B.classList.contains('m-sheeton'))return;if(!B.classList.contains('m-sheetmin')&&sh.scrollTop>0)return;
+  y0=ly=e.touches[0].clientY;lt=e.timeStamp;vy=0;},{passive:true});
+sh.addEventListener('touchmove',e=>{if(y0==null)return;const y=e.touches[0].clientY,dy=y-y0,min=B.classList.contains('m-sheetmin');
+  if(!on){if(Math.abs(dy)<8)return;if(!min&&dy<0){y0=null;return;}
+    if(!min)peek();max=Math.max(1,sh.offsetHeight-(parseFloat(sh.style.getPropertyValue('--peek'))||112));on=true;sh.classList.add('drag');}
+  if(e.timeStamp>lt){vy=(y-ly)/(e.timeStamp-lt);ly=y;lt=e.timeStamp;}
+  ty=Math.min(max,Math.max(0,(min?max:0)+dy));sh.style.transform='translateY('+ty+'px)';sh.style.setProperty('--tuck',(ty/max).toFixed(3));},{passive:true});
+const drop=()=>{if(y0==null)return;y0=null;if(!on)return;on=false;const down=Math.abs(vy)>.4?vy>0:ty>max/2;
+  sh.classList.remove('drag');sh.style.transform='';sh.style.removeProperty('--tuck');setMin(down);};
+sh.addEventListener('touchend',drop,{passive:true});sh.addEventListener('touchcancel',drop,{passive:true});
 /* moving the map tucks the card away so you can look around */
 const hook=()=>{if(typeof map==='undefined'||!map||!map.on)return setTimeout(hook,500);map.on('dragstart',()=>{if(B.classList.contains('m-sheeton')&&!B.classList.contains('dk'))setMin(true);});};hook();
 })();
@@ -5482,17 +5490,16 @@ html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPag
 html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage){--sbg:#F5F5F6}
 </style><style id="n376">
 /* n376: the shop card on the map */
-/* who: the name shortens and the tick always shows; under it the rating and category, then the address. One block, it opens the shop. */
+/* who: two lines. The name shortens and the tick always shows; under it the rating, then the address, which shortens when long. One block, it opens the shop. */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who{gap:10px!important;align-items:center!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who>.logo{width:52px!important;height:52px!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;flex:1 1 0!important;min-width:0!important;overflow:hidden!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;flex:1 1 0!important;min-width:0!important;overflow:hidden!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b{display:flex!important;align-items:center!important;gap:5px!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b>:not(span){flex:none!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-rate{display:flex!important;align-items:center!important;gap:4px!important;max-width:100%!important;margin:0!important;font-size:13.5px!important;line-height:18px!important;white-space:nowrap!important;overflow:hidden!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-rate b{display:inline!important;font-size:inherit!important;font-weight:600!important;letter-spacing:0!important;overflow:visible!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-loc{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;line-height:18px;font-weight:400;color:rgba(255,255,255,.6)}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSheet .m-who .m-loc{color:rgba(18,18,21,.6)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-loc{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who>svg{width:20px!important;height:20px!important;flex:none;margin-right:2px;color:rgba(255,255,255,.4)}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSheet .m-who>svg{color:rgba(18,18,21,.4)}
 /* facts: the shop page's ticket as one short strip, a detail and not a button. Its icon row is left out here, and its size is the same
@@ -5508,6 +5515,10 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li{min-height:54px!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>em{flex:none;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1;color:#fff;background:#E5484D;padding:3px 8px;border-radius:6px}
+/* tucked away: only the name block shows. Everything under it fades out as the card goes down (--tuck runs 0 to 1 with the finger) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet>.m-who~*{opacity:calc(1 - var(--tuck,0));transition:opacity .28s ease}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-sheetmin #mSheet{--tuck:1}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet.drag,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet.drag>.m-who~*{transition:none!important}
 /* a shop that only takes orders on WhatsApp has one wide button: round on all four corners (an old rule for another .wa squared its bottom) */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-cta.wa{border-radius:28px!important}
 </style>
