@@ -3087,7 +3087,22 @@ function setSat(on){SAT=on;try{localStorage.setItem('stafly_sat',on?'1':'0');}ca
   ['roadname','poi','place'].forEach(id=>{map.setPaintProperty(id,'text-color',on?'#FFFFFF':(id==='place'?C.tplace:id==='poi'?C.label:C.troad));map.setPaintProperty(id,'text-halo-color',on?'rgba(0,0,0,.6)':C.halo);});
   document.body.classList.toggle('m-sat',on);const b=document.getElementById('mSatB');if(b)b.innerHTML=(on?MI.mapic:MI.satic)+'<span>'+(on?'Map':'Satellite')+'</span>';}
 const ll2=ll=>[ll[1],ll[0]];
-const SFPR={B:3.2e6,pr(){const d=Math.min(devicePixelRatio||1,2),a=Math.max(1,innerWidth*innerHeight);return Math.max(.75,Math.min(d,Math.sqrt(this.B/a)));}};SFPR.aa=(matchMedia('(min-width:821px)').matches||(devicePixelRatio||1)<2)&&innerWidth*innerHeight*Math.pow(Math.min(devicePixelRatio||1,2),2)<=2.4e6;
+/* HOW MUCH THE MAP DRAWS (n375). On a phone it is set from the glass, not from the CSS size: the "Display size" setting changes how many
+   CSS px fit on the same glass (Small = about 18% more each way, at a lower pixel ratio), and the map must not get heavier for it.
+   Phones (short side of the screen up to 540 CSS px):
+   - never more pixels than the glass has. k() = layout px laid on one screen px across (1 when the page is the screen's own width; 400/360 on
+     the small-phone layout; more again when the app's own "Display size" is Small). gl() = real pixels per layout px
+   - at most 828 pixels across the short side: what a 414 px wide phone draws at 2x. Taken from the screen, not the window, so the keyboard
+     and the address bar coming and going never change it
+   - antialias only on low-resolution glass (short side under 700 real pixels), judged by the glass, not by the CSS pixel ratio
+   Bigger screens, as before: at most 2x and 3.2 million pixels; antialias on computers and under 2x, up to 2.4 million pixels. */
+const SFPR={B:3.2e6,
+  phone(){return Math.min(screen.width,screen.height)<=540;},
+  k(){const w=Math.max(1,innerWidth),s=Math.abs(screen.width-w)<=Math.abs(screen.height-w)?screen.width:screen.height;return Math.max(1,w/Math.max(1,s));},
+  gl(){return (devicePixelRatio||1)/this.k();},
+  pr(){const a=Math.max(1,innerWidth*innerHeight),d=this.phone()?Math.min(this.gl(),828/(Math.max(1,Math.min(screen.width,screen.height))*this.k())):(devicePixelRatio||1);
+    return Math.max(.75,Math.min(d,2,Math.sqrt(this.B/a)));}};
+SFPR.aa=(SFPR.phone()?Math.min(screen.width,screen.height)*(devicePixelRatio||1)<700:(matchMedia('(min-width:821px)').matches||(devicePixelRatio||1)<2))&&innerWidth*innerHeight*Math.pow(Math.min(devicePixelRatio||1,2),2)<=2.4e6;
 const map=new maplibregl.Map({container:'map',style:STYLE,center:[4.5262,7.5185],zoom:16,pitch:42,bearing:-18,maxPitch:50,minZoom:13.5,maxBounds:[[4.47,7.47],[4.58,7.56]],antialias:SFPR.aa,pixelRatio:SFPR.pr(),attributionControl:false,fadeDuration:120});
 addEventListener('resize',()=>{try{const r=SFPR.pr();if(Math.abs(r-map.getPixelRatio())>.05)map.setPixelRatio(r);}catch(e){}});
 
@@ -11211,6 +11226,11 @@ html body.m2on.m-light .sv-near.sv-ins .sv-insb b i{opacity:.55}
 html body.m2on .sv-near.sv-ins .sv-ich:not(.thin) u{min-height:38px}
 html body.m2on .sv-near.sv-ins .sv-ich.thin u{min-height:6px}
 html body.m2on .sv-near.sv-ins .sv-ich:not(.thin) u::after{top:10px}
+
+/* s243: no wait after a tap when Display size is Small (and on small phones). A page laid out wider than the screen is not "mobile-ready" to the
+   browser, so it keeps double-tap-to-zoom on and holds every tap about 0.3 s to see if a second one follows. This turns only that off:
+   scrolling and pinch zoom stay as they are. */
+html{touch-action:manipulation}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
