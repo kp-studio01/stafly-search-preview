@@ -4442,6 +4442,7 @@ function place(){const sb=document.getElementById('mSatB');if(!sb||!sb.offsetHei
 place();addEventListener('resize',place);setTimeout(place,1200);setTimeout(place,3000);
 let wid=null,last=null,lastRoute=null,centred=false,warned=false;
 function moveYou(ll){YOU=ll;window.__gpsYou=1;try{youM&&youM.setLngLat(ll2(YOU));const w=youM&&youM.getElement();if(w)w.classList.add('live');}catch(e){}
+  if(moveYou.at&&meters(moveYou.at,ll)<12)return;moveYou.at=ll;
   try{render();}catch(e){}try{m2Refresh();}catch(e){}
   try{if(CUR.dir){const first=!window.__dirHadYou;window.__dirHadYou=1;window.__dirQuiet=!first;m2DirView();window.__dirQuiet=0;}}catch(e){window.__dirQuiet=0;}
   if(st.sel&&(!lastRoute||meters(lastRoute,ll)>25)){lastRoute=ll;const v=V.find(x=>x.id===st.sel);if(v)try{route(v);}catch(e){}}}
@@ -13617,6 +13618,28 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     if(ST.length){var k=ST.pop();if(LY[k].on())LY[k].off();return true;}
     if(e&&e.state&&e.state.svly){try{history.back();}catch(_){}return true;}   /* an old layer step nobody owns: pass over it */
     return _sp?_sp(e):false;};})();
+
+/* s250 (Peter, 20 Dec: "these pages are blinking", "back from the left side is different"): Chrome on Android draws its OWN preview of the page
+   you are going back to when you swipe Back from the left edge (popstate.hasUAVisualTransition is true; from the right edge Chrome means Forward,
+   so there it is a plain Back). Chrome drops that preview at the first frame after Back, so the page must already stand still in its final state
+   then. Ours faded and slid in a second time after the preview: that was the blink. For 0.45 s after such a Back every animation and transition
+   that has an end is finished at once, also ones that start late. Endless ones (spinners, the "you" pulse) are left alone. A Back with no
+   preview (Samsung Internet, the back key) keeps our own slide. */
+(function(){var until=0,raf=0,mo=null;
+  function fin(){try{document.getAnimations().forEach(function(a){var e=a.effect,t=e&&e.getComputedTiming?e.getComputedTiming():null;if(!t||!isFinite(t.endTime)||a.playState==='finished'||a.playState==='idle')return;try{a.finish();}catch(_){}});}catch(_){}}
+  function loop(){fin();if(Date.now()<until){raf=requestAnimationFrame(loop);return;}raf=0;if(mo){mo.disconnect();mo=null;}}
+  var _an=Element.prototype.animate;
+  if(_an)Element.prototype.animate=function(){var a=_an.apply(this,arguments);try{if(until&&Date.now()<until){var t=a.effect.getComputedTiming();if(isFinite(t.endTime))a.finish();}}catch(_){}return a;};
+  window.svStill=function(ms){until=Date.now()+(ms||450);
+    if(!mo&&window.MutationObserver){mo=new MutationObserver(fin);mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});}
+    setTimeout(fin,0);if(!raf)raf=requestAnimationFrame(loop);};
+  /* the page's first Back listener (top of the page) asks svPop before anyone else and stops the event when a layer took it, so this is the one place every Back passes */
+  var _sp=window.svPop;window.svPop=function(e){if(e&&e.hasUAVisualTransition===true)window.svStill(450);return _sp?_sp(e):false;};
+  /* the product sheet's photo follows a sideways finger. When the phone takes that swipe as Back the touch is cancelled, and the photo stayed
+     pushed aside with the next product peeking in while the sheet closed. Put it back. */
+  document.addEventListener('touchcancel',function(e){var sh=document.getElementById('miSh');if(!sh||!e.target||!sh.contains(e.target))return;
+    sh.querySelectorAll('.bx>.ph.mi-peek').forEach(function(n){n.remove();});var ph=sh.querySelector('.bx>.ph');if(ph){ph.style.transition='';ph.style.transform='';}},true);
+})();
 </script>
 </body>
 </html>
