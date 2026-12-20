@@ -11362,40 +11362,20 @@ html body.m2on .sv-ingr>div{border-radius:24px;background:rgb(14,14,17);box-shad
 html body.m2on.m-light .sv-ingr>div{background:#fff;box-shadow:0 0 0 1px rgba(18,18,21,.03),0 6px 18px rgba(18,18,21,.035)}
 /* s227: no second grow when coming back to Insights */
 html body.m2on.sv-still .sv-ich u,html body.m2on.sv-still .sv-isrc u,html body.m2on.sv-still .sv-ishr u,html body.m2on.sv-still .sv-isrc2 .bar .sg{animation:none!important}
-/* s228: Insights with Search's own pieces: Live's yellow sticker, faces, icon tiles, the shop's item tiles */
-html body.m2on .sv-in5 .sv-in5h{display:flex;align-items:center;justify-content:space-between;gap:10px}
-html body.m2on .sv-in5 .sv-in5k{margin:0;flex:none;font-size:13px}
-html body.m2on .sv-in5 .sv-in5k.dn{background:#55555C;color:#fff}
-html body.m2on .sv-in5 .sv-in5n{display:block;font-size:40px;font-weight:600;letter-spacing:-.035em;line-height:1.05;margin:10px 0 4px;font-variant-numeric:tabular-nums;color:inherit}
-html body.m2on .sv-in5 .sv-in5l{display:block;font-size:13px;opacity:.6;margin:0 0 4px}
-html body.m2on .sv-in5g .t5{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
-html body.m2on .sv-in5g .t5>span{margin:0}
-html body.m2on .sv-in5g b{margin-top:8px!important}
-html body.m2on .sv-in5g .i5,html body.m2on .sv-in5s .i5{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#F4F3F7}
-html body.m2on.m-light .sv-in5g .i5,html body.m2on.m-light .sv-in5s .i5{background:#F2F1F5;color:#121215}
-html body.m2on .sv-in5g .i5 svg,html body.m2on .sv-in5s .i5 svg{width:17px;height:17px}
-html body.m2on .sv-in5g .f5{display:flex;flex:none;font-style:normal}
-html body.m2on .sv-in5g .f5 .sf-face{width:28px!important;height:28px!important;border-radius:50%!important;overflow:hidden!important;display:block;box-shadow:0 0 0 2px rgb(14,14,17)}
-html body.m2on.m-light .sv-in5g .f5 .sf-face{box-shadow:0 0 0 2px #fff}
-html body.m2on .sv-in5g .f5 .sf-face+.sf-face{margin-left:-9px}
-html body.m2on .sv-in5g .f5 .sf-face svg{display:block;width:100%;height:100%}
-/* sources: icon tile per row, first one purple like its bar */
-html body.m2on #mSub .sv-in5s .r{padding:10px 0}
-html body.m2on #mSub .sv-in5s .r i.i5{width:36px;height:36px;border-radius:50%}
-html body.m2on #mSub .sv-in5s .r i.c0{background:#7551DC;color:#fff}
-html body.m2on:not(.m-light) #mSub .sv-in5s .r i.c1,html body.m2on:not(.m-light) #mSub .sv-in5s .r i.c2{background:rgba(255,255,255,.07)}
-html body.m2on.m-light #mSub .sv-in5s .r i.c1,html body.m2on.m-light #mSub .sv-in5s .r i.c2{background:#F2F1F5}
-/* best sellers: item tile + rank badge */
-html body.m2on .sv-in5t{position:relative;flex:none;display:block}
-html body.m2on .sv-in5t>i{position:absolute;right:-5px;top:-5px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;display:grid;place-items:center;font:700 12px/1 'DM Sans',sans-serif;font-style:normal;background:#2E2E35;color:#fff;box-shadow:0 0 0 2px rgb(14,14,17)}
-html body.m2on.m-light .sv-in5t>i{background:#121215;color:#fff;box-shadow:0 0 0 2px #fff}
-html body.m2on .sv-in5t>i.y{background:#F5B000;color:#121215;transform:rotate(-6deg)}
-/* busy hours: busiest hour purple, rest grey (like the chart) */
+html body.m2on #mSub .sv-isrc2 .bar{background:none!important;box-shadow:none!important}
+/* busy hours: busiest hour purple, rest grey */
 html body.m2on #mSub .sv-in5b .rv-bars u{background:rgba(255,255,255,.22)}
 html body.m2on.m-light #mSub .sv-in5b .rv-bars u{background:#C9C8CE}
 html body.m2on #mSub .sv-in5b .rv-bars .pk u{background:#7551DC}
 html body.m2on #mSub .sv-in5b .rv-bars .pk span,html body.m2on #mSub .sv-in5b .rv-bars .pk em{opacity:1;font-weight:700}
-html body.m2on #mSub .sv-isrc2 .bar{background:none!important;box-shadow:none!important}
+/* item sheet opened from Insights: its numbers in a row, nothing to edit */
+html body.m2on .sv-sh .sv-shst{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 20px 26px;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+html body.m2on.m-light .sv-sh .sv-shst{background:#F5F5F6;box-shadow:none}
+html body.m2on .sv-sh .sv-shst>div{padding:14px 14px 13px;min-width:0}
+html body.m2on .sv-sh .sv-shst>div+div{box-shadow:-1px 0 0 rgba(255,255,255,.07)}
+html body.m2on.m-light .sv-sh .sv-shst>div+div{box-shadow:-1px 0 0 rgba(18,18,21,.07)}
+html body.m2on .sv-sh .sv-shst span{display:block;font-size:12.5px;opacity:.6}
+html body.m2on .sv-sh .sv-shst b{display:block;font-size:18px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11832,21 +11812,19 @@ function sIns(){document.body.classList.toggle('sv-still',!(INSA&&Date.now()-INS
   var chart='<div class="sv-ichw"><div class="sv-ich'+(thin?' thin':'')+'">'+S.map(function(x,i){return '<button type="button" class="'+(i===pk?'on':'')+'" data-svib="'+i+'" data-c="'+esc(thin?x[0]+' · '+N(x[1]):N(x[1]))+'" aria-label="'+esc(x[0]+' '+N(x[1]))+'"><u style="height:'+Math.max(3,Math.round(x[1]/mx*76))+'%;animation-delay:'+(thin?i*12:i*40)+'ms"></u></button>';}).join('')+'</div>'+
     '<span class="sv-itip" id="svItip">'+esc(thin?S[pk][0]+' · '+N(S[pk][1]):N(S[pk][1]))+'</span></div>'+
     '<div class="sv-ichx'+(thin?' thin':'')+'">'+(thin?'<span>'+S[0][0]+'</span><span>'+S[15][0]+'</span><span>Today</span>':S.map(function(x,i){return '<span class="'+(i===pk?'on':'')+'">'+x[0]+'</span>';}).join(''))+'</div>';
-  var hero='<div class="sv-near sv-ins sv-in5"><div class="sv-in5h"><small>Sales '+r[2]+'</small><span class="tk tk-y sv-in5k'+(pc<0?' dn':'')+'">'+(pc<0?'Down ':'Up ')+Math.abs(pc)+'%</span></div><b id="svInsN" class="sv-in5n" data-n="'+r[0]+'">'+N(r[0])+'</b><span class="sv-in5l">'+(r[4].charAt(0).toUpperCase()+r[4].slice(1))+' '+N(r[3])+'</span>'+chart+'</div>';
+  var hero='<div class="sv-near sv-ins"><small>Sales '+r[2]+'</small><div class="sv-insb"><b id="svInsN" data-n="'+r[0]+'">'+N(r[0])+'</b><em class="'+(pc<0?'dn':'')+'">'+(pc<0?'':'+')+pc+'%</em><span>vs '+r[4]+'</span></div>'+chart+'</div>';
   var q=RNGP[k],av=Math.round(r[0]/r[1]/10)*10,avp=Math.round(r[3]/q[0]/10)*10;
   function dl(a,b,pts){var d=pts?a-b:Math.round((a-b)/b*100);return '<em class="'+(d<0?'dn':'')+'">'+(d<0?'↓ ':'↑ ')+Math.abs(d)+(pts?' pts':'%')+'</em>';}
-  function tile(lb,val,d,side){return '<div><div class="t5"><span>'+lb+'</span>'+side+'</div><b>'+val+'</b>'+d+'</div>';}
-  function ic5(n){return '<i class="i5">'+mS(n)+'</i>';}
-  var fc5='<i class="f5">'+['Tolu Adeyemi','Chidera Okafor','Funke Ola'].map(function(n){return window.sfFace?sfFace(n):'';}).join('')+'</i>';
-  var info='<div class="sv-ingr sv-in5g">'+tile('Orders',r[1],dl(r[1],q[0]),ic5('receipt'))+tile('Average order',N(av),dl(av,avp),ic5('tag'))+tile('Customers',r[5],'<em class="nw">'+r[6]+' new</em>',fc5)+tile('Came back',q[2]+'%',dl(q[2],q[3],1),ic5('heart'))+'</div>';
+  function tile(lb,val,d){return '<div><span>'+lb+'</span><b>'+val+'</b>'+d+'</div>';}
+  var info='<div class="sv-ingr">'+tile('Orders',r[1],dl(r[1],q[0]))+tile('Average order',N(av),dl(av,avp))+tile('Customers',r[5],'<em class="nw">'+r[6]+' new</em>')+tile('Came back',q[2]+'%',dl(q[2],q[3],1))+'</div>';
   var FD={Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Today:'Today'},tipT=k==='1'?'Lunch is your rush':k==='7'?FD[S[pk][0]]+' is your best day':'Weekends sell more';
   var tipS=k==='1'?'12pm brings in '+N(S[pk][1])+'. Have '+esc(v.items[0][0].split(' and ')[0].toLowerCase())+' ready by 11:30.':k==='7'?'You made '+N(S[pk][1])+'. Post on Live that morning.':'Fridays and Saturdays bring in the most. Post on Live before noon.';
   var tip='<div class="m-lst sv-intipw"><button type="button" class="m-row2 sv-intip" data-svsub="sLive"><span class="logo mlg">'+mS('zap')+'</span><span class="tx"><b>'+tipT+'</b><span class="sb">'+tipS+'</span></span></button></div>';
   var src=[['Stafly Search',.54,'search'],['WhatsApp chat',.36,'chat'],['Live posts',.10,'radio']].map(function(x){return [x[0],Math.round(x[1]*r[1]),x[2]];});src[0][1]=r[1]-src[1][1]-src[2][1];
-  var srcH='<div class="m-sh"><b>Where orders came from</b><span></span></div><div class="m-card sv-isrc2 sv-in5s"><div class="bar">'+src.map(function(x,i){return '<span class="sg c'+i+'" style="width:'+(x[1]/r[1]*100).toFixed(1)+'%"></span>';}).join('')+'</div>'+
-    src.map(function(x,i){return '<div class="r"><i class="c'+i+' i5">'+mS(x[2])+'</i><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+Math.round(x[1]/r[1]*100)+'%</small></div>';}).join('')+'</div>';
+  var srcH='<div class="m-sh"><b>Where orders came from</b><span></span></div><div class="m-card sv-isrc2"><div class="bar">'+src.map(function(x,i){return '<span class="sg c'+i+'" style="width:'+(x[1]/r[1]*100).toFixed(1)+'%"></span>';}).join('')+'</div>'+
+    src.map(function(x,i){return '<div class="r"><i class="c'+i+'"></i><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+Math.round(x[1]/r[1]*100)+'%</small></div>';}).join('')+'</div>';
   var best=[[0,.31],[3,.24],[4,.18],[1,.14],[2,.08]].map(function(x){var it=v.items[x[0]],n=Math.max(1,Math.round(x[1]*r[0]/it[1]));return [it,n,x[0],n*it[1]];}).sort(function(a,b){return b[3]-a[3];});
-  var bestH='<div class="m-sh"><b>Best sellers</b><span>by sales</span></div><div class="m-card mi-list sv-mi" style="padding:4px 16px">'+best.map(function(b,bi){return '<div class="m-price mi-row" data-svitem="'+b[2]+'">'+'<span class="sv-in5t">'+itemThumb(b[0],v)+'<i class="'+(bi?'':'y')+'">'+(bi+1)+'</i></span>'+'<span class="pp">'+esc(b[0][0])+'<small>'+b[1]+' sold</small><i class="sv-ishr"><u style="width:'+Math.round(b[3]/best[0][3]*100)+'%"></u></i></span><b class="sv-amt">'+N(b[3])+'</b></div>';}).join('')+'</div>';
+  var bestH='<div class="m-sh"><b>Best sellers</b><span>by sales</span></div><div class="m-card mi-list sv-mi" style="padding:4px 16px">'+best.map(function(b,bi){return '<div class="m-price mi-row" data-svitem="'+b[2]+'" data-svins="'+b[1]+'|'+b[3]+'|'+(bi+1)+'|'+esc(r[2])+'|'+Math.round(b[3]/r[0]*100)+'">'+(b[0][2]?itemThumb(b[0],v):'<span class="mi-th sv-rk">'+(bi+1)+'</span>')+'<span class="pp">'+esc(b[0][0])+'<small>'+b[1]+' sold</small><i class="sv-ishr"><u style="width:'+Math.round(b[3]/best[0][3]*100)+'%"></u></i></span><b class="sv-amt">'+N(b[3])+'</b></div>';}).join('')+'</div>';
   var hrs=[['8am',4],['10am',11],['12pm',36],['2pm',28],['4pm',14],['6pm',22],['8pm',9]],hm=36,hk=k==='7'?4:16;
   var busy=k==='1'?'':'<div class="m-sh"><b>Busy hours</b><span>orders</span></div><div class="m-card rv2 sv-bars sv-in5b"><div class="rv-bars">'+hrs.map(function(h){return '<div class="'+(h[1]===hm?'pk':'')+'"><span>'+h[0]+'</span><i><u style="width:'+Math.round(h[1]/hm*100)+'%"></u></i><em>'+Math.round(h[1]/124*r[1])+'</em></div>';}).join('')+'</div></div>';
   var rv='';try{rvApply(v.id);rv=v.reviews?v.rating.toFixed(1)+' stars · '+v.reviews+' reviews':'No reviews yet';}catch(_){}
@@ -12206,6 +12184,7 @@ function sLive(){var d=SV.ldraft||{};
 /* Item sheet: the same sheet buyers see, with seller controls */
 var SOLDWK=[18,11,9,24,30,7,14,5];
 var SH=null,SHI=-1,SHP=false,SHSKIP=false;
+var SHM=null;
 function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV.sold[SHI];
   if(!SH){SH=document.createElement('div');SH.id='svSh';SH.className='mi-sh sv-sh';document.body.appendChild(SH);}
   SH.innerHTML='<div class="sc" data-svshx="1"></div><div class="bx" role="dialog" aria-label="'+esc(it[0])+'">'+
@@ -12213,6 +12192,8 @@ function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV
     '<button type="button" class="x" data-svshx="1" aria-label="Close">×</button>'+
     (bkOn()?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+' · '+durT(bkDur(v,SHI))+(it.off?'<span class="sv-sot">Paused</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' booked this week')+'</p></div>'+
       '<div class="mi-ft"><div class="sv-stk"><b>Taking bookings</b>'+sw(!it.off,'data-svbkp="'+SHI+'"','Taking bookings')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>'
+    :SHM?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+'</div><p>No. '+SHM[2]+' best seller '+esc(SHM[3])+'</p></div>'+
+      '<div class="sv-shst"><div><span>Sold</span><b>'+SHM[0]+'</b></div><div><span>Sales</span><b>'+N(+SHM[1])+'</b></div><div><span>Of all sales</span><b>'+SHM[4]+'%</b></div></div></div>'
     :'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+(so?'<span class="sv-sot">Sold out</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' sold this week')+'</p></div>'+
     '<div class="mi-ft"><div class="sv-stk"><b>In stock</b>'+sw(!so,'data-svsold="'+SHI+'"','In stock')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>');
   SH.classList.add('on');}
@@ -12613,7 +12594,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svshx]')){halt();return shClose();}
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;SV.bdraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
   if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];var shOn=SH&&SH.classList.contains('on');if(shOn){var so2=!!SV.sold[i],it2=shop().items[i];document.querySelectorAll('.mi-row[data-svitem="'+i+'"]').forEach(function(r){r.classList.toggle('sv-so',so2);var sm=r.querySelector('.pp small');if(sm)sm.textContent=so2?'Sold out':N(it2[1]);var k2=r.querySelector('.sv-sw[data-svsold]');if(k2){k2.classList.toggle('on',!so2);k2.setAttribute('aria-checked',String(!so2));}});}else{redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();}if(SHI===i&&SH){var so=!!SV.sold[i],k=SH.querySelector('.sv-sw[data-svsold]');if(k){k.classList.toggle('on',!so);k.setAttribute('aria-checked',String(!so));}var pr=SH.querySelector('.in .pr'),tg=pr&&pr.querySelector('.sv-sot');if(pr){if(so&&!tg)pr.insertAdjacentHTML('beforeend','<span class="sv-sot">Sold out</span>');if(!so&&tg)tg.remove();}}return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
-  if(el=a('[data-svitem]')){halt();return shOpen(el.dataset.svitem);}
+  if(el=a('[data-svitem]')){halt();SHM=el.dataset.svins?el.dataset.svins.split('|'):null;return shOpen(el.dataset.svitem);}
   if((el=a('.sv-swr:not(.sv-hr)'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
   if(el=a('[data-svpay]')){halt();var py=SV.pays[+el.dataset.svpay];if(!py)return;var bk=SV.bank;
     return cmShow('<div class="cm-hd"><span class="logo mlg">'+mS('wd')+'</span><span><b>'+N(py[2])+'</b><small>'+esc(py[1])+' · '+py[3]+'</small></span></div>'+
