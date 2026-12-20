@@ -5597,10 +5597,10 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.dk.al-wide #mSub .al
 </style>
 <script>
 (function(){var was=null,t=0;
-function run(cls){var p=document.getElementById('mSub');if(!p)return;p.classList.remove('al-in','al-back');void p.offsetWidth;p.classList.add(cls);clearTimeout(t);t=setTimeout(function(){p.classList.remove(cls);},700);}
+function run(cls){var p=document.getElementById('mSub');if(!p)return;p.classList.remove('al-in','al-back','al-keep');void p.offsetWidth;p.classList.add(cls);clearTimeout(t);t=setTimeout(function(){p.classList.add('al-keep');p.classList.remove(cls);},700);}
 function up(){var p=document.getElementById('mSub');if(!p)return;var all=!!p.querySelector('.al-grid'),shop=!!p.querySelector('.mi-all');
   if(all&&was==='shop')run('al-in');else if(shop&&was==='all')run('al-back');
-  was=all?'all':shop?'shop':null;}
+  was=all?'all':shop?'shop':null;if(!was)p.classList.remove('al-keep');}
 function start(){var p=document.getElementById('mSub');if(!p)return setTimeout(start,300);new MutationObserver(up).observe(p,{childList:true});up();}
 start();})();
 </script>
@@ -11276,6 +11276,15 @@ html body.m2on .sv-near.sv-ins .sv-ich:not(.thin) u::after{top:10px}
    browser, so it keeps double-tap-to-zoom on and holds every tap about 0.3 s to see if a second one follows. This turns only that off:
    scrolling and pinch zoom stay as they are. */
 html{touch-action:manipulation}
+
+/* s251 (Peter's screen recording, 20 Dec: "pages are blinking" in Chrome): about a third of a second after a sheet or a page opened, its content
+   vanished for ONE frame and came back. Cause: when an animation ends the browser removes the drawing layer it made for the animated part and
+   paints that part into the page's own layer; Chrome on his phone showed one frame in between with neither. Cure: what gets animated keeps its
+   layer (will-change), so nothing changes hands when the animation ends. Same properties as the animation, or the layer is rebuilt anyway. */
+html body #svCm .cm-bg{will-change:opacity}
+html body #svCm .cm-p{will-change:transform}
+html body .m-scrim{will-change:opacity}
+html body #mSub:is(.al-in,.al-back,.al-keep)>:not(.m-foot),html body #mSub:is(.al-in,.al-keep) .al-c{will-change:transform,opacity}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
