@@ -3174,7 +3174,20 @@ function setSat(on){SAT=on;try{localStorage.setItem('stafly_sat',on?'1':'0');}ca
   ['roadname','poi','place'].forEach(id=>{map.setPaintProperty(id,'text-color',on?'#FFFFFF':(id==='place'?C.tplace:id==='poi'?C.label:C.troad));map.setPaintProperty(id,'text-halo-color',on?'rgba(0,0,0,.6)':C.halo);});
   document.body.classList.toggle('m-sat',on);const b=document.getElementById('mSatB');if(b)b.innerHTML=(on?MI.mapic:MI.satic)+'<span>'+(on?'Map':'Satellite')+'</span>';}
 const ll2=ll=>[ll[1],ll[0]];
-const SFPR={B:3.2e6,pr(){const d=Math.min(devicePixelRatio||1,2),a=Math.max(1,innerWidth*innerHeight);return Math.max(.75,Math.min(d,Math.sqrt(this.B/a)));}};SFPR.aa=(matchMedia('(min-width:821px)').matches||(devicePixelRatio||1)<2)&&innerWidth*innerHeight*Math.pow(Math.min(devicePixelRatio||1,2),2)<=2.4e6;
+/* HOW MUCH THE MAP DRAWS (n375). On a phone it is set from the glass, not from the CSS size: the "Display size" setting changes how many
+   CSS px fit on the same glass (Small = about 18% more each way, at a lower pixel ratio), and the map must not get heavier for it.
+   Phones (short side of the screen up to 540 CSS px):
+   - never more pixels than the glass has. gl() = real pixels per CSS px of this layout (the small-phone layout lays 400 CSS px on a 360 screen)
+   - at most 828 pixels across the short side: what a 414 px wide phone draws at 2x. Taken from the screen, not the window, so the keyboard
+     and the address bar coming and going never change it
+   - antialias only on low-resolution glass (short side under 700 real pixels), judged by the glass, not by the CSS pixel ratio
+   Bigger screens, as before: at most 2x and 3.2 million pixels; antialias on computers and under 2x, up to 2.4 million pixels. */
+const SFPR={B:3.2e6,
+  phone(){return Math.min(screen.width,screen.height)<=540;},
+  gl(){const d=devicePixelRatio||1,w=Math.max(1,innerWidth),s=Math.abs(screen.width-w)<=Math.abs(screen.height-w)?screen.width:screen.height;return d*Math.min(1,s/w);},
+  pr(){const a=Math.max(1,innerWidth*innerHeight),d=this.phone()?Math.min(this.gl(),828/Math.max(1,Math.min(screen.width,screen.height))):(devicePixelRatio||1);
+    return Math.max(.75,Math.min(d,2,Math.sqrt(this.B/a)));}};
+SFPR.aa=(SFPR.phone()?Math.min(screen.width,screen.height)*(devicePixelRatio||1)<700:(matchMedia('(min-width:821px)').matches||(devicePixelRatio||1)<2))&&innerWidth*innerHeight*Math.pow(Math.min(devicePixelRatio||1,2),2)<=2.4e6;
 const map=new maplibregl.Map({container:'map',style:STYLE,center:[4.5262,7.5185],zoom:16,pitch:42,bearing:-18,maxPitch:50,minZoom:13.5,maxBounds:[[4.47,7.47],[4.58,7.56]],antialias:SFPR.aa,pixelRatio:SFPR.pr(),attributionControl:false,fadeDuration:120});
 addEventListener('resize',()=>{try{const r=SFPR.pr();if(Math.abs(r-map.getPixelRatio())>.05)map.setPixelRatio(r);}catch(e){}});
 
@@ -6174,13 +6187,18 @@ html body.m2on #mSub .gp-af .gp-back svg{width:16px;height:16px}
 html body.m2on.m-light #mSub .gp-af .gp-back{color:#121215;background:#fff;box-shadow:0 0 0 1px #E6E6EA,0 2px 6px rgba(18,18,21,.06)}
 </style>
 <script>(function(){
-var _ms=m2Sub;m2Sub=function(k,id){var h=_ms.apply(this,arguments);if(k!=='all'||typeof h!=='string')return h;var v=vOf(id),g=(typeof GROUPS!=='undefined')&&GROUPS[id];
-  if(!v||window.GPFOR!==id||!g)return h;
+/* A group order's "Pick your items" page is All products with the group's tag under the shop's name and the group's own footer. */
+function gpOf(id){var g=(typeof GROUPS!=='undefined')&&GROUPS[id];return vOf(id)&&window.GPFOR===id&&g?g:null;}
+/* The group's footer: "Back to group" alone while the basket is empty, then "Group" beside "Check out".
+   h ends with the footer All products drew ("View basket"), or has none. */
+function gpFoot(h){var bk='<button type="button" class="gp-back" data-gpback="1">'+mS('back')+'Group</button>';
+  if(h.indexOf('<div class="m-foot">')>=0)return h.replace(/<div class="m-foot">([\s\S]*)<\/div>\s*$/,'<div class="m-foot gp-af">'+bk+'$1</div>').replace(/<span>View basket · (\d+) items?<\/span>/,'<span>Check out · $1</span>');
+  return h+'<div class="m-foot gp-af">'+bk.replace('>'+mS('back')+'Group<','>'+mS('back')+'Back to group<').replace('class="gp-back"','class="gp-back" style="flex:1;justify-content:center;height:52px"')+'</div>';}
+/* + and − change the footer without drawing the page again (svQtyInPlace). They take it from here, so it is always the footer the page would draw. */
+window.svGpFoot=function(id,h){return gpOf(id)?gpFoot(h):h;};
+var _ms=m2Sub;m2Sub=function(k,id){var h=_ms.apply(this,arguments);if(k!=='all'||typeof h!=='string')return h;var g=gpOf(id);if(!g)return h;
   h=h.replace(/(<div class="al-sub">[^<]*<\/div>)/,'$1<div class="gp-chip">'+mS('users3')+'<span>Group order to <b>'+String(g.hall).replace(/</g,'&lt;')+'</b></span></div>');
-  var bk='<button type="button" class="gp-back" data-gpback="1">'+mS('back')+'Group</button>';
-  if(h.indexOf('<div class="m-foot">')>=0)h=h.replace(/<div class="m-foot">([\s\S]*)<\/div>\s*$/,'<div class="m-foot gp-af">'+bk+'$1</div>').replace(/<span>View basket · (\d+) items?<\/span>/,'<span>Check out · $1</span>');
-  else h+='<div class="m-foot gp-af">'+bk.replace('>'+mS('back')+'Group<','>'+mS('back')+'Back to group<').replace('class="gp-back"','class="gp-back" style="flex:1;justify-content:center;height:52px"')+'</div>';
-  return h;};
+  return gpFoot(h);};
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
   if(t.closest('#mSub [data-mall]'))window.GPFOR='';
   var b=t.closest('#mSub [data-gpback]');if(b){e.preventDefault();e.stopImmediatePropagation();var x=document.querySelector('#mSub [data-mback]');if(x)x.click();}},true);
@@ -9751,7 +9769,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #m
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .al-c .qa:has(.qn) .qb.add{background:#F1F1F3!important}
 html body.m2on.m2on.m2on.m2on.m2on .m-bask,html body.m2on.m2on.m2on.m2on.m2on:not(.m-light) .m-bask{background:#7551DC!important;color:#fff!important}
 html body.m2on.m2on.m2on.m2on.m2on .m-bask em i{background:rgba(255,255,255,.16)!important;color:#fff!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top>:is(.al-sub,.mi-cats){grid-column:1 / -1}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .al-top>:is(.al-sub,.gp-chip,.mi-cats){grid-column:1 / -1}
 /* filter sheet */
 #svCm .sv-alfh h3{margin:0 0 4px}
 #svCm .sv-alfs{padding:4px 0 6px}
@@ -9896,10 +9914,15 @@ window.svQtyInPlace=function(v,k,el,F){try{
   var h='<span class="qa'+(n?' on':'')+'">'+(n?'<button type="button" class="qb'+(n===1?' bin':'')+'" data-mdec="'+k+'" aria-label="'+(n===1?'Remove':'One less')+'">'+(n===1&&window.SVBIN?SVBIN:F.MINUS)+'</button><span class="qn">'+n+'</span>':'')+'<button type="button" class="qb add'+(n?'':' sv-addp')+'" data-madd="'+k+'" aria-label="'+lab+'">'+F.PLUS+'</button></span>';
   var tp=document.createElement('template');tp.innerHTML=h;var nq=tp.content.firstChild;qa.replaceWith(nq);
   if(host.classList.contains('al-c'))host.classList.toggle('in',!!n);
-  if(total){var tb=document.createElement('template');tb.innerHTML=F.baskHtml(v);var nb=tb.content.firstChild;
-    if(bk){var s1=bk.querySelector('span'),s2=nb.querySelector('span'),i1=bk.querySelector('em i'),i2=nb.querySelector('em i');if(s1&&s2)s1.textContent=s2.textContent;if(i1&&i2)i1.textContent=i2.textContent;}
-    else{var f=document.createElement('div');f.className='m-foot';f.appendChild(nb);m.appendChild(f);}}
-  else if(foot&&bk)foot.remove();
+  /* The footer. On the shop page only the words on its basket button change (the button is there and stays, see above).
+     On All products it becomes the footer a fresh draw would show: none while the basket is empty, else "View basket";
+     on a group order's pick page "Back to group", or "Group" beside "Check out" (svGpFoot).
+     Same shape as before the tap: only the words change, so nothing blinks. Another shape: the footer is swapped, never added to. */
+  var fh=total?'<div class="m-foot">'+F.baskHtml(v)+'</div>':'';if(CUR.s==='all'&&window.svGpFoot)fh=svGpFoot(v.id,fh);
+  var tf=document.createElement('template');tf.innerHTML=fh;var nf=tf.content.firstElementChild,nb=nf&&nf.querySelector('.m-bask');
+  if(!nf){if(foot&&bk)foot.remove();}
+  else if(bk&&nb&&(CUR.s==='shop'||(foot.className===nf.className&&foot.children.length===nf.children.length))){var s1=bk.querySelector('span'),s2=nb.querySelector('span'),i1=bk.querySelector('em i'),i2=nb.querySelector('em i');if(s1&&s2)s1.textContent=s2.textContent;if(i1&&i2)i1.textContent=i2.textContent;}
+  else if(foot)foot.replaceWith(nf);else m.appendChild(nf);
   return true;}catch(e){console.error(e);return false;}};
 window.svBeforeRer=function(){var m=alSub(),t=m?m.querySelector('.al-top'):null,c=t&&t.querySelector('.mi-cats');if(c)t._sl=c.scrollLeft;return t;};
 window.svAfterRer=function(old){try{var m=alSub(),nt=m&&m.querySelector('.al-top');
