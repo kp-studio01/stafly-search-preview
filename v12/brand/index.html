@@ -2723,7 +2723,7 @@ function back(x){if(typeof x==='string')return ORIG[x]||x;if(Array.isArray(x))re
 function undo(){OFF=true;try{localStorage.setItem('stafly_cdn_off','1');}catch(_){}
   try{(typeof V!=='undefined'?V:[]).forEach(function(v){v.img=back(v.img);v.cover=back(v.cover);(v.items||[]).forEach(function(it){it[2]=back(it[2]);it[5]=back(it[5]);});});
     try{(typeof DROPS!=='undefined'?DROPS:[]).forEach(function(d){d.img=back(d.img);(d.slides||[]).forEach(function(x){x.img=back(x.img);});});}catch(_){}
-    try{render();}catch(_){}try{m2Apply();}catch(_){}}catch(_){}}
+    try{render();}catch(_){}try{svData();}catch(_){}}catch(_){}}
 if(CLD){var im=new Image(),done=false;
   im.onload=function(){done=true;try{localStorage.removeItem('stafly_cdn_off');}catch(_){}OFF=false;};
   im.onerror=function(){done=true;undo();};
@@ -2801,6 +2801,88 @@ window.oLogo=function(){try{return '<span class="logo mlg">'+S(ICON.food)+'</spa
 </div>
 <div class="scrim" id="scrim"><div class="wa" id="wa" role="dialog" aria-modal="true"></div></div>
 
+<script id="n373a">/* n373: A REDRAW THAT COMES FROM THE SERVER IS NOT A PAGE CHANGE.
+   m2Apply() is the page-change step: it closes the menu, sends a page back to its top and builds every row again. It also ran each time the
+   server answered (the shop list, then every shop one by one, photos, the profile). So for the first seconds after opening, and for much longer
+   on a slow line, the menu closed by itself and scrolled pages jumped to the top.
+   Server answers now go through svData(). It runs m2Apply in data mode (window.__svData): nothing is closed and nothing is scrolled, and only
+   the parts of a page that really changed are touched (svSwap). It waits while a page is sliding, while a sheet is open and while a box is being typed in. */
+(function(){
+window.__svSp=!!(history.state&&history.state.svly);   /* the page was reloaded while a layer was open (used by the Back rule at the end of the page) */
+var DRAWN={},d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'),G=function(id){return document.getElementById(id);};
+/* what each page was last written with, whoever wrote it */
+['mPage','mSub'].forEach(function(id){var el=G(id);if(!el||!d||!d.set)return;
+  try{Object.defineProperty(el,'innerHTML',{configurable:true,enumerable:true,get:function(){return d.get.call(this);},set:function(h){h=String(h);DRAWN[id]=h;d.set.call(this,h);}});}catch(_){}});
+window.svDrawn=function(id){return DRAWN[id];};
+
+/* DRAW ONLY WHAT CHANGED.
+   old = the text a page was last written with, new = the text for the fresh data. Both are read into trees off screen and walked together
+   with the page itself:
+   - a part whose old and new text are the same is left exactly as it is on screen, with whatever taps did to it since (a chip picked by
+     scrolling, a row scrolled sideways, text typed in a box)
+   - a part the screen already shows as new (a + that was drawn in place) is left too
+   - a changed word, class or attribute is set on the spot
+   - a part that cannot be changed on the spot is made again whole: its rows no longer line up, or page code has put its own mark on it
+     since it was drawn (data-...), so that code sees a fresh, unmarked part and dresses it again. A mark and what it stands for never get separated.
+   So rows do not come in again, pictures do not load again and nothing blinks when the server answers. If the page itself no longer lines up
+   with the new text, fit() says so and the page is written afresh with its scroll spot kept (see svSwap). */
+var NP=0;
+function tree(h){var t=document.createElement('template');t.innerHTML=h;return t.content;}
+function like(a,b){return a.nodeType===b.nodeType&&a.nodeName===b.nodeName;}
+function row(a,b){var n=a.length,i;if(b.length!==n)return false;for(i=0;i<n;i++)if(!like(a[i],b[i]))return false;return true;}   /* two lists of children that line up one to one */
+function same(a,b){var n=a.length,i;if(b.length!==n)return false;for(i=0;i<n;i++)if(!a[i].isEqualNode(b[i]))return false;return true;}   /* ...and are equal */
+function isD(n){return n==='id'||n.lastIndexOf('data-',0)===0;}
+function key(e){if(e.nodeType!==1)return e.nodeName;var s=e.nodeName+'|'+(e.getAttribute('class')||''),A=e.attributes,i;for(i=0;i<A.length;i++)if(isD(A[i].name))s+='|'+A[i].name+'='+A[i].value;return s;}
+function own(a,b){var A=b.attributes,i;for(i=0;i<A.length;i++)if(isD(A[i].name)&&a.getAttribute(A[i].name)!==A[i].value)return false;return true;}   /* the node on screen is still the one the old text made */
+function mark(a,b){var A=a.attributes,i;for(i=0;i<A.length;i++)if(isD(A[i].name)&&!b.hasAttribute(A[i].name))return true;return false;}        /* page code has marked it since */
+function cls(L,o,n){o=o.split(/\s+/);n=n.split(/\s+/);o.forEach(function(c){if(c&&n.indexOf(c)<0)L.classList.remove(c);});n.forEach(function(c){if(c&&o.indexOf(c)<0)L.classList.add(c);});}
+function setA(L,O,W){var i,a,v;
+  for(i=O.attributes.length-1;i>=0;i--){a=O.attributes[i];if(W.hasAttributeNS(a.namespaceURI,a.localName))continue;if(a.name==='class')cls(L,a.value,'');else L.removeAttributeNS(a.namespaceURI,a.localName);}
+  for(i=0;i<W.attributes.length;i++){a=W.attributes[i];v=O.getAttributeNS(a.namespaceURI,a.localName);if(v===a.value)continue;if(a.name==='class')cls(L,v||'',a.value);else L.setAttributeNS(a.namespaceURI,a.name,a.value);}}
+function copy(n){return document.importNode(n,true);}
+function kids(a,c){while(a.firstChild)a.removeChild(a.firstChild);for(var i=0;i<c.childNodes.length;i++)a.appendChild(copy(c.childNodes[i]));}
+function fit(L,O,W){var l=L.childNodes,o=O.childNodes,w=W.childNodes,n=w.length,i,j,a,b,c,st,K,U,kc;
+  if(!row(l,w))return false;                                   /* the screen has other rows here than the new text */
+  st=row(o,w);if(!st){K=[].map.call(o,key);U=[];}                /* a tap added or took out a part since: old parts are found by what they are */
+  for(i=0;i<n;i++){a=l[i];c=w[i];b=null;
+    if(st)b=o[i];else{kc=key(c);for(j=0;j<K.length;j++)if(!U[j]&&K[j]===kc){b=o[j];U[j]=1;break;}}
+    if(a.isEqualNode(c))continue;                              /* the screen already shows it */
+    if(b&&b.isEqualNode(c))continue;                           /* nothing new for this part: it stays exactly as it is on screen */
+    NP++;
+    if(c.nodeType!==1){a.nodeValue=c.nodeValue;continue;}      /* a changed word */
+    if(b&&like(b,c)&&own(a,b)&&!mark(a,b)){
+      if(fit(a,b,c)){setA(a,b,c);continue;}                    /* changed on the spot */
+      if(same(a.childNodes,b.childNodes)){kids(a,c);setA(a,b,c);continue;}}   /* untouched rows, new rows: the box stays, its rows are put in */
+    L.replaceChild(copy(c),a);}                                /* made again whole */
+  return true;}
+/* text typed into a box but not yet sent must outlive a redraw: boxes that stay on screen keep it by themselves, a box that had to be
+   made again gets it back */
+function boxes(el){try{return [].map.call(el.querySelectorAll('input,textarea'),function(i){return [i.type,i.value!==i.defaultValue&&!/^(checkbox|radio|file|hidden|range|button|submit|reset)$/i.test(i.type||'')?i.value:null];});}catch(_){return [];}}
+function refill(el,F){try{var N=el.querySelectorAll('input,textarea');if(N.length===F.length)F.forEach(function(f,k){var i=N[k];if(f[1]!=null&&i.type===f[0]&&i.value===i.defaultValue)i.value=f[1];});}catch(_){}}
+window.svPatch=function(el,o,h){var F=boxes(el),ok=false;try{ok=fit(el,tree(String(o)),tree(String(h)));}catch(_){}if(ok)refill(el,F);return ok;};
+/* the one way fresh data goes onto a page that is already open */
+window.svSwap=function(id,h){var el=G(id);if(!el)return false;h=String(h);var o=DRAWN[id];if(h===o)return false;
+  var F=boxes(el);NP=0;
+  if(o!=null&&window.svPatch(el,o,h)){DRAWN[id]=h;if(window.__svW)window.__svW.push([id,'patch',NP]);return true;}
+  /* the page does not line up with the new text: write it afresh, keeping the scroll spot, rows scrolled sideways and typed text */
+  var E=window.CSS&&CSS.escape?CSS.escape:function(x){return x;},y=el.scrollTop,X=[];
+  try{[].forEach.call(el.querySelectorAll('*'),function(e){if(e.scrollLeft>0||e.scrollTop>0){var q=e.id?'#'+E(e.id):e.tagName.toLowerCase()+(e.classList[0]?'.'+E(e.classList[0]):'');X.push([q,[].indexOf.call(el.querySelectorAll(q),e),e.scrollLeft,e.scrollTop]);}});}catch(_){}
+  el.innerHTML=h;el.scrollTop=y;
+  try{X.forEach(function(q){var e=el.querySelectorAll(q[0])[q[1]];if(e){e.scrollLeft=q[2];e.scrollTop=q[3];}});}catch(_){}
+  refill(el,F);if(window.__svW)window.__svW.push([id,'write',0]);return true;};
+function typing(){var a=document.activeElement;if(!a||a===document.body)return false;var P=G('mPage'),S=G('mSub');if(!((P&&P.contains(a))||(S&&S.contains(a))))return false;
+  return !!a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|reset|range|file|color)$/i.test(a.type||'text'));}
+/* a page slide or rows coming in: short motion that ends by itself (a pulse or a loader that runs for ever does not count) */
+function moving(){var run=function(a){if(a.playState!=='running')return false;var t=a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming():null;return !!t&&isFinite(t.endTime)&&t.endTime<=1500;};
+  try{var P=G('mPage'),S=G('mSub'),D=G('mDrawer');
+    return !!((P&&P.getAnimations&&P.getAnimations({subtree:true}).some(run))||(S&&S.getAnimations&&S.getAnimations({subtree:true}).some(run))||(D&&D.getAnimations&&D.getAnimations().some(run)));}catch(_){return false;}}
+function sheetUp(){return !!document.querySelector('#miSh.on,#svCm.on,#shSheet.on,#mFs.in,#catSheet.on,#cmS.on,div#m229.in,#scrim.on')||document.body.classList.contains('m-authon');}
+var T=0,N=0;
+window.svData=function(){clearTimeout(T);
+  if(typeof m2Apply!=='function')return;
+  if(moving()||sheetUp()||typing()){if(N++<600)T=setTimeout(window.svData,300);return;}
+  N=0;window.__svData=1;try{m2Apply();}catch(_){}window.__svData=0;};
+})();</script>
 <script src="../lib/maplibre-gl.8d00c786.js"></script>
 <script>
 /* m257: real shops show only what the seller really set */
@@ -3377,11 +3459,11 @@ const share=(v,n)=>Math.ceil((v.deliv?v.deliv.fee:0)/n/10)*10;
 function m2Nav(nu){nu=Object.assign({t:'explore',s:null,id:null,sel:null},nu);try{let d=0,p=CUR;const cp=x=>x&&d++<6?Object.assign({},x,{pv:cp(x.pv)}):null;nu.pv=cp(p);}catch(_){nu.pv=null;}CUR=nu;history.pushState(CUR,'','#'+(nu.s?nu.s+(nu.id?'/'+nu.id:''):nu.t==='explore'?'':nu.t));m2Apply();}
 function m2Open(id){const nu={t:'explore',s:null,id:null,sel:id};if(CUR.sel&&CUR.t==='explore'&&!CUR.s){CUR=nu;history.replaceState(CUR,'','#');}else{CUR=nu;history.pushState(CUR,'','#');}m2Apply();}
 function m2Unsel(){if(CUR.sel){CUR=Object.assign({},CUR,{sel:null});history.replaceState(CUR,'','#'+(CUR.t==='explore'?'':CUR.t));}document.body.classList.remove('m-sheeton');}
-addEventListener('popstate',e=>{if(!window.__m2)return;CUR=Object.assign({t:'explore',s:null,id:null,sel:null},e.state||{});if(window.M2FAST){window.M2FAST--;return;}m2Apply();});
-function m2Apply(){const b=document.body;if(CUR.s&&window.__subY){try{$('#mSub').scrollTop=0;}catch(_){}window.__subY=0;}b.classList.remove('m-drw');
+addEventListener('popstate',e=>{if(!window.__m2)return;if(window.svPop&&window.svPop(e))return;/* n373: this Back closed a layer on top of the page */CUR=Object.assign({t:'explore',s:null,id:null,sel:null},e.svSt||e.state||{});if(window.M2FAST){window.M2FAST--;return;}m2Apply();});
+function m2Apply(){const b=document.body,_dt=!!(window.__svData&&window.svSwap);/* n373: _dt = fresh data, not a page change */if(!_dt){if(CUR.s&&window.__subY){try{$('#mSub').scrollTop=0;}catch(_){}window.__subY=0;}b.classList.remove('m-drw');}
   const pg=CUR.t!=='explore';b.classList.toggle('m-pgon',pg);b.classList.toggle('m-subon',!!CUR.s);{const _so=$('#mSub');if(_so){if(CUR.s){if(_so.classList.contains('cx-off'))_so.classList.remove('cx-off');}else if(!_so.classList.contains('cx-off')&&_so.querySelector('.cx-hero'))_so.classList.add('cx-off');}}
-  const _pv=window.M2PV||{},_same=pg&&_pv.t===CUR.t&&_pv.s!==CUR.s&&$('#mPage').firstElementChild;window.M2PV={t:CUR.t,s:CUR.s};if(pg&&!_same){const _h=m2Page(CUR.t);$('#mPage').innerHTML=_h;window.M2PH=_h;$('#mPage').scrollTop=0;}if(_same&&!CUR.s){const _k=CUR.t;setTimeout(()=>{if(CUR.t!==_k||CUR.s)return;const P=$('#mPage'),y=P.scrollTop,_h=m2Page(_k);if(_h!==window.M2PH){P.innerHTML=_h;window.M2PH=_h;P.scrollTop=y;if(_k==='places'){const sl=[...P.querySelectorAll('#mPChips,#mTg')].map(e=>e.scrollLeft);m2PlacesList();P.querySelectorAll('#mPChips,#mTg').forEach((e,i)=>e.scrollLeft=sl[i]||0);}}},480);}
-  if(CUR.s){$('#mSub').innerHTML=m2Sub(CUR.s,CUR.id);if(CUR.s==='alerts'){UNSEEN=0;}}
+  const _pv=window.M2PV||{},_same=pg&&_pv.t===CUR.t&&_pv.s!==CUR.s&&$('#mPage').firstElementChild;window.M2PV={t:CUR.t,s:CUR.s};if(pg&&!_same){const _h=m2Page(CUR.t);if(_dt){svSwap('mPage',_h);window.M2PH=_h;}else{$('#mPage').innerHTML=_h;window.M2PH=_h;$('#mPage').scrollTop=0;}}if(_same&&!CUR.s){const _k=CUR.t;setTimeout(()=>{if(CUR.t!==_k||CUR.s)return;const P=$('#mPage'),y=P.scrollTop,_h=m2Page(_k);if(_h!==window.M2PH){P.innerHTML=_h;window.M2PH=_h;P.scrollTop=y;if(_k==='places'){const sl=[...P.querySelectorAll('#mPChips,#mTg')].map(e=>e.scrollLeft);m2PlacesList();P.querySelectorAll('#mPChips,#mTg').forEach((e,i)=>e.scrollLeft=sl[i]||0);}}},480);}
+  if(CUR.s){if(_dt)svSwap('mSub',m2Sub(CUR.s,CUR.id));else $('#mSub').innerHTML=m2Sub(CUR.s,CUR.id);if(CUR.s==='alerts'){UNSEEN=0;}}
   if(CUR.sel&&!pg&&!CUR.s)m2Sheet(CUR.sel);else m2Hide();
   m2Tabs();m2Top();
   if(CUR.t==='places'&&!_same)m2PlacesList();
@@ -3404,7 +3486,7 @@ function m2PlacesList(){const el=$('#mList');if(!el)return;
   const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)),na=results.filter(r=>status(r.v).k==='na');
   const hit=r=>r.hit?`<span class="ht">${r.hit[0]} · <b>${naira(r.hit[1])}</b></span>`:'';
   const fb=$('#mFb');if(fb){const n=st.f.size+(st.sort==='near'?1:0);fb.innerHTML=mS('sliders')+(n?`<em>${n}</em>`:'');}
-  el.innerHTML=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div><div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div><div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(na.length?`<div class="m-sh"><b>Hours not set</b><span>${na.length}</span></div><div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`;}
+  const _lh=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div><div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div><div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(na.length?`<div class="m-sh"><b>Hours not set</b><span>${na.length}</span></div><div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`;if(el._h!==_lh){if(!(window.__svData&&el._h!=null&&window.svPatch&&svPatch(el,el._h,_lh)))el.innerHTML=_lh;el._h=_lh;}}
 const back=()=>`<button class="m-circ" type="button" data-mback="1" aria-label="Back">${mS('back')}</button>`;
 function m2Page(t){
   if(t==='places')return`<div class="m-h"><h1>Places</h1><button class="m-circ" type="button" data-mtab="explore" aria-label="Map">${mS('compass')}</button></div>
@@ -3468,7 +3550,7 @@ function m2Sub(k,id){if(k==='talk')return mTalk(id);
 function m2Sheet(id){const v=vOf(id),s=status(v),d=dropOf(id),g=GROUPS[id],sv=SAVED.has(id);st.sel=id;
   for(const k in markers){const el=markers[k].getElement();el.classList.toggle('sel',k===id);el.style.zIndex=k===id?5:'';}
   const mn=Math.min(...v.items.map(i=>typeof i[1]==='string'?Number(i[1].replace('from ','')):i[1]));
-  $('#mSheet').innerHTML=`<div class="m-grab" data-mmin="1" role="button" aria-label="Show less"></div>
+  const _sh=`<div class="m-grab" data-mmin="1" role="button" aria-label="Show less"></div>
    <div class="m-who">${mLogo(v)}<div class="nm"><b>${v.name}${vt(v)}</b><span class="m-rate">${rateTxt(v)}</span></div><button class="m-cb" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button><button class="m-cb" type="button" data-mtalk="${id}" aria-label="Chat">${mS('chat')}</button></div>
    <div class="m-hr"></div>
    <div class="m-where"><div>${sKnow(v)?`<b>${walk(v)} min walk</b><span>${dtxt(v)} · ${v.place}</span>`:`<b>${v.place||'Location not added yet'}</b>`}</div><span class="pill ${s.k}"><i></i>${s.t}</span></div>
@@ -3480,6 +3562,7 @@ function m2Sheet(id){const v=vOf(id),s=status(v),d=dropOf(id),g=GROUPS[id],sv=SA
      <button class="m-li" type="button" data-mshop="${id}">${mS('star')}<span>Reviews</span><small>${v.reviews?v.reviews+' paid orders':'New'}</small>${mS('chev')}</button>
    </div>
    ${mFoot(v)}`;
+  {const _el=$('#mSheet');if(window.__svData&&window.svPatch&&document.body.classList.contains('m-sheeton')){/* n373: fresh data, not a new pick: the map and the card stay where the person left them */if(_el._h!==_sh){if(!(_el._h!=null&&svPatch(_el,_el._h,_sh)))_el.innerHTML=_sh;_el._h=_sh;}return;}_el.innerHTML=_sh;_el._h=_sh;}
   document.body.classList.add('m-sheeton');$('#mSheet').scrollTop=0;
   const h=map.getContainer().clientHeight,sh=$('#mSheet').offsetHeight;
   map.fitBounds(bounds([YOU,v.ll]),{padding:{top:150,bottom:Math.min(sh+30,h-260),left:60,right:60},maxZoom:17.4,pitch:58,bearing:map.getBearing(),duration:900});
@@ -4149,7 +4232,7 @@ function topField(){const top=document.querySelector('.m-top');if(!top)return;
 const _apply=m2Apply;m2Apply=function(){
   if(DK()&&CUR.t==='explore'){CUR=Object.assign({},CUR,{t:'places'});history.replaceState(CUR,'','#'+(CUR.s?CUR.s+(CUR.id?'/'+CUR.id:''):'places'));}
   const _wasSub=document.body.classList.contains('m-subon');_apply();if(!DK())return;document.body.classList.add('m-pgon');topField();mark2();
-  /*m340*/clearTimeout(window.__flyT);if(CUR.s==='shop'&&CUR.id){const _id=CUR.id;window.__flyT=setTimeout(()=>{if(CUR.s==='shop'&&CUR.id===_id)fly(_id);},_wasSub?90:420);}};
+  /*m340*/if(window.__svData)return;clearTimeout(window.__flyT);if(CUR.s==='shop'&&CUR.id){const _id=CUR.id;window.__flyT=setTimeout(()=>{if(CUR.s==='shop'&&CUR.id===_id)fly(_id);},_wasSub?90:420);}};
 document.addEventListener('focusin',e=>{if(DK()&&e.target.id==='mQ'&&CUR.t!=='places'){m2Nav({t:'places'});setTimeout(()=>{const q=$('#mQ');q&&q.focus();},30);}});
 /* pins open the shop beside the list */
 const _open=m2Open;m2Open=function(id){if(!DK())return _open(id);m2Nav({t:CUR.t==='explore'?'places':CUR.t,s:'shop',id});};
@@ -4206,7 +4289,7 @@ const clean=t=>String(t==null?'':t).replace(/[<>"'`&\\]/g,'').replace(/\s+/g,' '
 const safeUrl=u=>{u=String(u||'');return /^https:\/\/[^\s"'<>`()\\]+$/.test(u)?u:'';};
 const html=t=>esc(t).replace(/\n/g,'<br>');
 function waDigits(w){let d=String(w||'').replace(/\D/g,'').slice(0,15);if(/^0[789]\d{9}$/.test(d))d='234'+d.slice(1);return d;}
-function redraw(){try{drawMarkers();}catch(e){}try{render();}catch(e){}try{m2Apply();}catch(e){}}
+function redraw(){try{drawMarkers();}catch(e){}try{render();}catch(e){}try{svData();}catch(e){}}
 /* only connect when that account really is Foodhunt */
 fetch(LIVE.base+'/api/w/'+LIVE.sid+'/config').then(r=>r.ok?r.json():null).then(c=>{if(!c||(LIVE.check&&!LIVE.check.test(c.businessName||'')))return;ON=true;v.sid=LIVE.sid;
 /* 1) real details: name, photo, tagline, menu, prices */
@@ -4287,7 +4370,7 @@ fetch(BASE+'/api/search/shops').then(r=>r.ok?r.json():null).then(d=>{if(!d||!Arr
       near,off,noloc:pin?0:1,place:loc,hours:null,deliv:typeof s.campusFee==='number'&&s.campusFee>=0?{fee:Math.round(s.campusFee),eta:'',to:''}:null,pickup:!!s.pickup,fol:Math.max(0,Number(s.followers)||0),tag:clean(s.headline)||('Order from '+name+' on Stafly'),
       about:['Message us and our assistant replies right away'],items:[],rev:[],real:1});staflySpot(V[V.length-1],s);added++;
     staflyLiveShop({base:BASE,sid:s.sid,id:'s_'+s.sid});});
-  if(added){try{placeVendors();}catch(_){}try{drawMarkers();}catch(_){}try{render();}catch(_){}try{m2Apply();}catch(_){}}}).catch(()=>{});
+  if(added){try{placeVendors();}catch(_){}try{drawMarkers();}catch(_){}try{render();}catch(_){}try{svData();}catch(_){}}}).catch(()=>{});
 })();
 </script><script>
 /* v76: the shop card on the map can slide down to a small bar and back up */
@@ -4755,7 +4838,7 @@ function tkPage(ref){const o=MINE.find(x=>x.ref===ref),d=tkData(ref);
   <div class="m-foot">${mFoot(v)}</div>`;}
 
 /* v149: premium ticket */
-const TKSEEN={};(function(){const _a=window.m2Apply;window.m2Apply=function(){try{if(CUR&&CUR.s==='track')delete TKSEEN[CUR.id];}catch(_){}return _a.apply(this,arguments);};})();
+const TKSEEN={};(function(){const _a=window.m2Apply;window.m2Apply=function(){try{if(!window.__svData&&CUR&&CUR.s==='track')delete TKSEEN[CUR.id];}catch(_){}return _a.apply(this,arguments);};})();
 function tkCode(ref){return 'SF-'+String(ref||'').replace(/[^A-Za-z0-9]/g,'').slice(-6).toUpperCase();}
 function tkLink(ref){return location.origin+location.pathname+'#track/'+encodeURIComponent(ref);}
 function tkQR(txt){try{if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount();let d='';
@@ -5065,6 +5148,7 @@ const closeRaw=()=>{sh.classList.remove('on','big','open');IT=null;};
 const close=()=>{closeRaw();if(MIPUSH){MIPUSH=false;MISKIP=true;history.back();}};
 const miPush=()=>{if(MIPUSH)return;try{history.pushState(Object.assign({},history.state||{},{mi:1}),'');MIPUSH=true;}catch(_){}};
 (function(){const _ap=window.m2Apply;window.m2Apply=function(){
+  if(window.__svData)return _ap.apply(this,arguments);
   if(MISKIP){MISKIP=false;return;}
   if(MIPUSH&&IT){MIPUSH=false;if(sh.classList.contains('big')){sh.classList.remove('big');miPush();return;}closeRaw();return;}
   return _ap.apply(this,arguments);};})();;
@@ -8337,7 +8421,7 @@ window.profApply=function(p){var r=P.apply(this,arguments);
     if(ch)localStorage.setItem('stafly_user',JSON.stringify(USER));
     if(p.spot&&(p.spot.hall||p.spot.spot)){var a=[];try{a=JSON.parse(localStorage.getItem('stafly_spots')||'[]');}catch(_){}if(!Array.isArray(a))a=[];
       a=a.filter(function(x){return !(x.hall===p.spot.hall&&!x.spot&&p.spot.spot);});if(!a.some(function(x){return x.hall===p.spot.hall&&(x.spot||'')===(p.spot.spot||'');})){a.unshift({hall:p.spot.hall,spot:p.spot.spot||'',pin:p.spot.pin||''});ch=1;}localStorage.setItem('stafly_spots',JSON.stringify(a.slice(0,6)));}
-    if(ch){try{m2Apply();}catch(_){}}}}catch(e){}
+    if(ch){try{svData();}catch(_){}}}}catch(e){}
   return r;};
 })();
 </script>
@@ -9840,5 +9924,68 @@ var _sub=m2Sub;m2Sub=function(k,id){var h=_sub(k,id);if(k==='all')setTimeout(alF
   if(++n<60)setTimeout(go,200);};setTimeout(go,400);})();
 </script><script>/* n371: shop page for a shop that isn't loaded */
 (function(){var _s=window.m2Sub;if(typeof _s!=='function')return;window.m2Sub=m2Sub=function(k,id){if((k==='shop'||k==='cart'||k==='all'||k==='grp')&&id){var v=null;try{v=vOf(id);}catch(_){}if(!v)return '<div class="m-h c">'+back()+'<h1>Shop</h1><span style="width:46px"></span></div><div class="m-empty"><b>This shop isn’t on Search right now</b></div>';}return _s.apply(this,arguments);};})();
-</script></body>
+</script><script id="n373b">/* n373: ONE BACK RULE for everything that opens on top of a page: the menu, the share sheet, a Live story, the sign in sheet,
+   the Delete account box, the chat's More options sheet, the About box and the All products filter.
+   Before, the phone's Back closed none of them: it moved the page behind, and the layer stayed open.
+   - opening a layer adds one history step
+   - the phone's Back closes the top layer, and nothing behind it moves
+   - closing a layer with a tap keeps its step as a spare: the next page change or layer reuses it and a Back press passes over it,
+     so we never fire a history.back() of our own that could race a page change
+   - the page under a layer stays the page's own: what page code writes to its step while we stand on a layer's step is handed down to it
+   To add a layer: one line in LY (is it open? how to close it). If it is made on its first open, add its id to MADE. */
+(function(){var B=document.body,ST=[],SPARE=!!window.__svSp,OWN=false,FIX={},G=function(id){return document.getElementById(id);},
+  has=function(id,c){var e=G(id);return !!(e&&e.classList.contains(c));},drop=function(id,c){var e=G(id);if(e)e.classList.remove(c);};
+  var LY={
+    menu:{on:function(){return B.classList.contains('m-drw');},off:function(){B.classList.remove('m-drw');}},
+    story:{on:function(){return B.classList.contains('lv-on');},off:function(){var x=document.querySelector('#lvView [data-lvx]');if(x)x.click();else B.classList.remove('lv-on');}},
+    signin:{on:function(){return B.classList.contains('m-authon');},off:function(){B.classList.remove('m-authon');}},
+    del:{on:function(){return !!document.querySelector('div#m229.in');},off:function(){var m=document.querySelector('div#m229');if(m)m.classList.remove('in');}},   /* div: a style tag has the same id */
+    more:{on:function(){return has('cmS','on');},off:function(){drop('cmS','on');}},
+    about:{on:function(){return has('scrim','on');},off:function(){drop('scrim','on');}},
+    filter:{on:function(){return has('svCm','on');},off:function(){drop('svCm','on');}},
+    share:{on:function(){return has('shSheet','on');},off:function(){var s=G('shScrim');if(s)s.click();}}},
+    MADE={m229:1,cmS:1,svCm:1,shSheet:1};   /* made on their first open */
+  /* our marks in a history step: svly = this step belongs to a layer, svun = the tag of the page step under it, svu = that tag on the page step */
+  function bare(x){x=Object.assign({},x);delete x.svly;delete x.svun;delete x.svu;return x;}
+  /* which page a history step stands for: everything in it but the trail of earlier pages and our marks */
+  function pg(x){try{x=x&&x.t?bare(x):null;return x?JSON.stringify(Object.keys(x).filter(function(k){return k!=='pv';}).sort().map(function(k){return [k,x[k]];})):null;}catch(_){return null;}}
+  var _ps=history.pushState,_rs=history.replaceState;
+  history.pushState=function(st){
+    if(!OWN&&st&&(st.svly||st.svun||st.svu)){st=bare(st);arguments[0]=st;}   /* a copied state must not carry our marks into a new step */
+    if(!OWN&&ST.length){
+      var a=pg(st),h=history.state||{};
+      if(a&&a===pg(h)){   /* the same page again while a layer is up (Sign out in the menu does this): not a page change, so the layer keeps its step */
+        arguments[0]=Object.assign({},st,{svly:h.svly||ST[ST.length-1],svun:h.svun});return _rs.apply(history,arguments);}
+      ST.length=0;SPARE=true;setTimeout(sync,0);}   /* a page change while a layer is up takes over that layer's step */
+    if(SPARE){SPARE=false;return _rs.apply(history,arguments);}
+    return _ps.apply(history,arguments);};
+  /* THE PAGE UNDER A LAYER STAYS THE PAGE'S OWN. Page code also rewrites its step in place (a pin tapped while another shop's card is up,
+     a card closed). If that happens while we stand on a layer's step, open or spare, the rewrite belongs to the page's step below, which
+     cannot be reached from here. So it is kept (FIX) under the tag that step got when the layer opened, and it is written there the next
+     time we stand on it. Without this a later Back would bring up what the page had before, such as the shop card that was closed. */
+  history.replaceState=function(st){var h=history.state;
+    if(!OWN&&h&&h.svly&&st&&!st.svly){
+      if(h.svun)FIX[h.svun]={st:bare(st),a:[].slice.call(arguments,1)};
+      arguments[0]=Object.assign(bare(st),{svly:h.svly,svun:h.svun});}
+    return _rs.apply(history,arguments);};
+  function down(e){var u=e&&e.state&&!e.state.svly&&e.state.svu,f=u&&FIX[u];if(!f)return;delete FIX[u];
+    var ns=Object.assign({},f.st,{svu:u});try{_rs.apply(history,[ns].concat(f.a));e.svSt=ns;}catch(_){}}
+  function sync(){var k,i;
+    for(k in LY){i=ST.indexOf(k);if(i>-1&&!LY[k].on()){ST.splice(i,1);if(i===ST.length)SPARE=true;}}   /* closed with a tap */
+    for(k in LY){if(ST.indexOf(k)<0&&LY[k].on()){OWN=true;try{var h=history.state||{},u=h.svly?h.svun:h.svu;
+      if(!u){u=Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(!h.svly)_rs.call(history,Object.assign({},h,{svu:u}),'');}   /* tag the page's step once */
+      history.pushState(Object.assign(bare(h),{svly:k,svun:u}),'');ST.push(k);}catch(_){}OWN=false;}}}
+  function watch(el){new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class']});}
+  watch(B);var AB=G('scrim');if(AB)watch(AB);   /* the About box is in the page from the start */
+  /* the layers in MADE are added to the body on their first open and then only change their own class, so each gets a watcher when it is added.
+     Their own tap handlers stop the tap from reaching us, so the tap cannot be the signal. */
+  new MutationObserver(function(M){for(var i=0;i<M.length;i++)for(var j=0;j<M[i].addedNodes.length;j++){var n=M[i].addedNodes[j];
+    if(n.nodeType===1&&n.tagName==='DIV'&&MADE[n.id]){watch(n);sync();}}}).observe(B,{childList:true});
+  var _sp=window.svPop;window.svPop=function(e){
+    down(e);   /* we stand on a page's step again: give it what the page wrote while a layer was over it */
+    if(SPARE){SPARE=false;try{history.back();}catch(_){}return true;}   /* we stood on a spare step: this Back is for the page */
+    if(ST.length){var k=ST.pop();if(LY[k].on())LY[k].off();return true;}
+    if(e&&e.state&&e.state.svly){try{history.back();}catch(_){}return true;}   /* an old layer step nobody owns: pass over it */
+    return _sp?_sp(e):false;};})();</script>
+</body>
 </html>
