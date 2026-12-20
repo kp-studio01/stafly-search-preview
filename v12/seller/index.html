@@ -11363,11 +11363,6 @@ html body.m2on.m-light .sv-ingr>div{background:#fff;box-shadow:0 0 0 1px rgba(18
 /* s227: no second grow when coming back to Insights */
 html body.m2on.sv-still .sv-ich u,html body.m2on.sv-still .sv-isrc u,html body.m2on.sv-still .sv-ishr u,html body.m2on.sv-still .sv-isrc2 .bar .sg{animation:none!important}
 html body.m2on #mSub .sv-isrc2 .bar{background:none!important;box-shadow:none!important}
-/* busy hours: busiest hour purple, rest grey */
-html body.m2on #mSub .sv-in5b .rv-bars u{background:rgba(255,255,255,.22)}
-html body.m2on.m-light #mSub .sv-in5b .rv-bars u{background:#C9C8CE}
-html body.m2on #mSub .sv-in5b .rv-bars .pk u{background:#7551DC}
-html body.m2on #mSub .sv-in5b .rv-bars .pk span,html body.m2on #mSub .sv-in5b .rv-bars .pk em{opacity:1;font-weight:700}
 /* s230: item sheet opened from Insights: its sales like the Insights card */
 html body.m2on .sv-sh .sv-shin{padding:4px 24px 26px}
 html body.m2on .sv-sh .sv-shin .h{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
@@ -11395,49 +11390,12 @@ html body.m2on .sv-sh.sv-shi .sv-shin{margin-top:18px;padding-top:18px;border-to
 html body.m2on.m-light .sv-sh.sv-shi .sv-shin{border-color:#EFEDE9}
 html body.m2on .sv-sh.sv-shi .bx>.in{height:auto!important;min-height:0!important}
 html body.m2on .sv-sh.sv-shi .bx>.ph{flex:none;height:200px}
-/* s231: Insights v7: clear type scale, no pills or tiles of decoration.
-   Hero: label / big number / one change line. Number boxes: label, number, change in words. Best sellers: rank, name, sold, amount, share line. */
-html body.m2on .sv-near.sv-in7{padding:22px 22px 18px}
-html body.m2on .sv-in7>small{display:block;font-size:14px;font-weight:500;opacity:.62}
-html body.m2on .sv-in7 .n7{display:block;font-size:42px;font-weight:600;letter-spacing:-.04em;line-height:1.05;margin:8px 0 8px;font-variant-numeric:tabular-nums}
-html body.m2on .sv-in7 .c7{display:block;font-size:13.5px;color:rgba(255,255,255,.6)}
-html body.m2on .sv-in7 .c7 em{font-style:normal;font-weight:600;color:#fff}
-html body.m2on.m-light .sv-in7 .c7{color:rgba(255,255,255,.78)}
-html body.m2on .sv-in7 .sv-ichw{margin-top:26px}
-html body.m2on .sv-in7 .sv-ich{height:148px}
-/* number boxes */
-html body.m2on .sv-ingr>div{padding:18px 18px 16px}
-html body.m2on .sv-ingr span{font-size:13px;font-weight:500}
-html body.m2on .sv-ingr b{font-size:26px;letter-spacing:-.03em;margin:10px 0 6px}
+/* s234: number box labels: the change says what it is against ("↑ 6% vs last week"), number part bright, rest grey */
 html body.m2on #mSub .sv-ingr em,html body.m2on #mSub .sv-ingr em.dn,html body.m2on #mSub .sv-ingr em.nw{display:block;font-size:12.5px;font-weight:400;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.m2on.m-light #mSub .sv-ingr em,html body.m2on.m-light #mSub .sv-ingr em.dn,html body.m2on.m-light #mSub .sv-ingr em.nw{color:#8A8A93}
 html body.m2on #mSub .sv-ingr em i{font-style:normal;font-weight:600;color:#fff}
 html body.m2on.m-light #mSub .sv-ingr em i{color:#121215}
-html body.m2on #mSub .sv-ingr em.dn i{color:rgba(255,255,255,.62)}
-html body.m2on.m-light #mSub .sv-ingr em.dn i{color:#6B6B75}
-/* best sellers */
-html body.m2on .sv-b7{padding:6px 18px}
-html body.m2on #mSub .sv-b7 .r7{display:grid;grid-template-columns:22px 1fr auto;column-gap:12px;align-items:center;width:100%;padding:15px 0 14px;margin:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:inherit;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html body.m2on #mSub .sv-b7 .r7+.r7{border-top:1px solid rgba(255,255,255,.045)}
-html body.m2on.m-light #mSub .sv-b7 .r7+.r7{border-color:#EFEDE9}
-html body.m2on .sv-b7 .k{font-size:15px;font-weight:600;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums}
-html body.m2on.m-light .sv-b7 .k{color:#A3A2AA}
-html body.m2on .sv-b7 .r7:first-child .k{color:#7551DC}
-html body.m2on .sv-b7 .t{min-width:0}
-html body.m2on .sv-b7 .t b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.m2on .sv-b7 .t small{display:block;font-size:12.5px;margin-top:2px;color:rgba(255,255,255,.5)}
-html body.m2on.m-light .sv-b7 .t small{color:#8A8A93}
-html body.m2on .sv-b7 .a{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-html body.m2on #mSub .sv-b7 .sv-ishr{grid-column:2/-1;max-width:none;margin:10px 0 0;height:3px}
-/* s233: Insights made only from parts the app already has: shop info row for numbers, Shop menu rows, list rows */
-html body.m2on #mSub .sv-in9{margin:0 0 6px}
-html body.m2on #mSub .sv-in9 div{padding:14px 4px}
-html body.m2on #mSub .sv-in9 b{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
-html body.m2on #mSub .sv-src9 .m-row2{cursor:default}
-html body.m2on #mSub .sv-shl{border:0;background:none!important;box-shadow:none!important;padding:6px 0 6px 12px;margin:0;font:500 14px 'DM Sans',sans-serif;color:var(--mu);cursor:pointer}
-html body.m2on:not(.m-light) #mSub .sv-in9{background:rgb(14,14,17);box-shadow:0 0 0 1px rgba(255,255,255,.035)}
-html body.m2on.m-light #mSub .sv-in9{box-shadow:0 0 0 1px rgba(18,18,21,.03),0 6px 18px rgba(18,18,21,.035)}
-html body.m2on #mSub .sv-in9{border-radius:24px;margin:0 0 4px}
+html body.m2on #mSub .sv-ingr span{font-size:13px;font-weight:500}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11874,28 +11832,24 @@ function sIns(){document.body.classList.toggle('sv-still',!(INSA&&Date.now()-INS
   var chart='<div class="sv-ichw"><div class="sv-ich'+(thin?' thin':'')+'">'+S.map(function(x,i){return '<button type="button" class="'+(i===pk?'on':'')+'" data-svib="'+i+'" data-c="'+esc(thin?x[0]+' · '+N(x[1]):N(x[1]))+'" aria-label="'+esc(x[0]+' '+N(x[1]))+'"><u style="height:'+Math.max(3,Math.round(x[1]/mx*76))+'%;animation-delay:'+(thin?i*12:i*40)+'ms"></u></button>';}).join('')+'</div>'+
     '<span class="sv-itip" id="svItip">'+esc(thin?S[pk][0]+' · '+N(S[pk][1]):N(S[pk][1]))+'</span></div>'+
     '<div class="sv-ichx'+(thin?' thin':'')+'">'+(thin?'<span>'+S[0][0]+'</span><span>'+S[15][0]+'</span><span>Today</span>':S.map(function(x,i){return '<span class="'+(i===pk?'on':'')+'">'+x[0]+'</span>';}).join(''))+'</div>';
-  var hero='<div class="sv-near sv-ins sv-in7"><small>Sales '+r[2]+'</small><b id="svInsN" class="n7" data-n="'+r[0]+'">'+N(r[0])+'</b><span class="c7"><em>'+(pc<0?'↓ ':'↑ ')+Math.abs(pc)+'%</em> from '+N(r[3])+' '+r[4]+'</span>'+chart+'</div>';
+  var hero='<div class="sv-near sv-ins"><small>Sales '+r[2]+'</small><div class="sv-insb"><b id="svInsN" data-n="'+r[0]+'">'+N(r[0])+'</b><em class="'+(pc<0?'dn':'')+'">'+(pc<0?'':'+')+pc+'%</em><span>vs '+r[4]+'</span></div>'+chart+'</div>';
   var q=RNGP[k],av=Math.round(r[0]/r[1]/10)*10,avp=Math.round(r[3]/q[0]/10)*10;
   function dl(a,b,pts){var d=pts?a-b:Math.round((a-b)/b*100);return '<em class="'+(d<0?'dn':'')+'"><i>'+(d<0?'↓ ':'↑ ')+Math.abs(d)+(pts?' pts':'%')+'</i> vs '+r[4]+'</em>';}
   function tile(lb,val,d){return '<div><span>'+lb+'</span><b>'+val+'</b>'+d+'</div>';}
-  var info='<div class="sv-insi sv-in9">'+[[r[1],'Orders'],[N(av),'Average'],[r[5],'Customers'],[q[2]+'%','Came back']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>';
-  var FD={Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Today:'Today'},tipT=k==='1'?'Lunch is your rush':k==='7'?FD[S[pk][0]]+' is your best day':'Weekends sell more';
-  var tipS=k==='1'?'12pm brings in '+N(S[pk][1])+'. Have '+esc(v.items[0][0].split(' and ')[0].toLowerCase())+' ready by 11:30.':k==='7'?'You made '+N(S[pk][1])+'. Post on Live that morning.':'Fridays and Saturdays bring in the most. Post on Live before noon.';
-  var tip='<div class="m-lst sv-intipw"><button type="button" class="m-row2 sv-intip" data-svsub="sLive"><span class="logo mlg">'+mS('zap')+'</span><span class="tx"><b>'+tipT+'</b><span class="sb">'+tipS+'</span></span></button></div>';
+  var info='<div class="sv-ingr">'+tile('Orders',r[1],dl(r[1],q[0]))+tile('Average order',N(av),dl(av,avp))+tile('Customers',r[5],'<em class="nw"><i>'+r[6]+' new</i> '+(k==='1'?'today':k==='7'?'this week':'this month')+'</em>')+tile('Came back',q[2]+'%',dl(q[2],q[3],1))+'</div>';
   var src=[['Stafly Search',.54,'search'],['WhatsApp chat',.36,'chat'],['Live posts',.10,'radio']].map(function(x){return [x[0],Math.round(x[1]*r[1]),x[2]];});src[0][1]=r[1]-src[1][1]-src[2][1];
-  var srcH='<div class="m-sh"><b>Where orders came from</b><span></span></div><div class="m-lst sv-src9">'+src.map(function(x){return '<div class="m-row2"><span class="logo mlg">'+mS(x[2])+'</span><span class="tx"><b>'+x[0]+'</b><span class="sb">'+Math.round(x[1]/r[1]*100)+'% of orders</span></span><span class="rt"><b>'+x[1]+'</b><small>orders</small></span></div>';}).join('')+'</div>';
+  var srcH='<div class="m-sh"><b>Where orders came from</b><span></span></div><div class="m-card sv-isrc2"><div class="bar">'+src.map(function(x,i){return '<span class="sg c'+i+'" style="width:'+(x[1]/r[1]*100).toFixed(1)+'%"></span>';}).join('')+'</div>'+
+    src.map(function(x,i){return '<div class="r"><i class="c'+i+'"></i><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+Math.round(x[1]/r[1]*100)+'%</small></div>';}).join('')+'</div>';
   var best=[[0,.31],[3,.24],[4,.18],[1,.14],[2,.08]].map(function(x){var it=v.items[x[0]],n=Math.max(1,Math.round(x[1]*r[0]/it[1]));return [it,n,x[0],n*it[1]];}).sort(function(a,b){return b[3]-a[3];});
-  var bestH='<div class="m-sh"><b>Best sellers</b><span>by sales</span></div><div class="m-card mi-list sv-mi" style="padding:4px 16px">'+best.map(function(b,bi){return '<div class="m-price mi-row" data-svitem="'+b[2]+'" data-svins="'+b[1]+'|'+b[3]+'|'+(bi+1)+'|'+esc(r[2])+'|'+Math.round(b[3]/r[0]*100)+'">'+itemThumb(b[0],v)+'<span class="pp">'+esc(b[0][0])+'<small>'+b[1]+' sold</small></span><b class="sv-amt">'+N(b[3])+'</b></div>';}).join('')+'</div>';
+  var bestH='<div class="m-sh"><b>Best sellers</b><span>by sales</span></div><div class="m-card mi-list sv-mi" style="padding:4px 16px">'+best.map(function(b,bi){return '<div class="m-price mi-row" data-svitem="'+b[2]+'" data-svins="'+b[1]+'|'+b[3]+'|'+(bi+1)+'|'+esc(r[2])+'|'+Math.round(b[3]/r[0]*100)+'">'+(b[0][2]?itemThumb(b[0],v):'<span class="mi-th sv-rk">'+(bi+1)+'</span>')+'<span class="pp">'+esc(b[0][0])+'<small>'+b[1]+' sold</small><i class="sv-ishr"><u style="width:'+Math.round(b[3]/best[0][3]*100)+'%"></u></i></span><b class="sv-amt">'+N(b[3])+'</b></div>';}).join('')+'</div>';
   var hrs=[['8am',4],['10am',11],['12pm',36],['2pm',28],['4pm',14],['6pm',22],['8pm',9]],hm=36,hk=k==='7'?4:16;
   var busy=k==='1'?'':'<div class="m-sh"><b>Busy hours</b><span>orders</span></div><div class="m-card rv2 sv-bars"><div class="rv-bars">'+hrs.map(function(h){return '<div><span>'+h[0]+'</span><i><u style="width:'+Math.round(h[1]/hm*100)+'%"></u></i><em>'+Math.round(h[1]/124*r[1])+'</em></div>';}).join('')+'</div></div>';
-  /* s232: top customers by name (same rows as the Customers page) */
-  var topc=CUS.slice().sort(function(a,b){return b[3]-a[3];}).slice(0,3),cusH='<div class="m-sh"><b>Top customers</b><button type="button" class="sv-shl" data-svsub="sCus">See all</button></div><div class="m-lst">'+topc.map(function(c){return row('data-svchat="'+esc(c[0])+'"',face(c[0]),c[0],c[1]+'<i></i>'+c[2]+' orders',N(c[3]),'last '+c[4]);}).join('')+'</div>';
   var rv='';try{rvApply(v.id);rv=v.reviews?v.rating.toFixed(1)+' stars · '+v.reviews+' reviews':'No reviews yet';}catch(_){}
   return subHead('Insights')+
     '<div class="lv-tabs"><button type="button" data-svrng="1" class="'+(k==='1'?'on':'')+'">Today</button><button type="button" data-svrng="7" class="'+(k==='7'?'on':'')+'">7 days</button><button type="button" data-svrng="30" class="'+(k==='30'?'on':'')+'">30 days</button></div>'+
-    hero+info+bestH+busy+cusH+srcH+
-    '<div class="m-sh"><b>More</b><span></span></div>'+
-    '<div class="m-lst">'+linkRow('data-svrvgo="all"','star','Reviews',rv,'')+linkRow('data-svsub="sAmara"','zap','Amara','Answered 94% of chats alone','')+'</div>';}
+    hero+info+bestH+srcH+busy+
+    '<div class="m-sh"><b>Buyers</b><span></span></div>'+
+    '<div class="m-lst">'+linkRow('data-svsub="sCus"','users','Customers',r[5]+' people<i></i>'+r[6]+' new','')+linkRow('data-svrvgo="all"','star','Reviews',rv,'')+linkRow('data-svsub="sAmara"','zap','Amara','Answered 94% of chats alone','')+'</div>';}
 /* tap a bar: it lights up and the line under the chart says its time and sales (no redraw) */
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#mSub [data-svhm]');if(!c)return;e.preventDefault();e.stopImmediatePropagation();
   var o=c.parentNode.querySelector('button.on');if(o)o.classList.remove('on');c.classList.add('on');var t=document.getElementById('svHmC');if(t)t.textContent=c.dataset.svhm;},true);
