@@ -11357,6 +11357,9 @@ html body.m2on .sv-ingr em:not(.dn):not(.nw){color:#fff;font-weight:600}
 html body.m2on.m-light .sv-ingr em:not(.dn):not(.nw){color:#121215}
 html body.m2on:not(.m-light) #mSub .sv-isrc2 .c1{background:rgba(255,255,255,.34)}html body.m2on:not(.m-light) #mSub .sv-isrc2 .c2{background:rgba(255,255,255,.14)}
 html body.m2on.m-light #mSub .sv-isrc2 .c1{background:#A3A2AA}html body.m2on.m-light #mSub .sv-isrc2 .c2{background:#E3E2E6}
+/* s226: Insights tiles use the same card surface as every other card */
+html body.m2on .sv-ingr>div{border-radius:24px;background:rgb(14,14,17);box-shadow:0 0 0 1px rgba(255,255,255,.035)}
+html body.m2on.m-light .sv-ingr>div{background:#fff;box-shadow:0 0 0 1px rgba(18,18,21,.03),0 6px 18px rgba(18,18,21,.035)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11807,7 +11810,7 @@ function sIns(){var k=SV.rng||'1',r=RNG[k],v=shop(),pc=Math.round((r[0]-r[3])/r[
   var rv='';try{rvApply(v.id);rv=v.reviews?v.rating.toFixed(1)+' stars · '+v.reviews+' reviews':'No reviews yet';}catch(_){}
   return subHead('Insights')+
     '<div class="lv-tabs"><button type="button" data-svrng="1" class="'+(k==='1'?'on':'')+'">Today</button><button type="button" data-svrng="7" class="'+(k==='7'?'on':'')+'">7 days</button><button type="button" data-svrng="30" class="'+(k==='30'?'on':'')+'">30 days</button></div>'+
-    hero+info+tip+bestH+srcH+busy+
+    hero+info+bestH+srcH+busy+
     '<div class="m-sh"><b>Buyers</b><span></span></div>'+
     '<div class="m-lst">'+linkRow('data-svsub="sCus"','users','Customers',r[5]+' people<i></i>'+r[6]+' new','')+linkRow('data-svrvgo="all"','star','Reviews',rv,'')+linkRow('data-svsub="sAmara"','zap','Amara','Answered 94% of chats alone','')+'</div>';}
 /* tap a bar: it lights up and the line under the chart says its time and sales (no redraw) */
