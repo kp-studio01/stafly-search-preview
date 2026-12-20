@@ -3448,7 +3448,7 @@ function m2Sub(k,id){if(k==='talk')return mTalk(id);
       <div class="sp-bar">${back()}<button class="m-circ" type="button" data-mshare="${id}" aria-label="Share">${mS('share')}</button><button class="m-circ" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button></div></div>
     <div class="sp-head"><span class="sp-logo${d?' live':''}"${d?` data-lvgo="${id}"`:''}>${mLogo(v)}${d?'<em class="sp-lt">Live</em>':''}</span><button type="button" class="sp-follow${fo?' on':''}" data-mfollow="${id}">${fo?mS('check')+'Following':'Follow'}</button></div>
     <div class="sp-id"><h2>${v.name}${vt(v)}</h2><div class="sp-meta">${rateTxt(v)}${v.real?(sFol(v,fo)?` · ${fmtK(sFol(v,fo))} follower${sFol(v,fo)===1?'':'s'}`:''):` · ${fmtK(followers(v)+(fo?1:0))} followers`}</div><p class="sp-desc">${v.tag?`${v.tag}. `:''}${v.about[0]}.</p></div>
-    <div class="sp-info">${s.k==='na'?'':`<div><b class="${s.k}"><i></i>${s.k==='open'?'Open':s.k==='soon'?'Soon':'Closed'}</b><span>${s.t.replace(/^Open(?!s)\s*/,'').replace(/^’til/,'till').replace(/^'til/,'till')||'today'}</span></div>`}${sKnow(v)?`<div><b>${walk(v)} min</b><span>${dtxt(v)} walk</span></div>`:''}${v.deliv?`<div><b>${sDel(v)}</b><span>delivery</span></div>`:(v.pickup||!v.real)?`<div><b>Pick up</b><span>only</span></div>`:''}</div>
+    <div class="sp-info">${spCells(v,s).join('')}</div>
     
     <div class="m-qa"><button type="button" data-mtalk="${id}">${mS('chat')}Chat</button>${sPin(v)?`<button type="button" data-mdir="${id}">${mS('nav')}Directions</button>`:''}</div>
     ${v.deliv||((v.real||v.id==='mamatee')&&v.pickup)?`<div class="m-sh"><b>How you want it</b>${g&&v.deliv||(v.deliv&&v.pickup)?`<span>Pick one</span>`:''}</div><div class="m-card od">
@@ -3475,19 +3475,20 @@ function m2Sub(k,id){if(k==='talk')return mTalk(id);
   if(k==='vendor')return sellPage();
   return'';
 }
-function m2Sheet(id){const v=vOf(id),s=status(v),d=dropOf(id),g=GROUPS[id],sv=SAVED.has(id);st.sel=id;
+/* n376: the facts under a shop's name (open, walk, delivery). One list, drawn by the shop page and by the shop card on the map */
+function spCells(v,s){return [s.k==='na'?'':`<div><b class="${s.k}"><i></i>${s.k==='open'?'Open':s.k==='soon'?'Soon':'Closed'}</b><span>${s.t.replace(/^Open(?!s)\s*/,'').replace(/^’til/,'till').replace(/^'til/,'till')||'today'}</span></div>`,sKnow(v)?`<div><b>${walk(v)} min</b><span>${dtxt(v)} walk</span></div>`:'',v.deliv?`<div><b>${sDel(v)}</b><span>delivery</span></div>`:(v.pickup||!v.real)?`<div><b>Pick up</b><span>only</span></div>`:''].filter(Boolean);}
+function m2Sheet(id){const v=vOf(id),s=status(v),d=dropOf(id),g=GROUPS[id],sv=SAVED.has(id),fx=spCells(v,s),tk=fx.length>1;st.sel=id;
   for(const k in markers){const el=markers[k].getElement();el.classList.toggle('sel',k===id);el.style.zIndex=k===id?5:'';}
   const mn=Math.min(...v.items.map(i=>typeof i[1]==='string'?Number(i[1].replace('from ','')):i[1]));
   $('#mSheet').innerHTML=`<div class="m-grab" data-mmin="1" role="button" aria-label="Show less"></div>
-   <div class="m-who">${mLogo(v)}<div class="nm"><b>${v.name}${vt(v)}</b><span class="m-rate">${rateTxt(v)}</span></div><button class="m-cb" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button><button class="m-cb" type="button" data-mtalk="${id}" aria-label="Chat">${mS('chat')}</button></div>
-   <div class="m-hr"></div>
-   <div class="m-where"><div>${sKnow(v)?`<b>${walk(v)} min walk</b><span>${dtxt(v)} · ${v.place}</span>`:`<b>${v.place||'Location not added yet'}</b>`}</div><span class="pill ${s.k}"><i></i>${s.t}</span></div>
-   ${sKnow(v)?`<div class="m-walk"><div class="tr"><span class="a"></span><span class="mid">${mS('walk')}${walk(v)} min</span><span class="b">${mS('store')}</span></div><div class="lb"><span>You</span><span>${v.place.split(',')[0]}</span></div></div>`:''}
-   ${d?`<div class="m-live"><b>LIVE</b><span>${d.t}</span></div>`:''}
+   <div class="m-who">${mLogo(v)}<div class="nm"><b><span>${v.name}</span>${vt(v)}</b><span class="m-rate">${rateTxt(v)} · ${catL(v.cat)}</span></div><button class="m-cb" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button><button class="m-cb" type="button" data-mtalk="${id}" aria-label="Chat">${mS('chat')}</button></div>
+   ${tk?`<div class="sp-info" data-mshop="${id}">${fx.join('')}</div>`:''}
+   ${v.place||(!tk&&s.k!=='na')?`<div class="m-at">${v.place?`${mS('pin')}<span>${v.place}</span>`:''}${!tk&&s.k!=='na'?`<span class="pill ${s.k}"><i></i>${s.t}</span>`:''}</div>`:''}
    <div class="m-list">
+     ${d?`<button class="m-li lv" type="button" data-lvgo="${id}"><em>LIVE</em><span>${d.t}</span>${mS('chev')}</button>`:''}
      <button class="m-li" type="button" data-mshop="${id}">${mS('tag')}<span>Prices</span><small>from ${naira(mn)}</small>${mS('chev')}</button>
-     ${g?`<button class="m-li" type="button" data-mshop="${id}">${mS('users')}<span>Group order to ${g.hall.replace(' Hall','')}</span><small>${g.n+(joined.has(id)?1:0)} of ${g.need}</small>${mS('chev')}</button>`:`<button class="m-li" type="button" data-mshop="${id}">${mS('bike')}<span>${v.deliv?'Delivery':'Pick up'}</span><small>${v.deliv?naira(v.deliv.fee):'Ready when you arrive'}</small>${mS('chev')}</button>`}
-     <button class="m-li" type="button" data-mshop="${id}">${mS('star')}<span>Reviews</span><small>${v.reviews?v.reviews+' paid orders':'New'}</small>${mS('chev')}</button>
+     ${tk?'':`<button class="m-li" type="button" data-mshop="${id}">${mS('bike')}<span>${v.deliv?'Delivery':'Pick up'}</span><small>${v.deliv?naira(v.deliv.fee):'Ready when you arrive'}</small>${mS('chev')}</button>`}
+     ${g?`<button class="m-li" type="button" data-mshop="${id}">${mS('users')}<span>Group order to ${g.hall.replace(' Hall','')}</span><small>${g.n+(joined.has(id)?1:0)} of ${g.need}</small>${mS('chev')}</button>`:''}
    </div>
    ${mFoot(v)}`;
   document.body.classList.add('m-sheeton');$('#mSheet').scrollTop=0;
@@ -5436,11 +5437,11 @@ html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#m
 <script>
 (function(){
 function sid(){var m=(location.hash||'').match(/shop\/([^/?#]+)/);return m?m[1]:null;}
-function tag(el){if(el.dataset.cat)return;var v=null;try{v=vOf(sid());}catch(_){}var c=(v&&v.cat)||'food';el.dataset.cat=c;el.classList.add('sptk',c);
+function tag(el){if(el.dataset.cat)return;var v=null;try{v=vOf(el.dataset.mshop||sid());}catch(_){}var c=(v&&v.cat)||'food';el.dataset.cat=c;el.classList.add('sptk',c);
  var w=document.createElement('i');w.className='tk-wm';var big=document.querySelector('#mSub .sp-cover .lv-ph i, #mSub .sp-logo .mlg svg');
  try{var ic=(window.CATICON&&CATICON[c])||null;}catch(_){}
  var h='';try{var t=document.createElement('div');t.innerHTML=window.lvPh(v||{cat:c});var q=t.querySelector('i svg');h=q?q.outerHTML:'';}catch(_){}w.innerHTML=h;el.appendChild(w);}
-new MutationObserver(function(){document.querySelectorAll('#mSub .sp-info[data-v]:not([data-cat])').forEach(tag);}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(function(){document.querySelectorAll(':is(#mSub,#mSheet) .sp-info[data-v]:not([data-cat])').forEach(tag);}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <style id="v139">
@@ -5481,6 +5482,32 @@ html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPag
 html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage,#mSheet,#mDir) .sp-info:not(.sptk) b{font-size:16.5px!important}
 html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage){--sbg:#151518}
 html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage){--sbg:#F5F5F6}
+</style><style id="n376">
+/* n376: the shop card on the map */
+/* name line: the name shortens, the tick always shows; rating and category sit under it */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who{gap:8px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who>.logo{width:52px!important;height:52px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;flex:1 1 0!important;margin-left:2px!important;min-width:0!important;overflow:hidden!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b{display:flex!important;align-items:center!important;gap:5px!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b>:not(span){flex:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-rate{display:flex!important;align-items:center!important;gap:4px!important;max-width:100%!important;margin:0!important;font-size:13.5px!important;white-space:nowrap!important;overflow:hidden!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-rate b{display:inline!important;font-size:inherit!important;font-weight:600!important;letter-spacing:0!important;overflow:visible!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-cb{width:44px!important;height:44px!important}
+/* the shop page's ticket: its notches take the card's colour */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet{--sbg:#0B0B0E}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSheet{--sbg:#FFFFFF}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .sp-info{margin-top:16px!important;cursor:pointer}
+/* address: one quiet line */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at{display:flex;align-items:center;gap:8px;min-height:20px;margin:14px 2px 0;font-size:14px;line-height:20px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at>svg{width:16px;height:16px;flex:none;opacity:.6}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at>span:not(.pill){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.6}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at>.pill{flex:none;margin-left:auto}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-list{margin-top:14px!important}
+/* the Live post is a row of the list: the word LIVE where the icon goes, up to two lines of the post */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv{height:auto!important;min-height:58px;padding-top:9px!important;padding-bottom:9px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>em{flex:none;width:22px;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#E5484D}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;text-align:left;line-height:1.35}
 </style>
 <style id="v143">
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.dk #mPage .m-lst .m-row2{padding:14px 10px!important;gap:14px!important;border-radius:20px!important}
