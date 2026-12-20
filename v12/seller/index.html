@@ -3481,11 +3481,10 @@ function m2Sheet(id){const v=vOf(id),s=status(v),d=dropOf(id),g=GROUPS[id],sv=SA
   for(const k in markers){const el=markers[k].getElement();el.classList.toggle('sel',k===id);el.style.zIndex=k===id?5:'';}
   const mn=Math.min(...v.items.map(i=>typeof i[1]==='string'?Number(i[1].replace('from ','')):i[1]));
   $('#mSheet').innerHTML=`<div class="m-grab" data-mmin="1" role="button" aria-label="Show less"></div>
-   <div class="m-who">${mLogo(v)}<div class="nm"><b><span>${v.name}</span>${vt(v)}</b><span class="m-rate">${rateTxt(v)} · ${catL(v.cat)}</span></div><button class="m-cb" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button><button class="m-cb" type="button" data-mtalk="${id}" aria-label="Chat">${mS('chat')}</button></div>
-   ${tk?`<div class="sp-info" data-mshop="${id}">${fx.join('')}</div>`:''}
-   ${v.place||(!tk&&s.k!=='na')?`<div class="m-at">${v.place?`${mS('pin')}<span>${v.place}</span>`:''}${!tk&&s.k!=='na'?`<span class="pill ${s.k}"><i></i>${s.t}</span>`:''}</div>`:''}
+   <div class="m-who">${mLogo(v)}<div class="nm"><b><span>${v.name}</span>${vt(v)}</b><span class="m-rate">${rateTxt(v)} · ${catL(v.cat)}</span>${v.place?`<span class="m-loc">${mS('pin')}<span>${v.place}</span></span>`:''}</div><button class="m-cb" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button><button class="m-cb" type="button" data-mtalk="${id}" aria-label="Chat">${mS('chat')}</button></div>
+   ${tk?`<div class="sp-info" data-mshop="${id}">${fx.join('')}</div>`:s.k!=='na'?`<div class="m-at"><span class="pill ${s.k}"><i></i>${s.t}</span></div>`:''}
    <div class="m-list">
-     ${d?`<button class="m-li lv" type="button" data-lvgo="${id}"><em>LIVE</em><span>${d.t}</span>${mS('chev')}</button>`:''}
+     ${d?`<button class="m-li lv" type="button" data-lvgo="${id}">${mS('radio')}<span>${d.t}</span><em>Live</em>${mS('chev')}</button>`:''}
      <button class="m-li" type="button" data-mshop="${id}">${mS('tag')}<span>Prices</span><small>from ${naira(mn)}</small>${mS('chev')}</button>
      ${tk?'':`<button class="m-li" type="button" data-mshop="${id}">${mS('bike')}<span>${v.deliv?'Delivery':'Pick up'}</span><small>${v.deliv?naira(v.deliv.fee):'Ready when you arrive'}</small>${mS('chev')}</button>`}
      ${g?`<button class="m-li" type="button" data-mshop="${id}">${mS('users')}<span>Group order to ${g.hall.replace(' Hall','')}</span><small>${g.n+(joined.has(id)?1:0)} of ${g.need}</small>${mS('chev')}</button>`:''}
@@ -3493,7 +3492,7 @@ function m2Sheet(id){const v=vOf(id),s=status(v),d=dropOf(id),g=GROUPS[id],sv=SA
    ${mFoot(v)}`;
   document.body.classList.add('m-sheeton');$('#mSheet').scrollTop=0;
   const h=map.getContainer().clientHeight,sh=$('#mSheet').offsetHeight;
-  map.fitBounds(bounds([YOU,v.ll]),{padding:{top:150,bottom:Math.min(sh+30,h-260),left:60,right:60},maxZoom:17.4,pitch:58,bearing:map.getBearing(),duration:900});
+  map.fitBounds(bounds([YOU,v.ll]),{padding:{top:150,bottom:Math.min(sh+56,h-260),left:60,right:60},maxZoom:17.4,pitch:58,bearing:map.getBearing(),duration:900});
   route(v);
 }
 function m2Join(id,go){const v=vOf(id),g=GROUPS[id];if(BNOW&&BNOW.v.id===id)m2BanHide();if(joined.has(id)){joined.delete(id);}else{joined.add(id);if(0)notify({v,kind:'group',me:true,title:"You're in. Delivery is split "+(g.n+1)+" ways",short:"You joined the group",body:'Your share of delivery to '+g.hall.replace(' Hall','')+' is now '+naira(share(v,g.n+1))+'. We’ll message you on WhatsApp when the rider leaves.',group:{n:g.n+1,need:g.need,closes:g.closes},acts:[['View on map','data-nview="'+id+'"',''],['Chat to order','data-chat="'+id+'"','pri']]});}
@@ -5484,30 +5483,37 @@ html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPag
 html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage){--sbg:#F5F5F6}
 </style><style id="n376">
 /* n376: the shop card on the map */
-/* name line: the name shortens, the tick always shows; rating and category sit under it */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who{gap:8px!important}
+/* who: the name shortens and the tick always shows; under it two quiet lines, each led by a small icon: rating and category, then the address */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who{gap:8px!important;align-items:center!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who>.logo{width:52px!important;height:52px!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;flex:1 1 0!important;margin-left:2px!important;min-width:0!important;overflow:hidden!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b{display:flex!important;align-items:center!important;gap:5px!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .nm>b>:not(span){flex:none!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-rate{display:flex!important;align-items:center!important;gap:4px!important;max-width:100%!important;margin:0!important;font-size:13.5px!important;white-space:nowrap!important;overflow:hidden!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-rate{display:flex!important;align-items:center!important;gap:4px!important;max-width:100%!important;margin:0!important;font-size:13.5px!important;line-height:18px!important;white-space:nowrap!important;overflow:hidden!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-rate b{display:inline!important;font-size:inherit!important;font-weight:600!important;letter-spacing:0!important;overflow:visible!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-loc{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0;font-size:13.5px;line-height:18px;font-weight:400;color:rgba(255,255,255,.6)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSheet .m-who .m-loc{color:rgba(18,18,21,.6)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-loc>svg{width:14px!important;height:14px!important;flex:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-loc>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who .m-cb{width:44px!important;height:44px!important}
-/* the shop page's ticket: its notches take the card's colour */
+/* facts: the shop page's ticket as one short strip. Its icon row is left out here, and its size is the same before and after the page
+   dresses it (colour, cut lines), so the card never changes height once drawn. The notches take the card's colour. */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet{--sbg:#0B0B0E}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSheet{--sbg:#FFFFFF}
-html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .sp-info{margin-top:16px!important;cursor:pointer}
-/* address: one quiet line */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at{display:flex;align-items:center;gap:8px;min-height:20px;margin:14px 2px 0;font-size:14px;line-height:20px}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at>svg{width:16px;height:16px;flex:none;opacity:.6}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at>span:not(.pill){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.6}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at>.pill{flex:none;margin-left:auto}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-list{margin-top:14px!important}
-/* the Live post is a row of the list: the word LIVE where the icon goes, up to two lines of the post */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv{height:auto!important;min-height:58px;padding-top:9px!important;padding-bottom:9px!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>em{flex:none;width:22px;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#E5484D}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;text-align:left;line-height:1.35}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .sp-info{margin-top:14px!important;padding:4px 0!important;cursor:pointer}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .sp-info div{padding:10px 6px 9px!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .sp-info .sp-ic{display:none!important}
+/* a shop with too little set for a ticket: its Open pill alone */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-at{display:flex;align-items:center;margin:12px 0 0}
+/* list: every row the same height, one line each. The Live post carries the shop page's LIVE badge. */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-list{margin-top:12px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-who+.m-list{margin-top:16px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li{min-height:54px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-li.lv>em{flex:none;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1;color:#fff;background:#E5484D;padding:3px 8px;border-radius:6px}
+/* a shop that only takes orders on WhatsApp has one wide button: round on all four corners (an old rule for another .wa squared its bottom) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSheet .m-cta.wa{border-radius:28px!important}
 </style>
 <style id="v143">
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.dk #mPage .m-lst .m-row2{padding:14px 10px!important;gap:14px!important;border-radius:20px!important}
@@ -13531,7 +13537,7 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
 
 
 /* s240: ONE Back rule for everything that sits on top of a page: the menu, the share sheet, a Live story, the sign-in sheet
-   and (s241) the Delete account box, the chat's More options sheet and the About box. Before, only the share sheet had it (s218).
+   and (s241) the Delete account box, the chat's More options sheet and the About box, and (s245) the Walking screen. Before, only the share sheet had it (s218).
    On the others the phone's Back closed nothing and moved the page behind.
    - opening a layer adds one history step
    - the phone's Back closes the top layer, and nothing behind it moves
@@ -13547,7 +13553,8 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     del:{on:function(){return !!document.querySelector('div#m229.in');},off:function(){var m=document.querySelector('div#m229');if(m)m.classList.remove('in');}},   /* div: the page's style tag has the same id */
     more:{on:function(){var s=document.getElementById('cmS');return !!(s&&s.classList.contains('on'));},off:function(){var s=document.getElementById('cmS');if(s)s.classList.remove('on');}},
     about:{on:function(){var s=document.getElementById('scrim');return !!(s&&s.classList.contains('on'));},off:function(){var s=document.getElementById('scrim');if(s)s.classList.remove('on');}},
-    share:{on:function(){var s=document.getElementById('shSheet');return !!(s&&s.classList.contains('on'));},off:function(){var s=document.getElementById('shScrim');if(s)s.click();}}};
+    share:{on:function(){var s=document.getElementById('shSheet');return !!(s&&s.classList.contains('on'));},off:function(){var s=document.getElementById('shScrim');if(s)s.click();}},
+    walk:{on:function(){return B.classList.contains('m-walk');},off:function(){if(window.staflyWalk)window.staflyWalk.stop();else B.classList.remove('m-walk');}}};   /* s245: the Walking screen (Start walking in Directions). It had no step, so Back left the page under it and the screen stayed empty */
   /* our marks in a history step: svly = this step belongs to a layer, svun = the tag of the page step under it, svu = that tag on the page step */
   function bare(x){x=Object.assign({},x);delete x.svly;delete x.svun;delete x.svu;return x;}
   /* which page a history step stands for: everything in it but the trail of earlier pages, the saved scroll spot and our marks */
