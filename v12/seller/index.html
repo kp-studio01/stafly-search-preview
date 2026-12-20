@@ -11360,6 +11360,8 @@ html body.m2on.m-light #mSub .sv-isrc2 .c1{background:#A3A2AA}html body.m2on.m-l
 /* s226: Insights tiles use the same card surface as every other card */
 html body.m2on .sv-ingr>div{border-radius:24px;background:rgb(14,14,17);box-shadow:0 0 0 1px rgba(255,255,255,.035)}
 html body.m2on.m-light .sv-ingr>div{background:#fff;box-shadow:0 0 0 1px rgba(18,18,21,.03),0 6px 18px rgba(18,18,21,.035)}
+/* s227: no second grow when coming back to Insights */
+html body.m2on.sv-still .sv-ich u,html body.m2on.sv-still .sv-isrc u,html body.m2on.sv-still .sv-ishr u,html body.m2on.sv-still .sv-isrc2 .bar .sg{animation:none!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11786,7 +11788,11 @@ function insSeries(k,R){var L,P;
   else{L=[];P=[];var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];for(var d=29;d>=0;d--){var dt=new Date(Date.now()-d*864e5),w=dt.getDay();L.push(d?dt.getDate()+' '+M[dt.getMonth()]:'Today');P.push(10+((d*7)%5)+(w===5||w===6?4:0)+(29-d)/10);}}
   var sm=P.reduce(function(a,b){return a+b;},0);return L.map(function(l,i){return [l,Math.round(P[i]/sm*R/100)*100];});}
 function insCap(x,peak){return (peak?'Busiest: ':'')+x[0]+' · '+N(x[1]);}
-function sIns(){var k=SV.rng||'1',r=RNG[k],v=shop(),pc=Math.round((r[0]-r[3])/r[3]*100),S=insSeries(k,r[0]),mx=0,pk=0;
+/* s227: the chart/bars grow and the pill waits only when Insights is opened from the menu or a range is picked.
+   Coming BACK to Insights (phone back or the back arrow) shows it as it was, with no second grow (Peter: "when I go back it slides up") */
+var INSA=0;window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-svsub="sIns"],[data-svrng]'))INSA=Date.now();},true);
+function insStill(){return document.body.classList.contains('sv-still');}
+function sIns(){document.body.classList.toggle('sv-still',!(INSA&&Date.now()-INSA<700));var k=SV.rng||'1',r=RNG[k],v=shop(),pc=Math.round((r[0]-r[3])/r[3]*100),S=insSeries(k,r[0]),mx=0,pk=0;
   S.forEach(function(x,i){if(x[1]>mx){mx=x[1];pk=i;}});
   var thin=S.length>10;
   var chart='<div class="sv-ichw"><div class="sv-ich'+(thin?' thin':'')+'">'+S.map(function(x,i){return '<button type="button" class="'+(i===pk?'on':'')+'" data-svib="'+i+'" data-c="'+esc(thin?x[0]+' · '+N(x[1]):N(x[1]))+'" aria-label="'+esc(x[0]+' '+N(x[1]))+'"><u style="height:'+Math.max(3,Math.round(x[1]/mx*76))+'%;animation-delay:'+(thin?i*12:i*40)+'ms"></u></button>';}).join('')+'</div>'+
@@ -11823,8 +11829,8 @@ function insTip(b,anim){var w=b&&b.closest('.sv-ichw'),t=w&&w.querySelector('.sv
   var W=w.clientWidth,tw=t.offsetWidth,x=b.offsetLeft+b.offsetWidth/2-tw/2;x=Math.max(0,Math.min(W-tw,x));
   var y=0;/* one row above the tallest bar, so it never sits on top of other bars */if(!anim)t.style.transition='none';t.style.transform='translate('+x+'px,'+y+'px)';if(!anim){void t.offsetWidth;t.style.transition='';}t.classList.add('on');}
 /* after Insights draws: place the pill once the bars have grown, and count the total up from the last one you saw */
-var INSN=0;function insAfter(){var s=document.getElementById('mSub');if(!s)return;var b=s.querySelector('.sv-ich button.on');if(b)setTimeout(function(){insTip(b,0);},insRM()?0:460);
-  var n=document.getElementById('svInsN');if(!n)return;var to=+n.dataset.n,from=INSN;INSN=to;if(!from||from===to||insRM())return;
+var INSN=0;function insAfter(){var s=document.getElementById('mSub');if(!s)return;var b=s.querySelector('.sv-ich button.on');if(b){if(insRM()||insStill())insTip(b,0);else setTimeout(function(){insTip(b,0);},460);}
+  var n=document.getElementById('svInsN');if(!n)return;var to=+n.dataset.n,from=INSN;INSN=to;if(!from||from===to||insRM()||insStill()){n.textContent=N(to);return;}
   var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/520),e=1-Math.pow(1-k,3);n.textContent=N(Math.round((from+(to-from)*e)/100)*100);if(k<1)requestAnimationFrame(f);else n.textContent=N(to);})(t0);}
 (function w(){var m=document.getElementById('mSub');if(!m)return setTimeout(w,400);new MutationObserver(function(){var n=document.getElementById('svInsN');if(n&&!n._d){n._d=1;insAfter();}}).observe(m,{childList:true});})();
 
