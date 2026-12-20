@@ -12101,7 +12101,9 @@ var CMS=null;
 function cmShow(h){var b=cmEl();if(!b.classList.contains('on'))CMS={s:history.state,u:location.href};b.querySelector('.cm-p').innerHTML='<div class="cm-gr"></div>'+h;requestAnimationFrame(function(){b.classList.add('on');});}
 /* s166: the phone's back button closes an open sheet and stays on the page under it */
 /* tapping the dark area outside any sheet closes it, in buying and selling */
-window.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cm-bg')&&t.parentNode&&t.parentNode.id==='svCm'){e.preventDefault();e.stopImmediatePropagation();cmClose();}},true);
+window.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cm-bg')&&t.parentNode&&t.parentNode.id==='svCm'){e.preventDefault();e.stopImmediatePropagation();
+  if(window.__svHeld){window.__svHeld=0;return;}   /* s241: this is the finger lifting from the long press that opened the sheet, not a tap outside it */
+  cmClose();}},true);
 /* s230: this used to REPLACE the Back chain, so the item sheet's own Back step (s222, defined above) never ran and
    Search redrew the page under the sheet on every Back (Peter: "the back from here is still scrolling up"). Now it passes on. */
 (function(){var _p0=window.svPop;window.svPop=function(e){if(!CM||!CM.classList.contains('on'))return _p0?_p0(e):false;CM.classList.remove('on');if(CMS)try{history.pushState(CMS.s,'',CMS.u);}catch(_){}return true;};})();
@@ -12277,7 +12279,10 @@ document.addEventListener('scroll',function(){var o=document.getElementById('svU
 (function(){var tm=0,x0=0,y0=0,fired=0,row=null;
   function stop(){clearTimeout(tm);tm=0;if(row)row.classList.remove('sv-lp');row=null;}
   document.addEventListener('pointerdown',function(e){var r=e.target.closest&&e.target.closest('[data-svlp]');if(!r)return;fired=0;row=r;x0=e.clientX;y0=e.clientY;r.classList.add('sv-lp');
-    tm=setTimeout(function(){fired=Date.now();var id=r.dataset.svlp;stop();var q=document.createElement('button');q.setAttribute('data-svdone',id);q.hidden=true;document.body.appendChild(q);q.click();q.remove();},480);},true);
+    tm=setTimeout(function(){fired=Date.now();var id=r.dataset.svlp;stop();var q=document.createElement('button');q.setAttribute('data-svdone',id);q.hidden=true;document.body.appendChild(q);q.click();q.remove();
+      window.__svHeld=1;   /* s241: the sheet is now under the finger. When the finger lifts, some phones send a tap to the dark area and the sheet closed at once */
+    },480);},true);
+  window.addEventListener('pointerdown',function(){window.__svHeld=0;},true);
   document.addEventListener('pointermove',function(e){if(tm&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8))stop();},true);
   ['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,function(){if(tm)stop();},true);});
   document.addEventListener('click',function(e){if(fired&&Date.now()-fired<700&&e.target.closest&&e.target.closest('[data-svlp]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();fired=0;}},true);
@@ -13478,8 +13483,9 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     if(!window.SELLM)return;b.classList.add('sv-nobf');clearTimeout(tm);tm=setTimeout(function(){tm=0;if(!b.classList.contains('m-subon'))b.classList.remove('sv-nobf');},560);}).observe(b,{attributes:true,attributeFilter:['class']});})();
 
 
-/* s240: ONE Back rule for everything that sits on top of a page: the menu, the share sheet, a Live story and the sign-in sheet.
-   Before, only the share sheet had it (s218). On the others the phone's Back closed nothing and moved the page behind.
+/* s240: ONE Back rule for everything that sits on top of a page: the menu, the share sheet, a Live story, the sign-in sheet
+   and (s241) the Delete account box, the chat's More options sheet and the About box. Before, only the share sheet had it (s218).
+   On the others the phone's Back closed nothing and moved the page behind.
    - opening a layer adds one history step
    - the phone's Back closes the top layer, and nothing behind it moves
    - closing a layer with a tap keeps its step as a spare: the next page change or layer reuses it and a Back press passes over it,
@@ -13490,9 +13496,13 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     menu:{on:function(){return B.classList.contains('m-drw');},off:function(){B.classList.remove('m-drw');}},
     story:{on:function(){return B.classList.contains('lv-on');},off:function(){var x=document.querySelector('#lvView [data-lvx]');if(x)x.click();else B.classList.remove('lv-on');}},
     signin:{on:function(){return B.classList.contains('m-authon');},off:function(){B.classList.remove('m-authon');}},
+    del:{on:function(){return !!document.querySelector('div#m229.in');},off:function(){var m=document.querySelector('div#m229');if(m)m.classList.remove('in');}},   /* div: the page's style tag has the same id */
+    more:{on:function(){var s=document.getElementById('cmS');return !!(s&&s.classList.contains('on'));},off:function(){var s=document.getElementById('cmS');if(s)s.classList.remove('on');}},
+    about:{on:function(){var s=document.getElementById('scrim');return !!(s&&s.classList.contains('on'));},off:function(){var s=document.getElementById('scrim');if(s)s.classList.remove('on');}},
     share:{on:function(){var s=document.getElementById('shSheet');return !!(s&&s.classList.contains('on'));},off:function(){var s=document.getElementById('shScrim');if(s)s.click();}}};
   var _ps=history.pushState;
-  history.pushState=function(){
+  history.pushState=function(st){
+    if(!OWN&&st&&st.svly){st=Object.assign({},st);delete st.svly;arguments[0]=st;}   /* a copied state must not carry a layer's mark into a page step */
     if(!OWN&&ST.length){ST.length=0;SPARE=true;setTimeout(sync,0);}   /* a page change while a layer is up takes over that layer's step */
     if(SPARE){SPARE=false;return history.replaceState.apply(history,arguments);}
     return _ps.apply(history,arguments);};
@@ -13500,14 +13510,21 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     for(k in LY){i=ST.indexOf(k);if(i>-1&&!LY[k].on()){ST.splice(i,1);if(i===ST.length)SPARE=true;}}   /* closed with a tap */
     for(k in LY){if(ST.indexOf(k)<0&&LY[k].on()){OWN=true;try{history.pushState(Object.assign({},history.state||{},{svly:k}),'');ST.push(k);}catch(_){}OWN=false;}}}
   new MutationObserver(sync).observe(B,{attributes:true,attributeFilter:['class']});
+  var AB=document.getElementById('scrim');if(AB)new MutationObserver(sync).observe(AB,{attributes:true,attributeFilter:['class']});   /* the About box is in the page from the start */
   var SHW=false;
   function wrap(){if(typeof window.shareOpen!=='function'||window.shareOpen._sv)return setTimeout(wrap,300);var _o=window.shareOpen;
     window.shareOpen=function(){var r=_o.apply(this,arguments),sh=document.getElementById('shSheet');
       if(sh&&!SHW){SHW=true;new MutationObserver(sync).observe(sh,{attributes:true,attributeFilter:['class']});}
       sync();return r;};window.shareOpen._sv=1;}
   wrap();
+  /* the Delete account box and the More options sheet are made on their first open (added to the body) and then only change their own class,
+     so each gets a watcher when it is added. Their own tap handlers stop the tap from reaching us, so the tap cannot be the signal. */
+  new MutationObserver(function(M){for(var i=0;i<M.length;i++)for(var j=0;j<M[i].addedNodes.length;j++){var n=M[i].addedNodes[j];
+    if(n.nodeType===1&&n.tagName==='DIV'&&(n.id==='m229'||n.id==='cmS')){new MutationObserver(sync).observe(n,{attributes:true,attributeFilter:['class']});sync();}}}).observe(B,{childList:true});
   var _sp=window.svPop;window.svPop=function(e){
-    if(SPARE){SPARE=false;try{history.back();}catch(_){}return true;}   /* we stood on a spare step: this Back is for the page */
+    if(SPARE){SPARE=false;var c=document.getElementById('svCm');
+      if(c&&c.classList.contains('on')){c.classList.remove('on');return true;}   /* a sheet with no step of its own was opened on the spare step: this Back closes it and uses the spare step up */
+      try{history.back();}catch(_){}return true;}   /* we stood on a spare step: this Back is for the page */
     if(ST.length){var k=ST.pop();if(LY[k].on())LY[k].off();return true;}
     if(e&&e.state&&e.state.svly){try{history.back();}catch(_){}return true;}   /* an old layer step nobody owns: pass over it */
     return _sp?_sp(e):false;};})();
