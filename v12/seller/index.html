@@ -11368,14 +11368,33 @@ html body.m2on #mSub .sv-in5b .rv-bars u{background:rgba(255,255,255,.22)}
 html body.m2on.m-light #mSub .sv-in5b .rv-bars u{background:#C9C8CE}
 html body.m2on #mSub .sv-in5b .rv-bars .pk u{background:#7551DC}
 html body.m2on #mSub .sv-in5b .rv-bars .pk span,html body.m2on #mSub .sv-in5b .rv-bars .pk em{opacity:1;font-weight:700}
-/* item sheet opened from Insights: its numbers in a row, nothing to edit */
-html body.m2on .sv-sh .sv-shst{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 20px 26px;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-html body.m2on.m-light .sv-sh .sv-shst{background:#F5F5F6;box-shadow:none}
-html body.m2on .sv-sh .sv-shst>div{padding:14px 14px 13px;min-width:0}
-html body.m2on .sv-sh .sv-shst>div+div{box-shadow:-1px 0 0 rgba(255,255,255,.07)}
-html body.m2on.m-light .sv-sh .sv-shst>div+div{box-shadow:-1px 0 0 rgba(18,18,21,.07)}
-html body.m2on .sv-sh .sv-shst span{display:block;font-size:12.5px;opacity:.6}
-html body.m2on .sv-sh .sv-shst b{display:block;font-size:18px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* s230: item sheet opened from Insights: its sales like the Insights card */
+html body.m2on .sv-sh .sv-shin{padding:4px 24px 26px}
+html body.m2on .sv-sh .sv-shin .h{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+html body.m2on .sv-sh .sv-shin small{font-size:13px;color:rgba(255,255,255,.55)}
+html body.m2on.m-light .sv-sh .sv-shin small{color:#6B6B75}
+html body.m2on .sv-sh .sv-shin>b{display:block;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+html body.m2on .sv-sh .sv-shin>span{display:block;font-size:14px;color:rgba(255,255,255,.6)}
+html body.m2on.m-light .sv-sh .sv-shin>span{color:#6B6B75}
+html body.m2on .sv-sh .sv-shin .br{display:flex;align-items:flex-end;gap:8px;height:64px;margin:20px 0 8px}
+html body.m2on .sv-sh .sv-shin .br.thin{gap:3px}
+html body.m2on .sv-sh .sv-shin .br i{flex:1;min-width:0;border-radius:6px 6px 3px 3px;background:rgba(255,255,255,.08)}
+html body.m2on .sv-sh .sv-shin .br.thin i{border-radius:2px}
+html body.m2on.m-light .sv-sh .sv-shin .br i{background:#ECEBEF}
+html body.m2on .sv-sh .sv-shin .br i.on{background:#7551DC}
+html body.m2on .sv-sh .sv-shin .lb{display:flex;gap:8px}
+html body.m2on .sv-sh .sv-shin .lb span{flex:1;min-width:0;text-align:center;font-size:11.5px;color:rgba(255,255,255,.45);white-space:nowrap}
+html body.m2on.m-light .sv-sh .sv-shin .lb span{color:#8A8A93}
+html body.m2on .sv-sh .sv-shin .lb span.on{color:#fff;font-weight:600}
+html body.m2on.m-light .sv-sh .sv-shin .lb span.on{color:#121215}
+html body.m2on .sv-sh .sv-shin .br.thin+.lb{justify-content:space-between}
+html body.m2on .sv-sh .sv-shin .br.thin+.lb span{flex:none}
+html body.m2on .sv-sh.sv-shi .bx{height:auto!important;max-height:86vh}
+html body.m2on .sv-sh.sv-shi .bx>.in{flex:none;padding-bottom:0}
+html body.m2on .sv-sh.sv-shi .sv-shin{margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07);margin-left:24px;margin-right:24px;padding-left:0;padding-right:0;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+html body.m2on.m-light .sv-sh.sv-shi .sv-shin{border-color:#EFEDE9}
+html body.m2on .sv-sh.sv-shi .bx>.in{height:auto!important;min-height:0!important}
+html body.m2on .sv-sh.sv-shi .bx>.ph{flex:none;height:200px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12185,6 +12204,11 @@ function sLive(){var d=SV.ldraft||{};
 var SOLDWK=[18,11,9,24,30,7,14,5];
 var SH=null,SHI=-1,SHP=false,SHSKIP=false;
 var SHM=null;
+/* s230: item sheet opened from Insights: the item's own sales, drawn like the Insights card (big number, one line, its bars with the best one purple) */
+function shIns(m){var k=SV.rng||'1',X=insSeries(k,+m[1]),mx=0,pk=0,thin=X.length>10;X.forEach(function(x,i){if(x[1]>mx){mx=x[1];pk=i;}});
+  return '<div class="sv-shin"><div class="h"><small>Sales '+esc(m[3])+'</small><small>No. '+m[2]+' best seller</small></div><b>'+N(+m[1])+'</b><span>'+m[0]+' sold · '+m[4]+'% of all your sales</span>'+
+    '<div class="br'+(thin?' thin':'')+'">'+X.map(function(x,i){return '<i class="'+(i===pk?'on':'')+'" style="height:'+Math.max(4,Math.round(x[1]/mx*100))+'%"></i>';}).join('')+'</div>'+
+    '<div class="lb">'+(thin?'<span>'+X[0][0]+'</span><span>'+X[15][0]+'</span><span>Today</span>':X.map(function(x,i){return '<span class="'+(i===pk?'on':'')+'">'+x[0]+'</span>';}).join(''))+'</div></div>';}
 function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV.sold[SHI];
   if(!SH){SH=document.createElement('div');SH.id='svSh';SH.className='mi-sh sv-sh';document.body.appendChild(SH);}
   SH.innerHTML='<div class="sc" data-svshx="1"></div><div class="bx" role="dialog" aria-label="'+esc(it[0])+'">'+
@@ -12192,11 +12216,10 @@ function shDraw(){var v=shop(),it=v.items[SHI];if(!it)return shClose();var so=SV
     '<button type="button" class="x" data-svshx="1" aria-label="Close">×</button>'+
     (bkOn()?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+' · '+durT(bkDur(v,SHI))+(it.off?'<span class="sv-sot">Paused</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' booked this week')+'</p></div>'+
       '<div class="mi-ft"><div class="sv-stk"><b>Taking bookings</b>'+sw(!it.off,'data-svbkp="'+SHI+'"','Taking bookings')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>'
-    :SHM?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+'</div><p>No. '+SHM[2]+' best seller '+esc(SHM[3])+'</p></div>'+
-      '<div class="sv-shst"><div><span>Sold</span><b>'+SHM[0]+'</b></div><div><span>Sales</span><b>'+N(+SHM[1])+'</b></div><div><span>Of all sales</span><b>'+SHM[4]+'%</b></div></div></div>'
+    :SHM?'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+'</div></div>'+shIns(SHM)+'</div>'
     :'<div class="in"><h3>'+esc(it[0])+'</h3><div class="pr">'+N(it[1])+(so?'<span class="sv-sot">Sold out</span>':'')+'</div><p>'+(it[3]?esc(it[3]):SOLDWK[SHI%SOLDWK.length]+' sold this week')+'</p></div>'+
     '<div class="mi-ft"><div class="sv-stk"><b>In stock</b>'+sw(!so,'data-svsold="'+SHI+'"','In stock')+'</div><button type="button" class="ad" data-svedit="'+SHI+'">Edit</button></div></div>');
-  SH.classList.add('on');}
+  SH.classList.toggle('sv-shi',!!SHM&&!bkOn());SH.classList.add('on');}
 /* s196: the photo works like the buyer sheet: one photo with small thumbnails to switch; tap = full screen (all photos), tap again or phone back = normal */
 var SHPI=0;
 function shPh(L){var pi=Math.min(SHPI,L.length-1);return '<div class="ph" style="background-image:url(&quot;'+L[pi]+'&quot;)">'+(L.length>1?'<div class="pk">'+L.map(function(u,n){return '<button type="button" data-svpic="'+n+'" class="'+(n===pi?'on':'')+'" style="background-image:url(&quot;'+u+'&quot;)" aria-label="Photo '+(n+1)+'"></button>';}).join('')+'</div>':'')+'</div>';}
@@ -12246,7 +12269,9 @@ function cmShow(h){var b=cmEl();if(!b.classList.contains('on'))CMS={s:history.st
 /* s166: the phone's back button closes an open sheet and stays on the page under it */
 /* tapping the dark area outside any sheet closes it, in buying and selling */
 window.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cm-bg')&&t.parentNode&&t.parentNode.id==='svCm'){e.preventDefault();e.stopImmediatePropagation();cmClose();}},true);
-window.svPop=function(e){if(!CM||!CM.classList.contains('on'))return false;CM.classList.remove('on');if(CMS)try{history.pushState(CMS.s,'',CMS.u);}catch(_){}return true;};
+/* s230: this used to REPLACE the Back chain, so the item sheet's own Back step (s222, defined above) never ran and
+   Search redrew the page under the sheet on every Back (Peter: "the back from here is still scrolling up"). Now it passes on. */
+(function(){var _p0=window.svPop;window.svPop=function(e){if(!CM||!CM.classList.contains('on'))return _p0?_p0(e):false;CM.classList.remove('on');if(CMS)try{history.pushState(CMS.s,'',CMS.u);}catch(_){}return true;};})();
 function cmClose(){if(CM)CM.classList.remove('on');}
 function wdAmt(){return +val('svWa').replace(/\D/g,'');}
 function cmSwap(h){var b=cmEl(),pn=b.querySelector('.cm-p'),h0=pn.offsetHeight;pn.innerHTML='<div class="cm-gr"></div>'+h;var h1=pn.offsetHeight;
