@@ -3414,7 +3414,7 @@ function m2PlacesList(){const el=$('#mList');if(!el)return;
   const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)&&status(r.v).k!=='na'),na=results.filter(r=>status(r.v).k==='na');
   const hit=r=>r.hit?`<span class="ht">${r.hit[0]} · <b>${naira(r.hit[1])}</b></span>`:'';
   const fb=$('#mFb');if(fb){const n=st.f.size+(st.sort==='near'?1:0);fb.innerHTML=mS('sliders')+(n?`<em>${n}</em>`:'');}
-  const _lh=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div><div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div><div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':'')+(na.length?`<div class="m-sh"><b>Hours not set</b><span>${na.length}</span></div><div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>':''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`;if(el._h!==_lh){el._h=_lh;el.innerHTML=_lh;}}
+  const _l0=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(op,hit):`<div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(cl,hit):`<div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):'')+(na.length?`<div class="m-sh"><b>Hours not set</b><span>${na.length}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(na,hit):`<div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`,_lh=window.svPlHead?svPlHead(_l0):_l0;if(el._h!==_lh){el._h=_lh;el.innerHTML=_lh;}}
 const back=()=>`<button class="m-circ" type="button" data-mback="1" aria-label="Back">${mS('back')}</button>`;
 function m2Page(t){
   if(t==='places')return`<div class="m-h"><h1>Places</h1><button class="m-circ" type="button" data-mtab="explore" aria-label="Map">${mS('compass')}</button></div>
@@ -3444,7 +3444,7 @@ function m2Page(t){
 function m2Sub(k,id){if(k==='talk')return mTalk(id);
   if(k==='shop'){const v=vOf(id),s=status(v),g=GROUPS[id],d=dropOf(id),sv=SAVED.has(id),fo=FOLLOW.has(id);
     const stz=n=>'<span class="stz">'+[1,2,3,4,5].map(i=>STAR.replace('<svg',`<svg class="${i<=n?'':'off'}"`)).join('')+'</span>';
-    return`<div class="sp-cover">${(v.cover!==undefined?v.cover:v.img)?`<img class="g-photo" src="${v.cover!==undefined?v.cover:v.img}" alt="">`:spNoCover(v)}<span class="g-shade"></span>
+    return`<div class="sp-cover">${v.cover?`<img class="g-photo" src="${v.cover}" alt="">`:spNoCover(v)}<span class="g-shade"></span>
       <div class="sp-bar">${back()}<button class="m-circ" type="button" data-mshare="${id}" aria-label="Share">${mS('share')}</button><button class="m-circ" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button></div></div>
     <div class="sp-head"><span class="sp-logo${d?' live':''}"${d?` data-lvgo="${id}"`:''}>${mLogo(v)}${d?'<em class="sp-lt">Live</em>':''}</span><button type="button" class="sp-follow${fo?' on':''}" data-mfollow="${id}">${fo?mS('check')+'Following':'Follow'}</button></div>
     <div class="sp-id"><h2>${v.name}${vt(v)}</h2><div class="sp-meta">${rateTxt(v)}${v.real?(sFol(v,fo)?` · ${fmtK(sFol(v,fo))} follower${sFol(v,fo)===1?'':'s'}`:''):` · ${fmtK(followers(v)+(fo?1:0))} followers`}</div><p class="sp-desc">${v.tag?`${v.tag}. `:''}${v.about[0]}.</p></div>
@@ -11353,6 +11353,72 @@ html body .sv-dp .od-ic>svg.sv-bk{width:23px!important;height:23px!important;fil
 html body .sv-dp .sv-dpr.sv-dlk{pointer-events:auto;cursor:pointer;text-decoration:none;color:inherit}
 html body .sv-odet .sv-dpr>div>span{white-space:normal}
 html body .sv-odet .sv-dpr>em svg{width:18px;height:18px;opacity:.5}
+
+
+/* s261: the quiet pattern used where a shop has no cover photo */
+html body .sv-dood{position:absolute;inset:0;display:block;background:#fff;opacity:.08;-webkit-mask:url(doodle.png) 0 0/300px 300px repeat;mask:url(doodle.png) 0 0/300px 300px repeat}
+html body.m-light .sv-dood{background:#121215;opacity:.07}
+
+/* s261: Places as a list or a grid */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mList .m-sh.sv-plh{align-items:center;height:25px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mList .m-sh.sv-plh>span:not(.sv-plv){margin-left:auto}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mList .sv-plv{display:flex;gap:2px;margin:0 0 0 12px;padding:3px;border-radius:12px;background:rgba(255,255,255,.06);flex:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mList .sv-plv{background:rgba(18,18,21,.05)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mList .sv-plv button{position:relative;width:36px;height:30px;border-radius:9px;display:grid;place-items:center;color:rgba(255,255,255,.55);background:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mList .sv-plv button::before{content:"";position:absolute;inset:-8px -1px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mList .sv-plv button svg{width:18px;height:18px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mList .sv-plv button{color:#6B6B75}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mList .sv-plv button.on{background:#2E2E35;color:#fff}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mList .sv-plv button.on{background:#fff;color:#121215;box-shadow:0 1px 2px rgba(18,18,21,.08),0 0 0 1px rgba(18,18,21,.04)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc{position:relative;display:flex;flex-direction:column;min-width:0;padding:0 14px 14px;border-radius:24px;overflow:hidden;text-align:left;background:#0E0E11;box-shadow:0 0 0 1px rgba(255,255,255,.035);color:#F4F3F7}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc{background:#fff;box-shadow:0 0 0 1px rgba(18,18,21,.03),0 6px 18px rgba(18,18,21,.035);color:#121215}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .cv{position:relative;display:block;height:78px;margin:0 -14px;background:#1C1C21;overflow:hidden}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc .cv{background:#F1F1F3}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .cv img{width:100%;height:100%;object-fit:cover;display:block}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .mlg.mlg.mlg{position:relative;width:56px!important;height:56px!important;margin-top:-30px;border-radius:16px!important;background-color:#1C1C21!important;box-shadow:0 0 0 3px #0E0E11!important;flex:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc .mlg.mlg.mlg{background-color:#F1F1F3!important;box-shadow:0 0 0 3px #fff!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .nm{display:flex;align-items:center;margin-top:10px;min-width:0;font-size:14.5px;line-height:21px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .nm b{font-weight:600;letter-spacing:-.18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .nm svg{flex:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .mt{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:13px;line-height:18px;color:rgba(255,255,255,.58);white-space:nowrap;min-width:0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc .mt{color:rgba(18,18,21,.58)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .mt b{font-weight:600;color:#F4F3F7} html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc .mt b{color:#121215}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .mt svg{width:13px;height:13px;fill:#F5B000;color:#F5B000;flex:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .mt i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5;margin:0 2px;flex:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .mt span{overflow:hidden;text-overflow:ellipsis}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .ht{display:flex;gap:6px;margin-top:6px;font-size:12.5px;line-height:17px;white-space:nowrap}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .ht span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .ht b{flex:none;font-weight:600;margin-left:auto}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;white-space:nowrap}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf::before{content:"";position:absolute;left:14px;right:14px;height:1px;margin-top:-34px;background:rgba(255,255,255,.055)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc .sv-shf::before{background:#EFEFF1}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf{padding-top:26px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf b{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:18px;font-weight:600;letter-spacing:-.1px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf b svg{width:16px;height:16px;margin-left:-2px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf small{font-size:12.5px;line-height:18px;color:rgba(255,255,255,.58);overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc .sv-shf small{color:rgba(18,18,21,.58)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf small.soon{color:#FF8F8F} html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light .sv-shc .sv-shf small.soon{color:#C23B3B}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc.closed :is(.nm b,.mt b,.sv-shf b){color:#8E8D95}
+@media (max-width:380px){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc{padding:0 12px 13px} html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .cv{margin:0 -12px} html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf small{font-size:12px}}
+
+/* s261: shop page top (Peter: "I love how simple it is"): clean cover edge, square logo set into the page, one quiet Live tag */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-cover.sp-cover{height:200px!important;background:#1C1C21!important;-webkit-mask:none!important;mask:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-cover.sp-cover{background:#F1F1F3!important;overflow:hidden!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-cover.sp-cover::after,html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-cover.sp-cover .g-shade{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-cover.sp-cover .sp-bar .m-circ.m-circ{background:rgba(16,16,20,.62)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-cover.sp-cover .sp-bar .m-circ.m-circ svg:not(.sv){color:#fff!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head{margin-top:-43px!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-logo.sp-logo{border-radius:26px!important;background:#101013!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-logo.sp-logo{background:#F5F5F6!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-logo .mlg.mlg.mlg.mlg{border-radius:22px!important;background-color:#1C1C21!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-logo .mlg.mlg.mlg.mlg:not(.ph){background-color:#fff!important;box-shadow:inset 0 0 0 1px rgba(18,18,21,.06)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-lt.sp-lt{background:#2E2E35!important;color:#fff!important;box-shadow:0 0 0 2.5px #101013!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-lt.sp-lt{background:#121215!important;box-shadow:0 0 0 2.5px #F5F5F6!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow{margin-top:51px!important;box-shadow:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf small:first-child{margin-left:0}
+/* s261: the logo in Edit shop has the same square shape as on the shop page */
+html body.m2on .sv-lgup .i{border-radius:18px}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11562,7 +11628,7 @@ function LV(){return SV.lives;}
 function curL(){var a=SV.lives;if(SV.li>=a.length)SV.li=Math.max(0,a.length-1);return a[SV.li]||null;}
 Object.defineProperty(SV,'live',{get:function(){return curL();},configurable:true});
 /* s47 (Peter, 14 Dec): his test logo on the shop */
-(function(){try{var v0=vOf(SHOP);if(v0)v0.img='shop-logo.jpg?v=1';}catch(_){}})();
+(function(){try{var v0=vOf(SHOP);if(v0){v0.img='shop-logo.jpg?v=1';v0.cover='shop-cover.jpg?v=1';}}catch(_){}})();
 function left(L){L=L||SV.live;return Math.max(1,24-Math.floor(((L&&L.m)||0)/60));}
 SV.amara=true;SV.hand={};SV.tone='warm';SV.rng='7';
 SV.facts=['Delivery is ₦300 to every hall, 20 to 30 minutes','Jollof and fried rice are ready from 11am','We take bank transfer and card','Big orders for a whole room need 2 hours notice'];
@@ -12053,7 +12119,7 @@ function sWall(){var w=SV.wp||'doodle';
     '<div class="sv-wpg">'+[['doodle','Doodles'],['adire','Adire'],['plain','Plain']].map(function(t){
       return '<button type="button" data-svwp="'+t[0]+'" class="sv-wpo'+(w===t[0]?' on':'')+'" aria-pressed="'+(w===t[0])+'"><span class="sv-wpc sv-wp-'+t[0]+'"><span class="cx-pat"></span><i class="b1"></i><i class="b2"></i>'+(w===t[0]?'<em>'+mS('check')+'</em>':'')+'</span><b>'+t[1]+'</b></button>';}).join('')+'</div>';}
 SV.prof={wa:'0803 123 4567',own:'Tolani Adebayo',ig:'@mamateeskitchen'};
-function sDetails(){var v=shop(),d=SV.shd||{},V=d.vals||{},cov=d.cover!==undefined?d.cover:(v.cover!==undefined?v.cover:v.img),lg=d.img!==undefined?d.img:v.img,
+function sDetails(){var v=shop(),d=SV.shd||{},V=d.vals||{},cov=d.cover!==undefined?d.cover:(v.cover||''),lg=d.img!==undefined?d.img:v.img,
     f=function(k,x){return esc(V[k]!==undefined?V[k]:(x||''));},cat=V.svCat||v.cat||'food',nr=V.svNr||v.near||'moremi',
     hl=(typeof HALLS!=='undefined'?HALLS:[]).filter(function(h){return h[0]!=='off';}).map(function(h){return [h[0],h[1]+(h[0]==='pg'?'':' Hall')];});
   if(!hl.some(function(h){return h[0]===nr;}))hl.unshift([nr,nr.charAt(0).toUpperCase()+nr.slice(1)]);
@@ -14062,6 +14128,27 @@ function svODet(o){var p=svNoteParts(o.note),R=function(ic,b,sp,em,attr){return 
         var a=JSON.parse(localStorage.getItem('stafly_spots')||'[]');if(Array.isArray(a)&&a[0]&&a[0].hall){C.hall=String(a[0].hall);C.spot=String(a[0].spot||'');C.pin=String(a[0].pin||'');
           localStorage.setItem('stafly_ck',JSON.stringify(C));}}}}catch(_){}
     return _n.apply(this,arguments);};})();
+
+
+/* s261 (Peter 21 Dec 21:54: "I really love this grid ... if they want list, they can go for this, if they want this, they can option for this").
+   Places: a two-part switch beside the first heading, List or Grid, remembered on the phone. A grid card is the admin's shop card with what a
+   buyer needs: cover, logo, name, rating, category, how far on foot, and delivery or pick up (or when it opens). */
+var svPlG=0;try{svPlG=localStorage.getItem('stafly_places')==='grid'?1:0;}catch(_){}
+function svPlGrid(){return svPlG;}
+function svPlHead(h){var i=h.indexOf('<div class="m-sh">');if(i<0)return h;var j=h.indexOf('</div>',i),B=function(k,ic,l){var on=(k==='grid')===!!svPlG;
+    return '<button type="button" class="'+(on?'on':'')+'" data-svplv="'+k+'" aria-label="'+l+'" aria-pressed="'+on+'">'+mS(ic)+'</button>';};
+  return h.slice(0,i)+'<div class="m-sh sv-plh">'+h.slice(i+18,j)+'<span class="sv-plv" role="group" aria-label="View">'+B('list','list','List')+B('grid','grid','Grid')+'</span>'+h.slice(j);}
+function svPlCards(rows){return '<div class="sv-shg">'+rows.map(function(r){return svPlCard(r.v,r.hit?'<span class="ht"><span>'+r.hit[0]+'</span><b>'+naira(r.hit[1])+'</b></span>':'');}).join('')+'</div>';}
+function svPlCard(v,ht){var s=status(v),op=isOpen(v),how=s.k==='shut'?s.t.replace(' tomorrow',''):s.k==='soon'?'Closes soon':v.deliv?'Delivers':(v.pickup||!v.real)?'Pick up':'';
+  return '<button type="button" class="sv-shc'+(op||s.k==='na'?'':' closed')+'" data-mshop="'+v.id+'"><span class="cv">'+(v.cover?'<img src="'+v.cover+'" alt="" loading="lazy" decoding="async">':'<i class="sv-dood"></i>')+'</span>'+mLogo(v)+
+    '<span class="nm"><b>'+v.name+'</b>'+vt(v)+'</span><span class="mt">'+(v.reviews>=3?STAR+'<b>'+v.rating.toFixed(1)+'</b>':'<b>New</b>')+'<i></i><span>'+catL(v.cat)+'</span></span>'+(ht||'')+
+    (sKnow(v)||how?'<span class="sv-shf">'+(sKnow(v)?'<b>'+SV_WALK+walk(v)+' min</b>':'')+(how?'<small class="'+s.k+'">'+how+'</small>':'')+'</span>':'')+'</button>';}
+var SV_WALK='<svg class="i" viewBox="0 0 24 24"><g transform="scale(0.09375)" fill="currentColor" stroke="none"><path d="M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.23,98.72-25.08,3.83,3.32,7.48,7,11,10.57C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z"/></g></svg>';
+addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-svplv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  var g=b.getAttribute('data-svplv')==='grid'?1:0;if(g===svPlG)return;svPlG=g;try{localStorage.setItem('stafly_places',g?'grid':'list');}catch(_){}
+  m2PlacesList();},true);
+/* s261: the shop page's top like the admin's shop profile: no cover photo = the quiet pattern */
+window.spNoCover=function(){return '<i class="sv-dood"></i>';};
 </script>
 </body>
 </html>

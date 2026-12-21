@@ -188,7 +188,8 @@ html.dk .sw > i { background-image: linear-gradient(rgba(255,255,255,.05), rgba(
 .tl span { color: var(--mut); font-size: 13.5px; }
 
 /* footer action bar on inner pages */
-.foot { position: sticky; bottom: 0; margin: 18px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); box-shadow: 0 -1px 0 var(--line); display: flex; gap: 10px; z-index: 5; }
+/* margin-bottom takes back the page's own bottom space, so the bar never lifts at the end of a scroll */
+.foot { position: sticky; bottom: 0; margin: 18px -16px -24px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); box-shadow: 0 -1px 0 var(--line); display: flex; gap: 10px; z-index: 5; }
 .btn { height: 46px; border-radius: 23px; padding: 0 18px; font-size: 14.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-shadow: inset 0 0 0 1px rgba(18,18,21,.067); white-space: nowrap; transition: transform .12s; }
 html.dk .btn { box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
 .btn.pr { background: var(--pur); color: #fff; box-shadow: none; }
@@ -236,7 +237,7 @@ html.dk .tab b { box-shadow: 0 0 0 2px #0B0B0E; }
 .tab.on b { position: static; margin: 0 -4px 0 2px; box-shadow: none; background: rgba(255,255,255,.24); }
 
 /* ---------- inner page layer (slides in from the right) */
-.sub { position: fixed; inset: 0; background: var(--bg); z-index: 50; overflow-y: auto; overscroll-behavior: contain; transform: translateX(100%); transition: transform .44s cubic-bezier(.32,.72,0,1); box-shadow: -18px 0 40px -10px rgba(18,18,40,.18); }
+.sub { position: fixed; inset: 0; background: var(--bg); z-index: 50; overflow-y: auto; overscroll-behavior: none; transform: translateX(100%); transition: transform .44s cubic-bezier(.32,.72,0,1); box-shadow: -18px 0 40px -10px rgba(18,18,40,.18); }
 .sub.in { transform: none; }
 .sub .pg { padding-bottom: 24px; min-height: 100%; display: flex; flex-direction: column; }
 .sub .pg > .grow1 { flex: 1; }
@@ -451,7 +452,7 @@ html:not(.dk) .splg em { background: #121215; color: #fff; }
 html, body { height: 100%; overflow: hidden; }
 html, body, * { scrollbar-width: none !important; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-#main { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#main { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
 @media (min-width: 900px) { body { padding-left: 0; } #main { left: 84px; } }
 /* tab bar: one purple dot like Search, none on the open tab */
 .tab .dot { position: absolute; top: 12px; left: 50%; margin-left: 6px; width: 9px; height: 9px; border-radius: 50%; background: #7551DC; box-shadow: 0 0 0 2px var(--bar); }
