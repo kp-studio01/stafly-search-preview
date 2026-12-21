@@ -4219,7 +4219,7 @@ return fetch(LIVE.base+'/api/w/'+LIVE.sid+'/shop').then(r=>r.ok?r.json():null).t
   v.about=['Message us and our assistant replies right away'];{const ab=words(d.about).slice(0,600).replace(/\.$/,'');if(ab)v.about=[ab];}
   if(safeUrl(d.avatar))v.img=SCDN(safeUrl(d.avatar),120);v.cover=SCDN(safeUrl(d.cover),640);
   v.place=clean(d.location);staflyPin(v);staflySpot(v,d);
-  const it=(d.items||[]).filter(i=>!i.soldOut&&clean(i.name)).map(i=>[(function(t){return String(t==null?'':t).replace(/[<>`\\]/g,'').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/\s*&\s*/g,' & ').replace(/\s+/g,' ').trim().slice(0,160);})(i.name),Math.max(0,Number(i.price)||0),/\/images\/[^/]+\.png$/.test(String(i.img||''))?'':SCDN(safeUrl(i.img),600),clean(i.desc||''),clean(i.cat||i.category||''),(Array.isArray(i.imgs)?i.imgs:[]).map(safeUrl).filter(Boolean).slice(0,3).map(function(u){return SCDN(u,600);}),String(i.key||'').replace(/[^\w.\-]/g,'').slice(0,80)]);if(it.length)v.items=it.slice(0,30);v.bookable=!!d.bookable;if(v.bookable){const MN={};(d.items||[]).forEach(i=>{if(i&&i.key)MN[String(i.key)]=Number(i.minutes)||0;});v.items.forEach(x=>{const m=MN[x[6]];if(m>=15&&m<=600)x.dur=m;});}
+  const it=(d.items||[]).filter(i=>!i.soldOut&&clean(i.name)).map(i=>[(function(t){return String(t==null?'':t).replace(/[<>`\\]/g,'').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/\s*&\s*/g,' & ').replace(/\s+/g,' ').trim().slice(0,160);})(i.name),Math.max(0,Number(i.price)||0),/\/images\/[^/]+\.png$/.test(String(i.img||''))?'':SCDN(safeUrl(i.img),600),clean(i.desc||''),clean(i.cat||i.category||''),(Array.isArray(i.imgs)?i.imgs:[]).map(safeUrl).filter(Boolean).slice(0,3).map(function(u){return SCDN(u,600);}),String(i.key||'').replace(/[^\w.\-]/g,'').slice(0,80)]);if(it.length)v.items=it.slice(0,500);v.bookable=!!d.bookable;if(v.bookable){const MN={};(d.items||[]).forEach(i=>{if(i&&i.key)MN[String(i.key)]=Number(i.minutes)||0;});v.items.forEach(x=>{const m=MN[x[6]];if(m>=15&&m<=600)x.dur=m;});}
   v.wa=waDigits(d.whatsapp);try{REACH[v.id]=!v.wa?'stafly':(d.reach==='whatsapp'||d.reach==='stafly'?d.reach:'both');}catch(e){}
   v.deliv=typeof d.campusFee==='number'&&d.campusFee>=0?{fee:Math.round(d.campusFee),eta:'',to:''}:null;v.pickup=!!d.pickup;v.fol=Math.max(0,Number(d.followers)||0);try{v.fol0=FOLLOW.has(v.id)?1:0;}catch(_){v.fol0=0;}
   const hh=d.hours;if(hh&&Number.isFinite(hh.openMin)&&Number.isFinite(hh.closeMin)){v.hours=[hh.openMin,Math.max(hh.closeMin,hh.openMin+1)];v.days=Array.isArray(hh.days)?hh.days:null;v.closedToday=!!hh.closedToday;}else{v.hours=null;v.days=null;v.closedToday=false;}
@@ -11448,6 +11448,18 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-pchips{display:grid!important;grid-template-columns:minmax(max-content,135fr) minmax(max-content,107fr) minmax(max-content,119fr)}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-pchips .mc{justify-content:center;padding-left:10px;padding-right:10px;min-width:0}
 @media (max-width:404px){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-pchips .mc{padding-left:8px;padding-right:8px}}
+/* s267 (Peter 23:18): on the shop page the ticket and Chat / Directions are as dark as the cards under them (dark theme only) */
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info{--ph:#0E0E11!important;--sbg:#111114;background:#0E0E11!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.055)!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info.sptk:before{background-image:radial-gradient(rgba(255,255,255,.035) 1.2px,transparent 1.6px)}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info.sptk:after{background:radial-gradient(circle at 0 50%,transparent 9px,rgba(255,255,255,.08) 9.5px,rgba(255,255,255,.08) 10px,transparent 10.5px),radial-gradient(circle at 100% 50%,transparent 9px,rgba(255,255,255,.08) 9.5px,rgba(255,255,255,.08) 10px,transparent 10.5px)}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info.sptk .tk-wm{color:rgba(255,255,255,.03)}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info.sptk .sp-ic{background:#1E1E22;box-shadow:none}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info.sptk div+div{border-left-color:rgba(255,255,255,.1)!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info.sptk div+div:before,html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.sp-info.sptk div+div:after{box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.m-qa>button{background:#0E0E11!important;background-image:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.055)!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sp-cover~.m-qa>button:active{background:#17171A!important}
+/* s267: big shops (over 40 items): cards far from the screen are not drawn and their photos not downloaded until the buyer gets near them */
+html body.m2on #mSub .al-grid.sv-lz>.al-c{content-visibility:auto;contain-intrinsic-size:auto 178px auto var(--lzh,204px)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12469,12 +12481,17 @@ window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
   if(el=t.closest('[data-svalx]')){halt();ALF={s:'pop',p:''};cmClose();return alRe();}
   if(el=t.closest('[data-svaly]')){halt();ALF={s:ALD.s,p:ALD.p};cmClose();return alRe();}
   if(el=t.closest('[data-svcmx]')){halt();return cmClose();}},true);
-window.svAllGrid=function(list,card,cp,cap,sel,tops){list=alApply(list);
+/* over 40 items: far cards are not drawn and their photos not downloaded until the buyer gets near (sv-lz) */
+window.svAllGrid=function(list){var h=svAlGrid.apply(this,arguments);if(list.length>40){requestAnimationFrame(lzH);setTimeout(lzH,400);}return list.length>40?h.replace(/class="al-grid"/g,'class="al-grid sv-lz"'):h;};
+/* cards all have one height: give the undrawn ones the real one, so a jump to a group lands on it */
+function lzH(){var c=document.querySelector('#mSub .sv-lz>.al-c:not(.hide)');if(!c)return;var s=getComputedStyle(c),f=parseFloat,h=f(s.height)-(s.boxSizing==='border-box'?f(s.paddingTop)+f(s.paddingBottom)+f(s.borderTopWidth)+f(s.borderBottomWidth):0);if(h>60){var m=document.getElementById('mSub'),v=(Math.round(h*1000)/1000)+'px';if(m.style.getPropertyValue('--lzh')!==v)m.style.setProperty('--lzh',v);}}
+addEventListener('resize',function(){setTimeout(lzH,120);});
+function svAlGrid(list,card,cp,cap,sel,tops){list=alApply(list);
   if(!list.length)return '<div class="m-empty"><span class="ei">'+mS('sliders')+'</span><b>Nothing in this price</b></div>';
   var ng=tops.concat(['']).filter(function(t){return list.some(function(x){return cp(x[0])===t;});}).length;
   if(sel||tops.length<2||list.length<ng*2)return '<div class="al-grid">'+list.map(function(x){return card(x[0],x[1]);}).join('')+'</div>';
   return tops.concat(['']).map(function(t){var L=list.filter(function(x){return cp(x[0])===t;});if(!L.length)return '';var h=L.map(function(x){return card(x[0],x[1]);}).join('');
-    return '<div class="sv-als" data-svcat="'+t+'"'+(/class="al-c[" ]/.test(h.replace(/al-c hide/g,''))?'':' hidden')+'><div class="m-sh"><b>'+(t?cap(t):'Other')+'</b><span></span></div><div class="al-grid">'+h+'</div></div>';}).join('');};
+    return '<div class="sv-als" data-svcat="'+t+'"'+(/class="al-c[" ]/.test(h.replace(/al-c hide/g,''))?'':' hidden')+'><div class="m-sh"><b>'+(t?cap(t):'Other')+'</b><span></span></div><div class="al-grid">'+h+'</div></div>';}).join('');}
 document.addEventListener('input',function(e){var i=e.target;if(!i||!i.dataset||!i.dataset.allq)return;
   setTimeout(function(){document.querySelectorAll('#mSub .sv-als').forEach(function(g){g.hidden=!g.querySelector('.al-c:not(.hide)');});},0);},true);
 /* s80: on All products the chips jump to each group and follow your scroll */
@@ -12523,7 +12540,7 @@ window.svAfterRer=function(old){try{var m=alSub(),nt=m&&m.querySelector('.al-top
   alFix();ownSync();}catch(e){console.error(e);}};
 function alFix(){var m=alSub();if(!m)return;var t=m.querySelector('.al-top'),c=t&&t.querySelector('.mi-cats');if(!c)return;if(t._h==null)t._h=t.innerHTML;var q=t.querySelector('.al-q'),qb=q?q.getBoundingClientRect().bottom:c.getBoundingClientRect().top;t.style.top=-Math.round(qb-t.getBoundingClientRect().top+2+(parseFloat(getComputedStyle(m).paddingTop)||0))+'px';alBg(m);if(ALCUR&&!String(window.ALLQ||'')&&m.scrollTop>40)alMark(ALCUR,1);}
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mSub .mi-cats [data-micat]');if(!b)return;var m=alSub();if(!m||String(window.ALLQ||''))return;
-  e.preventDefault();e.stopImmediatePropagation();var t=b.dataset.micat,top=m.querySelector('.al-top'),bar=m.querySelector('.mi-cats');alMark(t);alLock=Date.now();
+  e.preventDefault();e.stopImmediatePropagation();lzH();var t=b.dataset.micat,top=m.querySelector('.al-top'),bar=m.querySelector('.mi-cats');alMark(t);alLock=Date.now();
   if(!t){m.scrollTo({top:0,behavior:'smooth'});return;}var g=m.querySelector('.sv-als[data-svcat="'+t+'"]');if(!g)return;
   var vis=top?top.offsetHeight+(parseFloat(top.style.top)||0):70,y=g.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-vis-20;m.scrollTo({top:Math.max(0,y),behavior:'smooth'});},true);
 document.addEventListener('scroll',function(e){if(e.target.id!=='mSub')return;var m=alSub();if(!m)return;var c0=m.querySelector('.mi-cats');if(c0){m.classList.toggle('al-stuck',c0.getBoundingClientRect().top-m.getBoundingClientRect().top<30);alBg(m);}if(Date.now()-alLock<700)return;
@@ -13888,7 +13905,9 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
   /* would keeping this layer change the picture? */
   /* glass that is 80% solid or more looks the same with or without what is behind it (in dark the round buttons are 86%) */
   function glass(c){if(!c.backdropFilter||c.backdropFilter==='none')return false;if(c.backgroundImage&&c.backgroundImage!=='none')return true;var m=/^rgba\(.*,\s*([\d.]+)\)$/.exec(c.backgroundColor||'');return m?+m[1]<.8:!/^rgb\(/.test(c.backgroundColor||'');}
-  function bad(el,self,tf,op,bl){var n=el.getElementsByTagName('*'),i,c,x;if(n.length>2500)return 'big';
+  /* a big shop's list (sv-lz): all its cards are alike, so one card per group is read; reading them all would draw them and fetch every photo */
+  function kids(el){var n=el.getElementsByTagName('*');if(!el.querySelector||!el.querySelector('.sv-lz'))return n;return [].filter.call(n,function(x){var k=x.closest('.sv-lz>.al-c');return !k||!k.previousElementSibling;});}
+  function bad(el,self,tf,op,bl){var n=kids(el),i,c,x;if(n.length>2500)return 'big';
     for(i=self?-1:0;i<n.length;i++){x=i<0?el:n[i];c=getComputedStyle(x);if(tf&&c.position==='fixed')return 'fixed '+nm(x);if(op&&glass(c))return 'glass '+nm(x);if(bl&&c.mixBlendMode&&c.mixBlendMode!=='normal')return 'blend '+nm(x);}
     return '';}
   function flush(){raf=0;var q=Q,todo=[];Q=[];
