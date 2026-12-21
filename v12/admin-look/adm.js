@@ -103,7 +103,7 @@
   function phoneShow(p) { var d = String(p || "").replace(/\D/g, ""); if (/^234\d{10}$/.test(d)) return "0" + d.slice(3, 6) + " " + d.slice(6, 9) + " " + d.slice(9); return d || "\u2014"; }
   function sb(parts, warn) { parts = parts.filter(Boolean); return '<span class="sb' + (warn ? " warn" : "") + '">' + parts.map(function (p) { return "<span>" + p + "</span>"; }).join("<i></i>") + "</span>"; }
   function row(attrs, left, title, sub, right) { return '<button type="button" class="row" ' + attrs + ">" + left + '<span class="tx"><b>' + title + "</b>" + sub + "</span>" + (right || "") + "</button>"; }
-  function rt(b, small) { return '<span class="rt"><b>' + (b || "") + "</b>" + (small ? "<small>" + small + "</small>" : "") + "</span>"; }
+  function rt(b, small) { if (small === undefined) { small = b; b = ""; } return '<span class="rt"><b>' + (b || "") + "</b>" + (small ? "<small>" + small + "</small>" : "") + "</span>"; }
   function badge(cls, t) { return '<span class="os ' + (cls || "") + '">' + t + "</span>"; }
   function emp(icon, title, p, extra) { return '<div class="emp"><span class="ei">' + ic(icon) + "</span><b>" + title + "</b>" + (p ? "<p>" + p + "</p>" : "") + (extra || "") + "</div>"; }
   function sh(t, right) { return '<div class="sh"><b>' + t + "</b>" + (right || "") + "</div>"; }
@@ -164,7 +164,7 @@
     var k = PKIND[p.kind] || PKIND.report, open = p.state === "open";
     return row('data-go="problem/' + esc(p.id) + '"', '<span class="ti ' + (open ? k[1] : "") + '">' + ic(k[0]) + "</span>", esc(pTitle(p)),
       sb([esc(p.shop || ""), esc(p.buyer || (p.kind === "report" ? "From a buyer" : ""))]),
-      open ? rt(ago(p.at), "waiting") : rt("", badge("grn", "Closed")));
+      open ? rt(ago(p.at)) : rt("", badge("grn", "Closed")));
   }
 
   // ------------------------------------------------------------ the frame
@@ -195,10 +195,10 @@
   // ------------------------------------------------------------ TODAY
   function needs() {
     var out = [];
-    orders().forEach(function (o) { var k = oKind(o); if (k === "late" || k === "refund") out.push({ at: o.paidAt || o.createdAt, html: row('data-go="order/' + esc(o.ref) + '"', face(o.buyer + o.phone), esc(o.buyer || "Buyer"), sb([esc(shortStuck(o))], true), rt(ago(o.paidAt || o.createdAt), "waiting")) }); });
+    orders().forEach(function (o) { var k = oKind(o); if (k === "late" || k === "refund") out.push({ at: o.paidAt || o.createdAt, html: row('data-go="order/' + esc(o.ref) + '"', face(o.buyer + o.phone), esc(o.buyer || "Buyer"), sb([esc(shortStuck(o))], true), rt(ago(o.paidAt || o.createdAt))) }); });
     probs().forEach(function (p) { if (p.state === "open" && p.kind === "report") out.push({ at: p.at, html: pRow(p) }); });
-    others().forEach(function (s) { if (s.status === "review") out.push({ at: s.reviewRequestedAt, html: row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "New shop"), sb(["Asking to go live"]), rt(ago(s.reviewRequestedAt), "waiting")) }); });
-    if (OWNER) (A.reqs || []).forEach(function (r) { if (r.status === "pending") out.push({ at: r.at, html: row('data-go="team"', '<span class="ti pur">' + ic(r.kind === "invite" ? "user-plus" : "shield-check") + "</span>", esc(r.title), sb(["Asked by " + esc(r.by)]), rt(ago(r.at), "waiting")) }); });
+    others().forEach(function (s) { if (s.status === "review") out.push({ at: s.reviewRequestedAt, html: row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "New shop"), sb(["Asking to go live"]), rt(ago(s.reviewRequestedAt))) }); });
+    if (OWNER) (A.reqs || []).forEach(function (r) { if (r.status === "pending") out.push({ at: r.at, html: row('data-go="team"', '<span class="ti pur">' + ic(r.kind === "invite" ? "user-plus" : "shield-check") + "</span>", esc(r.title), sb(["Asked by " + esc(r.by)]), rt(ago(r.at))) }); });
     return out.sort(function (a, b) { return ms(a.at) - ms(b.at); });
   }
   function pageToday(el) {
@@ -267,7 +267,7 @@
     var step = { paid: 1, accepted: 2, ready: 3, on_the_way: 3, delivered: 4, declined: 1 }[o.stage] || 1;
     if (o.handled) return ["grn", "Handled", "Closed by " + esc(o.handled.by || "the team") + " " + agoLong(o.handled.at), step];
     if (k === "refund") return ["red", "Refund", "The shop declined it", 1];
-    if (k === "late") return ["red", "Late", esc(o.stuck), step];
+    if (k === "late") return ["red", "Late", esc(shortStuck(o)), step];
     if (o.stage === "delivered") return ["grn", "Done", (o.pickup ? "Picked up" : "Delivered") + " " + agoLong((o.timeline || []).slice(-1)[0] ? o.timeline.slice(-1)[0].at : o.paidAt), 4];
     var x = STAGE[o.stage] || STAGE.paid;
     return ["", x[1], "Paid " + agoLong(o.paidAt || o.createdAt), step];
@@ -324,7 +324,7 @@
     if (!p) { el.innerHTML = subHead("Problem") + emp("sCheck", "Problem not found", "It may have been cleared."); return; }
     var k = PKIND[p.kind] || PKIND.report, open = p.state === "open", s = by(p.sid) || { businessName: p.shop, sellerId: p.sid };
     el.innerHTML = subHead("Problem") +
-      ticket({ glyph: IC[k[0]], color: open ? (p.kind === "order" ? "#F5B83D" : "#FF6B6F") : "#4CC782", who: '<span class="tk-ic">' + ic(k[0]) + "</span>", small: k[2], name: esc(p.shop || ""),
+      ticket({ glyph: IC[k[0]], kind: kindOf(s), who: '<span class="tk-ic">' + ic(k[0]) + "</span>", small: k[2], name: esc(p.shop || ""),
         h: esc(pTitle(p)), sub: open ? (p.kind === "order" ? esc(shortStuck({ stuck: p.title }).replace(/^.*? after /, "After ")) : "") : "Closed " + agoLong(p.closedAt) + (p.by ? " by " + esc(p.by) : ""),
         stubT: p.ref ? "Order code" : "From", stubB: p.ref ? code(p.ref) : '<span class="nm">' + esc(p.buyer || "A buyer") + "</span>",
         stubR: open ? '<span class="tk-pill">' + ic("clock") + ago(p.at) + "</span>" : '<span class="tk-pill ok">' + ic("check") + "Closed</span>" }) +
@@ -355,7 +355,7 @@
     var w = s.status === "review";
     return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed") + (s.own ? ' <span class="os pur" style="vertical-align:2px;margin-left:4px">You</span>' : ""),
       sb([s.status === "setup" && s.setup ? "Setup " + s.setup.done + " of " + s.setup.total : esc(s.location || KIND[kindOf(s)]), (s.replies30 || 0) + " chats"]),
-      w ? rt(ago(s.reviewRequestedAt), "waiting") : '<span class="rt">' + sBadge(s.status) + "</span>");
+      w ? rt(ago(s.reviewRequestedAt)) : s.status === "live" ? "" : '<span class="rt">' + sBadge(s.status) + "</span>");
   }
   function pageShops(el) {
     var wait = others().filter(function (s) { return s.status === "review"; });
@@ -477,7 +477,7 @@
         (T.members || []).map(function (m) {
           var st = m.locked ? ["red", "Locked"] : MSTATUS[m.status] || MSTATUS.invited;
           return row('data-member="' + esc(m.id) + '"', m.photo ? '<span class="fc"><img src="' + esc(m.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover"></span>' : face(m.id + m.name), esc(m.name),
-            sb([ROLE_LABEL[m.role], m.lastLoginAt ? "seen " + agoLong(m.lastLoginAt) : "not signed in yet"]), '<span class="rt">' + badge(st[0], st[1]) + "</span>");
+            sb([ROLE_LABEL[m.role], m.lastLoginAt ? "seen " + agoLong(m.lastLoginAt) : "not signed in yet"]), m.status === "active" && !m.locked ? "" : '<span class="rt">' + badge(st[0], st[1]) + "</span>");
         }).join("") + "</div>" +
       ((T.members || []).length ? "" : '<p class="hint" style="margin:8px 6px 0">No team yet</p>');
   }
@@ -681,7 +681,7 @@
   function setTheme(t) {
     document.documentElement.classList.toggle("dk", t === "dark");
     try { localStorage.setItem("stafly_adm_theme", t); } catch (e) {}
-    var m = $('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#131317" : "#F5F5F6";
+    var m = $('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0F0F12" : "#F5F5F6";
     $$("#drw [data-theme]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-theme") === t); });
   }
 

@@ -18,7 +18,7 @@
   color-scheme: light;
 }
 html.dk {
-  --bg: #131317; --ink: #F4F3F7; --mut: rgba(255,255,255,.58); --mut2: rgba(255,255,255,.4);
+  --bg: #0F0F12; --ink: #F4F3F7; --mut: rgba(255,255,255,.58); --mut2: rgba(255,255,255,.4);
   --card: #0E0E11; --ring: 0 0 0 1px rgba(255,255,255,.035);
   --line: rgba(255,255,255,.06); --soft: rgba(11,11,14,.86); --softring: inset 0 1px 0 rgba(255,255,255,.075), 0 0 0 1px rgba(255,255,255,.043);
   --tile: #1C1C21; --chipon: #2E2E35; --chiponink: #fff;
@@ -413,3 +413,35 @@ html:not(.dk) .tk-pill.ok { color: #1F8A4C; }
 .tk-row > span.tk-ic { flex: none; }
 .tk-stub b .nm { letter-spacing: -.3px; font-weight: 600; }
 @media (min-width: 900px) { .cov { margin: 0; border-radius: 28px; } .sph { margin-left: 16px; } }
+
+/* ---------- ADM4: calm pass (Peter 21 Dec: too many coloured icons and labels, scroll bar, background) */
+/* no scroll bars anywhere, like Search */
+html, body, .sub, .drw, .sht, .chips { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* icons: one neutral tile, ink icon */
+.ti.red, .ti.amb, .ti.grn, .ti.pur { background: var(--tile); color: var(--ink); }
+/* labels: one neutral pill; text says the state */
+.os.red, .os.amb, .os.grn, .os.pur { background: var(--badge); color: var(--badgeink); }
+.row .sb.warn { color: var(--mut); }
+.strip .red b { color: var(--ink); }
+/* counts: plain ink badges */
+.tab b, .tab.on b, .li em, .mc em { background: var(--ink); color: var(--bg); }
+.tab.on b { background: rgba(255,255,255,.24); color: #fff; }
+html.dk .tab b { box-shadow: 0 0 0 2px #0B0B0E; }
+.mc.on em { background: rgba(255,255,255,.22); color: #fff; }
+/* shop page: neutral cover when there is no photo, neutral status tag, neutral waiting line */
+.cov:not(.ph) { background-color: var(--tile); }
+.cov:not(.ph)::before { background: var(--ink); opacity: .07; }
+.cov::after { display: none; }
+.splg em, .splg em.grn, .splg em.amb, .splg em.red, .splg em.pur { background: var(--chipon); color: var(--chiponink); }
+html:not(.dk) .splg em { background: #121215; color: #fff; }
+.wait { background: var(--card); box-shadow: var(--ring); color: var(--ink); font-weight: 500; }
+/* ticket: white headline, the art keeps Search's colour */
+.tk h2, .tk h2.red, .tk h2.grn { color: #fff; }
+.tk-pill.ok { color: inherit; }
+/* buttons that delete stay red text only */
+.opt[data-del], .opt[data-remove], .opt[data-signout-mine] { color: var(--red) !important; }
+.opt[data-del] .ti, .opt[data-remove] .ti, .opt[data-signout-mine] .ti { color: var(--red); }
+/* hidden layers leave nothing on screen (their shadows were shading the page edges) */
+.sub:not(.in), .drw:not(.in), .sht:not(.in) { visibility: hidden; transition-property: transform, visibility; transition-delay: 0s, .45s; }
+.sub.in, .drw.in, .sht.in { visibility: visible; transition-property: transform, visibility; transition-delay: 0s, 0s; }
