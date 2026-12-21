@@ -11285,6 +11285,16 @@ html body #svCm .cm-bg{will-change:opacity}
 html body #svCm .cm-p{will-change:transform}
 html body .m-scrim{will-change:opacity}
 html body #mSub:is(.al-in,.al-back,.al-keep)>:not(.m-foot),html body #mSub:is(.al-in,.al-keep) .al-c{will-change:transform,opacity}
+
+/* s252: the tab bar. The purple pill slides under the five buttons; while it moves the browser lifts all five onto one layer, and when it stops
+   puts four of them back into the bar (one empty frame on Peter's phone). Each button keeps a small layer of its own, so nothing is put back. */
+html body #mTabs .m-tab{will-change:transform}
+/* s252: parts that sit on top of something that moves. While the thing under them moves, the browser lifts them onto a layer, and puts them back
+   when it stops (the same one-frame blink). They keep a layer of their own: the chat top bar, the message box, the date chips, the buttons of the
+   pill switches (Orders To do / Done, Dark / Light), the round buttons in a page header and the Insights bars.
+   NOT the tilted sticker (.tk): a layer is drawn straight and then turned, which leaves its edges and words soft (tried transform and opacity,
+   both soft). So on the seller home the small sticker can still blink once when a page slides away from over it. */
+html body #mSub .wa-h,html body #mSub .m-comp,html body #mSub .day,html body .lv-tabs>button,html body .m-thm>button,html body .m-h>button:not(.tk),html body .sv-ins .sv-insb{will-change:transform}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -13648,6 +13658,70 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
      pushed aside with the next product peeking in while the sheet closed. Put it back. */
   document.addEventListener('touchcancel',function(e){var sh=document.getElementById('miSh');if(!sh||!e.target||!sh.contains(e.target))return;
     sh.querySelectorAll('.bx>.ph.mi-peek').forEach(function(n){n.remove();});var ph=sh.querySelector('.bx>.ph');if(ph){ph.style.transition='';ph.style.transform='';}},true);
+})();
+/* s252 (Peter, 21 Dec: "the blink is also reflecting in different places ... Can we totally get rid of those blinking, so everything just work
+   irrespective of the browser?"). His recording showed the cause (s251): Chrome draws anything that moves or fades on a layer of its own, and when
+   the movement ends it throws that layer away and paints the part back into the page. His phone shows one empty frame in between. s251 kept the
+   layer for the four spots in the recording. There are about 45 more (tab bar, round buttons, Places after Back, chat, checkout, every seller page),
+   so this is the one rule for all of them: WHATEVER MOVES OR FADES KEEPS ITS LAYER FOR AS LONG AS IT IS ON SCREEN.
+   - when an animation or a transition of transform / opacity starts, the part gets will-change for exactly those properties (others do not keep the layer);
+   - the layer is given back only when nobody can see it happen: the part left the screen, was hidden, or was taken out of the page;
+   - left alone: a part that holds something fixed to the screen (will-change:transform would move it), a glass part (its blur would stop at the
+     layer), blended parts, and endless animations (they never end, so they never blink). At most 160 parts at a time, oldest first out. */
+(function(){
+  if(!window.IntersectionObserver||!window.requestAnimationFrame||!document.getAnimations)return;
+  var P=new Map(),Q=[],SK=[],raf=0,MAX=160,TF={transform:1,translate:1,scale:1,rotate:1,filter:1},OK={transform:1,translate:1,scale:1,rotate:1,filter:1,opacity:1};
+  /* off the screen = the layer can go. But a page that slides in starts off the screen with its parts already moving: so wait a second and look again */
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){var el=x.target,r=P.get(el);if(!r)return;
+    if(x.isIntersecting){r.off=0;return;}if(!el.isConnected){un(el,'taken out');return;}
+    var k=r.off=(r.off||0)+1+Math.random();setTimeout(function(){if(P.get(el)===r&&r.off===k)un(el,'off screen');},1000);});});
+  function un(el,why){var r=P.get(el);if(!r)return;P.delete(el);if(window.__svKeepDbg)window.__svKeepDbg.push([Math.round(performance.now()),nm(el),why||'']);try{io.unobserve(el);}catch(_){}
+    try{if(el.style.willChange===r.set){el.style.willChange=r.was;if(!el.getAttribute('style'))el.removeAttribute('style');}}catch(_){}}
+  function nm(x){return x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+(typeof x.className==='string'&&x.className.trim()?'.'+x.className.trim().split(/\s+/).slice(0,3).join('.'):'');}
+  /* would keeping this layer change the picture? */
+  /* glass that is 80% solid or more looks the same with or without what is behind it (in dark the round buttons are 86%) */
+  function glass(c){if(!c.backdropFilter||c.backdropFilter==='none')return false;if(c.backgroundImage&&c.backgroundImage!=='none')return true;var m=/^rgba\(.*,\s*([\d.]+)\)$/.exec(c.backgroundColor||'');return m?+m[1]<.8:!/^rgb\(/.test(c.backgroundColor||'');}
+  function bad(el,self,tf,op,bl){var n=el.getElementsByTagName('*'),i,c,x;if(n.length>2500)return 'big';
+    for(i=self?-1:0;i<n.length;i++){x=i<0?el:n[i];c=getComputedStyle(x);if(tf&&c.position==='fixed')return 'fixed '+nm(x);if(op&&glass(c))return 'glass '+nm(x);if(bl&&c.mixBlendMode&&c.mixBlendMode!=='normal')return 'blend '+nm(x);}
+    return '';}
+  function flush(){raf=0;var q=Q,todo=[];Q=[];
+    q.forEach(function(o){var el=o[0],r=P.get(el),have=r?r.props.slice():[],add=false;if(!el.isConnected||!el.style)return;
+      o[1].forEach(function(p){if(have.indexOf(p)<0){have.push(p);add=true;}});if(!add)return;
+      var cs=getComputedStyle(el),wc=cs.willChange&&cs.willChange!=='auto'?cs.willChange.split(/\s*,\s*/):[];
+      if(!r&&el.style.willChange)return;
+      if(cs.display==='none'||cs.display==='contents')return;
+      /* a rule in the style sheet may keep the layer already, but often only while a class is on (al-back, .on): the part keeps its own note too */
+      var tf=have.some(function(p){return TF[p];}),op=have.indexOf('opacity')>=0||have.indexOf('filter')>=0;
+      /* the style sheet already makes it a box for fixed parts / the end of a blur: keeping the layer changes nothing there */
+      if(tf&&wc.some(function(p){return TF[p];}))tf=false;
+      if(op&&(wc.indexOf('opacity')>=0||wc.indexOf('filter')>=0))op=false;
+      var bl=!wc.some(function(p){return OK[p];});
+      var why=bad(el,false,tf,op,bl);if(why){SK.push(nm(el)+' < '+why);if(SK.length>80)SK.shift();if(r)un(el,'holds '+why);return;}
+      wc.forEach(function(p){if(have.indexOf(p)<0&&/^[a-z-]+$/.test(p)&&p!=='scroll-position'&&p!=='contents')have.push(p);});
+      todo.push([el,have,tf,r,op,bl]);});
+    todo.forEach(function(t){var el=t[0],r=t[3];if(!r){r={props:[],was:el.style.willChange||'',set:'',tf:false,op:false,bl:false};P.set(el,r);io.observe(el);}
+      r.props=t[1];r.tf=r.tf||t[2];r.op=r.op||t[4];r.bl=r.bl||t[5];r.set=t[1].join(', ');el.style.willChange=r.set;r.set=el.style.willChange;});
+    if(P.size>MAX){var it=P.keys();while(P.size>MAX){var k=it.next();if(k.done)break;un(k.value,'too many');}}}
+  function ask(el,props){if(!el||el.nodeType!==1||!props.length)return;Q.push([el,props]);if(!raf)raf=requestAnimationFrame(flush);}
+  function keys(a){var out=[];try{var t=a.effect.getComputedTiming();if(!isFinite(t.endTime)||a.playState==='finished'||a.playState==='idle')return out;
+      a.effect.getKeyframes().forEach(function(k){for(var p in k)if(OK[p]&&out.indexOf(p)<0)out.push(p);});}catch(_){}return out;}
+  document.addEventListener('animationstart',function(e){if(e.pseudoElement)return;var el=e.target,props=[];
+    try{el.getAnimations().forEach(function(a){if(a.animationName!==e.animationName)return;keys(a).forEach(function(p){if(props.indexOf(p)<0)props.push(p);});});}catch(_){}
+    ask(el,props);},true);
+  document.addEventListener('transitionrun',function(e){if(e.pseudoElement||!OK[e.propertyName])return;ask(e.target,[e.propertyName]);},true);
+  var _an=Element.prototype.animate;
+  if(_an)Element.prototype.animate=function(){var a=_an.apply(this,arguments);try{ask(this,keys(a));}catch(_){}return a;};
+  /* a part that has faded out or been hidden gives its layer back at once: nothing is on screen to blink */
+  /* ... and so does a part that comes to rest turned or scaled: a kept layer is drawn straight and then turned, which leaves its words soft */
+  function ended(e){var el=e.target;if(!P.has(el))return;try{var cs=getComputedStyle(el),m;if(cs.opacity==='0'||cs.visibility==='hidden'||cs.display==='none')return un(el,'hidden');
+    if(cs.transform&&cs.transform!=='none'&&!el.getAnimations().some(function(a){return a.playState==='running';})){m=/^matrix\(([^)]+)\)$/.exec(cs.transform);m=m&&m[1].split(',').map(Number);
+      if(!m||Math.abs(m[0]-1)>.001||Math.abs(m[3]-1)>.001||Math.abs(m[1])>.001||Math.abs(m[2])>.001)un(el,'turned or scaled');}}catch(_){}}
+  ['animationend','animationcancel','transitionend','transitioncancel'].forEach(function(n){document.addEventListener(n,ended,true);});
+  /* something fixed to the screen (or glass) put inside a kept part later on: let that part go */
+  if(window.MutationObserver)new MutationObserver(function(ms){if(!P.size)return;ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1)return;
+    for(var a=n.parentElement,r;a;a=a.parentElement){r=P.get(a);if(r&&bad(n,true,r.tf,r.op,r.bl))un(a,'got fixed or glass inside');}});});}).observe(document.documentElement,{childList:true,subtree:true});
+  /* for the tests: how many parts are kept, which ones, and which were left alone */
+  window.svKept=function(w){if(w===1){var o=[];P.forEach(function(r,el){o.push(nm(el)+' = '+r.set);});return o;}return w===2?SK.slice():P.size;};
 })();
 </script>
 </body>
