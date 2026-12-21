@@ -542,14 +542,9 @@ html.dk .tip { background: #7551DC; color: #fff; }
 .stk { display: flex; margin-top: 16px; height: 36px; }
 .stk > * { width: 36px !important; height: 36px !important; border-radius: 50%; flex: none; box-shadow: 0 0 0 2.5px var(--card) !important; }
 .stk > * + * { margin-left: -9px; }
-.stk .logo { font-size: 12px; }
 .stk .fc { background: var(--sfbg); }
 .stk em { font-style: normal; font-size: 12px; font-weight: 600; display: grid; place-items: center; background: var(--tile); color: var(--ink); }
 
-/* a shop asking to go live */
-.wcd { background: var(--card); box-shadow: var(--ring); border-radius: 24px; padding: 2px 16px 16px; margin: 0 0 12px; }
-.wcd .ab { display: flex; gap: 10px; }
-.wcd .btn { flex: 1; height: 44px; }
 
 /* live shops as shop fronts, two in a row */
 .sgr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -605,7 +600,7 @@ html.dk .spl .c1 { background: rgba(255,255,255,.4); } html.dk .spl .c2 { backgr
 html.dk .hrs i { background: rgba(255,255,255,.07); }
 .hrs u { display: block; height: 100%; border-radius: 99px; background: #7551DC; }
 .hrs b { width: 28px; text-align: right; font-weight: 600; }
-@media (max-width: 380px) { .ins .n { font-size: 38px; } .wcd .row > .logo { width: 48px; } .shc .ft small { font-size: 12px; } .sw > button { font-size: 13.5px; } }
+@media (max-width: 380px) { .ins .n { font-size: 38px; } .shc .ft small { font-size: 12px; } .sw > button { font-size: 13.5px; } }
 @media (min-width: 900px) { .sgr { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 #slist > .sh:first-child { margin-top: 18px; }
 .strip { grid-template-columns: .85fr .85fr 1.3fr; }
@@ -613,3 +608,26 @@ html.dk .hrs i { background: rgba(255,255,255,.07); }
   .stk { height: 30px; } .stk > * { width: 30px !important; height: 30px !important; } .stk > * + * { margin-left: -8px; } .stk .logo, .stk em { font-size: 11px; }
   .shc .ft b { font-size: 14px; } .shc .ft small { font-size: 11.5px; }
 }
+
+/* ------------------------------------------------------------------ ADM9
+   Buttons and shop pictures measured from Search (light and dark). */
+.btn { box-shadow: inset 0 0 0 1px rgba(18,18,21,.067); }
+html.dk .btn { background: #232326 linear-gradient(rgba(255,255,255,.043), rgba(255,255,255,0) 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.075); }
+.btn.pr, html.dk .btn.pr { background: linear-gradient(#7D5BE3, #7150D8); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px -4px rgba(84,52,190,.4); }
+.pill { flex: none; height: 38px; border-radius: 19px; padding: 0 16px; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: var(--soft); box-shadow: var(--softring); }
+html.dk .pill { background: #232326 linear-gradient(rgba(255,255,255,.043), rgba(255,255,255,0) 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.075); }
+.logo { width: 56px; height: 56px; border-radius: 16px !important; background: #F1F1F3 !important; color: #121215 !important; }
+html.dk .logo { background: #1E1E21 !important; color: #fff !important; }
+.logo svg.i { width: 23px; height: 23px; }
+.logo.sm { width: 44px; height: 44px; border-radius: 13px !important; } .logo.sm svg.i { width: 19px; height: 19px; }
+.splg { border-radius: 26px; }
+.splg .logo.big { border-radius: 22px !important; } .splg .logo.big svg.i { width: 32px; height: 32px; }
+.shc .logo { width: 56px; height: 56px; }
+.rk { width: 56px; height: 56px; }
+.stk.sq > * { border-radius: 11px !important; box-shadow: none !important; width: 33px !important; height: 33px !important; }
+.stk.sq { height: 36px; align-items: center; } .stk.sq > * + * { margin-left: 6px; } .stk .logo svg.i { width: 16px; height: 16px; }
+@media (max-width: 380px) {
+  .row > .logo, .rk { width: 50px; height: 50px; } .row { gap: 12px; }
+  .stk.sq > * { width: 27px !important; height: 27px !important; border-radius: 9px !important; } .stk.sq { height: 30px; } .stk .logo svg.i { width: 14px; height: 14px; }
+}
+html:not(.dk) .splg .logo.big:not(.ph) { background: #fff !important; box-shadow: inset 0 0 0 1px rgba(18,18,21,.06) !important; }

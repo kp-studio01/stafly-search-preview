@@ -75,15 +75,15 @@
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
     return '<span class="fc' + (cls ? " " + cls : "") + '">' + (FACES.length ? FACES[h % FACES.length] : "") + "</span>";
   }
-  function initials(n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?").charAt(0) + (p[1] ? p[1].charAt(0) : "")).toUpperCase(); }
-  // Shop logo: the real photo when the shop has one, else initials on one of
-  // Search's shop colours (same colours Search gives shops without a logo).
-  var PAL = ["#FFD7B5", "#F6D77A", "#BDEBD3", "#F7C6E6", "#D9CCFF"];
-  function tint(s) { var h = 0, t = String(s.sellerId || s.businessName || ""); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return PAL[h % PAL.length]; }
+  // Shop picture, like Search's Places list: the shop's photo, else an icon of
+  // what it sells on a quiet tile. Never letters.
+  function kindKnown(s) { return !!(s && ((s.kind && TKT[s.kind]) || s.businessType === "bookable")); }
+  function kindName(s) { return kindKnown(s) ? KIND[kindOf(s)] : ""; }
+  function kindIcon(s) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (kindKnown(s) ? (window.ADM_CAT || {})[kindOf(s)] || IC.sShop : IC.sShop) + "</svg>"; }
   function logo(s, size) {
     var c = "logo" + (size ? " " + size : "");
     if (s.logo) return '<span class="' + c + ' ph"><img src="' + esc(s.logo) + '" alt="" loading="lazy"></span>';
-    return '<span class="' + c + '" style="--lg:' + tint(s) + '">' + esc(initials(s.businessName || s.email || s.sellerId)) + "</span>";
+    return '<span class="' + c + '">' + kindIcon(s) + "</span>";
   }
   function tick() { return '<svg class="vtick" viewBox="0 0 24 24" aria-label="Approved">' + (window.ADM_TICK || "") + "</svg>"; }
   var TKT = { food: "#F07A3A", fashion: "#7C93FF", beauty: "#FF7AA8", printing: "#45BCD0", gadgets: "#4CC7A4", services: "#D7BC4A" };
@@ -240,7 +240,7 @@
     $("small", h).textContent = t[0]; $(".n", h).innerHTML = t[1]; $(".u", h).textContent = t[2];
     $$(".ich button", h).forEach(function (b, k) { b.classList.toggle("on", k === i); }); $$(".ichx span", h).forEach(function (b, k) { b.classList.toggle("on", k === i); });
   }
-  function stack(a, n) { return a.length ? '<span class="stk">' + a.slice(0, 4).join("") + (n > 4 ? "<em>+" + (n - 4) + "</em>" : "") + "</span>" : ""; }
+  function stack(a, cls) { var m = cls && a.length > 4 ? 3 : 4, n = a.length; return n ? '<span class="stk' + (cls ? " " + cls : "") + '">' + a.slice(0, m).join("") + (n > m ? "<em>+" + (n - m) + "</em>" : "") + "</span>" : ""; }
   function pageToday(el) {
     var w = week(), on = A.tday == null ? 6 : A.tday, t = dayText(w[on]), B = buyers(), wk = Date.now() - 7 * 86400000;
     var fresh = B.filter(function (b) { return b.first >= wk; }).length;
@@ -250,9 +250,9 @@
       '<div class="ins" id="sold"><div class="top"><small>' + t[0] + '</small><button type="button" class="go" data-an>' + ic("sArrow") + 'Analytics</button></div><b class="n num">' + t[1] + '</b><span class="u">' + t[2] + "</span>" +
         bars(w, on, "data-tbar", !A.seen) + labels(w, on) + "</div>" +
       '<div class="duo">' +
-        '<button type="button" data-tab="shops"><span class="dt">Sellers' + ic("sChev") + '</span><b class="num">' + A.list.length.toLocaleString("en-US") + "</b><small>" + live.length + " live</small>" + stack(live.map(function (s) { return logo(s, "xs"); }), live.length) + "</button>" +
-        '<button type="button" data-tab="buyers"><span class="dt">Buyers' + ic("sChev") + '</span><b class="num">' + B.length.toLocaleString("en-US") + "</b><small>" + fresh + " new this week</small>" + stack(B.map(function (b) { return face(b.name + b.phone, "xs"); }), B.length) + "</button></div>" +
-      (wait.length ? sh("Waiting to go live", wait.length > 2 ? '<button type="button" class="all" data-shops="wait">See all</button>' : "") + wait.slice(0, 2).map(waitCard).join("") : "");
+        '<button type="button" data-tab="shops"><span class="dt">Sellers' + ic("sChev") + '</span><b class="num">' + A.list.length.toLocaleString("en-US") + "</b><small>" + live.length + " live</small>" + stack(live.map(function (s) { return logo(s, "xs"); }), "sq") + "</button>" +
+        '<button type="button" data-tab="buyers"><span class="dt">Buyers' + ic("sChev") + '</span><b class="num">' + B.length.toLocaleString("en-US") + "</b><small>" + fresh + " new this week</small>" + stack(B.map(function (b) { return face(b.name + b.phone, "xs"); })) + "</button></div>" +
+      (wait.length ? sh("Waiting to go live", wait.length > 3 ? '<button type="button" class="all" data-shops="wait">See all</button>' : "") + waitList(wait.slice(0, 3)) : "");
     A.seen = true;
   }
 
@@ -449,14 +449,14 @@
   function shopCard(s) {
     var r = s.rating || {}, so = sold30(s);
     return '<button type="button" class="shc" data-go="shop/' + esc(s.sellerId) + '">' + cover(s, "cv") + logo(s) +
-      '<span class="nm"><b>' + esc(s.businessName || "Unnamed") + "</b>" + (s.own ? you(s) : tick()) + '</span><span class="mt">' + (r.count ? ic("star") + "<b>" + Number(r.avg).toFixed(1) + "</b><i></i>" : "") + KIND[kindOf(s)] + "</span>" +
+      '<span class="nm"><b>' + esc(s.businessName || "Unnamed") + "</b>" + (s.own ? you(s) : tick()) + '</span><span class="mt">' + (r.count ? ic("star") + "<b>" + Number(r.avg).toFixed(1) + "</b><i></i>" : "") + kindName(s) + "</span>" +
       '<span class="ft"><b class="num">' + cash(so.sum) + "</b><small>" + plural(so.n, "order") + "</small></span></button>";
   }
-  // A shop that asked to go live: look at it, or approve it from here
-  function waitCard(s) {
-    return '<div class="wcd"><button type="button" class="row" data-go="shop/' + esc(s.sellerId) + '">' + logo(s) + '<span class="tx"><b>' + esc(s.businessName || "New shop") + "</b>" + sb([KIND[kindOf(s)], esc(s.location || "")]) + "</span>" + rt(ago(s.reviewRequestedAt)) + "</button>" +
-      '<div class="ab"><button type="button" class="btn" data-go="shop/' + esc(s.sellerId) + '">Check shop</button>' + (can("approve") ? '<button type="button" class="btn pr" data-approve="' + esc(s.sellerId) + '">Approve</button>' : "") + "</div></div>";
+  // A shop that asked to go live. Approve and Decline are on its page, after a look.
+  function waitRow(s) {
+    return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "New shop"), sb([kindName(s), agoLong(s.reviewRequestedAt)]), '<span class="pill">Check</span>');
   }
+  function waitList(l) { return '<div class="lst">' + l.map(waitRow).join("") + "</div>"; }
   function offRow(s) {
     var su = s.setup || {}, setup = s.status === "setup" && su.total;
     return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb(setup ? [su.done + " of " + su.total + " steps done"] : [KIND[kindOf(s)], esc(s.location || "")]) + (setup ? share(su.done, su.total) : ""),
@@ -484,11 +484,11 @@
     var hit = function (s) { return [s.businessName, s.email, s.contactName, s.sellerId].join(" ").toLowerCase().indexOf(q) > -1; };
     if (q) { // searching looks through every shop, whatever the tab
       var f = A.list.filter(hit);
-      box.innerHTML = f.length ? '<div class="lst">' + f.map(function (s) { return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb([KIND[kindOf(s)], esc(s.location || "")]), '<span class="rt">' + sBadge(s.status) + "</span>"); }).join("") + "</div>" : emp("search", "Nothing found", "");
+      box.innerHTML = f.length ? '<div class="lst">' + f.map(function (s) { return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb([kindName(s), esc(s.location || "")]), '<span class="rt">' + sBadge(s.status) + "</span>"); }).join("") + "</div>" : emp("search", "Nothing found", "");
       return;
     }
     if (A.stab === "wait") {
-      var w = waiting(); box.innerHTML = w.length ? w.map(waitCard).join("") : emp("sCheck", "Nobody is waiting", emptyWait()); return;
+      var w = waiting(); box.innerHTML = w.length ? waitList(w) : emp("sCheck", "Nobody is waiting", emptyWait()); return;
     }
     if (A.stab === "off") {
       var off = A.list.filter(function (s) { return sGroup(s) === "off"; }), su = off.filter(function (s) { return s.status === "setup"; }).sort(function (a, b) { return ms(b.createdAt) - ms(a.createdAt); }), ot = off.filter(function (s) { return s.status !== "setup"; });
@@ -507,10 +507,10 @@
     var renew = ""; if (s.waExpiresAt) { var d = Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000); renew = d <= 0 ? '<span class="os red">Ran out</span>' : d <= 10 ? '<span class="os amb">' + d + (d === 1 ? " day left" : " days left") + "</span>" : when(s.waExpiresAt); }
     var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {};
     el.innerHTML =
-      '<div class="cov' + (s.cover ? " ph" : "") + '" style="' + (s.cover ? "background-image:url(&quot;" + esc(s.cover) + "&quot;)" : "--lg:" + tint(s)) + '"><div class="cbar"><button class="circ gl" type="button" data-back aria-label="Back">' + ic("sBack") + "</button></div></div>" +
+      '<div class="cov' + (s.cover ? " ph" : "") + '" style="' + (s.cover ? "background-image:url(&quot;" + esc(s.cover) + "&quot;)" : "") + '"><div class="cbar"><button class="circ gl" type="button" data-back aria-label="Back">' + ic("sBack") + "</button></div></div>" +
       '<div class="sph"><span class="splg">' + logo(s, "big") + '<em class="' + (st[0] || "set") + '">' + st[1] + "</em></span></div>" +
       '<div class="spid"><h2>' + esc(s.businessName || "Unnamed") + (live ? tick() : "") + "</h2>" +
-        '<div class="spm">' + (rt0.count ? ic("star") + "<b>" + Number(rt0.avg).toFixed(1) + "</b> (" + rt0.count + ")<i></i>" : "") + (s.own ? "<span>Your shop</span><i></i>" : "") + "<span>" + esc(s.location || KIND[kindOf(s)]) + "</span></div>" +
+        '<div class="spm">' + (rt0.count ? ic("star") + "<b>" + Number(rt0.avg).toFixed(1) + "</b> (" + rt0.count + ")<i></i>" : "") + (s.own ? "<span>Your shop</span><i></i>" : "") + "<span>" + esc(s.location || kindName(s)) + "</span></div>" +
         (s.tagline ? "<p>" + esc(s.tagline) + "</p>" : "") + "</div>" +
       (s.status === "review" ? '<div class="wait">' + ic("clock") + "<span>Asked to go live " + agoLong(s.reviewRequestedAt) + "</span></div>" : "") +
       '<div class="chips spc">' +
@@ -526,7 +526,7 @@
       sh("Details") +
       '<div class="card sum">' + kv("Owner", esc(s.contactName || "\u2014")) + kv("Email", esc(s.email || "\u2014")) +
         kv("Phone", s.ownerPhone ? '<a href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + phoneShow(s.ownerPhone) + "</a>" : "\u2014") +
-        kv("Sells", KIND[kindOf(s)] + (s.businessType === "bookable" ? " \u00B7 Bookings" : "")) +
+        kv("Sells", (kindName(s) || "\u2014") + (s.businessType === "bookable" ? " \u00B7 Bookings" : "")) +
         kv("WhatsApp", wa) +
         kv("Payouts", s.payout ? esc(s.payout.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7 " + esc(s.payout.accountEnd) : "Not set up") +
         (s.orders30 ? kv("WhatsApp sales", cash(s.sales30) + " \u00B7 " + plural(s.orders30, "order")) : "") +
