@@ -4145,7 +4145,7 @@ const _tabs=m2Tabs;m2Tabs=function(){_tabs();if(!DK())return;const t=$('#mTabs')
 function topField(){const top=document.querySelector('.m-top');if(!top)return;
   
   if(!top.querySelector('.dk-sp')){const bell=top.querySelectorAll('.m-circ');const last=bell[bell.length-1];if(last)last.insertAdjacentHTML('beforebegin','<i class="dk-sp"></i>');}
-  const pf=document.querySelector('#mPage .m-field');const tf=top.querySelector('.m-field');
+  const pf=document.querySelector('#mPage .m-field:not(.sv-mq)');const tf=top.querySelector('.m-field');
   if(pf){if(tf)pf.remove();else{top.querySelector('.dk-sp').insertAdjacentElement('beforebegin',pf);}}
   else if(!tf){const d=document.createElement('div');d.innerHTML=m2Page('places');const f=d.querySelector('.m-field');top.querySelector('.dk-sp').insertAdjacentElement('beforebegin',f);}}
 const _apply=m2Apply;m2Apply=function(){
@@ -11427,6 +11427,23 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow.on{padding:0 18px 0 14px!important;gap:6px;background:#232326!important;color:#F4F3F7!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow.on{background:#E9E9EC!important;color:#121215!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow.on svg{width:18px!important;height:18px!important}
+
+/* s264: Shop tab: Add item on the heading line, then search and filter */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-msh{align-items:center;margin-bottom:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-addi{position:relative;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px 0 12px;border-radius:19px;font-size:14px;font-weight:600;color:#fff;background:linear-gradient(180deg,#7D5BE3,#7150D8);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:transform .12s}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-addi::before{content:"";position:absolute;inset:-6px 0}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-addi:active{transform:scale(.97)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-addi svg{width:18px;height:18px;flex:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-mq{margin-bottom:14px}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-mq input::-webkit-search-cancel-button{-webkit-appearance:none}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage #svMl.hold{min-height:calc(100dvh - 150px)}
+/* the same purple filter button as on Places (its class there opens the buyers' filter) */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-mq .sv-flt{position:relative;width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#7D5BE3,#7150D8);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-mq .sv-flt svg{width:17px;height:17px;color:#fff}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage .sv-mq .sv-flt em{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:#fff;color:#121215;box-shadow:0 0 0 2px #0E0E11}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mPage .sv-mq .sv-flt em{background:#121215;color:#fff;box-shadow:0 0 0 2px #fff}
+/* a computer hides page fields because Search's own box is on top; this one is the seller's */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage label.sv-mq.sv-mq{display:flex!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11451,6 +11468,11 @@ MI.pen='<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.8
 MI.ext='<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>';
 
 var SHOP='mamatee';
+/* test link only: ?items=300 fills the made-up shop with that many items */
+function svMany(v){var n=+((location.search.match(/[?&]items=(\d+)/)||[])[1]||0);if(!n)return;if(n<v.items.length){v.items=v.items.slice(0,n);return;}
+  var A=[['Jollof rice',1500,'Rice'],['Fried rice',1700,'Rice'],['Ofada rice',1900,'Rice'],['White rice and stew',1300,'Rice'],['Coconut rice',1800,'Rice'],['Amala and ewedu',1200,'Swallow'],['Pounded yam and egusi',1900,'Swallow'],['Eba and okra',1100,'Swallow'],['Semo and vegetable soup',1400,'Swallow'],['Spaghetti',1400,'Pasta'],['Stir fry noodles',1500,'Pasta'],['Beans and plantain',1200,'Beans'],['Yam porridge',1300,'Yam'],['Fried yam',1000,'Yam'],['Moi moi',600,'Beans']],
+   B=[['chicken',1200],['turkey',1700],['beef',800],['goat meat',1300],['fish',1100],['ponmo',500],['egg',300],['shaki',700],['gizzard',900],['asun',1600],['snail',2200],['prawns',2500],['peppered chicken',1500],['suya',1200],['croaker',1900],['cow leg',1400],['sausage',500],['mushrooms',900]],L=v.items.slice();
+  for(var j=0;j<B.length;j++)for(var i=0;i<A.length&&L.length<n;i++)L.push([A[i][0]+' with '+B[j][0],A[i][1]+B[j][1],undefined,undefined,A[i][2]]);v.items=L;}
 var N=function(v){return '₦'+Math.round(v).toLocaleString('en-NG');};
 var ini=function(n){var p=String(n).trim().split(/\s+/);return ((p[0]||'')[0]||'').toUpperCase()+((p[1]||'')[0]||'').toUpperCase();};
 var ago=function(m){return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':Math.floor(m/1440)===1?'yesterday':Math.floor(m/1440)+' days ago';};
@@ -11636,7 +11658,7 @@ function LV(){return SV.lives;}
 function curL(){var a=SV.lives;if(SV.li>=a.length)SV.li=Math.max(0,a.length-1);return a[SV.li]||null;}
 Object.defineProperty(SV,'live',{get:function(){return curL();},configurable:true});
 /* s47 (Peter, 14 Dec): his test logo on the shop */
-(function(){try{var v0=vOf(SHOP);if(v0){if(v0.pickup===undefined)v0.pickup=1;v0.img='shop-logo.jpg?v=1';v0.cover='shop-cover.jpg?v=1';}}catch(_){}})();
+(function(){try{var v0=vOf(SHOP);if(v0){if(v0.pickup===undefined)v0.pickup=1;svMany(v0);v0.img='shop-logo.jpg?v=1';v0.cover='shop-cover.jpg?v=1';}}catch(_){}})();
 function left(L){L=L||SV.live;return Math.max(1,24-Math.floor(((L&&L.m)||0)/60));}
 SV.amara=true;SV.hand={};SV.tone='warm';SV.rng='7';
 SV.facts=['Delivery is ₦300 to every hall, 20 to 30 minutes','Jollof and fried rice are ready from 11am','We take bank transfer and card','Big orders for a whole room need 2 hours notice'];
@@ -11770,8 +11792,7 @@ function sLiveP(){var v=shop(),A=LV(),now=A.length>0;if(now)setTimeout(carGo,0);
 function pShop(){var v=shop();
   return profHead(v)+
     infoStrip(v)+
-    '<div class="m-sh" id="svMenu"><b>'+kHead()+'</b><span></span></div>'+addBtn()+
-    menuList(v,SV.allm);
+    mTop(v)+'<div id="svMl">'+mList(v)+'</div>';
 }
 /* s100: the strip = buyers' ticket strip with its icons + watermark; Open taps on/off, hours and delivery open their pages */
 var IC_SHOP='<svg viewBox="0 0 24 24"><path d="M4 9.5 5.6 5h12.8L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.2V19h13v-6.8"/></svg>',
@@ -11795,8 +11816,58 @@ function profHead(v){var h=_sub('shop',SHOP),i=h.indexOf('<div class="sp-cover"'
   h=h.replace(/<div class="sp-bar">[\s\S]*?<\/div><\/div>/,'<div class="sp-bar"><button class="m-circ" type="button" data-mshop="'+SHOP+'" aria-label="View as buyers">'+mS('eye')+'</button><button class="m-circ" type="button" data-svsub="sSet" aria-label="Settings">'+mS('sliders')+'</button></div></div>')
    .replace(/<button type="button" class="sp-follow"[^>]*>[^<]*<\/button>/,'');
   return '<div class="sv-prof">'+h+pChips()+'</div>';}
-function menuList(v,all){return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,all?999:6).map(function(it,i){var so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
-      (all||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' items</span>'+mS('chev')+'</button>')+'</div>';}
+function menuList(v,all){return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+mShow(v,all).map(function(i){var it=v.items[i],so=SV.sold[i];return '<div class="m-price mi-row'+(so?' sv-so':'')+'" data-svitem="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(so?'Sold out':N(it[1]))+'</small></span>'+sw(!so,'data-svsold="'+i+'"','In stock')+'</div>';}).join('')+
+      mEnd(v,all,'items')+'</div>';}
+/* s264 (Peter 21 Dec 23:36: "somebody might have like 200 to 300 products, maybe a way for them to sort out"; "what do you think about the big button of
+   add item"). Shop tab: Add item is a small purple button on the heading line (the big one stays while the shop is empty). With more than 6 items
+   there is Search's own field with its filter button: search by name, show in stock or sold out, by type, and sort. Long lists come in parts of 30. */
+var SVM={q:'',k:'',t:'',s:'',n:30,len:-1},SMD=null,SMS={'':'Newest',lo:'Lowest price',hi:'Highest price',az:'A to Z'};
+function mWord(){var h=kHead();return h==='Services'?['service','services']:h==='Products'?['product','products']:['item','items'];}
+function mType(it){return String(it[4]||'').split(/\s*(?:·|\/|>|-)\s*/).filter(Boolean)[0]||'';}
+function mOut(v,i){return !!(SV.sold[i]||v.items[i].off);}
+function mSet(){return (SVM.k?1:0)+(SVM.t?1:0)+(SVM.s?1:0);}
+function mMatch(v,f){f=f||SVM;var w=String(f.q||'').toLowerCase().split(/\s+/).filter(Boolean),L=[];
+  v.items.forEach(function(it,i){var h=(it[0]+' '+mType(it)).toLowerCase();if(!w.every(function(x){return h.indexOf(x)>=0;}))return;
+    if(f.k&&(f.k==='out')!==mOut(v,i))return;if(f.t&&mType(it)!==f.t)return;L.push(i);});
+  if(f.s)L.sort(function(a,b){var x=v.items[a],y=v.items[b];return f.s==='az'?String(x[0]).localeCompare(String(y[0])):(f.s==='lo'?1:-1)*(alPr(x)-alPr(y));});
+  return L;}
+function mBusy(){return !!(String(SVM.q).trim()||mSet());}
+function mShow(v,all){return mMatch(v).slice(0,all||mBusy()?SVM.n:6);}
+function mEnd(v,all,w){if(!all&&!mBusy())return v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' '+w+'</span>'+mS('chev')+'</button>';
+  return mMatch(v).length>SVM.n?'<button type="button" class="mi-all" data-svmm="1"><span>Show more</span>'+mS('chev')+'</button>':'';}
+function mTop(v){if(SVM.len!==v.items.length){SVM.q='';SVM.k=SVM.t=SVM.s='';SVM.n=30;SVM.len=v.items.length;}
+  if(!v.items.length)return '<div class="m-sh" id="svMenu"><b>'+kHead()+'</b><span></span></div>'+addBtn();
+  return '<div class="m-sh sv-msh" id="svMenu"><b>'+kHead()+'</b><button type="button" class="sv-addi" data-svsub="sAdd">'+mS('plus')+kAddL()+'</button></div>'+
+    (v.items.length>6?'<label class="m-field sv-mq">'+mS('search')+'<input id="svMq" type="search" placeholder="Search your '+(kHead()==='Menu'?'menu':mWord()[1])+'" value="'+esc(SVM.q)+'" autocomplete="off" enterkeyhint="search"><button class="sv-flt" type="button" data-svmf="1" aria-label="Filter">'+mFb()+'</button></label>':'');}
+function mFb(){var n=mSet();return mS('sliders')+(n?'<em>'+n+'</em>':'');}
+function mList(v){return !v.items.length&&!bkOn()?'':mBusy()&&!mMatch(v).length?'<div class="m-empty"><span class="ei">'+mS('search')+'</span><b>No match</b></div>':menuList(v,SV.allm);}
+/* only the list changes: the field keeps its focus and nothing above it is drawn again */
+function mWrote(){try{var h=m2Page(CUR.t);DRAWN.mPage=h;window.M2PH=h;if(window.svWrote)svWrote(document.getElementById('mPage'),h);}catch(_){}}
+function mRe(){var e=document.getElementById('svMl');if(!e)return;e.innerHTML=mList(shop());e.classList.toggle('hold',mBusy());var b=document.querySelector('#mPage .sv-mq .sv-flt');if(b){var f=mFb();if(b._h!==f){b._h=f;b.innerHTML=f;}}mWrote();}
+function mMore(){var e=document.getElementById('svMl'),c=e&&e.querySelector('.sv-mi'),b=c&&c.querySelector('[data-svmm]');if(!b)return;var from=SVM.n;SVM.n+=30;
+  var d=document.createElement('template');d.innerHTML=mList(shop());var r=d.content.querySelectorAll('.mi-row'),f=document.createDocumentFragment();for(var i=from;i<r.length;i++)f.appendChild(r[i]);c.insertBefore(f,b);if(!d.content.querySelector('[data-svmm]'))b.remove();mWrote();}
+function mSheet(){var v=shop(),W=mWord(),n=mMatch(v,{q:SVM.q,k:SMD.k,t:SMD.t,s:''}).length,ty=v.items.map(mType).filter(function(x,i,a){return x&&a.indexOf(x)===i;}),
+  ch=function(g,k,l){return '<button class="mc'+(SMD[g]===k?' on':'')+'" type="button" data-svmc="'+g+':'+esc(k)+'">'+esc(l)+'</button>';},
+  sec=function(h,b){return '<b>'+h+'</b><div class="sv-chips sv-alfc">'+b+'</div>';};
+  return '<div class="cm-hd sv-alfh"><h3>Filter</h3></div><div class="sv-alfs sv-mfs">'+
+    sec('Show',ch('k','','All')+(bkOn()?ch('k','in','Taking bookings')+ch('k','out','Paused'):ch('k','in','In stock')+ch('k','out','Sold out')))+
+    (ty.length>1?sec('Type',ch('t','','All')+ty.map(function(x){return ch('t',x,x);}).join('')):'')+
+    sec('Sort',Object.keys(SMS).map(function(k){return ch('s',k,SMS[k]);}).join(''))+'</div>'+
+    '<div class="sv-alfb"><button type="button" class="g-ghost" data-svmx="1">Clear</button><button type="button" class="m-cta" data-svmy="1"'+(n?'':' disabled')+'>'+(n?'Show '+n+' '+(n===1?W[0]:W[1]):'Nothing matches')+'</button></div>';}
+window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var el,halt=function(){e.preventDefault();e.stopImmediatePropagation();};
+  if(t.closest('[data-svmf]')){halt();var q=document.getElementById('svMq');if(q)q.blur();SMD={k:SVM.k,t:SVM.t,s:SVM.s};return cmShow(mSheet());}
+  if(t.closest('[data-svmm]')){halt();return mMore();}
+  if(!document.querySelector('#svCm.on .sv-mfs'))return;
+  if(el=t.closest('[data-svmc]')){halt();var a=el.dataset.svmc,j=a.indexOf(':');SMD[a.slice(0,j)]=a.slice(j+1);return cmSwap(mSheet());}
+  if(t.closest('[data-svmx]')){halt();SVM.k=SVM.t=SVM.s='';SVM.n=30;cmClose();return mRe();}
+  if(t.closest('[data-svmy]')){halt();SVM.k=SMD.k;SVM.t=SMD.t;SVM.s=SMD.s;SVM.n=30;cmClose();return mRe();}},true);
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='svMq'){SVM.q=e.target.value;SVM.n=30;mRe();}},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='svMq'){e.preventDefault();e.target.blur();}},true);
+/* typing: the field goes to the top so the results are above the keyboard */
+document.addEventListener('focusin',function(e){if(!e.target||e.target.id!=='svMq'||!matchMedia('(pointer:coarse)').matches)return;var m=document.getElementById('svMl');if(m)m.classList.add('hold');
+  setTimeout(function(){var P=document.getElementById('mPage'),h=document.getElementById('svMenu');if(P&&h&&document.activeElement===e.target)P.scrollTo({top:P.scrollTop+h.getBoundingClientRect().top-P.getBoundingClientRect().top-14,behavior:'smooth'});},260);},true);
+/* the next part of a long list is added just before you reach its end */
+document.addEventListener('scroll',function(e){if(!e.target||e.target.id!=='mPage'||CUR.t!=='sShop')return;var b=e.target.querySelector('#svMl [data-svmm]');if(b&&b.getBoundingClientRect().top<innerHeight+700)mMore();},{capture:true,passive:true});
 function addBtn(){return '<div class="sv-addb"><button class="m-cta" type="button" data-svsub="sAdd">'+mS('plus')+kAddL()+'</button></div>';}
 /* s114: small confetti when the shop is turned on (same pieces as Search's confetti, fewer) */
 function svConf(x,y){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var old=document.getElementById('fxConf');if(old)old.remove();var c=document.createElement('canvas');c.id='fxConf';var d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;document.body.appendChild(c);var g=c.getContext('2d');g.scale(d,d);
@@ -13512,8 +13583,8 @@ function lSyncBk(d){var v=shop();if(!v||!d||HPEND||bkEditing())return false;
 /* Shop tab: each service shows price and how long; tap opens it */
 var _ml=menuList;menuList=function(v,all){if(!bkOn())return _ml.apply(this,arguments);
   if(!v.items.length)return '<div class="m-empty sv-bke"><span class="ei">'+mS('calD')+'</span><b>No services yet</b></div>';
-  return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+v.items.slice(0,all?999:6).map(function(it,i){return '<div class="m-price mi-row sv-bkr'+(it.off?' sv-so':'')+'" role="button" tabindex="0" data-svbke="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(it.off?'Paused':N(it[1])+' · '+durT(bkDur(v,i)))+'</small></span>'+sw(!it.off,'data-svbkp="'+i+'"','Taking bookings')+'</div>';}).join('')+
-    (all||v.items.length<=6?'':'<button type="button" class="mi-all" data-svallm="1"><span>See all '+v.items.length+' services</span>'+mS('chev')+'</button>')+'</div>';};
+  return '<div class="m-card mi-list sv-mi" style="padding:4px 16px">'+mShow(v,all).map(function(i){var it=v.items[i];return '<div class="m-price mi-row sv-bkr'+(it.off?' sv-so':'')+'" role="button" tabindex="0" data-svbke="'+i+'">'+itemThumb(it,v)+'<span class="pp">'+esc(it[0])+'<small>'+(it.off?'Paused':N(it[1])+' · '+durT(bkDur(v,i)))+'</small></span>'+sw(!it.off,'data-svbkp="'+i+'"','Taking bookings')+'</div>';}).join('')+
+    mEnd(v,all,'services')+'</div>';};
 /* Add or edit a service */
 function bkDraft(i){var d=SV.bdraft;if(d&&d.i===String(i))return d;var it=i==='new'?null:shop().items[+i];
   var im=it?[it[2]].concat(it[5]||[]).filter(Boolean):[];return SV.bdraft={i:String(i),n:it?it[0]:'',p:it?fmtA(it[1]):'',m:it?bkDur(shop(),+i):0,d:it?(it[3]||''):'',imgs:im.slice(),o:im.slice()};}
