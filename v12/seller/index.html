@@ -11444,6 +11444,10 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mPage .sv-mq .sv-flt em{background:#121215;color:#fff;box-shadow:0 0 0 2px #fff}
 /* a computer hides page fields because Search's own box is on top; this one is the seller's */
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mPage label.sv-mq.sv-mq{display:flex!important}
+/* s265: the three shop buttons keep fixed places and end level with the search box, open or closed */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-pchips{display:grid!important;grid-template-columns:minmax(max-content,135fr) minmax(max-content,107fr) minmax(max-content,119fr)}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-pchips .mc{justify-content:center;padding-left:10px;padding-right:10px;min-width:0}
+@media (max-width:404px){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-pchips .mc{padding-left:8px;padding-right:8px}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11803,7 +11807,7 @@ function infoStrip(v){return '';}
 function pChips(){var o=SV.open;return '<div class="m-row sv-chips sv-pchips">'+
   '<button class="mc sv-opc'+(o?' sv-on':'')+'" type="button" data-svopen="1" role="switch" aria-checked="'+o+'">'+mS('store')+'<span class="sv-opl">'+(o?'Open':'Closed')+'</span><i class="sv-msw"><b></b></i></button>'+
   '<button class="mc" type="button" data-svsub="sDetails">'+mS('pen')+'Edit shop</button>'+
-  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share to</button></div>';}
+  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+(o?'Share shop':'Share to')+'</button></div>';}
 function qa3(v){var d=wk()[tdi()],o=SV.open;
   return '<div class="sv-box sv-opn'+(o?' on':'')+'">'+
     '<button type="button" class="sv-opt" data-svsub="sHours"><span class="sv-opi">'+mS('store')+'</span><span class="tx"><b>'+(o?'Open now':'Closed now')+'</b><small>'+(o?(d.on?'Today '+tfmt(d.o)+'–'+tfmt(d.c):'Closed today'):'Buyers can’t order')+'</small></span></button>'+
