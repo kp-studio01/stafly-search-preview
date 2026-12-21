@@ -9180,7 +9180,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(.g-go,
   function list(cls){return [].filter.call(document.querySelectorAll(SEL),function(g){return g.className===cls;});}
   var down=null;
   function rec(btn){
-    var g=btn.parentElement; if(!g||!g.matches||!g.matches(SEL)||btn.classList.contains('on'))return null;
+    var g=btn.parentElement; if(!g||!g.matches||!g.matches(SEL)||btn.classList.contains('on')||g.querySelector(':scope>.sv-pill.rd'))return null;
     var on=g.querySelector(':scope>button.on'); if(!on)return null;
     var gr=g.getBoundingClientRect(), r=on.getBoundingClientRect();
     return {btn:btn,cls:g.className,gi:list(g.className).indexOf(g),bi:[].indexOf.call(g.children,btn),oi:[].indexOf.call(g.children,on),
@@ -11331,6 +11331,17 @@ html body :is(#catSheet,#shSheet,#mFs .fs-b,#miSh .bx,#miSh .in,#svCm .cm-p){ove
    pulled down. Measured: bar bottom 891 while scrolling, 871 at the end. Now the bar eats that padding, so it sits on the edge at every point. */
 html body #catSheet .lvft{margin-bottom:calc(-20px - env(safe-area-inset-bottom))!important}
 @media (min-width:821px){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .lvft.lvft{margin-bottom:-20px!important}}
+
+/* s256: the pill of the two-part switches (see the end of seller.js). One pill per switch, always there, drawn under the buttons; the chosen button
+   shows its words only, so there is never a moment with no pill. Words change colour as the pill passes, as before. */
+html body :is(.lv-tabs,.m-thm)>.sv-pill{display:block;position:absolute;left:0;top:0;width:0;height:0;margin:0;padding:0;border:0;z-index:0;pointer-events:none;visibility:hidden}
+html body :is(.lv-tabs,.m-thm)>.sv-pill.rd{visibility:visible}
+html body :is(.lv-tabs,.m-thm):has(>.sv-pill.rd)>button{position:relative;z-index:1}
+html body :is(.lv-tabs,.m-thm):has(>.sv-pill.rd)>button.on:not(#sv-p1):not(#sv-p2):not(#sv-p3):not(#sv-p4){background:transparent!important;background-image:none!important;box-shadow:none!important}
+html body :is(.lv-tabs,.m-thm):has(>.sv-pill.rd)>button{transition:transform .12s,background-color .15s,opacity .15s,color .3s cubic-bezier(.4,0,.2,1)}
+
+/* s256: a short page's bottom bar sits on the bottom edge (seller.js sets --sv-fg only when the page is shorter than the screen). */
+html body :is(#mSub,#mPage)>.m-foot{margin-top:var(--sv-fg,0px)}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -13813,8 +13824,9 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
      what state a part is in (on, open, sold out ...). So a card is never reused as a heading or as another kind of card: those are swapped whole. */
   var STATE={on:1,off:1,open:1,thin:1,dn:1,up:1,'sv-so':1,sel:1,act:1,cur:1,done:1,dim:1};
   function key(e){if(e.nodeType!==1)return e.nodeType;var k=e.tagName+'#'+(e.id||''),a=e.attributes,i,n,c,j;for(i=0;i<a.length;i++){n=a[i].name;if(n==='class'){c=a[i].value.split(/\s+/);for(j=0;j<c.length;j++)if(c[j]&&STATE[c[j]]!==1)k+='.'+c[j];}else if(n.charCodeAt(0)===100&&n.lastIndexOf('data-',0)===0)k+='|'+n+'='+a[i].value;}return k;}
-  /* a part the page adds by itself after a draw and looks after itself (the sliding pill of the tab bar): it is never in the new text, and must stay */
-  function own(e){return e.nodeType===1&&e.classList.contains('m-thumb');}
+  /* a part the page adds by itself after a draw and looks after itself (the sliding pill of the tab bar, and since s256 the pill of every two-part
+     switch): it is never in the new text, and must stay */
+  function own(e){return e.nodeType===1&&(e.classList.contains('m-thumb')||e.classList.contains('sv-pill'));}
   /* an inline style, read the way the browser stores it, without the four things that are left on a part without changing what it is: the layer the
      keep rule holds (will-change) and what the To do / Done pill leaves on its two buttons after a slide (position, z-index, transition) */
   var SC=document.createElement('i'),SK={},SKN=0;
@@ -13890,6 +13902,88 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     var y=el.scrollTop,d=(y+el.clientHeight<el.scrollHeight-1)?1:(y>0?-1:0);if(!d)return;own=Date.now()+160;el.scrollTop=y+d;requestAnimationFrame(function(){if(!down&&Math.abs(el.scrollTop-(y+d))<2){own=Date.now()+160;el.scrollTop=y;}});}catch(_){}}
   document.addEventListener('visibilitychange',function(){clearTimeout(t1);clearTimeout(t2);if(document.visibilityState==='visible'){t1=setTimeout(nudge,260);t2=setTimeout(nudge,1100);}});
   window.svNudge=nudge;})();
+
+/* s256: the Groups photos are big (960 px) and the first time the Groups tab opened they were not in memory yet, so the cards came up black and the
+   photos dropped in a moment later (Peter's recording, 21 Dec, and the lab: 2 frames on the first visit, none on the next). Now they are fetched and
+   unpacked while the app is idle, before anyone opens Groups, and every picture the app has shown is held, so going back to a tab never fetches again. */
+(function(){if(typeof Map!=='function')return;var K=new Map(),MAX=300;
+  function keep(u){if(!u||typeof u!=='string'||/^(data|blob):/.test(u)||K.has(u)||K.size>=MAX)return;var im=new Image();im.decoding='async';im.src=u;K.set(u,im);if(im.decode)im.decode().catch(function(){});}
+  document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='IMG')keep(t.currentSrc||t.src);},true);
+  function abs(u){try{return new URL(u,location.href).href;}catch(_){return u;}}
+  function warm(){try{if(typeof GROUPS==='undefined')return;Object.keys(GROUPS).forEach(function(id){var u='';
+      if(window.GPH&&GPH[id])u='../lib/gph/'+id+'.jpg';else{var v=typeof vOf==='function'?vOf(id):null;if(v&&typeof CV==='function')u=CV(v)||'';}
+      if(u)keep(abs(u));});}catch(_){}}
+  function later(){if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:2500});else setTimeout(warm,1200);}
+  if(document.readyState==='complete')later();else window.addEventListener('load',later);
+  window.svKeepImg=keep;window.svKept2=function(){return K.size;};})();
+
+/* s256: the pill of the two-part switches (Orders To do / Done, Live For you / Following / Near you, Shops live / Ask shops, Messages / Orders,
+   All / Ending soon, Dark / Light and the rest). Peter, 21 Dec: "If I change tab from To do to Done ... it shows black or something before it moves".
+   Before, every tap hid the grey pill of the chosen button and drew a NEW copy of it that slid across (script m318), then threw the copy away. A new
+   copy is a new drawing layer, and his phone shows a new layer one frame late: for that frame there was no pill at all, only the dark track.
+   Now each switch has ONE pill of its own that is always there, drawn in the page with everything else, and a tap only moves it (left / width, which
+   never makes a layer). Nothing is added or taken away on a tap. Its colours are read from the chosen button, so every switch keeps its own look in
+   dark and light. If anything is missing (no :has() support, a switch that is hidden), the button keeps its own grey pill as before. */
+(function(){if(typeof MutationObserver!=='function'||typeof ResizeObserver!=='function')return;
+  try{if(!CSS.supports('selector(:has(a))'))return;}catch(_){return;}
+  var SEL='.lv-tabs,.m-thm',MS=300,EASE='cubic-bezier(.4,0,.2,1)',RM=false;
+  try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(_){}
+  var ro=new ResizeObserver(function(es){var G=[];es.forEach(function(e){var g=e.target.matches(SEL)?e.target:e.target.parentElement;if(g&&G.indexOf(g)<0)G.push(g);});G.forEach(one);mo.takeRecords();});
+  function pillOf(g){for(var c=g.firstElementChild;c;c=c.nextElementSibling)if(c.classList.contains('sv-pill'))return c;return null;}
+  function theme(){return document.body.classList.contains('m-light')?'l':'d';}
+  function one(g){try{if(!g.isConnected)return;var on=g.querySelector(':scope>button.on'),p=pillOf(g);
+      if(!p){p=document.createElement('sv-pill');p.className='sv-pill';p.setAttribute('aria-hidden','true');g.appendChild(p);}
+      if(!g.__svPo){g.__svPo=1;ro.observe(g);}
+      [].forEach.call(g.children,function(b){if(b.tagName==='BUTTON'&&!b.__svPo){b.__svPo=1;ro.observe(b);}});
+      if(!on){p.classList.remove('rd');p.style.visibility='hidden';p.__i=null;return;}
+      var w=on.offsetWidth,h=on.offsetHeight;if(!w||!h)return;
+      var k=theme()+'|'+g.className;
+      if(p.__k!==k){p.classList.remove('rd');var cs=getComputedStyle(on);
+        p.style.backgroundColor=cs.backgroundColor;p.style.backgroundImage=cs.backgroundImage;p.style.boxShadow=cs.boxShadow;p.style.borderRadius=cs.borderRadius;p.__k=k;}
+      /* exact size from the screen (the button can be 183.5 px wide), unless something is scaling it right now (a press): then the layout size */
+      var x=on.offsetLeft,y=on.offsetTop,i=[].indexOf.call(g.children,on),r=on.getBoundingClientRect(),gr=g.getBoundingClientRect();
+      if(Math.abs(r.width-w)<1.01&&Math.abs(r.height-h)<1.01&&Math.abs(gr.width-g.offsetWidth)<1.01){x=Math.round((r.left-gr.left-g.clientLeft)*100)/100;y=Math.round((r.top-gr.top-g.clientTop)*100)/100;w=Math.round(r.width*100)/100;h=Math.round(r.height*100)/100;}
+      if(p.__x!==x||p.__y!==y||p.__w!==w||p.__h!==h){
+        var slide=!RM&&p.__i!=null&&p.__i!==i&&p.classList.contains('rd');
+        p.style.transition=slide?['left','top','width','height'].map(function(q){return q+' '+MS+'ms '+EASE;}).join(','):'none';
+        p.style.left=x+'px';p.style.top=y+'px';p.style.width=w+'px';p.style.height=h+'px';p.__x=x;p.__y=y;p.__w=w;p.__h=h;}
+      p.__i=i;p.style.visibility='';if(!p.classList.contains('rd'))p.classList.add('rd');}catch(e){try{console.warn('svPill',e&&e.message);}catch(_){}}}
+  function all(){[].forEach.call(document.querySelectorAll(SEL),one);mo.takeRecords();}
+  function hit(n,G){if(!n||n.nodeType!==1)return;var g=n.closest(SEL);if(g){if(G.indexOf(g)<0)G.push(g);return;}if(n.querySelector&&n.querySelector(SEL))[].forEach.call(n.querySelectorAll(SEL),function(x){if(G.indexOf(x)<0)G.push(x);});}
+  var mo=new MutationObserver(function(rs){var G=[],th=false;
+    rs.forEach(function(r){var t=r.target;if(t.nodeType===1&&t.classList&&t.classList.contains('sv-pill'))return;
+      if(r.type==='attributes'){if(t===document.body||t===document.documentElement)th=true;else hit(t,G);}
+      else{hit(t.nodeType===1?t:t.parentElement,G);[].forEach.call(r.addedNodes,function(n){hit(n,G);});}});
+    if(th)all();else{G.forEach(one);mo.takeRecords();}});
+  function start(){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});all();
+    try{document.fonts&&document.fonts.ready.then(all);}catch(_){}
+    window.addEventListener('pageshow',all);}
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+  window.svPills=function(){return [].map.call(document.querySelectorAll(SEL),function(g){var p=pillOf(g);return g.className+': '+(p?(p.classList.contains('rd')?'ready':'waiting')+' '+p.style.left+' '+p.style.width:'none');});};})();
+
+/* s256: the bar at the bottom of a page (Message / Payment received on an order, Track / Cancel on a buyer's order, the basket bar ...). Peter, 21 Dec:
+   "the box is not aligning ... it's not aligning down. This is an app experience." The bar is held to the bottom of the screen only while the page is
+   longer than the screen; on a short page it sat right under the last card, with empty page below it. Now, when the page is shorter than the screen,
+   the bar is given exactly the empty space above it, so it sits on the bottom edge. Only the bar's top margin changes (one number on the page,
+   --sv-fg), nothing else on the page moves, and a long page is untouched. Not on the wide computer layout, where the bar already sits in a panel. */
+(function(){if(typeof ResizeObserver!=='function'||typeof MutationObserver!=='function')return;
+  var IDS=['mSub','mPage'],seen=new WeakSet();
+  function foot(el){var f=el.lastElementChild;while(f&&!(f.classList&&f.classList.contains('m-foot'))){if(getComputedStyle(f).position==='absolute'||f.tagName==='SCRIPT'){f=f.previousElementSibling;continue;}return null;}return f;}
+  function fit(el){try{var f=foot(el),cur=el.style.getPropertyValue('--sv-fg');
+      if(!f||document.body.classList.contains('dk')||!el.clientHeight){if(cur)el.style.removeProperty('--sv-fg');return;}
+      /* the last part above the bar that takes up room on the page (not one that is hidden or floats on top) */
+      var pv=f.previousElementSibling,pc;while(pv){pc=getComputedStyle(pv);if(pc.display!=='none'&&pc.position!=='absolute'&&pc.position!=='fixed'&&pv.getClientRects().length)break;pv=pv.previousElementSibling;}
+      var mb=pv?Math.max(0,parseFloat(getComputedStyle(pv).marginBottom)||0):0,end=pv?pv.offsetTop+pv.offsetHeight+mb:0;
+      var gap=el.clientHeight-(parseFloat(getComputedStyle(el).paddingBottom)||0)-(end+f.offsetHeight);
+      var want=gap>0.5?(Math.floor((mb+gap)*100)/100)+'px':'';
+      if(want!==cur){if(want)el.style.setProperty('--sv-fg',want);else el.style.removeProperty('--sv-fg');}
+      [].forEach.call(el.children,function(c){if(!seen.has(c)){seen.add(c);ro.observe(c);}});}catch(e){try{console.warn('svFoot',e&&e.message);}catch(_){}}}
+  var ro=new ResizeObserver(function(es){var E=[];es.forEach(function(e){var t=e.target,el=IDS.indexOf(t.id)>=0?t:t.parentElement;if(el&&IDS.indexOf(el.id)>=0&&E.indexOf(el)<0)E.push(el);});E.forEach(fit);});
+  var mo=new MutationObserver(function(rs){var E=[];rs.forEach(function(r){var el=r.target;if(IDS.indexOf(el.id)>=0&&E.indexOf(el)<0)E.push(el);});E.forEach(fit);});
+  function start(){IDS.forEach(function(id){var el=document.getElementById(id);if(!el)return;ro.observe(el);mo.observe(el,{childList:true});fit(el);});
+    try{new MutationObserver(function(){IDS.forEach(function(id){var el=document.getElementById(id);if(el)fit(el);});}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(_){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  window.svFootFit=function(){IDS.forEach(function(id){var el=document.getElementById(id);if(el)fit(el);});};})();
 </script>
 </body>
 </html>
