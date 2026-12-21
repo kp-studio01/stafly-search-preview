@@ -1,0 +1,850 @@
+/* Stafly admin, Search look (ADM2).
+   One page app: four tabs (Today, Orders, Problems, Shops) and a Menu, inner
+   pages that slide in from the right, bottom sheets, phone Back closes the top
+   layer. Same server routes as the old console; the server checks every action. */
+(function () {
+  "use strict";
+  var B = window.__ADM || {};
+  var IC = window.ADM_ICONS || {}, FACES = window.ADM_FACES || [];
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || "") + "</svg>"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // ------------------------------------------------------------ who is signed in
+  var ROLE = B.role || "owner";
+  var PERMS = { owner: "*", partner: ["view", "approve", "revoke", "note", "connect", "pause", "team", "log", "request"], support: ["view", "approve", "note", "connect", "pause"], viewer: ["view"] };
+  function can(x) { var r = PERMS[ROLE]; return r === "*" || (r && r.indexOf(x) > -1); }
+  var OWNER = ROLE === "owner", PARTNER = ROLE === "partner", LEAD = OWNER || PARTNER;
+  var ROLE_LABEL = { owner: "Founder", partner: "Partner", support: "Support", viewer: "Viewer" };
+
+  // ------------------------------------------------------------ server
+  var IDLE_MS = 2 * 60 * 60 * 1000, lastAct = Date.now();
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) { window.addEventListener(e, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
+  setInterval(function () { if (!B.demo && Date.now() - lastAct > IDLE_MS + 30000) location.href = "/admin/login?idle=1"; }, 30000);
+  function url(p) { return B.key ? p + (p.indexOf("?") > -1 ? "&" : "?") + "key=" + encodeURIComponent(B.key) : p; }
+  function call(p, o) {
+    o = o || {}; o.credentials = "same-origin";
+    o.headers = Object.assign({ "x-stafly-idle": String(Math.floor((Date.now() - lastAct) / 1000)) }, o.headers || {});
+    return fetch(url(p), o).then(function (r) {
+      if ((r.status === 401 || r.status === 403) && p.indexOf("/api/admin/console") === 0 && !B.demo) { location.href = "/admin/login"; }
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "That didn\u2019t work. Try again."); e.status = r.status; throw e; } return j; });
+    });
+  }
+  function api(p) { return call(p); }
+  function post(p, body) { return call(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); }
+
+  // ------------------------------------------------------------ data
+  var A = { list: [], settings: { approvalMode: "manual", alertPhone: "" }, media: { media: [], max: 6 }, sec: { log: [] }, team: null, me: {}, reqs: [], sess: null, ord: null, prob: null,
+    tab: "today", otab: "todo", ochip: "all", ptab: "open", stab: "all", schip: "all", q: "", sq: "", logTab: "all", logN: 12, hide: false };
+  try { A.hide = localStorage.getItem("stafly_adm_hide") === "1"; } catch (e) {}
+  function load() {
+    var none = function () { return null; };
+    return Promise.all([api("/api/admin/console"),
+      OWNER ? api("/api/admin/login-media").catch(function () { return { media: [], max: 6 }; }) : null,
+      OWNER ? api("/api/admin/security").catch(none) : PARTNER ? api("/api/admin/log").catch(none) : null,
+      LEAD ? api("/api/admin/team").catch(none) : null, api("/api/admin/me").catch(none),
+      LEAD ? api("/api/admin/requests").catch(none) : null, api("/api/admin/sessions").catch(none),
+      api("/api/admin/orders").catch(none), api("/api/admin/problems").catch(none)])
+      .then(function (r) {
+        A.at = Date.now(); A.list = r[0].sellers || []; A.settings = r[0].settings || A.settings; A.media = r[1] || A.media;
+        A.sec = r[2] || { log: [] }; A.team = r[3]; A.me = r[4] || A.me || {}; A.reqs = (r[5] && r[5].requests) || []; A.sess = r[6] || A.sess;
+        A.ord = r[7] || A.ord || { orders: [], summary: {} }; A.prob = r[8] || A.prob || { problems: [] };
+      });
+  }
+
+  // ------------------------------------------------------------ small helpers
+  function money(n) { return "\u20A6" + Math.round(Number(n) || 0).toLocaleString("en-US"); }
+  function cash(n) { return A.hide ? "\u20A6 \u2022\u2022\u2022" : money(n); }
+  function ms(t) { return typeof t === "number" ? t : Date.parse(t) || 0; }
+  function ago(t) {
+    var m = Math.max(0, Math.round((Date.now() - ms(t)) / 60000));
+    if (m < 1) return "now"; if (m < 60) return m + " min"; var h = Math.floor(m / 60); if (h < 24) return h + " h"; var d = Math.floor(h / 24); return d + (d === 1 ? " day" : " days");
+  }
+  function agoLong(t) { var a = ago(t); return a === "now" ? "just now" : a + " ago"; }
+  function clock(t) { return new Date(ms(t)).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).replace(" ", "").toLowerCase(); }
+  function day(t) {
+    var d = new Date(ms(t)), today = new Date(); today.setHours(0, 0, 0, 0);
+    var diff = Math.round((today - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (diff === 0) return "Today"; if (diff === 1) return "Yesterday";
+    return d.toLocaleDateString("en-GB", diff < 7 ? { weekday: "long" } : { weekday: "short", day: "numeric", month: "short" });
+  }
+  function when(t) { return t ? new Date(ms(t)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "\u2014"; }
+  function face(seed, cls) {
+    var h = 0, t = String(seed || "");
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+    return '<span class="fc' + (cls ? " " + cls : "") + '">' + (FACES.length ? FACES[h % FACES.length] : "") + "</span>";
+  }
+  function initials(n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?").charAt(0) + (p[1] ? p[1].charAt(0) : "")).toUpperCase(); }
+  function logo(s, size) { return '<span class="logo' + (size ? " " + size : "") + '">' + esc(initials(s.businessName || s.email || s.sellerId)) + "</span>"; }
+  function waLink(p) { var d = String(p || "").replace(/\D/g, ""); return d ? "https://wa.me/" + d : ""; }
+  function phoneShow(p) { var d = String(p || "").replace(/\D/g, ""); if (/^234\d{10}$/.test(d)) return "0" + d.slice(3, 6) + " " + d.slice(6, 9) + " " + d.slice(9); return d || "\u2014"; }
+  function sb(parts, warn) { parts = parts.filter(Boolean); return '<span class="sb' + (warn ? " warn" : "") + '">' + parts.map(function (p) { return "<span>" + p + "</span>"; }).join("<i></i>") + "</span>"; }
+  function row(attrs, left, title, sub, right) { return '<button type="button" class="row" ' + attrs + ">" + left + '<span class="tx"><b>' + title + "</b>" + sub + "</span>" + (right || "") + "</button>"; }
+  function rt(b, small) { return '<span class="rt"><b>' + (b || "") + "</b>" + (small ? "<small>" + small + "</small>" : "") + "</span>"; }
+  function badge(cls, t) { return '<span class="os ' + (cls || "") + '">' + t + "</span>"; }
+  function emp(icon, title, p, extra) { return '<div class="emp"><span class="ei">' + ic(icon) + "</span><b>" + title + "</b>" + (p ? "<p>" + p + "</p>" : "") + (extra || "") + "</div>"; }
+  function sh(t, right) { return '<div class="sh"><b>' + t + "</b>" + (right || "") + "</div>"; }
+  function chev() { return '<span class="chev">' + ic("sChev") + "</span>"; }
+  function by(id) { for (var i = 0; i < A.list.length; i++) if (A.list[i].sellerId === id) return A.list[i]; return null; }
+  function others() { return A.list.filter(function (s) { return !s.own; }); }
+  function count(st) { return others().filter(function (s) { return s.status === st; }).length; }
+  function pendingN() { return (A.reqs || []).filter(function (r) { return r.status === "pending"; }).length; }
+
+  // ------------------------------------------------------------ orders model
+  var STAGE = { paid: ["amb", "New"], accepted: ["pur", "Accepted"], ready: ["pur", "Ready"], on_the_way: ["pur", "On the way"], delivered: ["grn", "Done"], declined: ["red", "Declined"] };
+  function oKind(o) {
+    if (o.status === "pending") return "unpaid";
+    if (o.handled) return "done";
+    if (o.stage === "declined") return "refund";
+    if (o.stuck) return "late";
+    if (o.stage === "delivered") return "done";
+    return "open";
+  }
+  function oBadge(o) {
+    var k = oKind(o);
+    if (k === "unpaid") return badge("", "Not paid");
+    if (o.handled) return badge("grn", "Handled");
+    var x = STAGE[o.stage] || STAGE.paid; return badge(x[0], x[1]);
+  }
+  function orders() { return (A.ord && A.ord.orders) || []; }
+  function oCount(k) { return orders().filter(function (o) { var x = oKind(o); return k === "todo" ? (x === "late" || x === "refund" || x === "open") : k === "attn" ? (x === "late" || x === "refund") : x === k; }).length; }
+  function itemsN(o) { var n = 0; (o.items || []).forEach(function (i) { n += Number(i.qty) || 1; }); return n + (n === 1 ? " item" : " items"); }
+  function noteParts(n) {
+    var out = { spot: "", pin: "", words: "" };
+    String(n || "").split("|").forEach(function (p) { p = p.trim(); if (/^Spot:/i.test(p)) out.spot = p.replace(/^Spot:\s*/i, ""); else if (/^Pin:/i.test(p)) out.pin = p.replace(/^Pin:\s*/i, ""); else if (p) out.words += (out.words ? " " : "") + p; });
+    return out;
+  }
+  function oWhere(o) { if (o.pickup) return "Pick up"; var p = noteParts(o.note); return (o.hall || "No place given") + (p.spot ? ", " + p.spot : ""); }
+  function oRow(o) {
+    var k = oKind(o), warn = (k === "late" || k === "refund") && !o.handled;
+    return row('data-go="order/' + esc(o.ref) + '"', face(o.buyer + o.phone), esc(o.buyer || "Buyer"),
+      warn ? sb([esc(shortStuck(o))], true) : sb([esc(o.shop), itemsN(o)]),
+      '<span class="rt"><b>' + cash(o.total) + "</b><small>" + oBadge(o) + "</small></span>");
+  }
+  function probs() { return (A.prob && A.prob.problems) || []; }
+  function probOpen() { return probs().filter(function (p) { return p.state === "open"; }); }
+  function pTitle(p) {
+    if (p.kind === "refund") return "Refund needed";
+    if (p.kind === "order") { var t = String(p.title || ""); if (/not accepted/i.test(t)) return "Not accepted"; if (/^Not delivered/i.test(t)) return "Not delivered"; if (/^Not picked up/i.test(t)) return "Not picked up"; }
+    return p.title;
+  }
+  // "Paid 24 min ago, not accepted" -> "Not accepted after 24 min"; "Not delivered 2 h 10 min after payment" -> "Not delivered after 2 h"
+  function shortStuck(o) {
+    if (o.stage === "declined") return "Declined. Refund the buyer";
+    var t = String(o.stuck || ""), m;
+    if ((m = t.match(/^Paid (.+?) ago, not accepted/i))) return "Not accepted after " + m[1].replace(/ \d+ min$/, "");
+    if ((m = t.match(/^(Not delivered|Not picked up) (.+?) after payment/i))) return m[1] + " after " + m[2].replace(/ \d+ min$/, "");
+    return t;
+  }
+  var PKIND = { report: ["flag", "red", "Buyer report"], order: ["clock", "amb", "Late order"], refund: ["undo-2", "red", "Refund"] };
+  function pRow(p) {
+    var k = PKIND[p.kind] || PKIND.report, open = p.state === "open";
+    return row('data-go="problem/' + esc(p.id) + '"', '<span class="ti ' + (open ? k[1] : "") + '">' + ic(k[0]) + "</span>", esc(pTitle(p)),
+      sb([esc(p.shop || ""), esc(p.buyer || (p.kind === "report" ? "From a buyer" : ""))]),
+      open ? rt(ago(p.at), "waiting") : rt("", badge("grn", "Closed")));
+  }
+
+  // ------------------------------------------------------------ the frame
+  var TABS = [["today", "sHome", "Today"], ["orders", "sOrders", "Orders"], ["problems", "flag", "Problems"], ["shops", "sShop", "Shops"], ["menu", "sMenu", "Menu"]];
+  function tabCount(id) { return id === "orders" ? oCount("attn") : id === "problems" ? probOpen().length : id === "shops" ? count("review") : 0; }
+  function drawTabs() {
+    var bar = $("#tabs");
+    bar.innerHTML = '<span class="thumb"></span>' + TABS.map(function (t) {
+      var n = tabCount(t[0]);
+      return '<button type="button" class="tab' + (A.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '" aria-label="' + t[2] + '">' + ic(t[1]) + "<span>" + t[2] + "</span>" + (n ? "<b>" + n + "</b>" : "") + "</button>";
+    }).join("");
+    moveThumb(true);
+  }
+  function moveThumb(now) {
+    var bar = $("#tabs"), th = $(".thumb", bar), on = $(".tab.on", bar); if (!th) return;
+    if (!on) { th.style.opacity = "0"; return; }
+    if (now) th.style.transition = "none";
+    th.style.opacity = "1"; th.style.width = on.offsetWidth + "px"; th.style.transform = "translateX(" + on.offsetLeft + "px)";
+    if (now) { void th.offsetWidth; th.style.transition = ""; }
+  }
+  function setTab(id) {
+    var bar = $("#tabs"), th = $(".thumb", bar);
+    $$(".tab", bar).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === id); });
+    moveThumb(false);
+    if (th) th.getBoundingClientRect();
+  }
+
+  // ------------------------------------------------------------ TODAY
+  function needs() {
+    var out = [];
+    orders().forEach(function (o) { var k = oKind(o); if (k === "late" || k === "refund") out.push({ at: o.paidAt || o.createdAt, html: row('data-go="order/' + esc(o.ref) + '"', face(o.buyer + o.phone), esc(o.buyer || "Buyer"), sb([esc(shortStuck(o))], true), rt(ago(o.paidAt || o.createdAt), "waiting")) }); });
+    probs().forEach(function (p) { if (p.state === "open" && p.kind === "report") out.push({ at: p.at, html: pRow(p) }); });
+    others().forEach(function (s) { if (s.status === "review") out.push({ at: s.reviewRequestedAt, html: row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "New shop"), sb(["Asking to go live"]), rt(ago(s.reviewRequestedAt), "waiting")) }); });
+    if (OWNER) (A.reqs || []).forEach(function (r) { if (r.status === "pending") out.push({ at: r.at, html: row('data-go="team"', '<span class="ti pur">' + ic(r.kind === "invite" ? "user-plus" : "shield-check") + "</span>", esc(r.title), sb(["Asked by " + esc(r.by)]), rt(ago(r.at), "waiting")) }); });
+    return out.sort(function (a, b) { return ms(a.at) - ms(b.at); });
+  }
+  function pageToday(el) {
+    var S = (A.ord && A.ord.summary) || {}, n = needs(), latest = orders().filter(function (o) { return o.status !== "pending"; }).slice(0, 3);
+    var wait = count("review");
+    el.innerHTML =
+      '<div class="m-h"><h1>Today</h1><button class="circ" type="button" data-eye aria-label="' + (A.hide ? "Show amounts" : "Hide amounts") + '">' + ic(A.hide ? "eye-off" : "sEye") + "</button></div>" +
+      '<div class="hero"><div class="t"><small>Sales today</small><b class="num">' + cash(S.salesToday) + '</b><small>' + (S.paidToday || 0) + (S.paidToday === 1 ? " paid order" : " paid orders") + " \u00B7 " + (S.open || 0) + " open</small></div>" +
+        '<button type="button" data-tab="orders">' + ic("sArrow") + "Orders</button></div>" +
+      '<div class="chips">' +
+        (wait ? '<button class="mc" type="button" data-shops="review">' + ic("shield-check") + "Approve shops<em>" + wait + "</em></button>" : "") +
+        '<button class="mc" type="button" data-tab="problems">' + ic("flag") + "Problems" + (probOpen().length ? "<em>" + probOpen().length + "</em>" : "") + "</button>" +
+        (LEAD ? '<button class="mc" type="button" data-addmember>' + ic("user-plus") + "Add to team</button>" : "") +
+        ((OWNER || PARTNER) && A.sec && A.sec.log ? '<button class="mc" type="button" data-go="activity">' + ic("history") + "Activity</button>" : "") +
+      "</div>" +
+      sh("Needs you") +
+      (n.length ? '<div class="lst">' + n.slice(0, 6).map(function (x) { return x.html; }).join("") + "</div>" + (n.length > 6 ? '<p class="hint" style="text-align:center">' + (n.length - 6) + " more in Orders, Problems and Shops</p>" : "")
+                : emp("sCheck", "Nothing needs you", "Late orders, refunds, reports and shops waiting to go live show here.")) +
+      sh("Shops", '<button type="button" class="all" data-tab="shops">See all</button>') +
+      '<div class="strip">' +
+        '<button type="button" data-shops="live"><b class="num">' + count("live") + "</b><span>Live</span></button>" +
+        '<button type="button" data-shops="review"' + (wait ? ' class="red"' : "") + '><b class="num">' + wait + "</b><span>Waiting</span></button>" +
+        '<button type="button" data-shops="setup"><b class="num">' + count("setup") + "</b><span>Setting up</span></button></div>" +
+      sh("Latest orders", latest.length ? '<button type="button" class="all" data-tab="orders">See all</button>' : "") +
+      (latest.length ? '<div class="lst">' + latest.map(oRow).join("") + "</div>" : emp("sOrders", "No orders yet", "Orders from Stafly Search show here."));
+  }
+
+  // ------------------------------------------------------------ ORDERS
+  function swHtml(attr, cur, a) { return '<div class="sw" data-sw>' + a.map(function (x) { return '<button type="button" ' + attr + '="' + x[0] + '"' + (cur === x[0] ? ' class="on"' : "") + ">" + x[1] + (x[2] ? "<span>" + x[2] + "</span>" : "") + "</button>"; }).join("") + "<i></i></div>"; }
+  function pageOrders(el) {
+    var todo = oCount("todo"), done = oCount("done");
+    el.innerHTML =
+      '<div class="m-h"><h1>Orders</h1><button class="circ" type="button" data-find="ofind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
+      '<label class="find' + (A.q ? "" : " hide") + '" id="ofind">' + ic("search") + '<input type="search" id="oq" placeholder="Buyer, shop or order code" value="' + esc(A.q) + '"></label>' +
+      swHtml("data-otab", A.otab, [["todo", "To do", todo || ""], ["done", "Done", done || ""]]) +
+      (A.otab === "todo" ? '<div class="chips">' +
+        [["all", "All", "sOrders"], ["attn", "Late", "clock"], ["unpaid", "Not paid", "banknote"]].map(function (c) {
+          var n = c[0] === "attn" ? oCount("attn") : c[0] === "unpaid" ? oCount("unpaid") : 0;
+          return '<button class="mc' + (A.ochip === c[0] ? " on" : "") + '" type="button" data-ochip="' + c[0] + '">' + ic(c[2]) + c[1] + (n && c[0] === "attn" ? "<em>" + n + "</em>" : n ? " " + n : "") + "</button>";
+        }).join("") + "</div>" : "") +
+      '<div id="olist"></div>';
+    drawOrders();
+  }
+  function drawOrders() {
+    var box = $("#olist"); if (!box) return;
+    var q = A.q.trim().toLowerCase();
+    var list = orders().filter(function (o) {
+      var k = oKind(o), ok;
+      if (A.otab === "done") ok = k === "done";
+      else if (A.ochip === "unpaid") ok = k === "unpaid";
+      else if (A.ochip === "attn") ok = k === "late" || k === "refund";
+      else ok = k === "late" || k === "refund" || k === "open";
+      return ok && (!q || [o.ref, o.buyer, o.shop, o.hall, o.phone].join(" ").toLowerCase().indexOf(q) > -1);
+    });
+    if (A.otab === "todo") list.sort(function (a, b) { var x = /late|refund/.test(oKind(a)) ? 0 : 1, y = /late|refund/.test(oKind(b)) ? 0 : 1; return x - y || ms(b.createdAt) - ms(a.createdAt); });
+    box.innerHTML = list.length ? '<div class="lst">' + list.map(oRow).join("") + "</div>"
+      : q ? emp("search", "Nothing found", "Try a buyer\u2019s name, a shop or an order code.")
+      : A.otab === "done" ? emp("sOrders", "No finished orders yet", "Delivered and handled orders from the last 30 days show here.")
+      : A.ochip === "attn" ? emp("sCheck", "Nothing late", "Orders not accepted in 15 minutes or not delivered in 90 show here.")
+      : A.ochip === "unpaid" ? emp("banknote", "No unpaid checkouts", "Buyers who started paying and stopped show here.")
+      : emp("sCheck", "Nothing to do", "New orders from Stafly Search show here.");
+  }
+  function orderStatus(o) {
+    var k = oKind(o);
+    if (k === "unpaid") return ["", "Not paid", "Checkout started " + agoLong(o.createdAt) + ", no payment", 0];
+    var step = { paid: 1, accepted: 2, ready: 3, on_the_way: 3, delivered: 4, declined: 1 }[o.stage] || 1;
+    if (o.handled) return ["grn", "Handled", "Closed by " + esc(o.handled.by || "the team") + " " + agoLong(o.handled.at), step];
+    if (k === "refund") return ["red", "Refund", "The shop declined. The buyer needs their money back.", 1];
+    if (k === "late") return ["red", "Late", esc(o.stuck), step];
+    if (o.stage === "delivered") return ["grn", "Done", (o.pickup ? "Picked up" : "Delivered") + " " + agoLong((o.timeline || []).slice(-1)[0] ? o.timeline.slice(-1)[0].at : o.paidAt), 4];
+    var x = STAGE[o.stage] || STAGE.paid;
+    return ["", x[1], "Paid " + agoLong(o.paidAt || o.createdAt), step];
+  }
+  var TLW = { placed: "Order placed", paid: "Paid", accepted: "Shop accepted", ready: "Ready", on_the_way: "On the way", delivered: "Delivered", declined: "Shop declined", picked: "Picked up", cancelled: "Cancelled" };
+  function subOrder(el, ref) {
+    var o = orders().filter(function (x) { return x.ref === ref; })[0];
+    if (!o) { el.innerHTML = subHead("Order") + emp("sOrders", "Order not found", "It may be older than 30 days."); return; }
+    var st = orderStatus(o), np = noteParts(o.note), s = by(o.sid) || { businessName: o.shop, sellerId: o.sid };
+    var pr = probs().filter(function (p) { return p.id === "o:" + o.ref; })[0];
+    var subtotal = 0; (o.items || []).forEach(function (i) { subtotal += (Number(i.price) || 0) * (Number(i.qty) || 1); });
+    el.innerHTML = subHead("Order") +
+      '<div class="tkt ' + st[0] + '"><div class="tr">' + face(o.buyer + o.phone) + "<div><small>Order #" + esc(String(o.ref).split("-").pop().slice(-6)) + "</small><b>" + esc(o.buyer || "Buyer") + "</b></div></div>" +
+        "<h2>" + st[1] + "</h2><p>" + st[2] + '</p><div class="seg">' + [1, 2, 3, 4].map(function (i) { return "<i" + (i <= st[3] ? ' class="on"' : "") + "></i>"; }).join("") + "</div></div>" +
+      (o.handled && o.handled.note ? sh("How it was handled") + '<div class="card note"><p style="color:var(--ink)">' + esc(o.handled.note) + "</p><p>" + esc(o.handled.by || "") + " \u00B7 " + agoLong(o.handled.at) + "</p></div>" : "") +
+      sh("What they ordered") +
+      '<div class="card sum">' + (o.items || []).map(function (i) { return "<div><span>" + ((Number(i.qty) || 1) > 1 ? i.qty + " \u00D7 " : "") + esc(i.name) + '</span><b class="num">' + cash((Number(i.price) || 0) * (Number(i.qty) || 1)) + "</b></div>"; }).join("") +
+        (o.fee ? '<div><span>Delivery</span><b class="num">' + cash(o.fee) + "</b></div>" : "") +
+        (o.paidVia ? "<div><span>Paid by</span><b>" + esc(o.paidVia === "card" ? "Card" : o.paidVia === "transfer" ? "Transfer" : o.paidVia) + "</b></div>" : "") +
+        '<div class="tot"><span>Total</span><b class="num">' + cash(o.total || subtotal + (o.fee || 0)) + "</b></div></div>" +
+      sh(o.pickup ? "Pick up" : "Deliver to") +
+      '<div class="card opts">' +
+        (o.pickup ? '<div class="opt"><span class="ti">' + ic("sShop") + '</span><span class="tx"><b>At the shop</b><span>The buyer collects it from ' + esc(o.shop) + "</span></span></div>"
+          : '<div class="opt"><span class="ti">' + ic("sPin") + '</span><span class="tx"><b>' + esc(o.hall || "No place given") + "</b>" + (np.spot ? "<span>" + esc(np.spot) + "</span>" : "") + "</span></div>" +
+            (np.pin ? '<a class="opt" href="' + esc(np.pin) + '" target="_blank" rel="noopener"><span class="ti">' + ic("map-pin") + '</span><span class="tx"><b>See on map</b><span>The pin the buyer dropped</span></span><span class="end">' + ic("external-link") + "</span></a>" : "")) +
+        (np.words ? '<div class="opt"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>Note</b><span>' + esc(np.words) + "</span></span></div>" : "") +
+      "</div>" +
+      sh("People") +
+      '<div class="card opts">' +
+        (o.phone ? '<a class="opt" href="' + waLink(o.phone) + '" target="_blank" rel="noopener">' + face(o.buyer + o.phone, "sm") + '<span class="tx"><b>' + esc(o.buyer || "Buyer") + "</b><span>Buyer \u00B7 " + phoneShow(o.phone) + '</span></span><span class="end">' + ic("message-circle") + "</span></a>"
+                 : '<div class="opt">' + face(o.buyer, "sm") + '<span class="tx"><b>' + esc(o.buyer || "Buyer") + "</b><span>Buyer</span></span></div>") +
+        '<button type="button" class="opt" data-go="shop/' + esc(o.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(o.shop) + '</b><span>Shop</span></span><span class="end">' + ic("sChev") + "</span></button>" +
+      "</div>" +
+      sh("Timeline") +
+      '<div class="card tl">' + (o.timeline || []).map(function (t) { return "<div><b>" + (TLW[t.s] || esc(t.s)) + "</b><span>" + day(t.at) + ", " + clock(t.at) + "</span></div>"; }).join("") + "</div>" +
+      '<p class="hint" style="margin:6px 6px 0">Order code ' + esc(o.ref) + "</p>" +
+      '<div class="grow1"></div>' +
+      '<div class="foot">' + (o.phone ? '<a class="btn grow" href="' + waLink(o.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message buyer</a>" : "") +
+        (pr && pr.state === "open" && can("note") ? '<button type="button" class="btn pr grow" data-pclose="' + esc(pr.id) + '">Mark handled</button>'
+          : s.ownerPhone ? '<a class="btn grow" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("sShop") + "Message shop</a>" : "") + "</div>";
+  }
+
+  // ------------------------------------------------------------ PROBLEMS
+  function pageProblems(el) {
+    var open = probOpen(), closed = probs().filter(function (p) { return p.state !== "open"; });
+    var list = A.ptab === "open" ? open.slice().sort(function (a, b) { return ms(a.at) - ms(b.at); }) : closed.sort(function (a, b) { return ms(b.closedAt || b.at) - ms(a.closedAt || a.at); });
+    el.innerHTML = '<div class="m-h"><h1>Problems</h1></div>' +
+      swHtml("data-ptab", A.ptab, [["open", "Open", open.length || ""], ["done", "Closed", closed.length || ""]]) +
+      (list.length ? '<div class="lst">' + list.map(pRow).join("") + "</div>"
+        : A.ptab === "open" ? emp("sCheck", "No open problems", "Buyer reports, late orders and refunds show here until someone closes them.")
+        : emp("flag", "Nothing closed yet", "Problems you close, with what was done, show here."));
+  }
+  function subProblem(el, id) {
+    var p = probs().filter(function (x) { return x.id === id; })[0];
+    if (!p) { el.innerHTML = subHead("Problem") + emp("sCheck", "Problem not found", "It may have been cleared."); return; }
+    var k = PKIND[p.kind] || PKIND.report, open = p.state === "open", s = by(p.sid) || { businessName: p.shop, sellerId: p.sid };
+    el.innerHTML = subHead("Problem") +
+      '<div class="tkt ' + (open ? "red" : "grn") + '"><div class="tr"><span class="ti" style="background:rgba(255,255,255,.1);color:#fff;width:40px;height:40px">' + ic(k[0]) + "</span><div><small>" + k[2] + "</small><b>" + esc(p.shop || "") + "</b></div></div>" +
+        '<h2 style="font-size:' + (pTitle(p).length > 24 ? "26px;line-height:31px" : "36px") + '">' + esc(pTitle(p)) + "</h2><p>" + (open ? (pTitle(p) !== p.title && p.kind !== "refund" ? esc(p.title) : "Waiting " + ago(p.at)) : "Closed " + agoLong(p.closedAt) + (p.by ? " by " + esc(p.by) : "")) + "</p></div>" +
+      (!open && p.closeNote ? sh("What was done") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.closeNote) + "</p></div>" : "") +
+      (p.detail ? sh(p.kind === "report" ? "What the buyer said" : "What they ordered") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.detail) + "</p>" + (p.total ? '<p class="num">' + cash(p.total) + "</p>" : "") + "</div>" : "") +
+      sh("People") +
+      '<div class="card opts">' +
+        (p.phone ? '<a class="opt" href="' + waLink(p.phone) + '" target="_blank" rel="noopener">' + face((p.buyer || "") + p.phone, "sm") + '<span class="tx"><b>' + esc(p.buyer || "Buyer") + "</b><span>Buyer \u00B7 " + phoneShow(p.phone) + '</span></span><span class="end">' + ic("message-circle") + "</span></a>" : "") +
+        (p.sid ? '<button type="button" class="opt" data-go="shop/' + esc(p.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(p.shop) + '</b><span>Shop</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
+        (p.ref ? '<button type="button" class="opt" data-go="order/' + esc(p.ref) + '"><span class="ti">' + ic("sOrders") + '</span><span class="tx"><b>See the order</b><span>' + esc(p.ref) + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
+      "</div>" +
+      '<div class="grow1"></div>' +
+      (can("note") ? '<div class="foot">' + (open ? '<button type="button" class="btn pr grow" data-pclose="' + esc(p.id) + '">' + ic("check") + "Close it</button>" : '<button type="button" class="btn grow" data-popen="' + esc(p.id) + '">Open it again</button>') + "</div>" : "");
+  }
+  function closeProblem(id) {
+    var p = probs().filter(function (x) { return x.id === id; })[0] || {};
+    sheet({ title: "Close this problem", sub: esc(p.title ? pTitle(p) : ""), body: '<label class="fld"><span>What was done?</span><textarea class="inp" id="pnote" maxlength="500" placeholder="e.g. Called the shop. They delivered at 2:40pm."></textarea></label>',
+      acts: [{ t: "Cancel" }, { t: "Close it", pr: 1, fn: function (box, done) {
+        var v = $("#pnote", box).value.trim(); if (!v) { toast("Write what was done first"); return; }
+        post("/api/admin/problems/state", { id: id, state: "done", note: v }).then(function () { done().then(function () { toast("Closed"); reload(); }); }).catch(function (e) { toast(e.message); });
+      } }], focus: "#pnote" });
+  }
+
+  // ------------------------------------------------------------ SHOPS
+  var STATUS = { setup: ["", "Setting up"], review: ["amb", "Waiting"], approved: ["pur", "Approved"], live: ["grn", "Live"], paused: ["red", "Paused"], declined: ["", "Declined"], revoked: ["red", "Taken back"] };
+  function sBadge(st) { var x = STATUS[st] || STATUS.setup; return badge(x[0], x[1]); }
+  function sRow(s) {
+    var w = s.status === "review";
+    return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed") + (s.own ? ' <span class="os pur" style="vertical-align:2px;margin-left:4px">You</span>' : ""),
+      sb([s.setup ? "Setup " + s.setup.done + " of " + s.setup.total : "", (s.replies30 || 0) + " chats"]),
+      w ? rt(ago(s.reviewRequestedAt), "waiting") : '<span class="rt">' + sBadge(s.status) + "</span>");
+  }
+  function pageShops(el) {
+    var wait = others().filter(function (s) { return s.status === "review"; });
+    el.innerHTML = '<div class="m-h"><h1>Shops</h1><button class="circ" type="button" data-find="sfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
+      '<label class="find' + (A.sq ? "" : " hide") + '" id="sfind">' + ic("search") + '<input type="search" id="sq" placeholder="Shop name or email" value="' + esc(A.sq) + '"></label>' +
+      swHtml("data-stab", A.stab, [["all", "All", A.list.length || ""], ["review", "Waiting", wait.length || ""]]) +
+      (A.stab === "all" ? '<div class="chips">' + [["all", "All"], ["live", "Live"], ["setup", "Setting up"], ["approved", "Approved"], ["paused", "Paused"]].map(function (c) {
+          var n = c[0] === "all" ? 0 : c[0] === "paused" ? count("paused") + count("revoked") : count(c[0]);
+          if (c[0] !== "all" && !n && A.schip !== c[0]) return "";
+          return '<button class="mc' + (A.schip === c[0] ? " on" : "") + '" type="button" data-schip="' + c[0] + '">' + c[1] + (n ? " " + n : "") + "</button>";
+        }).join("") + "</div>" : "") +
+      '<div id="slist"></div>';
+    drawShops();
+  }
+  function emptyWait() {
+    if (A.settings && A.settings.approvalMode === "auto") return "Automatic approval is on, so shops that finish setup go live straight away.";
+    var n = count("setup");
+    return n ? n + (n === 1 ? " shop is" : " shops are") + " still setting up. They show here when they ask to go live." : "Shops that finish setup and ask to go live show here.";
+  }
+  function drawShops() {
+    var box = $("#slist"); if (!box) return;
+    var q = A.sq.trim().toLowerCase();
+    var match = function (s) { return !q || [s.businessName, s.email, s.contactName, s.sellerId].join(" ").toLowerCase().indexOf(q) > -1; };
+    if (A.stab === "review") {
+      var wait = others().filter(function (s) { return s.status === "review" && match(s); }).sort(function (a, b) { return ms(a.reviewRequestedAt) - ms(b.reviewRequestedAt); });
+      var recent = others().filter(function (s) { return s.approvedAt && Date.now() - ms(s.approvedAt) < 14 * 86400000 && match(s); }).sort(function (a, b) { return ms(b.approvedAt) - ms(a.approvedAt); });
+      box.innerHTML = (wait.length ? '<div class="lst">' + wait.map(sRow).join("") + "</div>" : emp("sCheck", "Nobody is waiting", emptyWait())) +
+        (recent.length ? sh("Approved lately") + '<div class="lst">' + recent.map(function (s) { return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb(["Approved " + agoLong(s.approvedAt)]), '<span class="rt">' + sBadge(s.status) + "</span>"); }).join("") + "</div>" : "");
+      return;
+    }
+    var list = A.list.filter(function (s) { return (A.schip === "all" || s.status === A.schip || (A.schip === "paused" && s.status === "revoked")) && match(s); });
+    box.innerHTML = list.length ? '<div class="lst">' + list.map(sRow).join("") + "</div>" : emp(q ? "search" : "sShop", q ? "Nothing found" : "No shops here", q ? "Try another name or email." : "");
+  }
+  function subShop(el, id) {
+    var s = by(id);
+    if (!s) { el.innerHTML = subHead("Shop") + emp("sShop", "Shop not found", "It may have been deleted."); return; }
+    var a = s.approval, steps = (s.setup && s.setup.steps) || [];
+    function kv(k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }
+    var wa = s.whatsapp ? "Connected" + (s.waNumber ? " \u00B7 " + esc(s.waNumber) : "") : "Not connected";
+    var renew = ""; if (s.waExpiresAt) { var d = Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000); renew = d <= 0 ? '<span class="os red">Ran out</span>' : d <= 10 ? '<span class="os amb">' + d + (d === 1 ? " day left" : " days left") + "</span>" : when(s.waExpiresAt); }
+    el.innerHTML = subHead("Shop") +
+      '<div class="shh">' + logo(s, "big") + "<div><h2>" + esc(s.businessName || "Unnamed") + "</h2><p>" + sBadge(s.status) + (s.own ? badge("pur", "Your shop") : "") + "<span>" + esc(s.email || id) + "</span></p></div></div>" +
+      (s.status === "review" ? '<div class="card note" style="margin-bottom:14px"><p style="color:var(--ink)"><b>Asked to go live ' + agoLong(s.reviewRequestedAt) + ".</b></p><p>Check the setup below, then approve or decline.</p></div>" : "") +
+      '<div class="chips">' +
+        '<a class="mc" href="/dashboard?sellerId=' + encodeURIComponent(id) + '" data-viewas target="_blank" rel="noopener">' + ic("sEye") + (OWNER ? "View as them" : "View") + "</a>" +
+        (s.ownerPhone ? '<a class="mc" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message owner</a>" : "") +
+        (a === "approved" && can("revoke") && !s.own ? '<button class="mc" type="button" data-unapprove="' + esc(id) + '">' + ic("undo-2") + "Take back approval</button>" : "") +
+      "</div>" +
+      sh("Last 30 days") +
+      '<div class="strip"><div><b class="num">' + (s.replies30 || 0).toLocaleString() + "</b><span>Chats</span></div>" +
+        '<div><b class="num">' + (s.orders30 || 0).toLocaleString() + "</b><span>Orders</span></div>" +
+        '<div><b class="num">' + cash(s.sales30 || 0) + "</b><span>Sales</span></div></div>" +
+      sh("Details") +
+      '<div class="card sum">' + kv("Owner", esc(s.contactName || "\u2014")) + kv("Email", esc(s.email || "\u2014")) +
+        kv("Alert number", s.ownerPhone ? '<a href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + phoneShow(s.ownerPhone) + "</a>" : "\u2014") +
+        kv("Sells", (s.businessType === "bookable" ? "Services" : "Products") + (s.location ? " \u00B7 " + esc(s.location) : "")) +
+        kv("WhatsApp", wa) +
+        kv("Payouts", s.payout ? esc(s.payout.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7 " + esc(s.payout.accountEnd) : "Not set up") +
+        (s.whatsapp && s.waMonth ? kv("Messages this month", Number(s.waMonth.replies).toLocaleString() + " of " + Number(s.waMonth.free).toLocaleString()) : "") +
+        (renew ? kv("Connection renews", renew) : "") +
+        kv("Joined", when(s.createdAt)) + kv("Shop ID", esc(id)) + "</div>" +
+      sh("Setup", s.setup && s.setup.done < s.setup.total ? '<span class="all" style="padding:0">' + s.setup.done + " of " + s.setup.total + "</span>" : "") +
+      (s.setup && s.setup.done === s.setup.total ? '<div class="card opts"><div class="opt"><span class="ti grn">' + ic("check") + '</span><span class="tx"><b>All ' + s.setup.total + ' steps done</b><span>' + steps.map(function (x) { return esc(x.t); }).join(", ") + "</span></span></div></div>" :
+      '<div class="card opts">' + steps.map(function (x) { return '<div class="opt"><span class="ti ' + (x.ok ? "grn" : "") + '">' + ic(x.ok ? "check" : "clock") + '</span><span class="tx"><b>' + esc(x.t) + '</b></span><span class="end">' + (x.ok ? badge("grn", "Done") : badge("", "Not yet")) + "</span></div>"; }).join("") + "</div>") +
+      sh("Private note") +
+      '<div class="card cardf"><label class="fld"><textarea class="inp" id="snote" rows="3" maxlength="2000" placeholder="Only the Stafly team sees this. e.g. Met at Moremi, sells jollof."' + (can("note") ? "" : " readonly") + ">" + esc(s.note || "") + "</textarea></label>" +
+        (can("note") ? '<button type="button" class="btn sm" data-savenote="' + esc(id) + '" style="margin-top:10px">Save note</button>' : "") + "</div>" +
+      (can("connect") || (!s.own && (can("pause") || OWNER || can("request"))) ? sh("Manage") +
+        '<div class="card opts">' +
+          (can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>WhatsApp number</b><span>' + (s.whatsapp ? "Connected" : "Not connected yet") + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
+          (!s.own && can("pause") ? '<button type="button" class="opt" data-pause="' + esc(id) + '"><span class="ti">' + ic(s.status === "paused" ? "play" : "pause") + '</span><span class="tx"><b>' + (s.status === "paused" ? "Resume replies" : "Pause replies") + "</b><span>" + (s.status === "paused" ? "Their assistant starts answering again." : "Their assistant stops answering customers.") + "</span></span></button>" : "") +
+          (!s.own && (OWNER || can("request")) ? '<button type="button" class="opt" data-del="' + esc(id) + '" style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>' + (OWNER ? "Delete account" : "Ask to delete") + '</b><span>Removes products, chats and settings for good.</span></span></button>' : "") +
+        "</div>" : "") +
+      '<div class="grow1"></div>' +
+      (!s.own && can("approve") && a !== "approved" ? '<div class="foot">' + (a === "review" ? '<button type="button" class="btn grow" data-decline="' + esc(id) + '">Decline</button>' : "") + '<button type="button" class="btn pr grow" data-approve="' + esc(id) + '">' + ic("check") + "Approve</button></div>" : "");
+  }
+  function waSheet(id) {
+    var s = by(id) || {};
+    sheet({ title: "WhatsApp number", sub: s.whatsapp ? "Connected. Number ID " + esc(s.phoneNumberId) : "Copy the phone number ID and a permanent token from Meta WhatsApp Manager.",
+      body: '<label class="fld"><span>Phone number ID</span><input class="inp num" id="cpid" value="' + esc(s.phoneNumberId || "") + '"></label>' +
+        '<label class="fld"><span>Permanent token</span><input class="inp" id="ctok" type="password" autocomplete="off"></label>' +
+        '<label class="fld"><span>Owner alert number</span><input class="inp num" id="cown" inputmode="numeric" placeholder="2348012345678" value="' + esc(s.ownerPhone || "") + '"></label>',
+      acts: [{ t: "Cancel" }, { t: s.whatsapp ? "Update" : "Connect", pr: 1, fn: function (box, done) {
+        var v = { sellerId: id, phoneNumberId: $("#cpid", box).value.trim(), whatsappToken: $("#ctok", box).value.trim(), ownerPhoneNumber: $("#cown", box).value.trim() };
+        if (!v.phoneNumberId || !v.whatsappToken) { toast("Phone number ID and token are both needed"); return; }
+        post("/api/admin/connect-seller-whatsapp", v).then(function () { done().then(function () { toast("WhatsApp connected"); reload(); }); }).catch(function (e) { toast(e.message); });
+      } }] });
+  }
+  function decide(id, decision) {
+    var s = by(id) || {};
+    return post("/api/admin/approval", { sellerId: id, decision: decision }).then(function () {
+      toast(decision === "approve" ? (s.businessName || "Shop") + " approved" + (s.whatsapp ? "" : ". Connect their WhatsApp next.") : decision === "decline" ? "Declined" : "Approval taken back");
+      return reload();
+    }).catch(function (e) { toast(e.message); });
+  }
+
+  // ------------------------------------------------------------ TEAM
+  var MSTATUS = { active: ["grn", "Active"], invited: ["amb", "Invite sent"], disabled: ["red", "Access off"] };
+  var RQ = { pending: ["amb", "Waiting"], approved: ["grn", "Approved"], declined: ["red", "Declined"], withdrawn: ["", "Withdrawn"] };
+  function subTeam(el) {
+    var T = A.team || { members: [] }, ready = !OWNER || (T.ownerTwoStep && T.ownerEmail), me = A.me || {};
+    var reqs = (A.reqs || []).slice(0, 8);
+    el.innerHTML = subHead("Team", LEAD ? '<button class="circ" type="button" data-addmember aria-label="Add">' + ic("sPlus") + "</button>" : "") +
+      (ready ? "" : '<div class="card opts" style="margin-bottom:14px"><button type="button" class="opt" data-go="settings"><span class="ti amb">' + ic("shield-check") + '</span><span class="tx"><b>Secure your account first</b><span>' + (T.ownerTwoStep ? "" : "Turn on 2-step sign-in. ") + (T.ownerEmail ? "" : "Set your sign-in email.") + '</span></span><span class="end">' + ic("sChev") + "</span></button></div>") +
+      (reqs.length ? sh("Requests") + '<div class="lst">' + reqs.map(function (r) {
+        var t = RQ[r.status] || RQ.pending, mine = r.byId === me.id;
+        return row('data-req="' + esc(r.id) + '"', '<span class="ti pur">' + ic(r.kind === "invite" ? "user-plus" : r.kind === "delete-seller" ? "trash-2" : "sSettings") + "</span>", esc(r.title),
+          sb([mine ? "You asked" : "Asked by " + esc(r.by), ago(r.at)]), '<span class="rt">' + badge(t[0], t[1]) + "</span>");
+      }).join("") + "</div>" : "") +
+      sh("People") +
+      '<div class="lst">' +
+        row("disabled", me.photo && OWNER ? '<span class="fc"><img src="' + esc(me.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover"></span>' : face(OWNER ? "owner" + (me.name || "") : T.ownerName || "Founder"),
+          esc(OWNER ? (me.name ? me.name + " (you)" : "You") : (T.ownerName || "Founder")), sb([esc(T.ownerEmail || "")]), '<span class="rt">' + badge("pur", "Founder") + "</span>") +
+        (T.members || []).map(function (m) {
+          var st = m.locked ? ["red", "Locked"] : MSTATUS[m.status] || MSTATUS.invited;
+          return row('data-member="' + esc(m.id) + '"', m.photo ? '<span class="fc"><img src="' + esc(m.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover"></span>' : face(m.id + m.name), esc(m.name),
+            sb([ROLE_LABEL[m.role], m.lastLoginAt ? "seen " + agoLong(m.lastLoginAt) : "not signed in yet"]), '<span class="rt">' + badge(st[0], st[1]) + "</span>");
+        }).join("") + "</div>" +
+      ((T.members || []).length ? "" : '<p class="hint" style="margin:8px 6px 0">No team yet. Tap + to add someone.</p>') +
+      sh("What each role can do") +
+      '<div class="card opts">' +
+        [["Founder", "Everything, including deleting accounts, settings and the whole team. Approves partners\u2019 requests."],
+         ["Partner", "Runs Stafly day to day. Adding people, deleting shops and settings go to the founder as requests."],
+         ["Support", "Approves and declines shops, writes notes, connects WhatsApp, pauses replies."],
+         ["Viewer", "Looks only. Can\u2019t change anything."]].map(function (r) { return '<div class="opt"><span class="tx"><b>' + r[0] + "</b><span>" + r[1] + "</span></span></div>"; }).join("") + "</div>";
+  }
+  function roleOpts(cur) {
+    function o(v, t, d) { return '<button type="button" class="opt' + (cur === v ? " on" : "") + '" data-role="' + v + '"><span class="tx"><b>' + t + "</b><span>" + d + '</span></span><span class="end"><i class="radio"></i></span></button>'; }
+    return '<div class="opts">' + (OWNER ? o("partner", "Partner", "Runs Stafly with you. Big actions come to you.") : "") + o("support", "Support", "Approves shops, notes, WhatsApp, pauses.") + o("viewer", "Viewer", "Looks only.") + "</div>";
+  }
+  function pickRole(box) {
+    $$("[data-role]", box).forEach(function (b) { b.onclick = function () { $$("[data-role]", box).forEach(function (x) { x.classList.toggle("on", x === b); }); }; });
+    return function () { var on = $("[data-role].on", box); return on ? on.getAttribute("data-role") : ""; };
+  }
+  function addMember() {
+    var T = A.team || {};
+    if (OWNER && !(T.ownerTwoStep && T.ownerEmail)) { toast("First turn on 2-step sign-in and set your sign-in email"); open("settings"); return; }
+    var role;
+    sheet({ title: OWNER ? "Add to team" : "Ask to add someone", sub: OWNER ? "They get a one-time invite link." : "The founder approves it, then you get the link.",
+      body: '<label class="fld"><span>Name</span><input class="inp" id="tmname" maxlength="60" placeholder="e.g. Tunde Bakare"></label><label class="fld"><span>Email</span><input class="inp" id="tmemail" type="email" maxlength="120" placeholder="tunde@example.com"></label><div class="fld"><span>Role</span>' + roleOpts("support") + "</div>",
+      init: function (box) { role = pickRole(box); },
+      acts: [{ t: "Cancel" }, { t: OWNER ? "Create invite" : "Send request", pr: 1, fn: function (box, done) {
+        var v = { name: $("#tmname", box).value.trim(), email: $("#tmemail", box).value.trim(), role: role() };
+        if (!v.name || !v.email) { toast("Add their name and email"); return; }
+        post("/api/admin/team", v).then(function (r) { done().then(function () { if (r.requested) { toast("Sent to the founder to approve"); reload(); return; } reload().then(function () { showInvite(v.name, r.inviteUrl); }); }); }).catch(function (e) { toast(e.message); });
+      } }], focus: "#tmname" });
+  }
+  function copy(text) { return (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast("Copied"); }, function () { toast("Hold to copy it"); }); }
+  function showInvite(name, link) {
+    sheet({ title: "Invite link ready", sub: "Send it to " + esc(name) + " privately, for example on WhatsApp. It works once and ends in 48 hours.",
+      body: '<div class="keybox" style="font-size:13.5px;letter-spacing:0;text-align:left">' + esc(link) + "</div>",
+      acts: [{ t: "Done" }, { t: "Copy link", pr: 1, keep: 1, fn: function () { copy(link); } }] });
+  }
+  function openMember(id) {
+    var m = ((A.team && A.team.members) || []).filter(function (x) { return x.id === id; })[0]; if (!m) return;
+    if (m.canManage === false) { toast("Only the founder can change a partner\u2019s account"); return; }
+    var st = m.locked ? ["red", "Locked for 30 minutes"] : MSTATUS[m.status] || MSTATUS.invited, role;
+    sheet({ title: esc(m.name), sub: esc(m.email) + " \u00B7 " + st[1] + " \u00B7 2-step " + (m.twoStep ? "on" : "not set up"),
+      body: '<div class="fld"><span>Role</span>' + roleOpts(m.role) + "</div>" +
+        '<div class="opts" style="background:var(--field);border-radius:18px">' +
+          (m.status !== "invited" ? '<button type="button" class="opt" data-access><span class="ti">' + ic(m.status === "disabled" ? "play" : "pause") + '</span><span class="tx"><b>' + (m.status === "disabled" ? "Turn access back on" : "Turn off access") + "</b><span>They are signed out of every device.</span></span></button>" : "") +
+          '<button type="button" class="opt" data-reset><span class="ti">' + ic("refresh-ccw") + '</span><span class="tx"><b>' + (m.status === "invited" ? "New invite link" : "Reset password and 2-step") + "</b><span>Makes a fresh invite link.</span></span></button>" +
+          '<button type="button" class="opt" data-remove style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>Remove from team</b><span>The activity log keeps what they did.</span></span></button></div>',
+      init: function (box, done) {
+        role = pickRole(box);
+        var after = function (msg) { return function () { done().then(function () { toast(msg); reload(); }); }; };
+        var ac = $("[data-access]", box);
+        if (ac) ac.onclick = function () { var v = m.status === "disabled" ? "active" : "disabled"; post("/api/admin/team/update", { id: id, status: v }).then(after(v === "disabled" ? "Access turned off" : "Access turned back on")).catch(function (e) { toast(e.message); }); };
+        $("[data-reset]", box).onclick = function () { post("/api/admin/team/reset", { id: id }).then(function (r) { done().then(function () { reload().then(function () { showInvite(m.name, r.inviteUrl); }); }); }).catch(function (e) { toast(e.message); }); };
+        $("[data-remove]", box).onclick = function () { done().then(function () { confirmIt("Remove " + m.name + "?", "They lose access right away.", "Remove", 1).then(function (ok) { if (ok) post("/api/admin/team/remove", { id: id }).then(function () { toast(m.name + " removed"); reload(); }).catch(function (e) { toast(e.message); }); }); }); };
+      },
+      acts: [{ t: "Close" }, { t: "Save role", pr: 1, fn: function (box, done) {
+        var nr = role(); if (nr === m.role) { done(); return; }
+        post("/api/admin/team/update", { id: id, role: nr }).then(function () { done().then(function () { toast("Role saved. They pick it up next sign-in."); reload(); }); }).catch(function (e) { toast(e.message); });
+      } }] });
+  }
+  function openReq(id) {
+    var r = (A.reqs || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    var mine = r.byId === (A.me && A.me.id), acts = [{ t: "Close" }];
+    if (OWNER && r.status === "pending") acts = [{ t: "Decline", fn: function (b, done) { decideReq(r, "decline", done); } }, { t: "Approve", pr: 1, fn: function (b, done) { decideReq(r, "approve", done); } }];
+    else if (mine && r.status === "pending") acts = [{ t: "Close" }, { t: "Withdraw", fn: function (b, done) { decideReq(r, "withdraw", done); } }];
+    else if (r.inviteUrl) acts = [{ t: "Close" }, { t: "Copy invite link", pr: 1, keep: 1, fn: function () { copy(r.inviteUrl); } }];
+    sheet({ title: esc(r.title), sub: (mine ? "You asked" : "Asked by " + esc(r.by)) + " " + agoLong(r.at) + " \u00B7 " + (RQ[r.status] || RQ.pending)[1], acts: acts });
+  }
+  function decideReq(r, d, done) {
+    post("/api/admin/requests/decide", { id: r.id, decision: d }).then(function () { done().then(function () { toast(d === "approve" ? "Approved" : d === "decline" ? "Declined" : "Withdrawn"); reload(); }); }).catch(function (e) { toast(e.message); });
+  }
+
+  // ------------------------------------------------------------ SETTINGS
+  function subSettings(el) {
+    var auto = A.settings.approvalMode === "auto", m = A.media || { media: [], max: 6 }, sec = A.sec || {}, T = A.team || {};
+    function radio(v, t, d, on) { return '<button type="button" class="opt' + (on ? " on" : "") + '" data-mode="' + v + '"><span class="tx"><b>' + t + "</b><span>" + d + '</span></span><span class="end"><i class="radio"></i></span></button>'; }
+    function line(icn, t, d, btn, cls) { return '<div class="opt"><span class="ti ' + (cls || "") + '">' + ic(icn) + '</span><span class="tx"><b>' + t + "</b><span>" + d + '</span></span><span class="end">' + (btn || "") + "</span></div>"; }
+    if (!LEAD) { el.innerHTML = subHead("Settings") + '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b><span>Name, photo, password and devices</span></span><span class="end">' + ic("sChev") + "</span></button></div>"; return; }
+    el.innerHTML = subHead("Settings") +
+      sh("Going live") +
+      '<div class="card opts">' + radio("manual", "Manual", "You check each shop and approve it.", !auto) + radio("auto", "Automatic", "A shop that finishes setup goes live straight away.", auto) + "</div>" +
+      (PARTNER ? '<p class="hint" style="margin:0 6px 6px">Changes here go to the founder to approve.</p>' : "") +
+      sh("Alert number") +
+      '<div class="card cardf"><label class="fld"><span>WhatsApp number that hears about new shops. Empty means your own shop\u2019s number.</span><input class="inp num" id="saphone" inputmode="numeric" placeholder="2348012345678" value="' + esc(A.settings.alertPhone || "") + '"></label>' +
+        '<button type="button" class="btn sm" data-savephone style="margin-top:10px">' + (PARTNER ? "Ask to change" : "Save") + "</button></div>" +
+      (OWNER ? sh("Sign-in page photos", '<span class="all" style="padding:0">' + (m.media || []).length + " of " + (m.max || 6) + "</span>") +
+        '<div class="card photos">' + (m.media || []).map(function (x) { return '<div style="background-image:url(' + (B.demo ? esc(x.url || "") : "/login-media/" + encodeURIComponent(x.id)) + ')"><button type="button" class="x" data-mdel="' + esc(x.id) + '" aria-label="Remove">' + ic("x") + "</button></div>"; }).join("") +
+          ((m.media || []).length < (m.max || 6) ? '<label>' + ic("image-plus") + '<span>Add</span><input type="file" accept="image/*" id="mfile" hidden></label>' : "") + "</div>" : "") +
+      (OWNER ? sh("Sign-in safety") +
+        '<div class="card opts">' +
+          line("key-round", "Password", sec.passwordInApp ? "Set here. Change it any time." : sec.passwordSet ? "Set on Render. Change it here to stop relying on Render." : "Not set yet. Add ADMIN_PASSWORD on Render.", sec.passwordSet ? '<button type="button" class="btn sm" data-pwchange>Change</button>' : badge("amb", "To do")) +
+          line("shield-check", "2-step sign-in", sec.twoStepForcedOff ? "Switched off on Render with ADMIN_2FA_OFF." : sec.twoStep ? "On. Signing in needs a code from your phone." : "Off. Turn it on so a stolen password alone can\u2019t get in.", sec.twoStep ? '<button type="button" class="btn sm" data-2fa-off>Turn off</button>' : '<button type="button" class="btn sm pr" data-2fa-on>Turn on</button>', sec.twoStep && !sec.twoStepForcedOff ? "grn" : "amb") +
+          line("lock", "Old admin key link", sec.keyLinks ? "Still works until a password is set on Render." : "Switched off. A leaked link can\u2019t open admin.", sec.keyLinks ? badge("amb", "On") : badge("grn", "Off")) +
+          line("mail", "Your sign-in email", T.ownerEmail ? esc(T.ownerEmail) : "Not set. Set it before adding your team.", T.ownerEmailFromEnv ? badge("grn", "Set") : '<button type="button" class="btn sm' + (T.ownerEmail ? "" : " pr") + '" data-owner-email>' + (T.ownerEmail ? "Change" : "Set") + "</button>") +
+          line("log-out", "Sign out every admin", "Ends every session on every device, including this one.", '<button type="button" class="btn sm dn" data-signout-all>Sign out</button>') +
+        "</div>" : "") +
+      sh("More") +
+      '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b><span>Name, photo, password and devices</span></span><span class="end">' + ic("sChev") + "</span></button>" +
+        (A.sec && A.sec.log ? '<button type="button" class="opt" data-go="activity"><span class="ti">' + ic("history") + '</span><span class="tx"><b>Activity</b><span>Sign-ins and every change made here</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") + "</div>";
+    var mf = $("#mfile", el);
+    if (mf) mf.onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return; var fd = new FormData(); fd.append("image", f);
+      call("/api/admin/login-media", { method: "POST", body: fd }).then(function (r) { A.media.media = r.media || A.media.media; renderSub(); toast("Photo added"); }).catch(function (e) { toast(e.message); });
+    };
+  }
+
+  // ------------------------------------------------------------ ACTIVITY
+  var LOGK = { all: ["All", function () { return true; }], signin: ["Sign-ins", function (x) { return /^Signed (in|out)$/.test(x.action); }], change: ["Changes", function (x) { return !logWarn(x) && !/^Signed (in|out)$/.test(x.action); }], alert: ["Alerts", function (x) { return logWarn(x); }] };
+  function logWarn(x) { return /blocked|Wrong|locked|turned off|Deleted/i.test(x.action); }
+  function subActivity(el) {
+    var log = (A.sec && A.sec.log) || [], all = log.filter(LOGK[A.logTab][1]), list = all.slice(0, A.logN), out = "", last = "";
+    list.forEach(function (x) {
+      var d = day(x.at);
+      if (d !== last) { if (last) out += "</div>"; out += '<div class="dl"><span>' + d + '</span></div><div class="lst">'; last = d; }
+      var w = logWarn(x);
+      out += '<div class="row"><span class="ti ' + (w ? "red" : "") + '">' + ic(w ? "triangle-alert" : /Signed/.test(x.action) ? "shield-check" : "check") + '</span><span class="tx"><b style="white-space:normal">' + esc(x.action) + (x.name || x.detail ? " \u00B7 " + esc(x.name || x.detail) : "") + "</b>" +
+        sb([x.by ? esc(x.by) : "", esc(x.device || "")]) + "</span>" + rt("", clock(x.at)) + "</div>";
+    });
+    if (last) out += "</div>";
+    el.innerHTML = subHead("Activity") +
+      (log.length ? '<div class="chips">' + Object.keys(LOGK).map(function (k) { var n = log.filter(LOGK[k][1]).length; return '<button class="mc' + (A.logTab === k ? " on" : "") + '" type="button" data-logtab="' + k + '">' + LOGK[k][0] + (k === "all" ? "" : " " + n) + "</button>"; }).join("") + "</div>" : "") +
+      (all.length ? out : emp("history", "Nothing here yet", "")) +
+      (all.length > list.length ? '<button type="button" class="btn grow" data-logmore style="width:100%;margin-top:14px">Show more</button>' : "");
+  }
+
+  // ------------------------------------------------------------ YOUR ACCOUNT
+  function subAccount(el) {
+    var me = A.me || {}, S0 = A.sess || { sessions: [] };
+    var pic = me.photo ? '<img src="' + esc(me.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : (FACES.length ? face("owner" + (me.name || ""), "").replace(/^<span class="fc">|<\/span>$/g, "") : "");
+    el.innerHTML = subHead("Your account") +
+      '<div class="shh"><label class="fc" style="width:64px;height:64px;cursor:pointer;position:relative">' + pic + '<input type="file" accept="image/*" id="mephoto" hidden></label><div><h2>' + esc(me.name || (OWNER ? "Add your name" : B.name || "You")) + "</h2><p>" + badge("pur", ROLE_LABEL[ROLE]) + (me.email ? "<span>" + esc(me.email) + "</span>" : "") + "</p></div></div>" +
+      '<div class="chips"><button class="mc" type="button" data-editname>' + ic("user-round") + "Edit name</button>" + '<button class="mc" type="button" data-pickphoto>' + ic("image-plus") + "Change photo</button>" + (me.photo ? '<button class="mc" type="button" data-nophoto>' + ic("x") + "Remove photo</button>" : "") + "</div>" +
+      sh("Sign-in") +
+      '<div class="card opts">' +
+        '<div class="opt"><span class="ti">' + ic("key-round") + '</span><span class="tx"><b>Password</b><span>Change the password you sign in with.</span></span><span class="end"><button type="button" class="btn sm" data-pwchange>Change</button></span></div>' +
+        '<div class="opt"><span class="ti ' + (me.twoStep || (OWNER && A.sec && A.sec.twoStep) ? "grn" : "amb") + '">' + ic("shield-check") + '</span><span class="tx"><b>2-step sign-in</b><span>' + (me.twoStep || (OWNER && A.sec && A.sec.twoStep) ? "On" : "Not set up") + "</span></span></div>" +
+        '<button type="button" class="opt" data-signout-me><span class="ti">' + ic("log-out") + '</span><span class="tx"><b>Sign out</b><span>Sign out of this device.</span></span></button>' +
+        '<button type="button" class="opt" data-signout-mine style="color:var(--red)"><span class="ti red">' + ic("log-out") + '</span><span class="tx"><b>Sign out of all my devices</b><span>Including this one.</span></span></button></div>' +
+      sh("Signed-in devices") +
+      ((S0.sessions || []).length ? '<div class="lst">' + S0.sessions.map(function (x) {
+        var phone = /Android|iPhone/.test(x.device);
+        return '<div class="row"><span class="ti">' + ic(phone ? "smartphone" : "laptop") + '</span><span class="tx"><b>' + (x.mine ? "" : esc(x.name || "Someone") + " \u00B7 ") + esc(x.device || "Unknown device") + "</b>" + sb([x.current ? "Active now" : "Active " + agoLong(x.lastSeen), x.ip ? esc(x.ip) : ""]) + "</span>" +
+          (x.current ? '<span class="rt">' + badge("pur", "This one") + "</span>" : '<button type="button" class="btn sm" data-sess-end="' + esc(x.id) + '">Sign out</button>') + "</div>";
+      }).join("") + "</div>" : emp("laptop", "Only this device", "")) +
+      '<p class="hint" style="margin:8px 6px 0">Each device signs out by itself after ' + Math.round((S0.idleMinutes || 120) / 60) + " hours without use.</p>";
+    var f = $("#mephoto", el);
+    if (f) f.onchange = function () {
+      var file = this.files && this.files[0]; if (!file) return;
+      shrink(file).then(function (data) { return post("/api/admin/me", { photo: data }); }).then(function (me2) { A.me = me2; renderAll(); toast("Photo updated"); }).catch(function () { toast("Couldn\u2019t use that picture. Try another."); });
+    };
+  }
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () { var S2 = 320, c = document.createElement("canvas"), k = Math.max(S2 / img.width, S2 / img.height), w = img.width * k, h = img.height * k; c.width = S2; c.height = S2; c.getContext("2d").drawImage(img, (S2 - w) / 2, (S2 - h) / 2, w, h); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.86)); };
+      img.onerror = function () { URL.revokeObjectURL(u); no(); };
+      img.src = u;
+    });
+  }
+  function changePassword() {
+    sheet({ title: "Change password", sub: "At least 12 characters. A short sentence works well.",
+      body: '<label class="fld"><span>Current password</span><input class="inp" id="pwcur" type="password" autocomplete="current-password"></label><label class="fld"><span>New password</span><input class="inp" id="pwnew" type="password" autocomplete="new-password"></label><label class="fld"><span>New password again</span><input class="inp" id="pwnew2" type="password" autocomplete="new-password"></label>',
+      acts: [{ t: "Cancel" }, { t: "Change", pr: 1, fn: function (box, done) {
+        post("/api/admin/me/password", { current: $("#pwcur", box).value, next: $("#pwnew", box).value, next2: $("#pwnew2", box).value }).then(function () { done().then(function () { toast("Password changed"); reload(); }); }).catch(function (e) { toast(e.message); });
+      } }], focus: "#pwcur" });
+  }
+  function twoStepOn() {
+    post("/api/admin/2fa/start", {}).then(function (r) {
+      var phone = matchMedia("(max-width: 760px)").matches, key = String(r.secret || "").replace(/\s/g, "");
+      sheet({ title: "Turn on 2-step sign-in", sub: "Codes change every 30 seconds.",
+        body: (phone ? '<ol><li>Install <b>Google Authenticator</b>.</li><li>Tap <b>Add to authenticator</b>, or copy the key and choose \u201CEnter a setup key\u201D.</li><li>Type the 6-digit code it shows.</li></ol><a class="btn pr" style="width:100%;margin-bottom:10px" href="' + esc(r.uri) + '">' + ic("shield-check") + "Add to authenticator</a>"
+                     : '<ol><li>Install <b>Google Authenticator</b> on your phone.</li><li>Tap <b>+</b> and scan this code.</li><li>Type the 6-digit code it shows.</li></ol><div class="qr">' + (r.svg || "") + "</div>") +
+          '<div class="keybox num" data-copykey>' + esc(r.secret) + '</div><input class="inp num code" id="tfcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000">',
+        init: function (box) { var k = $("[data-copykey]", box); k.onclick = function () { copy(key); }; },
+        acts: [{ t: "Cancel" }, { t: "Turn on", pr: 1, fn: function (box, done) { post("/api/admin/2fa/confirm", { code: $("#tfcode", box).value }).then(function () { done().then(function () { toast("2-step sign-in is on"); reload(); }); }).catch(function () { toast("That code didn\u2019t match. Try the newest one."); }); } }] });
+    }).catch(function (e) { toast(e.message); });
+  }
+  function twoStepOff() {
+    sheet({ title: "Turn off 2-step sign-in", sub: "Confirm with a code from your app.", body: '<input class="inp num code" id="tfoff" inputmode="numeric" maxlength="7" placeholder="000000">',
+      acts: [{ t: "Cancel" }, { t: "Turn off", pr: 1, fn: function (box, done) { post("/api/admin/2fa/off", { code: $("#tfoff", box).value }).then(function () { done().then(function () { toast("2-step sign-in is off"); reload(); }); }).catch(function () { toast("That code didn\u2019t work."); }); } }], focus: "#tfoff" });
+  }
+  function ownerEmail() {
+    sheet({ title: "Your sign-in email", sub: "You sign in with this and your password.", body: '<input class="inp" id="oem" type="email" value="' + esc((A.team && A.team.ownerEmail) || "") + '" placeholder="you@example.com">',
+      acts: [{ t: "Cancel" }, { t: "Save", pr: 1, fn: function (box, done) { post("/api/admin/owner-email", { email: $("#oem", box).value.trim() }).then(function () { done().then(function () { toast("Email saved"); reload(); }); }).catch(function (e) { toast(e.message); }); } }], focus: "#oem" });
+  }
+  function editName() {
+    sheet({ title: "Your name", sub: "The team sees this.", body: '<input class="inp" id="mename" maxlength="60" value="' + esc((A.me && A.me.name) || "") + '" placeholder="Your name">',
+      acts: [{ t: "Cancel" }, { t: "Save", pr: 1, fn: function (box, done) { post("/api/admin/me", { name: $("#mename", box).value }).then(function (me) { A.me = me; done().then(function () { toast("Saved"); renderAll(); }); }).catch(function (e) { toast(e.message); }); } }], focus: "#mename" });
+  }
+  function postForm(action) { if (B.demo) { toast("This test page can\u2019t sign out"); return; } var f = document.createElement("form"); f.method = "post"; f.action = action; document.body.appendChild(f); f.submit(); }
+
+  // ------------------------------------------------------------ MENU (drawer)
+  function drawMenu() {
+    var me = A.me || {}, p = pendingN();
+    var mk = me.photo ? '<span class="mk"><img src="' + esc(me.photo) + '" alt=""></span>' : '<span class="mk"><img src="adm-mark.svg" alt="" style="width:28px;height:28px;object-fit:contain"></span>';
+    function li(a, icn, t, n, cls) { return '<button class="li' + (cls ? " " + cls : "") + '" type="button" ' + a + ">" + ic(icn) + "<span>" + t + "</span>" + (n ? "<em>" + n + "</em>" : "") + '<svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></button>"; }
+    $("#drw").innerHTML =
+      '<div class="dh">' + mk + "<div><b>Stafly admin</b><span>" + (me.name ? esc(me.name) + " \u00B7 " : "") + ROLE_LABEL[ROLE] + "</span></div></div>" +
+      '<div class="dg">' + li('data-dtab="today"', "sHome", "Today") + li('data-dtab="orders"', "sOrders", "Orders", oCount("attn")) + li('data-dtab="problems"', "flag", "Problems", probOpen().length) + li('data-dtab="shops"', "sShop", "Shops", count("review")) + "</div>" +
+      '<div class="dlb">Run Stafly</div>' +
+      '<div class="dg">' + (LEAD ? li('data-dgo="team"', "sUsers", "Team", OWNER ? p : 0) : "") + li('data-dgo="settings"', "sSettings", "Settings") + (A.sec && A.sec.log ? li('data-dgo="activity"', "history", "Activity") : "") + li('data-dgo="account"', "user-round", "Your account") + "</div>" +
+      '<div class="dlb">Appearance</div>' +
+      '<div class="thm"><button type="button" data-theme="dark"' + (isDark() ? ' class="on"' : "") + ">" + ic("sDark") + 'Dark</button><button type="button" data-theme="light"' + (isDark() ? "" : ' class="on"') + ">" + ic("sLight") + "Light</button></div>" +
+      '<div class="dg"><a class="li" href="../seller/">' + ic("sShop") + '<span>Open my shop</span><svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></a>" + li("data-signout-me", "log-out", "Sign out", 0, "dn") + "</div>" +
+      '<div class="dfoot">Approvals: ' + (A.settings.approvalMode === "auto" ? "automatic" : "manual") + "</div>";
+  }
+  function isDark() { return document.documentElement.classList.contains("dk"); }
+  function setTheme(t) {
+    document.documentElement.classList.toggle("dk", t === "dark");
+    try { localStorage.setItem("stafly_adm_theme", t); } catch (e) {}
+    var m = $('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#131317" : "#F5F5F6";
+    $$("#drw [data-theme]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-theme") === t); });
+  }
+
+  // ------------------------------------------------------------ layers and Back
+  // Every layer (inner page, menu, sheet) adds one history step, so the phone's
+  // Back closes the top one. Pages read the address: #orders, #order/SW-..., #team
+  var SUBS = { order: subOrder, problem: subProblem, shop: subShop, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
+  var L = { sub: "", drw: false, sht: null, waits: [] };
+  function subHead(t, right) { return '<div class="m-h c"><button class="circ" type="button" data-back aria-label="Back">' + ic("sBack") + "</button><h1>" + t + "</h1>" + (right || "<span></span>") + "</div>"; }
+  function parseHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, "")), i = h.indexOf("/"), k = i > -1 ? h.slice(0, i) : h, arg = i > -1 ? h.slice(i + 1) : "";
+    if (SUBS[k]) return { sub: h, k: k, arg: arg };
+    return { tab: ["today", "orders", "problems", "shops"].indexOf(k) > -1 ? k : "today" };
+  }
+  function open(h) {
+    if (L.drw) { history.replaceState({ l: "sub" }, "", "#" + h); hideDrawer(); showSub(h); return; }
+    history.pushState({ l: "sub" }, "", "#" + h); showSub(h);
+  }
+  function showSub(h) {
+    var el = $("#sub"), first = !el.classList.contains("in");
+    L.sub = h; renderSub();
+    if (first) { el.scrollTop = 0; requestAnimationFrame(function () { el.classList.add("in"); }); document.body.classList.add("subon"); }
+    else el.scrollTop = 0;
+  }
+  function hideSub() { L.sub = ""; $("#sub").classList.remove("in"); document.body.classList.remove("subon"); }
+  function renderSub() {
+    if (!L.sub) return;
+    var p = parseHash(), box = $("#sub .pg"), k = L.sub.split("/")[0], arg = L.sub.slice(k.length + 1);
+    if (p.sub !== L.sub) { /* address moved on */ }
+    (SUBS[k] || subTeam)(box, arg);
+  }
+  function back() {
+    if (history.state && history.state.l) history.back();
+    else { history.replaceState(null, "", "#" + A.tab); syncFromHash(); }
+  }
+  function showDrawer() { drawMenu(); history.pushState({ l: "drw" }, "", location.hash || "#" + A.tab); L.drw = true; $("#drw").classList.add("in"); $("#scrim").classList.add("in"); }
+  function hideDrawer() { L.drw = false; $("#drw").classList.remove("in"); if (!L.sht) $("#scrim").classList.remove("in"); }
+  function goTab(t) {
+    if (L.drw || L.sub) {
+      // leave the layers first, then switch
+      L.after = function () { goTab(t); };
+      history.back(); return;
+    }
+    if (A.tab === t) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    A.tab = t; history.replaceState(null, "", "#" + t);
+    setTab(t); renderTab(); window.scrollTo(0, 0);
+  }
+  function syncFromHash() {
+    var p = parseHash();
+    if (p.sub) { if (L.sub !== p.sub) showSub(p.sub); }
+    else { if (L.sub) hideSub(); if (p.tab !== A.tab) { A.tab = p.tab; setTab(p.tab); renderTab(); } }
+  }
+  window.addEventListener("popstate", function () {
+    if (L.sht) { closeSheetUi(); }
+    else if (L.drw) { hideDrawer(); }
+    else syncFromHash();
+    var w = L.waits; L.waits = []; w.forEach(function (f) { f(); });
+    if (L.after) { var f = L.after; L.after = null; setTimeout(f, 0); }
+  });
+
+  // ------------------------------------------------------------ bottom sheet
+  function sheet(o) {
+    var box = $("#sht");
+    box.innerHTML = '<div class="grab"></div><h3>' + o.title + "</h3>" + (o.sub ? '<p class="sp">' + o.sub + "</p>" : "") + (o.body || "") +
+      '<div class="acts">' + (o.acts || [{ t: "Close" }]).map(function (a, i) { return '<button type="button" class="btn' + (a.pr ? " pr" : "") + (a.dn ? " dn" : "") + '" data-act="' + i + '">' + a.t + "</button>"; }).join("") + "</div>";
+    var done = function () { return new Promise(function (ok) { if (!L.sht) { ok(); return; } L.waits.push(ok); history.back(); setTimeout(ok, 700); }); };
+    $$("[data-act]", box).forEach(function (b) {
+      var a = o.acts[+b.getAttribute("data-act")];
+      b.onclick = function () { if (a.fn) { a.fn(box, done); if (a.keep) return; } else done(); };
+    });
+    if (o.init) o.init(box, done);
+    history.pushState({ l: "sht" }, "", location.hash || "#" + A.tab);
+    L.sht = o; $("#scrim").classList.add("in"); $("#scrim").classList.add("shtscrim");
+    requestAnimationFrame(function () { box.classList.add("in"); if (o.focus && !matchMedia("(pointer: coarse)").matches) { var f = $(o.focus, box); if (f) f.focus(); } });
+    return box;
+  }
+  function closeSheetUi() {
+    var o = L.sht; L.sht = null; $("#sht").classList.remove("in"); $("#scrim").classList.remove("shtscrim");
+    if (!L.drw) $("#scrim").classList.remove("in");
+    if (o && o._res) o._res(o._val || false);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function confirmIt(title, text, ok, danger) {
+    return new Promise(function (res) {
+      var o = { title: esc(title), sub: esc(text), acts: [{ t: "Cancel" }, { t: ok, pr: !danger, dn: !!danger, fn: function (b, done) { o._val = true; done(); } }] };
+      o._res = res; sheet(o);
+    });
+  }
+  var tt;
+  function toast(t) { var el = $("#toast"); el.textContent = t; el.classList.add("in"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("in"); }, 2600); }
+
+  // ------------------------------------------------------------ render
+  function renderTab() { var el = $("#pg"); ({ today: pageToday, orders: pageOrders, problems: pageProblems, shops: pageShops }[A.tab] || pageToday)(el); fitSwitches(el); }
+  function renderAll() { drawTabs(); renderTab(); if (L.sub) { renderSub(); fitSwitches($("#sub")); } if (L.drw) drawMenu(); }
+  function fitSwitches(root) {
+    $$("[data-sw]", root).forEach(function (sw) { var on = $("button.on", sw), i = $("i", sw); if (!on || !i) return; i.style.width = on.offsetWidth + "px"; i.style.transform = "translateX(" + (on.offsetLeft - 4) + "px)"; });
+  }
+  function slideSwitch(btn) {
+    var sw = btn.parentNode, i = $("i", sw);
+    $$("button", sw).forEach(function (b) { b.classList.toggle("on", b === btn); });
+    if (i) { i.style.width = btn.offsetWidth + "px"; i.style.transform = "translateX(" + (btn.offsetLeft - 4) + "px)"; }
+  }
+  function reload() { return load().then(renderAll); }
+
+  // ------------------------------------------------------------ taps
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button, a, label"); if (!t) { if (e.target.id === "scrim") { if (L.sht || L.drw) history.back(); } return; }
+    var g = function (a) { return t.getAttribute(a); }, has = function (a) { return t.hasAttribute(a); };
+    if (t.closest("#sht") && !has("data-role")) return; // sheet buttons have their own handlers
+    if (has("data-tab")) { var tb = g("data-tab"); if (tb === "menu") { showDrawer(); return; } goTab(tb); return; }
+    if (has("data-dtab")) { goTab(g("data-dtab")); return; }
+    if (has("data-dgo")) { open(g("data-dgo")); return; }
+    if (has("data-go")) { if (has("disabled")) return; open(g("data-go")); return; }
+    if (has("data-back")) { back(); return; }
+    if (has("data-theme")) { setTheme(g("data-theme")); return; }
+    if (has("data-eye")) { A.hide = !A.hide; try { localStorage.setItem("stafly_adm_hide", A.hide ? "1" : "0"); } catch (x) {} renderAll(); return; }
+    if (has("data-shops")) { var f = g("data-shops"); if (f === "review") { A.stab = "review"; } else { A.stab = "all"; A.schip = f; } goTab("shops"); if (A.tab === "shops") renderTab(); return; }
+    if (has("data-find")) { var box = $("#" + g("data-find")); box.classList.toggle("hide"); if (!box.classList.contains("hide")) $("input", box).focus(); else { $("input", box).value = ""; A.q = A.sq = ""; drawOrders(); drawShops(); } return; }
+    if (has("data-otab")) { A.otab = g("data-otab"); A.ochip = "all"; slideSwitch(t); setTimeout(function () { pageOrders($("#pg")); fitSwitches($("#pg")); }, 0); return; }
+    if (has("data-ochip")) { A.ochip = g("data-ochip"); $$("[data-ochip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawOrders(); return; }
+    if (has("data-ptab")) { A.ptab = g("data-ptab"); slideSwitch(t); setTimeout(function () { pageProblems($("#pg")); fitSwitches($("#pg")); }, 0); return; }
+    if (has("data-stab")) { A.stab = g("data-stab"); A.schip = "all"; slideSwitch(t); setTimeout(function () { pageShops($("#pg")); fitSwitches($("#pg")); }, 0); return; }
+    if (has("data-schip")) { A.schip = g("data-schip"); $$("[data-schip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawShops(); return; }
+    if (has("data-logtab")) { A.logTab = g("data-logtab"); A.logN = 12; renderSub(); return; }
+    if (has("data-logmore")) { A.logN += 20; renderSub(); return; }
+    if (has("data-pclose")) { closeProblem(g("data-pclose")); return; }
+    if (has("data-popen")) { post("/api/admin/problems/state", { id: g("data-popen"), state: "open" }).then(function () { toast("Opened again"); reload(); }).catch(function (x) { toast(x.message); }); return; }
+    if (has("data-approve")) { var s1 = by(g("data-approve")) || {}; confirmIt("Approve " + (s1.businessName || "this shop") + "?", "They go live on Stafly" + (s1.whatsapp ? "." : ". Connect their WhatsApp next."), "Approve").then(function (ok) { if (ok) decide(s1.sellerId, "approve"); }); return; }
+    if (has("data-decline")) { var s2 = by(g("data-decline")) || {}; confirmIt("Decline " + (s2.businessName || "this shop") + "?", "They stay on Stafly and can fix their shop and ask again.", "Decline", 1).then(function (ok) { if (ok) decide(s2.sellerId, "decline"); }); return; }
+    if (has("data-unapprove")) { confirmIt("Take back approval?", "Their assistant stops replying right away. They\u2019ll need to ask to go live again.", "Take back", 1).then(function (ok) { if (ok) decide(g("data-unapprove"), "reset"); }); return; }
+    if (has("data-viewas")) { e.preventDefault(); var href = t.href; confirmIt("Open their dashboard?", OWNER ? "It opens as them. What you change there changes their real shop." : "You can look but not change anything.", "Open").then(function (ok) { if (ok) window.open(href, "_blank", "noopener"); }); return; }
+    if (has("data-savenote")) { var id = g("data-savenote"), v = $("#snote").value; post("/api/admin/note", { sellerId: id, note: v }).then(function () { var s = by(id); if (s) s.note = v; toast("Note saved"); }).catch(function (x) { toast(x.message); }); return; }
+    if (has("data-wa")) { waSheet(g("data-wa")); return; }
+    if (has("data-connect")) { var cid = g("data-connect"), cv = { sellerId: cid, phoneNumberId: $("#cpid").value.trim(), whatsappToken: $("#ctok").value.trim(), ownerPhoneNumber: $("#cown").value.trim() }; if (!cv.phoneNumberId || !cv.whatsappToken) { toast("Phone number ID and token are both needed"); return; } post("/api/admin/connect-seller-whatsapp", cv).then(function () { toast("WhatsApp connected"); reload(); }).catch(function (x) { toast(x.message); }); return; }
+    if (has("data-pause")) { var ps = by(g("data-pause")) || {}, on = ps.status !== "paused"; confirmIt((on ? "Pause " : "Resume ") + (ps.businessName || "this shop") + "?", on ? "Their assistant stops replying to customers until you resume." : "Their assistant starts replying again.", on ? "Pause" : "Resume", on).then(function (ok) { if (ok) post("/api/admin/suspend-seller", { sellerId: ps.sellerId, suspended: on }).then(function () { toast(on ? "Paused" : "Resumed"); reload(); }).catch(function (x) { toast(x.message); }); }); return; }
+    if (has("data-del")) { var ds = by(g("data-del")) || {}; confirmIt((OWNER ? "Delete " : "Ask to delete ") + (ds.businessName || "this shop") + "?", OWNER ? "Products, chats and settings are removed for good. This can\u2019t be undone." : "The founder gets a request first.", OWNER ? "Delete" : "Send request", 1).then(function (ok) { if (!ok) return; post("/api/admin/delete-seller", { sellerId: ds.sellerId }).then(function (r) { if (r.requested) { toast("Sent to the founder"); reload(); return; } toast("Account deleted"); back(); reload(); }).catch(function (x) { toast(x.message); }); }); return; }
+    if (has("data-addmember")) { addMember(); return; }
+    if (has("data-member")) { openMember(g("data-member")); return; }
+    if (has("data-req")) { openReq(g("data-req")); return; }
+    if (has("data-mode")) { var mode = g("data-mode"); if (mode === A.settings.approvalMode) return; confirmIt(mode === "auto" ? "Switch to automatic?" : "Switch to manual?", mode === "auto" ? "Shops that finish setup go live without anyone checking." : "Every shop waits for one of you to approve it.", OWNER ? "Switch" : "Send request").then(function (ok) { if (!ok) return; post("/api/admin/settings", { approvalMode: mode }).then(function (r) { if (r.requested) { toast("Sent to the founder"); reload(); return; } A.settings = r.settings || A.settings; renderAll(); toast(mode === "auto" ? "Automatic approval is on" : "Manual approval is on"); }).catch(function (x) { toast(x.message); }); }); return; }
+    if (has("data-savephone")) { post("/api/admin/settings", { alertPhone: $("#saphone").value }).then(function (r) { if (r.requested) { toast("Sent to the founder"); reload(); return; } A.settings = r.settings || A.settings; toast("Alert number saved"); }).catch(function (x) { toast(x.message); }); return; }
+    if (has("data-mdel")) { post("/api/admin/login-media/delete", { id: g("data-mdel") }).then(function (r) { A.media.media = r.media || []; renderSub(); toast("Photo removed"); }).catch(function (x) { toast(x.message); }); return; }
+    if (has("data-pwchange")) { changePassword(); return; }
+    if (has("data-2fa-on")) { twoStepOn(); return; }
+    if (has("data-2fa-off")) { twoStepOff(); return; }
+    if (has("data-owner-email")) { ownerEmail(); return; }
+    if (has("data-editname")) { editName(); return; }
+    if (has("data-pickphoto")) { var mp = $("#mephoto"); if (mp) mp.click(); return; }
+    if (has("data-nophoto")) { post("/api/admin/me", { removePhoto: true }).then(function (me) { A.me = me; renderAll(); toast("Photo removed"); }).catch(function (x) { toast(x.message); }); return; }
+    if (has("data-sess-end")) { var sid = g("data-sess-end"); confirmIt("Sign out that device?", "It needs the password and 2-step code again.", "Sign out").then(function (ok) { if (ok) post("/api/admin/sessions/end", { id: sid }).then(function () { toast("Signed out"); reload(); }).catch(function (x) { toast(x.message); }); }); return; }
+    if (has("data-signout-me")) { confirmIt("Sign out?", "You\u2019ll need your password and 2-step code to come back.", "Sign out").then(function (ok) { if (ok) postForm("/admin/logout"); }); return; }
+    if (has("data-signout-mine")) { confirmIt("Sign out of all your devices?", "Including this one.", "Sign out all", 1).then(function (ok) { if (ok) post("/api/admin/me/signout-mine", {}).then(function () { location.href = "/admin/login"; }).catch(function (x) { toast(x.message); }); }); return; }
+    if (has("data-signout-all")) { confirmIt("Sign out every admin?", "Every session ends, including this one.", "Sign out all", 1).then(function (ok) { if (ok) post("/api/admin/signout-all", {}).then(function () { location.href = "/admin/login"; }); }); return; }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "oq") { A.q = e.target.value; drawOrders(); }
+    if (e.target.id === "sq") { A.sq = e.target.value; drawShops(); }
+  });
+  window.addEventListener("resize", function () { moveThumb(true); fitSwitches(document); });
+
+  // ------------------------------------------------------------ keep fresh
+  function sig() {
+    return JSON.stringify([(A.list || []).map(function (s) { return [s.sellerId, s.status, s.approval, s.setup && s.setup.done, s.reviewRequestedAt, s.replies30, s.whatsapp, s.note]; }), A.settings, A.sec && A.sec.log && A.sec.log.length && A.sec.log[0].at,
+      A.team && (A.team.members || []).map(function (m) { return m.id + m.status + m.role; }).join(","), (A.reqs || []).map(function (r) { return r.id + r.status; }).join(","), A.me && [A.me.name, A.me.photo && A.me.photo.length],
+      orders().map(function (o) { return o.ref + o.stage + o.stuck + (o.handled ? 1 : 0); }).join(","), probs().map(function (p) { return p.id + p.state; }).join(",")]);
+  }
+  function busy() { var a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || L.sht; }
+  function sync() {
+    if (document.hidden || A.busy || !A.at) return;
+    A.busy = true; var b4 = sig();
+    load().then(function () { A.busy = false; if (sig() !== b4 && !busy()) { var y = window.scrollY, sy = $("#sub").scrollTop; renderAll(); window.scrollTo(0, y); $("#sub").scrollTop = sy; } }, function () { A.busy = false; });
+  }
+  setInterval(sync, 15000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+
+  // ------------------------------------------------------------ start
+  var p0 = parseHash();
+  A.tab = p0.tab || (p0.k === "order" ? "orders" : p0.k === "problem" ? "problems" : p0.k === "shop" ? "shops" : "today");
+  $("#pg").innerHTML = '<div class="load"><span class="spin"></span></div>';
+  drawTabs();
+  load().then(function () {
+    renderAll();
+    if (p0.sub) { history.replaceState(null, "", "#" + A.tab); history.pushState({ l: "sub" }, "", "#" + p0.sub); showSub(p0.sub); }
+    else history.replaceState(null, "", "#" + A.tab);
+  }).catch(function (e) {
+    $("#pg").innerHTML = emp("triangle-alert", "Couldn\u2019t load admin", esc(e.message) + '</p><p><button class="btn" type="button" onclick="location.reload()">Try again</button>');
+  });
+})();
