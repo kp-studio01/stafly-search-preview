@@ -11346,13 +11346,13 @@ html body :is(#mSub,#mPage)>.m-foot{margin-top:var(--sv-fg,0px)}
 /* s257: shop page "Delivery and pickup": plain lines like the Menu card; the time is quieter than the name */
 html body .sv-dp .sv-dpr{cursor:default;pointer-events:none}
 
-/* s259: Open status on the shop page ticket: no loose dot; the clock tile carries the colour (green open, amber closing soon) */
+/* s259: Open status on the shop page ticket: no loose dot. s260 (Peter 14:41): no colour on the clock tile either, it stays like the other two */
 html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-info.sptk>div>b>i{display:none!important}
-html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.open)>.sp-ic{background:rgba(91,227,164,.14)!important;box-shadow:inset 0 0 0 1px rgba(91,227,164,.16)!important;color:#5BE3A4!important}
-html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.soon)>.sp-ic{background:rgba(245,185,90,.14)!important;box-shadow:inset 0 0 0 1px rgba(245,185,90,.16)!important;color:#F5B95A!important}
-html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.open)>.sp-ic{background:rgba(1,129,69,.09)!important;box-shadow:inset 0 0 0 1px rgba(1,129,69,.12)!important;color:#018145!important}
-html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.soon)>.sp-ic{background:rgba(161,99,9,.09)!important;box-shadow:inset 0 0 0 1px rgba(161,99,9,.12)!important;color:#A16309!important}
 html body .sv-dp .od-ic>svg.sv-bk{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.65!important}
+/* s260: the order page's Deliver to part: info rows, the map row is a link */
+html body .sv-dp .sv-dpr.sv-dlk{pointer-events:auto;cursor:pointer;text-decoration:none;color:inherit}
+html body .sv-odet .sv-dpr>div>span{white-space:normal}
+html body .sv-odet .sv-dpr>em svg{width:18px;height:18px;opacity:.5}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -11385,10 +11385,10 @@ var DASH='../dash-look/?demo=1';
 
 var SV={open:true,tab:'todo',ctab:'all',sold:{},
  orders:[
-  {id:'1048',who:'Tolu Adeyemi',to:'Moremi Hall',how:'Delivery',pay:'Bank transfer',st:'claim',m:4,items:[['Jollof rice and chicken',2,2500],['Plantain (dodo)',2,400]]},
-  {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',how:'Delivery',pay:'Card',st:'paid',m:9,items:[['Ofada rice and ayamase',1,2800],['Moi moi',1,500]]},
+  {id:'1048',who:'Tolu Adeyemi',to:'Moremi Hall',note:'Spot: Block C, Room 12 | Pin: https://maps.google.com/?q=7.51960,4.52290 | Extra pepper, please',how:'Delivery',pay:'Bank transfer',st:'claim',m:4,items:[['Jollof rice and chicken',2,2500],['Plantain (dodo)',2,400]]},
+  {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',note:'Spot: Block 4, Room 210',how:'Delivery',pay:'Card',st:'paid',m:9,items:[['Ofada rice and ayamase',1,2800],['Moi moi',1,500]]},
   {id:'1046',who:'Samuel Kalu',to:'',how:'Pick up',pay:'Card',st:'prep',m:26,items:[['Fried rice and turkey',1,3000]]},
-  {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',how:'Delivery',pay:'Card',st:'prep',m:41,items:[['Jollof rice and chicken',1,2500],['Moi moi',2,500]]},
+  {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',note:'Spot: Block 2, Room 8 | I will be at the porter\'s lodge',how:'Delivery',pay:'Card',st:'prep',m:41,items:[['Jollof rice and chicken',1,2500],['Moi moi',2,500]]},
   {id:'1044',who:'Bisi Lawal',to:'Mozambique Hall',how:'Delivery',pay:'Bank transfer',st:'done',m:95,items:[['Fried rice and turkey',2,3000]]},
   {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,items:[['Jollof rice and chicken',1,2500]]},
   {id:'1042',who:'Ada Nwosu',to:'Moremi Hall',how:'Delivery',pay:'Card',st:'done',m:210,items:[['Ofada rice and ayamase',2,2800],['Plantain (dodo)',1,400]]}],
@@ -11535,10 +11535,10 @@ function sOrd(id){var o=SV.orders.filter(function(x){return x.id===id;})[0];if(!
    '<div class="tkx-stub"><div><small>'+(bk?'Booking code':'Order code')+'</small><b>SF-'+(o.n||o.id)+'</b></div>'+
     (done?'<span class="tkx-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+(bk?'Done':'Handed over')+'</span>':'<div class="sv-stt"><small>'+(o.st==='claim'?'To check':o.bk?'To pay':'Paid')+'</small><b>'+N(tot(o))+'</b></div>')+'</div>'+
   '</div>'+
-  '<div class="m-sh"><b>'+(bk?'What they booked':'What they ordered')+'</b><span>'+(o.how==='Delivery'?esc(o.to):howL('Pick up'))+'</span></div>'+
+  '<div class="m-sh"><b>'+(bk?'What they booked':'What they ordered')+'</b>'+(o.how==='Delivery'&&!bk?'':'<span>'+(o.how==='Delivery'?esc(o.to):howL('Pick up'))+'</span>')+'</div>'+
   '<div class="m-card ck-sum" style="padding:10px 18px">'+o.items.map(function(i){return '<div><span>'+(i[1]>1?i[1]+' × ':'')+esc(i[0])+'</span><b>'+N(i[1]*i[2])+'</b></div>';}).join('')+
    (o.how==='Delivery'?'<div><span>'+howL('Delivery')+'</span><b>'+N(o.fee!=null?o.fee:dFee())+'</b></div>':'<div><span>'+howL('Pick up')+'</span><b>Free</b></div>')+
-   '<div><span>'+(o.bk?'Pays':'Paid by')+'</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+
+   '<div><span>'+(o.bk?'Pays':'Paid by')+'</span><b>'+esc(o.pay)+'</b></div><div class="tot"><span>Total</span><b>'+N(tot(o))+'</b></div></div>'+(bk?'':svODet(o))+
   (o.bk&&o.live&&!done?'<button type="button" class="sv-bkx" data-svbkx="'+o.id+'">Cancel booking</button>':'')+
   (a?'<div class="m-foot sv-ofoot"><div class="g-act">'+(!bk&&o.how!=='Delivery'&&(o.st==='prep'||o.st==='ready')?'<button type="button" class="g-ghost" data-svrdy="'+o.id+'">'+(o.told?'Told them':'Tell them it\'s ready')+'</button>':'<button type="button" class="g-ghost" data-svtalkp="'+esc(o.who)+'">Message</button>')+
     (o.st==='prep'||o.st==='ready'?'<button type="button" class="sv-dnb sv-dn2" data-svact="'+o.id+'">Mark done<i><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i></button>':'<button type="button" class="g-go" data-svact="'+o.id+'">'+a+'<i>'+mS('arrow')+'</i></button>')+'</div></div>'
@@ -12908,10 +12908,10 @@ var DEMO={
    ['White sneakers',22000,'','','Shoes'],['Slides',6500,'','','Shoes'],['Loafers',19000,'','','Shoes'],
    ['Tote bag',7000,'','','Bags'],['Crossbody bag',12500,'','','Bags'],['Mini backpack',15000,'','','Bags']],
   orders:[
-   {id:'1048',who:'Tolu Adeyemi',to:'Moremi Hall',how:'Delivery',pay:'Bank transfer',st:'claim',m:4,items:[['Plain white tee',2,6000],['Baggy jeans',1,15000]]},
-   {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',how:'Delivery',pay:'Card',st:'paid',m:9,items:[['Ankara midi dress',1,18000]]},
+   {id:'1048',who:'Tolu Adeyemi',to:'Moremi Hall',note:'Spot: Block C, Room 12 | Pin: https://maps.google.com/?q=7.51960,4.52290 | Size L for the tee, please',how:'Delivery',pay:'Bank transfer',st:'claim',m:4,items:[['Plain white tee',2,6000],['Baggy jeans',1,15000]]},
+   {id:'1047',who:'Chidera Okafor',to:'Fajuyi Hall',note:'Spot: Block 4, Room 210',how:'Delivery',pay:'Card',st:'paid',m:9,items:[['Ankara midi dress',1,18000]]},
    {id:'1046',who:'Samuel Kalu',to:'',how:'Pick up',pay:'Card',st:'prep',m:26,items:[['White sneakers',1,22000]]},
-   {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',how:'Delivery',pay:'Card',st:'prep',m:41,items:[['Oversized black tee',1,7500],['Cargo pants',1,13000]]},
+   {id:'1045',who:'Ifeoluwa Ade',to:'Awolowo Hall',note:'Spot: Block 2, Room 8 | I will be at the porter\'s lodge',how:'Delivery',pay:'Card',st:'prep',m:41,items:[['Oversized black tee',1,7500],['Cargo pants',1,13000]]},
    {id:'1044',who:'Bisi Lawal',to:'Mozambique Hall',how:'Delivery',pay:'Bank transfer',st:'done',m:95,items:[['Linen shirt',2,11000]]},
    {id:'1043',who:'Kunle Bello',to:'',how:'Pick up',pay:'Card',st:'done',m:140,items:[['Slides',1,6500]]},
    {id:'1042',who:'Ada Nwosu',to:'Moremi Hall',how:'Delivery',pay:'Card',st:'done',m:210,items:[['Two-piece set',1,16500],['Tote bag',1,7000]]}]},
@@ -13360,7 +13360,7 @@ var STM={paid:'paid',accepted:'prep',ready:'prep',on_the_way:'prep',delivered:'d
 function lMap(x){var t0=x.createdAt?Date.parse(x.createdAt):Date.now(),tl=x.timeline||[],last=tl[tl.length-1],since=last&&last.at?last.at:t0;
   return {id:String(x.ref),n:String(x.ref).replace(/[^A-Za-z0-9]/g,'').slice(-6).toUpperCase(),who:x.name||'Buyer',to:x.pickup?'':(x.hall||''),how:x.pickup?'Pick up':'Delivery',
     pay:x.paidVia==='transfer'?'Bank transfer':'Card',st:STM[x.stage],m:Math.max(0,Math.round((Date.now()-since)/60000)),items:(x.items||[]).map(function(i){return [String(i.name||'Item'),+i.qty||1,+i.price||0];}),
-    fee:x.pickup?0:(+x.deliveryFee||0),total:+x.total||0,tel:x.phone||'',live:1};}
+    fee:x.pickup?0:(+x.deliveryFee||0),total:+x.total||0,tel:x.phone||'',note:String(x.note||''),live:1};}
 function lBusy(){return document.querySelector('.sv-oc.gone,#svCm.on')||document.getElementById('mSub')&&document.querySelector('.sv-snap');}
 function lMapB(x){var p=String(x.date||'').split('-'),dt=new Date(+p[0],(+p[1]||1)-1,+p[2]||1),hm=String(x.time||'0:0').split(':'),t=(+hm[0]||0)*60+(+hm[1]||0),td=bkYmd(0),home=x.where==='home',fee=home?(+x.fee||0):0;
   return {id:String(x.id),n:String(x.reference||x.id).replace(/^SF-/,'').replace(/[^A-Za-z0-9]/g,'').slice(-8).toUpperCase(),who:x.customerName||'Buyer',to:home?(x.addr||''):'',how:home?'Delivery':'Pick up',pay:'At the appointment',
@@ -14037,6 +14037,31 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
   var TAG='<svg viewBox="0 0 24 24"><path d="M3.6 12.4V4.6a1 1 0 0 1 1-1h7.8a1 1 0 0 1 .7.3l7.3 7.3a1 1 0 0 1 0 1.4l-7.8 7.8a1 1 0 0 1-1.4 0l-7.3-7.3a1 1 0 0 1-.3-.7z"/><circle cx="8.4" cy="8.4" r="1.5"/></svg>';
   function tag(){[].forEach.call(document.querySelectorAll('.sp-info>.sv-pc>em.sp-ic:not([data-svt])'),function(e){e.setAttribute('data-svt','1');e.innerHTML=TAG;});}
   new MutationObserver(tag).observe(document.documentElement,{childList:true,subtree:true});})();
+
+
+/* s260 (Peter 21 Dec 14:41: "the seller only gets to see the receipt ... what about the address?"). The buyer's checkout already sends the
+   exact spot (room, block or landmark), a map pin and a note, packed into the order's note ("Spot: ... | Pin: https://... | words"), but the
+   seller's order page only showed the hall. Now a "Deliver to" part shows hall + exact spot, "See on map" when there is a pin, and the
+   buyer's note. The buyer's phone stays hidden (the buyer profile promises "Shops never see your number"); the seller uses Message. */
+function svNoteParts(n){var r={spot:'',pin:'',text:''},t=[];String(n||'').split('|').forEach(function(x){x=x.trim();if(!x)return;
+  var m=x.match(/^Spot:\s*(.+)$/i);if(m){r.spot=m[1].trim();return;}m=x.match(/^Pin:\s*(https:\/\/maps\.google\.com\/\?q=-?\d{1,3}\.\d{1,7},-?\d{1,3}\.\d{1,7})\s*(.*)$/i);
+  if(m){r.pin=m[1];if(m[2])t.push(m[2]);return;}x=x.replace(/\s*Pin:\s*\S+/gi,'').trim();if(x)t.push(x);});r.text=t.join(' · ');return r;}
+function svODet(o){var p=svNoteParts(o.note),R=function(ic,b,sp,em,attr){return '<'+(attr?'a '+attr:'div')+' class="od-opt sv-dpr'+(attr?' sv-dlk':'')+'"><span class="od-ic">'+ic+'</span><div><b>'+b+'</b>'+(sp?'<span>'+sp+'</span>':'')+'</div>'+(em?'<em>'+em+'</em>':'')+'</'+(attr?'a':'div')+'>';};
+  var rows='';
+  if(o.how==='Delivery'){rows+=R(mS('pin'),esc(o.to||'Not given'),esc(p.spot||''),'');
+    if(p.pin)rows+=R(mS('nav'),'See on map','Pin from the customer',mS('chev'),'href="'+p.pin+'" target="_blank" rel="noopener"');}
+  if(p.text)rows+=R(mS('chat'),'Note',esc(p.text),'');
+  if(!rows)return '';
+  return '<div class="m-sh"><b>'+(o.how==='Delivery'?'Deliver to':'From the customer')+'</b></div><div class="m-card od sv-dp sv-odet">'+rows+'</div>';}
+
+/* s260 (Peter: a buyer's saved address should fill in by itself at checkout, and they can change it). Checkout already keeps the last place
+   used and lists "Your spots". Missing case: no place picked yet (new phone, or first order after the profile setup) while saved spots exist.
+   Opening checkout then fills in the first saved spot (hall, exact spot, pin). Only once per opening, so clearing it by hand stays cleared. */
+(function(){var _n=window.m2Nav;if(typeof _n!=='function')return;
+  window.m2Nav=function(o){try{if(o&&o.s==='cart'){var C=window.CK;if(C&&C.mode!=='pick'&&!String(C.hall||'').trim()){
+        var a=JSON.parse(localStorage.getItem('stafly_spots')||'[]');if(Array.isArray(a)&&a[0]&&a[0].hall){C.hall=String(a[0].hall);C.spot=String(a[0].spot||'');C.pin=String(a[0].pin||'');
+          localStorage.setItem('stafly_ck',JSON.stringify(C));}}}}catch(_){}
+    return _n.apply(this,arguments);};})();
 </script>
 </body>
 </html>
