@@ -466,3 +466,8 @@ html.dk .li em, html.dk .mc em, html.dk .cn { background: rgba(117,81,220,.22); 
 .row.ck { padding: 14px 0; }
 .row.ck .ti { width: 40px; height: 40px; }
 .row.ck .tx > b { margin: 0; }
+/* ADM6: Chrome on Android can still draw its thin scroll line on a scrolling box.
+   The scrolling boxes now reach 40 px past the right edge of the screen (content padded back),
+   so the line, if Chrome draws it, sits off screen. Same trick as the Search map card. */
+#main { right: -40px; padding-right: 40px; }
+.sub { right: -40px; padding-right: 40px; }
