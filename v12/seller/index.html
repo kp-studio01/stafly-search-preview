@@ -3446,11 +3446,11 @@ function m2Sub(k,id){if(k==='talk')return mTalk(id);
     const stz=n=>'<span class="stz">'+[1,2,3,4,5].map(i=>STAR.replace('<svg',`<svg class="${i<=n?'':'off'}"`)).join('')+'</span>';
     return`<div class="sp-cover">${v.cover?`<img class="g-photo" src="${v.cover}" alt="">`:spNoCover(v)}<span class="g-shade"></span>
       <div class="sp-bar">${back()}<button class="m-circ" type="button" data-mshare="${id}" aria-label="Share">${mS('share')}</button><button class="m-circ" type="button" data-msave="${id}" aria-label="Save">${S(sv?MIF.heart:MI.heart,sv?'i sv':'i')}</button></div></div>
-    <div class="sp-head"><span class="sp-logo${d?' live':''}"${d?` data-lvgo="${id}"`:''}>${mLogo(v)}${d?'<em class="sp-lt">Live</em>':''}</span></div>
+    <div class="sp-head"><span class="sp-logo${d?' live':''}"${d?` data-lvgo="${id}"`:''}>${mLogo(v)}${d?'<em class="sp-lt">Live</em>':''}</span><button type="button" class="sp-follow${fo?' on':''}" data-mfollow="${id}">${fo?mS('chkr')+'Following':'Follow'}</button></div>
     <div class="sp-id"><h2>${v.name}${vt(v)}</h2><div class="sp-meta">${rateTxt(v)}${v.real?(sFol(v,fo)?` · ${fmtK(sFol(v,fo))} follower${sFol(v,fo)===1?'':'s'}`:''):` · ${fmtK(followers(v)+(fo?1:0))} followers`}</div><p class="sp-desc">${v.tag?`${v.tag}. `:''}${v.about[0]}.</p></div>
     <div class="sp-info">${spCells(v,s).join('')}</div>
     
-    <div class="m-qa sv-qa3"><button type="button" class="sv-fol${fo?' on':''}" data-mfollow="${id}">${mS(fo?'chkr':'usrp')}${fo?'Following':'Follow'}</button><button type="button" data-mtalk="${id}">${mS('chat')}Chat</button>${sPin(v)?`<button type="button" data-mdir="${id}">${mS('nav')}Directions</button>`:''}</div>
+    <div class="m-qa"><button type="button" data-mtalk="${id}">${mS('chat')}Chat</button>${sPin(v)?`<button type="button" data-mdir="${id}">${mS('nav')}Directions</button>`:''}</div>
     ${v.deliv||((v.real||v.id==='mamatee')&&v.pickup)?`<div class="m-sh"><b>How you want it</b>${g&&v.deliv||(v.deliv&&v.pickup)?`<span>Pick one</span>`:''}</div><div class="m-card od">
       ${v.deliv?`<button type="button" class="od-opt" data-mtalk="${id}"><span class="od-ic">${mS('user')}</span><div><b>Just me</b><span>Delivered to you${v.deliv.eta?', '+v.deliv.eta:''}</span></div><em>${sDel(v)}</em></button>`:''}
       ${(v.real||v.id==='mamatee')&&v.pickup?`<button type="button" class="od-opt" data-mtalk="${id}"><span class="od-ic">${mS('store')}</span><div><b>Pick up</b><span>Collect it from the shop</span></div><em>Free</em></button>`:''}
@@ -11415,15 +11415,18 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-logo .mlg.mlg.mlg.mlg:not(.ph){background-color:#fff!important;box-shadow:inset 0 0 0 1px rgba(18,18,21,.06)!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-lt.sp-lt{background:#2E2E35!important;color:#fff!important;box-shadow:0 0 0 2.5px #101013!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-lt.sp-lt{background:#121215!important;box-shadow:0 0 0 2.5px #F5F5F6!important}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow{margin-top:51px!important;box-shadow:none!important}
+
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf small:first-child{margin-left:0}
 /* s261: the logo in Edit shop has the same square shape as on the shop page */
 html body.m2on .sv-lgup .i{border-radius:18px}
 
-/* s262: Follow, Chat, Directions: one even row */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sp-cover~.m-qa.sv-qa3{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sp-cover~.m-qa.sv-qa3 button{gap:7px;padding:0 6px;font-size:13.5px;white-space:nowrap}
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sp-cover~.m-qa.sv-qa3 button svg{width:20px;height:20px;flex:none}
+/* s263: Follow shares the logo's middle line (both sit half on the cover), with the same page-coloured edge as the logo.
+   Brand purple like our other main buttons; once followed it turns quiet. */
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow{height:40px!important;margin-top:23px!important;padding:0 22px!important;border-radius:20px!important;font-size:14.5px!important;font-weight:600!important;color:#fff!important;background:linear-gradient(180deg,#7D5BE3,#7150D8)!important;box-shadow:0 0 0 4px #101013!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow{box-shadow:0 0 0 4px #F5F5F6!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow.on{padding:0 18px 0 14px!important;gap:6px;background:#232326!important;color:#F4F3F7!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow.on{background:#E9E9EC!important;color:#121215!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-head .sp-follow.sp-follow.on svg{width:18px!important;height:18px!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -14155,8 +14158,7 @@ addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[
 /* s261: the shop page's top like the admin's shop profile: no cover photo = the quiet pattern */
 window.spNoCover=function(){return '<i class="sv-dood"></i>';};
 
-/* s262: icon for Follow (same family as Chat and Directions) */
-MI.usrp='<g transform="scale(0.09375)" fill="currentColor" stroke="none"><path d="M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,181.19,138.09,168,108,168s-57.75,13.19-77.87,37.15a8,8,0,0,1-12.25-10.3c14.94-17.78,33.52-30.41,54.17-37.17a68,68,0,1,1,71.9,0C164.6,164.44,183.18,177.07,198.13,194.85ZM108,152a52,52,0,1,0-52-52A52.06,52.06,0,0,0,108,152Z"/></g>';
+/* s263: the tick in Following (same line weight as the other icons) */
 MI.chkr='<g transform="scale(0.09375)" fill="currentColor" stroke="none"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></g>';
 </script>
 </body>
