@@ -10,14 +10,14 @@
       replies30: 0, orders30: 0, sales30: 0, payout: null, waMonth: { replies: 0, templates: 0, free: 1000, saving: false, style: "auto" } }, o || {});
   }
   var sellers = [
-    shop("seller1", "Foodhunt", "live", { own: true, email: "hello@foodhunt.test", ownerPhone: "2348000000101", location: "Moremi Hall", replies30: 412, orders30: 61, sales30: 186500, setup: steps(5), payout: { bankName: "GTBank", accountEnd: "4821" } }),
-    shop("mamatee", "Mama Tee's Kitchen", "live", { contactName: "Tolani Ade", email: "mamatee@example.test", ownerPhone: "2348000000102", location: "Awolowo Hall", replies30: 268, orders30: 47, sales30: 143200, payout: { bankName: "Opay", accountEnd: "1190" }, note: "Busiest at lunch. Asked about group orders." }),
-    shop("glow", "Glow by Tolu", "live", { businessType: "bookable", contactName: "Tolu Bello", email: "glow@example.test", ownerPhone: "2348000000103", location: "Moremi Hall", replies30: 96, orders30: 9, sales30: 52000 }),
-    shop("prints", "Campus Prints", "live", { contactName: "Seyi Ojo", email: "prints@example.test", ownerPhone: "2348000000104", location: "SUB", replies30: 51, orders30: 18, sales30: 23400 }),
-    shop("gadgets", "Kunle Gadgets", "review", { contactName: "Kunle Ajayi", email: "kunle@example.test", ownerPhone: "2348000000105", location: "Fajuyi Hall", reviewRequestedAt: iso(now - 40 * M), approvedAt: "", createdAt: iso(now - 2 * D) }),
-    shop("adire", "Adire Threads", "review", { contactName: "Bisola Ade", email: "adire@example.test", ownerPhone: "2348000000106", location: "Mozambique Hall", reviewRequestedAt: iso(now - 3 * H), approvedAt: "", createdAt: iso(now - 4 * D) }),
-    shop("sweet", "Sweet Tooth Bakes", "setup", { email: "sweettooth@example.test", approvedAt: "", createdAt: iso(now - 1 * D) }),
-    shop("cuts", "Fresh Cuts Barbers", "paused", { businessType: "bookable", contactName: "Femi Ola", email: "cuts@example.test", ownerPhone: "2348000000107", location: "Angola Hall", replies30: 12 })
+    shop("seller1", "Foodhunt", "live", { kind: "food", tagline: "Test shop on Stafly", own: true, email: "hello@foodhunt.test", ownerPhone: "2348000000101", location: "Moremi Hall", replies30: 412, orders30: 61, sales30: 186500, setup: steps(5), payout: { bankName: "GTBank", accountEnd: "4821" } }),
+    shop("mamatee", "Mama Tee's Kitchen", "live", { kind: "food", rating: { count: 126, avg: 4.8 }, tagline: "Party jollof, every afternoon", logo: "shop-logo.jpg", cover: "shop-logo.jpg", contactName: "Tolani Ade", email: "mamatee@example.test", ownerPhone: "2348000000102", location: "Awolowo Hall", replies30: 268, orders30: 47, sales30: 143200, payout: { bankName: "Opay", accountEnd: "1190" }, note: "Busiest at lunch. Asked about group orders." }),
+    shop("glow", "Glow by Tolu", "live", { kind: "beauty", rating: { count: 31, avg: 4.9 }, tagline: "Lashes and nails in Moremi", businessType: "bookable", contactName: "Tolu Bello", email: "glow@example.test", ownerPhone: "2348000000103", location: "Moremi Hall", replies30: 96, orders30: 9, sales30: 52000 }),
+    shop("prints", "Campus Prints", "live", { kind: "printing", rating: { count: 12, avg: 4.6 }, contactName: "Seyi Ojo", email: "prints@example.test", ownerPhone: "2348000000104", location: "SUB", replies30: 51, orders30: 18, sales30: 23400 }),
+    shop("gadgets", "Kunle Gadgets", "review", { kind: "gadgets", tagline: "Chargers, earpieces and phone repairs", contactName: "Kunle Ajayi", email: "kunle@example.test", ownerPhone: "2348000000105", location: "Fajuyi Hall", reviewRequestedAt: iso(now - 40 * M), approvedAt: "", createdAt: iso(now - 2 * D) }),
+    shop("adire", "Adire Threads", "review", { kind: "fashion", contactName: "Bisola Ade", email: "adire@example.test", ownerPhone: "2348000000106", location: "Mozambique Hall", reviewRequestedAt: iso(now - 3 * H), approvedAt: "", createdAt: iso(now - 4 * D) }),
+    shop("sweet", "Sweet Tooth Bakes", "setup", { kind: "food", email: "sweettooth@example.test", approvedAt: "", createdAt: iso(now - 1 * D) }),
+    shop("cuts", "Fresh Cuts Barbers", "paused", { kind: "services", businessType: "bookable", contactName: "Femi Ola", email: "cuts@example.test", ownerPhone: "2348000000107", location: "Angola Hall", replies30: 12 })
   ];
   var SH = {}; sellers.forEach(function (s) { SH[s.sellerId] = s; });
   function order(ref, sid, buyer, phone, items, fee, stage, paidAgo, o) {

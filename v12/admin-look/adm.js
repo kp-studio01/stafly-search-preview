@@ -76,7 +76,29 @@
     return '<span class="fc' + (cls ? " " + cls : "") + '">' + (FACES.length ? FACES[h % FACES.length] : "") + "</span>";
   }
   function initials(n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?").charAt(0) + (p[1] ? p[1].charAt(0) : "")).toUpperCase(); }
-  function logo(s, size) { return '<span class="logo' + (size ? " " + size : "") + '">' + esc(initials(s.businessName || s.email || s.sellerId)) + "</span>"; }
+  // Shop logo: the real photo when the shop has one, else initials on one of
+  // Search's shop colours (same colours Search gives shops without a logo).
+  var PAL = ["#FFD7B5", "#F6D77A", "#BDEBD3", "#F7C6E6", "#D9CCFF"];
+  function tint(s) { var h = 0, t = String(s.sellerId || s.businessName || ""); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return PAL[h % PAL.length]; }
+  function logo(s, size) {
+    var c = "logo" + (size ? " " + size : "");
+    if (s.logo) return '<span class="' + c + ' ph"><img src="' + esc(s.logo) + '" alt="" loading="lazy"></span>';
+    return '<span class="' + c + '" style="--lg:' + tint(s) + '">' + esc(initials(s.businessName || s.email || s.sellerId)) + "</span>";
+  }
+  function tick() { return '<svg class="vtick" viewBox="0 0 24 24" aria-label="Approved">' + (window.ADM_TICK || "") + "</svg>"; }
+  var TKT = { food: "#F07A3A", fashion: "#7C93FF", beauty: "#FF7AA8", printing: "#45BCD0", gadgets: "#4CC7A4", services: "#D7BC4A" };
+  var KIND = { food: "Food", fashion: "Fashion", beauty: "Beauty", printing: "Printing", gadgets: "Gadgets", services: "Services" };
+  function kindOf(s) { return (s && s.kind && TKT[s.kind]) ? s.kind : s && s.businessType === "bookable" ? "services" : "food"; }
+  function code(ref) { return "SF-" + String(ref || "").replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase(); }
+  // The Search order ticket: dark top with the shop's kind drawn big, a cut, and a stub
+  function ticket(o) {
+    var g = o.glyph || (window.ADM_CAT || {})[o.kind] || (window.ADM_CAT || {}).food || "", art = '<svg viewBox="0 0 24 24">' + g + "</svg>";
+    return '<div class="tk" style="--tt:' + (o.color || TKT[o.kind] || TKT.food) + '"><div class="tk-top"><div class="tk-art"><span class="sl"></span><i class="c">' + art + '</i><i class="b">' + art + '</i><i class="a">' + art + '</i></div><span class="tk-gr"></span>' +
+      '<div class="tk-row">' + o.who + "<span><small>" + o.small + "</small>" + o.name + "</span></div>" +
+      '<h2 class="' + (o.hcls || "") + '"' + (o.h.length > 14 ? ' style="font-size:32px"' : "") + ">" + o.h + "</h2>" + (o.sub ? "<p>" + o.sub + "</p>" : "") +
+      (o.seg != null ? '<div class="tk-seg">' + [1, 2, 3, 4].map(function (i) { return "<i" + (i <= o.seg ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" : "") +
+      '</div><div class="tk-cut"></div><div class="tk-stub"><div><small>' + o.stubT + "</small><b>" + o.stubB + "</b></div>" + (o.stubR || "") + "</div></div>";
+  }
   function waLink(p) { var d = String(p || "").replace(/\D/g, ""); return d ? "https://wa.me/" + d : ""; }
   function phoneShow(p) { var d = String(p || "").replace(/\D/g, ""); if (/^234\d{10}$/.test(d)) return "0" + d.slice(3, 6) + " " + d.slice(6, 9) + " " + d.slice(9); return d || "\u2014"; }
   function sb(parts, warn) { parts = parts.filter(Boolean); return '<span class="sb' + (warn ? " warn" : "") + '">' + parts.map(function (p) { return "<span>" + p + "</span>"; }).join("<i></i>") + "</span>"; }
@@ -244,7 +266,7 @@
     if (k === "unpaid") return ["", "Not paid", "Checkout started " + agoLong(o.createdAt) + ", no payment", 0];
     var step = { paid: 1, accepted: 2, ready: 3, on_the_way: 3, delivered: 4, declined: 1 }[o.stage] || 1;
     if (o.handled) return ["grn", "Handled", "Closed by " + esc(o.handled.by || "the team") + " " + agoLong(o.handled.at), step];
-    if (k === "refund") return ["red", "Refund", "The shop declined. The buyer needs their money back.", 1];
+    if (k === "refund") return ["red", "Refund", "The shop declined it", 1];
     if (k === "late") return ["red", "Late", esc(o.stuck), step];
     if (o.stage === "delivered") return ["grn", "Done", (o.pickup ? "Picked up" : "Delivered") + " " + agoLong((o.timeline || []).slice(-1)[0] ? o.timeline.slice(-1)[0].at : o.paidAt), 4];
     var x = STAGE[o.stage] || STAGE.paid;
@@ -258,8 +280,8 @@
     var pr = probs().filter(function (p) { return p.id === "o:" + o.ref; })[0];
     var subtotal = 0; (o.items || []).forEach(function (i) { subtotal += (Number(i.price) || 0) * (Number(i.qty) || 1); });
     el.innerHTML = subHead("Order") +
-      '<div class="tkt ' + st[0] + '"><div class="tr">' + face(o.buyer + o.phone) + "<div><small>Order #" + esc(String(o.ref).split("-").pop().slice(-6)) + "</small><b>" + esc(o.buyer || "Buyer") + "</b></div></div>" +
-        "<h2>" + st[1] + "</h2><p>" + st[2] + '</p><div class="seg">' + [1, 2, 3, 4].map(function (i) { return "<i" + (i <= st[3] ? ' class="on"' : "") + "></i>"; }).join("") + "</div></div>" +
+      ticket({ kind: kindOf(s), who: face(o.buyer + o.phone, "sm"), small: esc(o.shop || "Order"), name: esc(o.buyer || "Buyer"), h: st[1], hcls: st[0], sub: st[2], seg: st[0] === "red" || st[1] === "Not paid" ? null : st[3],
+        stubT: "Order code", stubB: code(o.ref), stubR: '<button type="button" class="tk-btn" data-copy="' + esc(code(o.ref)) + '">' + ic("copy") + "Copy</button>" }) +
       (o.handled && o.handled.note ? sh("How it was handled") + '<div class="card note"><p style="color:var(--ink)">' + esc(o.handled.note) + "</p><p>" + esc(o.handled.by || "") + " \u00B7 " + agoLong(o.handled.at) + "</p></div>" : "") +
       sh("What they ordered") +
       '<div class="card sum">' + (o.items || []).map(function (i) { return "<div><span>" + ((Number(i.qty) || 1) > 1 ? i.qty + " \u00D7 " : "") + esc(i.name) + '</span><b class="num">' + cash((Number(i.price) || 0) * (Number(i.qty) || 1)) + "</b></div>"; }).join("") +
@@ -281,7 +303,6 @@
       "</div>" +
       sh("Timeline") +
       '<div class="card tl">' + (o.timeline || []).map(function (t) { return "<div><b>" + (TLW[t.s] || esc(t.s)) + "</b><span>" + day(t.at) + ", " + clock(t.at) + "</span></div>"; }).join("") + "</div>" +
-      '<p class="hint" style="margin:6px 6px 0">Order code ' + esc(o.ref) + "</p>" +
       '<div class="grow1"></div>' +
       '<div class="foot">' + (o.phone ? '<a class="btn grow" href="' + waLink(o.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message buyer</a>" : "") +
         (pr && pr.state === "open" && can("note") ? '<button type="button" class="btn pr grow" data-pclose="' + esc(pr.id) + '">Mark handled</button>'
@@ -303,8 +324,10 @@
     if (!p) { el.innerHTML = subHead("Problem") + emp("sCheck", "Problem not found", "It may have been cleared."); return; }
     var k = PKIND[p.kind] || PKIND.report, open = p.state === "open", s = by(p.sid) || { businessName: p.shop, sellerId: p.sid };
     el.innerHTML = subHead("Problem") +
-      '<div class="tkt ' + (open ? "red" : "grn") + '"><div class="tr"><span class="ti" style="background:rgba(255,255,255,.1);color:#fff;width:40px;height:40px">' + ic(k[0]) + "</span><div><small>" + k[2] + "</small><b>" + esc(p.shop || "") + "</b></div></div>" +
-        '<h2 style="font-size:' + (pTitle(p).length > 24 ? "26px;line-height:31px" : "36px") + '">' + esc(pTitle(p)) + "</h2><p>" + (open ? (pTitle(p) !== p.title && p.kind !== "refund" ? esc(p.title) : "Waiting " + ago(p.at)) : "Closed " + agoLong(p.closedAt) + (p.by ? " by " + esc(p.by) : "")) + "</p></div>" +
+      ticket({ glyph: IC[k[0]], color: open ? (p.kind === "order" ? "#F5B83D" : "#FF6B6F") : "#4CC782", who: '<span class="tk-ic">' + ic(k[0]) + "</span>", small: k[2], name: esc(p.shop || ""),
+        h: esc(pTitle(p)), sub: open ? (p.kind === "order" ? esc(shortStuck({ stuck: p.title }).replace(/^.*? after /, "After ")) : "") : "Closed " + agoLong(p.closedAt) + (p.by ? " by " + esc(p.by) : ""),
+        stubT: p.ref ? "Order code" : "From", stubB: p.ref ? code(p.ref) : '<span class="nm">' + esc(p.buyer || "A buyer") + "</span>",
+        stubR: open ? '<span class="tk-pill">' + ic("clock") + ago(p.at) + "</span>" : '<span class="tk-pill ok">' + ic("check") + "Closed</span>" }) +
       (!open && p.closeNote ? sh("What was done") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.closeNote) + "</p></div>" : "") +
       (p.detail ? sh(p.kind === "report" ? "What the buyer said" : "What they ordered") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.detail) + "</p>" + (p.total ? '<p class="num">' + cash(p.total) + "</p>" : "") + "</div>" : "") +
       sh("People") +
@@ -331,7 +354,7 @@
   function sRow(s) {
     var w = s.status === "review";
     return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed") + (s.own ? ' <span class="os pur" style="vertical-align:2px;margin-left:4px">You</span>' : ""),
-      sb([s.setup ? "Setup " + s.setup.done + " of " + s.setup.total : "", (s.replies30 || 0) + " chats"]),
+      sb([s.status === "setup" && s.setup ? "Setup " + s.setup.done + " of " + s.setup.total : esc(s.location || KIND[kindOf(s)]), (s.replies30 || 0) + " chats"]),
       w ? rt(ago(s.reviewRequestedAt), "waiting") : '<span class="rt">' + sBadge(s.status) + "</span>");
   }
   function pageShops(el) {
@@ -373,13 +396,18 @@
     function kv(k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }
     var wa = s.whatsapp ? "Connected" + (s.waNumber ? " \u00B7 " + esc(s.waNumber) : "") : "Not connected";
     var renew = ""; if (s.waExpiresAt) { var d = Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000); renew = d <= 0 ? '<span class="os red">Ran out</span>' : d <= 10 ? '<span class="os amb">' + d + (d === 1 ? " day left" : " days left") + "</span>" : when(s.waExpiresAt); }
-    el.innerHTML = subHead("Shop") +
-      '<div class="shh">' + logo(s, "big") + "<div><h2>" + esc(s.businessName || "Unnamed") + "</h2><p>" + sBadge(s.status) + (s.own ? badge("pur", "Your shop") : "") + "<span>" + esc(s.email || id) + "</span></p></div></div>" +
-      (s.status === "review" ? '<div class="card note" style="margin-bottom:14px"><p style="color:var(--ink)"><b>Asked to go live ' + agoLong(s.reviewRequestedAt) + ".</b></p><p>Check the setup below, then approve or decline.</p></div>" : "") +
-      '<div class="chips">' +
-        '<a class="mc" href="/dashboard?sellerId=' + encodeURIComponent(id) + '" data-viewas target="_blank" rel="noopener">' + ic("sEye") + (OWNER ? "View as them" : "View") + "</a>" +
-        (s.ownerPhone ? '<a class="mc" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message owner</a>" : "") +
-        (a === "approved" && can("revoke") && !s.own ? '<button class="mc" type="button" data-unapprove="' + esc(id) + '">' + ic("undo-2") + "Take back approval</button>" : "") +
+    var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {};
+    el.innerHTML =
+      '<div class="cov' + (s.cover ? " ph" : "") + '" style="' + (s.cover ? "background-image:url(&quot;" + esc(s.cover) + "&quot;)" : "--lg:" + tint(s)) + '"><div class="cbar"><button class="circ gl" type="button" data-back aria-label="Back">' + ic("sBack") + "</button></div></div>" +
+      '<div class="sph"><span class="splg">' + logo(s, "big") + '<em class="' + (st[0] || "set") + '">' + st[1] + "</em></span></div>" +
+      '<div class="spid"><h2>' + esc(s.businessName || "Unnamed") + (live ? tick() : "") + "</h2>" +
+        '<div class="spm">' + (rt0.count ? ic("star") + "<b>" + Number(rt0.avg).toFixed(1) + "</b> (" + rt0.count + ")<i></i>" : "") + (s.own ? "<span>Your shop</span><i></i>" : "") + "<span>" + esc(s.location || KIND[kindOf(s)]) + "</span></div>" +
+        (s.tagline ? "<p>" + esc(s.tagline) + "</p>" : "") + "</div>" +
+      (s.status === "review" ? '<div class="wait">' + ic("clock") + "<span>Asked to go live " + agoLong(s.reviewRequestedAt) + "</span></div>" : "") +
+      '<div class="chips spc">' +
+        (s.ownerPhone ? '<a class="mc" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message</a>" : "") +
+        '<a class="mc" href="../seller/?sellerId=' + encodeURIComponent(id) + '" data-viewas target="_blank" rel="noopener">' + ic("sEye") + (OWNER ? "View as them" : "View") + "</a>" +
+        (a === "approved" && can("revoke") && !s.own ? '<button class="mc" type="button" data-unapprove="' + esc(id) + '">' + ic("undo-2") + "Take back</button>" : "") +
       "</div>" +
       sh("Last 30 days") +
       '<div class="strip"><div><b class="num">' + (s.replies30 || 0).toLocaleString() + "</b><span>Chats</span></div>" +
@@ -387,24 +415,24 @@
         '<div><b class="num">' + cash(s.sales30 || 0) + "</b><span>Sales</span></div></div>" +
       sh("Details") +
       '<div class="card sum">' + kv("Owner", esc(s.contactName || "\u2014")) + kv("Email", esc(s.email || "\u2014")) +
-        kv("Alert number", s.ownerPhone ? '<a href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + phoneShow(s.ownerPhone) + "</a>" : "\u2014") +
-        kv("Sells", (s.businessType === "bookable" ? "Services" : "Products") + (s.location ? " \u00B7 " + esc(s.location) : "")) +
+        kv("Phone", s.ownerPhone ? '<a href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + phoneShow(s.ownerPhone) + "</a>" : "\u2014") +
+        kv("Sells", KIND[kindOf(s)] + (s.businessType === "bookable" ? " \u00B7 Bookings" : "")) +
         kv("WhatsApp", wa) +
         kv("Payouts", s.payout ? esc(s.payout.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7 " + esc(s.payout.accountEnd) : "Not set up") +
         (s.whatsapp && s.waMonth ? kv("Messages this month", Number(s.waMonth.replies).toLocaleString() + " of " + Number(s.waMonth.free).toLocaleString()) : "") +
         (renew ? kv("Connection renews", renew) : "") +
         kv("Joined", when(s.createdAt)) + kv("Shop ID", esc(id)) + "</div>" +
       sh("Setup", s.setup && s.setup.done < s.setup.total ? '<span class="all" style="padding:0">' + s.setup.done + " of " + s.setup.total + "</span>" : "") +
-      (s.setup && s.setup.done === s.setup.total ? '<div class="card opts"><div class="opt"><span class="ti grn">' + ic("check") + '</span><span class="tx"><b>All ' + s.setup.total + ' steps done</b><span>' + steps.map(function (x) { return esc(x.t); }).join(", ") + "</span></span></div></div>" :
+      (s.setup && s.setup.done === s.setup.total ? '<div class="card opts"><div class="opt"><span class="ti grn">' + ic("check") + '</span><span class="tx"><b>All ' + s.setup.total + " steps done</b></span></div></div>" :
       '<div class="card opts">' + steps.map(function (x) { return '<div class="opt"><span class="ti ' + (x.ok ? "grn" : "") + '">' + ic(x.ok ? "check" : "clock") + '</span><span class="tx"><b>' + esc(x.t) + '</b></span><span class="end">' + (x.ok ? badge("grn", "Done") : badge("", "Not yet")) + "</span></div>"; }).join("") + "</div>") +
       sh("Private note") +
-      '<div class="card cardf"><label class="fld"><textarea class="inp" id="snote" rows="3" maxlength="2000" placeholder="Only the Stafly team sees this. e.g. Met at Moremi, sells jollof."' + (can("note") ? "" : " readonly") + ">" + esc(s.note || "") + "</textarea></label>" +
+      '<div class="card cardf"><label class="fld"><textarea class="inp" id="snote" rows="3" maxlength="2000" placeholder="Only the team sees this"' + (can("note") ? "" : " readonly") + ">" + esc(s.note || "") + "</textarea></label>" +
         (can("note") ? '<button type="button" class="btn sm" data-savenote="' + esc(id) + '" style="margin-top:10px">Save note</button>' : "") + "</div>" +
       (can("connect") || (!s.own && (can("pause") || OWNER || can("request"))) ? sh("Manage") +
         '<div class="card opts">' +
           (can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>WhatsApp number</b><span>' + (s.whatsapp ? "Connected" : "Not connected yet") + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
-          (!s.own && can("pause") ? '<button type="button" class="opt" data-pause="' + esc(id) + '"><span class="ti">' + ic(s.status === "paused" ? "play" : "pause") + '</span><span class="tx"><b>' + (s.status === "paused" ? "Resume replies" : "Pause replies") + "</b><span>" + (s.status === "paused" ? "Their assistant starts answering again." : "Their assistant stops answering customers.") + "</span></span></button>" : "") +
-          (!s.own && (OWNER || can("request")) ? '<button type="button" class="opt" data-del="' + esc(id) + '" style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>' + (OWNER ? "Delete account" : "Ask to delete") + '</b><span>Removes products, chats and settings for good.</span></span></button>' : "") +
+          (!s.own && can("pause") ? '<button type="button" class="opt" data-pause="' + esc(id) + '"><span class="ti">' + ic(s.status === "paused" ? "play" : "pause") + '</span><span class="tx"><b>' + (s.status === "paused" ? "Resume replies" : "Pause replies") + "</b></span></button>" : "") +
+          (!s.own && (OWNER || can("request")) ? '<button type="button" class="opt" data-del="' + esc(id) + '" style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>' + (OWNER ? "Delete account" : "Ask to delete") + "</b></span></button>" : "") +
         "</div>" : "") +
       '<div class="grow1"></div>' +
       (!s.own && can("approve") && a !== "approved" ? '<div class="foot">' + (a === "review" ? '<button type="button" class="btn grow" data-decline="' + esc(id) + '">Decline</button>' : "") + '<button type="button" class="btn pr grow" data-approve="' + esc(id) + '">' + ic("check") + "Approve</button></div>" : "");
@@ -436,7 +464,7 @@
     var T = A.team || { members: [] }, ready = !OWNER || (T.ownerTwoStep && T.ownerEmail), me = A.me || {};
     var reqs = (A.reqs || []).slice(0, 8);
     el.innerHTML = subHead("Team", LEAD ? '<button class="circ" type="button" data-addmember aria-label="Add">' + ic("sPlus") + "</button>" : "") +
-      (ready ? "" : '<div class="card opts" style="margin-bottom:14px"><button type="button" class="opt" data-go="settings"><span class="ti amb">' + ic("shield-check") + '</span><span class="tx"><b>Secure your account first</b><span>' + (T.ownerTwoStep ? "" : "Turn on 2-step sign-in. ") + (T.ownerEmail ? "" : "Set your sign-in email.") + '</span></span><span class="end">' + ic("sChev") + "</span></button></div>") +
+      (ready ? "" : '<div class="card opts" style="margin-bottom:14px"><button type="button" class="opt" data-go="settings"><span class="ti amb">' + ic("shield-check") + '</span><span class="tx"><b>Secure your account first</b></span><span class="end">' + ic("sChev") + "</span></button></div>") +
       (reqs.length ? sh("Requests") + '<div class="lst">' + reqs.map(function (r) {
         var t = RQ[r.status] || RQ.pending, mine = r.byId === me.id;
         return row('data-req="' + esc(r.id) + '"', '<span class="ti pur">' + ic(r.kind === "invite" ? "user-plus" : r.kind === "delete-seller" ? "trash-2" : "sSettings") + "</span>", esc(r.title),
@@ -451,13 +479,7 @@
           return row('data-member="' + esc(m.id) + '"', m.photo ? '<span class="fc"><img src="' + esc(m.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover"></span>' : face(m.id + m.name), esc(m.name),
             sb([ROLE_LABEL[m.role], m.lastLoginAt ? "seen " + agoLong(m.lastLoginAt) : "not signed in yet"]), '<span class="rt">' + badge(st[0], st[1]) + "</span>");
         }).join("") + "</div>" +
-      ((T.members || []).length ? "" : '<p class="hint" style="margin:8px 6px 0">No team yet. Tap + to add someone.</p>') +
-      sh("What each role can do") +
-      '<div class="card opts">' +
-        [["Founder", "Everything, including deleting accounts, settings and the whole team. Approves partners\u2019 requests."],
-         ["Partner", "Runs Stafly day to day. Adding people, deleting shops and settings go to the founder as requests."],
-         ["Support", "Approves and declines shops, writes notes, connects WhatsApp, pauses replies."],
-         ["Viewer", "Looks only. Can\u2019t change anything."]].map(function (r) { return '<div class="opt"><span class="tx"><b>' + r[0] + "</b><span>" + r[1] + "</span></span></div>"; }).join("") + "</div>";
+      ((T.members || []).length ? "" : '<p class="hint" style="margin:8px 6px 0">No team yet</p>');
   }
   function roleOpts(cur) {
     function o(v, t, d) { return '<button type="button" class="opt' + (cur === v ? " on" : "") + '" data-role="' + v + '"><span class="tx"><b>' + t + "</b><span>" + d + '</span></span><span class="end"><i class="radio"></i></span></button>'; }
@@ -493,9 +515,9 @@
     sheet({ title: esc(m.name), sub: esc(m.email) + " \u00B7 " + st[1] + " \u00B7 2-step " + (m.twoStep ? "on" : "not set up"),
       body: '<div class="fld"><span>Role</span>' + roleOpts(m.role) + "</div>" +
         '<div class="opts" style="background:var(--field);border-radius:18px">' +
-          (m.status !== "invited" ? '<button type="button" class="opt" data-access><span class="ti">' + ic(m.status === "disabled" ? "play" : "pause") + '</span><span class="tx"><b>' + (m.status === "disabled" ? "Turn access back on" : "Turn off access") + "</b><span>They are signed out of every device.</span></span></button>" : "") +
-          '<button type="button" class="opt" data-reset><span class="ti">' + ic("refresh-ccw") + '</span><span class="tx"><b>' + (m.status === "invited" ? "New invite link" : "Reset password and 2-step") + "</b><span>Makes a fresh invite link.</span></span></button>" +
-          '<button type="button" class="opt" data-remove style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>Remove from team</b><span>The activity log keeps what they did.</span></span></button></div>',
+          (m.status !== "invited" ? '<button type="button" class="opt" data-access><span class="ti">' + ic(m.status === "disabled" ? "play" : "pause") + '</span><span class="tx"><b>' + (m.status === "disabled" ? "Turn access back on" : "Turn off access") + "</b></span></button>" : "") +
+          '<button type="button" class="opt" data-reset><span class="ti">' + ic("refresh-ccw") + '</span><span class="tx"><b>' + (m.status === "invited" ? "New invite link" : "Reset password and 2-step") + "</b></span></button>" +
+          '<button type="button" class="opt" data-remove style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>Remove from team</b></span></button></div>',
       init: function (box, done) {
         role = pickRole(box);
         var after = function (msg) { return function () { done().then(function () { toast(msg); reload(); }); }; };
@@ -524,30 +546,30 @@
   // ------------------------------------------------------------ SETTINGS
   function subSettings(el) {
     var auto = A.settings.approvalMode === "auto", m = A.media || { media: [], max: 6 }, sec = A.sec || {}, T = A.team || {};
-    function radio(v, t, d, on) { return '<button type="button" class="opt' + (on ? " on" : "") + '" data-mode="' + v + '"><span class="tx"><b>' + t + "</b><span>" + d + '</span></span><span class="end"><i class="radio"></i></span></button>'; }
-    function line(icn, t, d, btn, cls) { return '<div class="opt"><span class="ti ' + (cls || "") + '">' + ic(icn) + '</span><span class="tx"><b>' + t + "</b><span>" + d + '</span></span><span class="end">' + (btn || "") + "</span></div>"; }
-    if (!LEAD) { el.innerHTML = subHead("Settings") + '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b><span>Name, photo, password and devices</span></span><span class="end">' + ic("sChev") + "</span></button></div>"; return; }
+    function radio(v, t, d, on) { return '<button type="button" class="opt' + (on ? " on" : "") + '" data-mode="' + v + '"><span class="tx"><b>' + t + "</b>" + (d ? "<span>" + d + "</span>" : "") + '</span><span class="end"><i class="radio"></i></span></button>'; }
+    function line(icn, t, d, btn, cls) { return '<div class="opt"><span class="ti ' + (cls || "") + '">' + ic(icn) + '</span><span class="tx"><b>' + t + "</b>" + (d ? "<span>" + d + "</span>" : "") + '</span><span class="end">' + (btn || "") + "</span></div>"; }
+    if (!LEAD) { el.innerHTML = subHead("Settings") + '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b></span><span class="end">' + ic("sChev") + "</span></button></div>"; return; }
     el.innerHTML = subHead("Settings") +
       sh("Going live") +
-      '<div class="card opts">' + radio("manual", "Manual", "You check each shop and approve it.", !auto) + radio("auto", "Automatic", "A shop that finishes setup goes live straight away.", auto) + "</div>" +
+      '<div class="card opts">' + radio("manual", "Check each shop first", "", !auto) + radio("auto", "Go live straight away", "", auto) + "</div>" +
       (PARTNER ? '<p class="hint" style="margin:0 6px 6px">Changes here go to the founder to approve.</p>' : "") +
-      sh("Alert number") +
-      '<div class="card cardf"><label class="fld"><span>WhatsApp number that hears about new shops. Empty means your own shop\u2019s number.</span><input class="inp num" id="saphone" inputmode="numeric" placeholder="2348012345678" value="' + esc(A.settings.alertPhone || "") + '"></label>' +
+      sh("New shop alerts") +
+      '<div class="card cardf"><label class="fld"><span>WhatsApp number</span><input class="inp num" id="saphone" inputmode="numeric" placeholder="2348012345678" value="' + esc(A.settings.alertPhone || "") + '"></label>' +
         '<button type="button" class="btn sm" data-savephone style="margin-top:10px">' + (PARTNER ? "Ask to change" : "Save") + "</button></div>" +
       (OWNER ? sh("Sign-in page photos", '<span class="all" style="padding:0">' + (m.media || []).length + " of " + (m.max || 6) + "</span>") +
         '<div class="card photos">' + (m.media || []).map(function (x) { return '<div style="background-image:url(' + (B.demo ? esc(x.url || "") : "/login-media/" + encodeURIComponent(x.id)) + ')"><button type="button" class="x" data-mdel="' + esc(x.id) + '" aria-label="Remove">' + ic("x") + "</button></div>"; }).join("") +
           ((m.media || []).length < (m.max || 6) ? '<label>' + ic("image-plus") + '<span>Add</span><input type="file" accept="image/*" id="mfile" hidden></label>' : "") + "</div>" : "") +
       (OWNER ? sh("Sign-in safety") +
         '<div class="card opts">' +
-          line("key-round", "Password", sec.passwordInApp ? "Set here. Change it any time." : sec.passwordSet ? "Set on Render. Change it here to stop relying on Render." : "Not set yet. Add ADMIN_PASSWORD on Render.", sec.passwordSet ? '<button type="button" class="btn sm" data-pwchange>Change</button>' : badge("amb", "To do")) +
-          line("shield-check", "2-step sign-in", sec.twoStepForcedOff ? "Switched off on Render with ADMIN_2FA_OFF." : sec.twoStep ? "On. Signing in needs a code from your phone." : "Off. Turn it on so a stolen password alone can\u2019t get in.", sec.twoStep ? '<button type="button" class="btn sm" data-2fa-off>Turn off</button>' : '<button type="button" class="btn sm pr" data-2fa-on>Turn on</button>', sec.twoStep && !sec.twoStepForcedOff ? "grn" : "amb") +
-          line("lock", "Old admin key link", sec.keyLinks ? "Still works until a password is set on Render." : "Switched off. A leaked link can\u2019t open admin.", sec.keyLinks ? badge("amb", "On") : badge("grn", "Off")) +
-          line("mail", "Your sign-in email", T.ownerEmail ? esc(T.ownerEmail) : "Not set. Set it before adding your team.", T.ownerEmailFromEnv ? badge("grn", "Set") : '<button type="button" class="btn sm' + (T.ownerEmail ? "" : " pr") + '" data-owner-email>' + (T.ownerEmail ? "Change" : "Set") + "</button>") +
-          line("log-out", "Sign out every admin", "Ends every session on every device, including this one.", '<button type="button" class="btn sm dn" data-signout-all>Sign out</button>') +
+          line("key-round", "Password", sec.passwordSet ? "" : "Not set yet", sec.passwordSet ? '<button type="button" class="btn sm" data-pwchange>Change</button>' : badge("amb", "To do")) +
+          line("shield-check", "2-step sign-in", sec.twoStepForcedOff ? "Off on Render" : sec.twoStep ? "On" : "Off", sec.twoStep ? '<button type="button" class="btn sm" data-2fa-off>Turn off</button>' : '<button type="button" class="btn sm pr" data-2fa-on>Turn on</button>', sec.twoStep && !sec.twoStepForcedOff ? "grn" : "amb") +
+          line("lock", "Old admin key link", "", sec.keyLinks ? badge("amb", "On") : badge("grn", "Off")) +
+          line("mail", "Sign-in email", T.ownerEmail ? esc(T.ownerEmail) : "Not set", T.ownerEmailFromEnv ? badge("grn", "Set") : '<button type="button" class="btn sm' + (T.ownerEmail ? "" : " pr") + '" data-owner-email>' + (T.ownerEmail ? "Change" : "Set") + "</button>") +
+          line("log-out", "Sign out every admin", "", '<button type="button" class="btn sm dn" data-signout-all>Sign out</button>') +
         "</div>" : "") +
       sh("More") +
-      '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b><span>Name, photo, password and devices</span></span><span class="end">' + ic("sChev") + "</span></button>" +
-        (A.sec && A.sec.log ? '<button type="button" class="opt" data-go="activity"><span class="ti">' + ic("history") + '</span><span class="tx"><b>Activity</b><span>Sign-ins and every change made here</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") + "</div>";
+      '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b></span><span class="end">' + ic("sChev") + "</span></button>" +
+        (A.sec && A.sec.log ? '<button type="button" class="opt" data-go="activity"><span class="ti">' + ic("history") + '</span><span class="tx"><b>Activity</b></span><span class="end">' + ic("sChev") + "</span></button>" : "") + "</div>";
     var mf = $("#mfile", el);
     if (mf) mf.onchange = function () {
       var f = this.files && this.files[0]; if (!f) return; var fd = new FormData(); fd.append("image", f);
@@ -583,17 +605,17 @@
       '<div class="chips"><button class="mc" type="button" data-editname>' + ic("user-round") + "Edit name</button>" + '<button class="mc" type="button" data-pickphoto>' + ic("image-plus") + "Change photo</button>" + (me.photo ? '<button class="mc" type="button" data-nophoto>' + ic("x") + "Remove photo</button>" : "") + "</div>" +
       sh("Sign-in") +
       '<div class="card opts">' +
-        '<div class="opt"><span class="ti">' + ic("key-round") + '</span><span class="tx"><b>Password</b><span>Change the password you sign in with.</span></span><span class="end"><button type="button" class="btn sm" data-pwchange>Change</button></span></div>' +
+        '<div class="opt"><span class="ti">' + ic("key-round") + '</span><span class="tx"><b>Password</b></span><span class="end"><button type="button" class="btn sm" data-pwchange>Change</button></span></div>' +
         '<div class="opt"><span class="ti ' + (me.twoStep || (OWNER && A.sec && A.sec.twoStep) ? "grn" : "amb") + '">' + ic("shield-check") + '</span><span class="tx"><b>2-step sign-in</b><span>' + (me.twoStep || (OWNER && A.sec && A.sec.twoStep) ? "On" : "Not set up") + "</span></span></div>" +
-        '<button type="button" class="opt" data-signout-me><span class="ti">' + ic("log-out") + '</span><span class="tx"><b>Sign out</b><span>Sign out of this device.</span></span></button>' +
-        '<button type="button" class="opt" data-signout-mine style="color:var(--red)"><span class="ti red">' + ic("log-out") + '</span><span class="tx"><b>Sign out of all my devices</b><span>Including this one.</span></span></button></div>' +
+        '<button type="button" class="opt" data-signout-me><span class="ti">' + ic("log-out") + '</span><span class="tx"><b>Sign out</b></span></button>' +
+        '<button type="button" class="opt" data-signout-mine style="color:var(--red)"><span class="ti red">' + ic("log-out") + '</span><span class="tx"><b>Sign out of all my devices</b></span></button></div>' +
       sh("Signed-in devices") +
       ((S0.sessions || []).length ? '<div class="lst">' + S0.sessions.map(function (x) {
         var phone = /Android|iPhone/.test(x.device);
         return '<div class="row"><span class="ti">' + ic(phone ? "smartphone" : "laptop") + '</span><span class="tx"><b>' + (x.mine ? "" : esc(x.name || "Someone") + " \u00B7 ") + esc(x.device || "Unknown device") + "</b>" + sb([x.current ? "Active now" : "Active " + agoLong(x.lastSeen), x.ip ? esc(x.ip) : ""]) + "</span>" +
           (x.current ? '<span class="rt">' + badge("pur", "This one") + "</span>" : '<button type="button" class="btn sm" data-sess-end="' + esc(x.id) + '">Sign out</button>') + "</div>";
       }).join("") + "</div>" : emp("laptop", "Only this device", "")) +
-      '<p class="hint" style="margin:8px 6px 0">Each device signs out by itself after ' + Math.round((S0.idleMinutes || 120) / 60) + " hours without use.</p>";
+      "";
     var f = $("#mephoto", el);
     if (f) f.onchange = function () {
       var file = this.files && this.files[0]; if (!file) return;
@@ -653,7 +675,7 @@
       '<div class="dlb">Appearance</div>' +
       '<div class="thm"><button type="button" data-theme="dark"' + (isDark() ? ' class="on"' : "") + ">" + ic("sDark") + 'Dark</button><button type="button" data-theme="light"' + (isDark() ? "" : ' class="on"') + ">" + ic("sLight") + "Light</button></div>" +
       '<div class="dg"><a class="li" href="../seller/">' + ic("sShop") + '<span>Open my shop</span><svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></a>" + li("data-signout-me", "log-out", "Sign out", 0, "dn") + "</div>" +
-      '<div class="dfoot">Approvals: ' + (A.settings.approvalMode === "auto" ? "automatic" : "manual") + "</div>";
+      "";
   }
   function isDark() { return document.documentElement.classList.contains("dk"); }
   function setTheme(t) {
@@ -785,6 +807,7 @@
     if (has("data-schip")) { A.schip = g("data-schip"); $$("[data-schip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawShops(); return; }
     if (has("data-logtab")) { A.logTab = g("data-logtab"); A.logN = 12; renderSub(); return; }
     if (has("data-logmore")) { A.logN += 20; renderSub(); return; }
+    if (has("data-copy")) { copy(g("data-copy")); return; }
     if (has("data-pclose")) { closeProblem(g("data-pclose")); return; }
     if (has("data-popen")) { post("/api/admin/problems/state", { id: g("data-popen"), state: "open" }).then(function () { toast("Opened again"); reload(); }).catch(function (x) { toast(x.message); }); return; }
     if (has("data-approve")) { var s1 = by(g("data-approve")) || {}; confirmIt("Approve " + (s1.businessName || "this shop") + "?", "They go live on Stafly" + (s1.whatsapp ? "." : ". Connect their WhatsApp next."), "Approve").then(function (ok) { if (ok) decide(s1.sellerId, "approve"); }); return; }
