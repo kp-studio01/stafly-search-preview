@@ -9166,7 +9166,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(.g-go,
       
       [].forEach.call(P.children,function(el){
         if(el.getAnimations)el.getAnimations().forEach(function(a){if(a.id==='m314')a.cancel();});
-        var a=el.animate([{transform:'translateY(12px)'},{transform:'translateY(0)'}],{duration:440,easing:'cubic-bezier(.32,.72,0,1)'});var f=el.animate(window.SELLM?[{opacity:1},{opacity:1}]:[{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});f.id='m314';a.id='m314';
+        var a=el.animate([{transform:'translateY(12px)'},{transform:'translateY(0)'}],{duration:440,easing:'cubic-bezier(.32,.72,0,1)'});a.id='m314';
       });
     }catch(_){}
     return r;
@@ -11320,6 +11320,11 @@ html body .sv-sw{overflow:clip;overflow-clip-margin:8px}
       closed group. (After its first slide the pill script leaves the two buttons raised above the page; the next redraw put them back, which changed
       the drawing order of the rows around them once.) */
 html body :is(.lv-tabs,.m-thm){overflow:clip;position:relative;isolation:isolate}
+
+/* s254 (Peter 21 Dec, recording: the bottom of the filter is "kinda loose"). When the list in a panel is pulled past its end, Chrome on Android stretches
+   the whole list like rubber, and the Clear / Show buttons, which sit at the bottom of that list, rose and fell with it on every pull. Samsung Internet
+   does not stretch, so it never showed there. No stretch inside panels now: the list stops at its end and the buttons stay put. */
+html body :is(#catSheet,#shSheet,#mFs .fs-b,#miSh .bx,#miSh .in,#svCm .cm-p){overscroll-behavior:none}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
