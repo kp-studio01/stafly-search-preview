@@ -11325,6 +11325,12 @@ html body :is(.lv-tabs,.m-thm){overflow:clip;position:relative;isolation:isolate
    the whole list like rubber, and the Clear / Show buttons, which sit at the bottom of that list, rose and fell with it on every pull. Samsung Internet
    does not stretch, so it never showed there. No stretch inside panels now: the list stops at its end and the buttons stay put. */
 html body :is(#catSheet,#shSheet,#mFs .fs-b,#miSh .bx,#miSh .in,#svCm .cm-p){overscroll-behavior:none}
+
+/* s255 (Peter 21 Dec, second recording: the filter bottom still "loose"). The real cause: the Clear / Show bar is held 20 px below the panel's
+   edge to hide the panel's own bottom padding, but in the last 20 px of the list it let go and rode up with the list, then fell back when he
+   pulled down. Measured: bar bottom 891 while scrolling, 871 at the end. Now the bar eats that padding, so it sits on the edge at every point. */
+html body #catSheet .lvft{margin-bottom:calc(-20px - env(safe-area-inset-bottom))!important}
+@media (min-width:821px){html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #catSheet .lvft.lvft{margin-bottom:-20px!important}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
