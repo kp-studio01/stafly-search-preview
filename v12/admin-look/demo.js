@@ -11,7 +11,7 @@
   }
   var sellers = [
     shop("seller1", "Foodhunt", "live", { kind: "food", tagline: "Test shop on Stafly", own: true, email: "hello@foodhunt.test", ownerPhone: "2348000000101", location: "Moremi Hall", replies30: 412, orders30: 61, sales30: 186500, setup: steps(5), payout: { bankName: "GTBank", accountEnd: "4821" } }),
-    shop("mamatee", "Mama Tee's Kitchen", "live", { kind: "food", rating: { count: 126, avg: 4.8 }, tagline: "Party jollof, every afternoon", logo: "shop-logo.jpg", cover: "shop-logo.jpg", contactName: "Tolani Ade", email: "mamatee@example.test", ownerPhone: "2348000000102", location: "Awolowo Hall", replies30: 268, orders30: 47, sales30: 143200, payout: { bankName: "Opay", accountEnd: "1190" }, note: "Busiest at lunch. Asked about group orders." }),
+    shop("mamatee", "Mama Tee's Kitchen", "live", { kind: "food", rating: { count: 126, avg: 4.8 }, tagline: "Party jollof, every afternoon", logo: "shop-logo.jpg", cover: "shop-cover.jpg", contactName: "Tolani Ade", email: "mamatee@example.test", ownerPhone: "2348000000102", location: "Awolowo Hall", replies30: 268, orders30: 47, sales30: 143200, payout: { bankName: "Opay", accountEnd: "1190" }, note: "Busiest at lunch. Asked about group orders." }),
     shop("glow", "Glow by Tolu", "live", { kind: "beauty", rating: { count: 31, avg: 4.9 }, tagline: "Lashes and nails in Moremi", businessType: "bookable", contactName: "Tolu Bello", email: "glow@example.test", ownerPhone: "2348000000103", location: "Moremi Hall", replies30: 96, orders30: 9, sales30: 52000 }),
     shop("prints", "Campus Prints", "live", { kind: "printing", rating: { count: 12, avg: 4.6 }, contactName: "Seyi Ojo", email: "prints@example.test", ownerPhone: "2348000000104", location: "SUB", replies30: 51, orders30: 18, sales30: 23400 }),
     shop("gadgets", "Kunle Gadgets", "review", { kind: "gadgets", tagline: "Chargers, earpieces and phone repairs", contactName: "Kunle Ajayi", email: "kunle@example.test", ownerPhone: "2348000000105", location: "Fajuyi Hall", reviewRequestedAt: iso(now - 40 * M), approvedAt: "", createdAt: iso(now - 2 * D) }),
@@ -43,6 +43,23 @@
     order("SW-PRINTS-C9X2JM", "prints", "David Okon", "2348030000209", [J("Binding", 1500)], 0, "delivered", 26 * H, { pickup: true }),
     order("SW-MAMATEE-L4V6QT", "mamatee", "Grace Udo", "2348030000210", [J("Jollof rice and chicken", 2500)], 300, "pending", 50 * M, { status: "pending", hall: "Fajuyi Hall" })
   ];
+  // made-up history: a month of finished orders, so Analytics has something to show
+  (function () {
+    var x = 7, r = function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+    var P = ["Tolu Adeyemi", "Chidera Okafor", "Samuel Kalu", "Funke Ola", "Ifeoluwa Ade", "Bisi Lawal", "Kunle Bello", "Ada Nwosu", "Zainab Musa", "Femi Johnson", "Grace Udo", "David Okon", "Halima Sani", "Emeka Obi", "Seun Akin", "Blessing Eze", "Tobi Alade", "Ruth Danjuma", "Yusuf Bala", "Kemi Oni", "Ngozi Eke", "Dayo Fash", "Simi Coker", "Ugo Nnamdi", "Lola Bakare", "Peace Etim"];
+    var PH = { "Chidera Okafor": 201, "Ifeoluwa Ade": 202, "Bisi Lawal": 203, "Kunle Bello": 204, "Tolu Adeyemi": 205, "Femi Johnson": 207, "Zainab Musa": 208, "David Okon": 209, "Grace Udo": 210, "Ngozi Eke": 211 };
+    var HL = ["Moremi Hall", "Awolowo Hall", "Fajuyi Hall", "Moremi Hall", "Mozambique Hall", "Angola Hall", "Awolowo Hall"], HR = [9, 11, 12, 12, 13, 13, 14, 15, 17, 18, 18, 19, 20];
+    var M2 = { seller1: [["Fried rice and turkey", 3000], ["Jollof rice and chicken", 2500], ["Bottled water", 200]], mamatee: [["Jollof rice and chicken", 2500], ["White rice and stew", 2000], ["Ofada rice and ayamase", 3500]], prints: [["Printing per page", 50], ["Binding", 1500]], glow: [["Classic lash", 8000], ["Gel nails", 5000]] };
+    var SD = ["mamatee", "seller1", "mamatee", "prints", "seller1", "glow", "mamatee", "seller1", "prints"], day0 = Math.floor((now + H) / D) * D - H, n = 0;
+    for (var d = 29; d >= 0; d--) {
+      var k = 3 + Math.floor(r() * 4) + (d < 14 ? 1 : 0);
+      for (var i = 0; i < k; i++) {
+        var t = day0 - d * D + HR[Math.floor(r() * HR.length)] * H + Math.floor(r() * 59) * M; if (t > now - 6 * H) continue;
+        var sid = SD[Math.floor(r() * SD.length)], pool = d > 6 ? 19 : P.length, bi = Math.floor(Math.pow(r(), 1.7) * pool), m = M2[sid][Math.floor(r() * M2[sid].length)], q = m[1] === 50 ? 10 + Math.floor(r() * 5) * 10 : m[1] === 200 ? 4 : r() > .8 ? 2 : 1, pick = sid === "prints" || sid === "glow", hall = HL[(bi + (r() > .8 ? 1 : 0)) % HL.length];
+        orders.push(order("SW-DEMO-" + ("00000" + (++n * 7919 % 1000000).toString(36).toUpperCase()).slice(-6), sid, P[bi], "2348030000" + (PH[P[bi]] || 220 + bi), [J(m[0], m[1], q)], pick ? 0 : 300, "delivered", now - t, pick ? { pickup: true } : { hall: hall }));
+      }
+    }
+  })();
   var reports = [
     { id: "a1b2c3d4e5f6", kind: "report", title: "Order never came", shop: "Campus Prints", sid: "prints", detail: "Paid at 1pm for printing. Nobody answered my messages.", phone: "2348030000211", buyer: "Ngozi Eke", at: iso(now - 55 * M) },
     { id: "b7c8d9e0f1a2", kind: "report", title: "Rude reply", shop: "Mama Tee's Kitchen", sid: "mamatee", detail: "The seller shouted at me when I asked about my change.", phone: "2348030000212", buyer: "Uche Obi", at: iso(now - 2 * D) }
