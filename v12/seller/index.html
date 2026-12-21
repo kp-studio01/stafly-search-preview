@@ -11345,6 +11345,14 @@ html body :is(#mSub,#mPage)>.m-foot{margin-top:var(--sv-fg,0px)}
 
 /* s257: shop page "Delivery and pickup": plain lines like the Menu card; the time is quieter than the name */
 html body .sv-dp .sv-dpr{cursor:default;pointer-events:none}
+
+/* s259: Open status on the shop page ticket: no loose dot; the clock tile carries the colour (green open, amber closing soon) */
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-info.sptk>div>b>i{display:none!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.open)>.sp-ic{background:rgba(91,227,164,.14)!important;box-shadow:inset 0 0 0 1px rgba(91,227,164,.16)!important;color:#5BE3A4!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.soon)>.sp-ic{background:rgba(245,185,90,.14)!important;box-shadow:inset 0 0 0 1px rgba(245,185,90,.16)!important;color:#F5B95A!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.open)>.sp-ic{background:rgba(1,129,69,.09)!important;box-shadow:inset 0 0 0 1px rgba(1,129,69,.12)!important;color:#018145!important}
+html[data-spv] body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light :is(#mSub,#mPage) .sp-info.sptk>div:has(>b.soon)>.sp-ic{background:rgba(161,99,9,.09)!important;box-shadow:inset 0 0 0 1px rgba(161,99,9,.12)!important;color:#A16309!important}
+html body .sv-dp .od-ic>svg.sv-bk{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.65!important}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -14001,14 +14009,34 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
       var re=/<button type="button" class="od-opt" data-mtalk="[^"]*"><span class="od-ic">[\s\S]*?<\/span><div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div><em>([\s\S]*?)<\/em><\/button>/g;
       while((m=re.exec(part))){var t=m[1].trim();
         var ic=(m[0].match(/<span class="od-ic">([\s\S]*?)<\/span><div>/)||[])[1]||'';
-        if(t==='Just me'){var eta=m[2].replace(/^Delivered to you,?\s*/,'');rows.push(['Delivery','To your door'+(eta?', '+eta:''),m[3],ic]);}
+        if(t==='Just me'){ic='<svg class="sv-bk" viewBox="1.4 2.6 21.2 21.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.2"/><circle cx="18.5" cy="16.5" r="3.2"/><path d="M5.5 16.5 9 9.5h5l4.5 7M9 9.5 7.8 7H6M14 9.5l1.6-3H18"/></svg>';var eta=m[2].replace(/^Delivered to you,?\s*/,'');var fr=/^₦/.test(m[3].trim())?'From '+m[3].trim():m[3];rows.push(['Delivery','To your door'+(eta?', '+eta:''),fr,ic]);}
         else if(t==='Pick up')rows.push(['Pickup','Collect it at the shop',m[3],ic]);}
       if(!rows.length)return h.slice(0,a)+h.slice(b);
       var title=rows.length>1?'Delivery and pickup':rows[0][0];
+      /* s259: with one row the heading already names it, so the row says what it is instead of repeating "Delivery" */
+      if(rows.length===1){var r0=rows[0];rows[0]=r0[0]==='Delivery'?['To your door',r0[1].replace(/^To your door,?\s*/,''),r0[2],r0[3]]:['At the shop','Collect it yourself',r0[2],r0[3]];}
       /* s258 ("make the design better"): the same rows the shop page had (icon tile, name, one quiet line, price), as information only */
       var html='<div class="m-sh"><b>'+title+'</b></div><div class="m-card od sv-dp">'+rows.map(function(r){
-        return '<div class="od-opt sv-dpr"><span class="od-ic">'+r[3]+'</span><div><b>'+E(r[0])+'</b><span>'+E(r[1])+'</span></div><em>'+r[2]+'</em></div>';}).join('')+'</div>';
+        return '<div class="od-opt sv-dpr"><span class="od-ic">'+r[3]+'</span><div><b>'+E(r[0])+'</b>'+(r[1]?'<span>'+E(r[1])+'</span>':'')+'</div><em>'+r[2]+'</em></div>';}).join('')+'</div>';
       return h.slice(0,a)+html+h.slice(b);}catch(e){try{console.warn('svDP',e&&e.message);}catch(_){}return h;}};})();
+
+/* s259 (Peter 21 Dec 14:09, shop page): delivery showed twice (the ticket's third box and the Delivery part under it), and a delivery fee
+   changes with distance. So: delivery lives only in the Delivery part, priced "From ₦300". The shop page ticket's third box now shows the
+   shop's starting price (lowest price on its menu), a first-impression fact Stafly really has. The map card has no Delivery part, so its
+   ticket keeps delivery, also as "From". Pickup-only shops: the Pickup part says it, so the shop page shows the starting price there too. */
+(function(){var _c=window.spCells;if(typeof _c!=='function')return;var card=0;
+  function low(v){var p=((v&&v.items)||[]).map(function(i){var x=i&&i[1];return typeof x==='string'?Number(x.replace(/[^\d.]/g,'')):Number(x);}).filter(function(x){return x>0&&isFinite(x);});return p.length?Math.min.apply(null,p):0;}
+  function fee(v){var d=v&&v.deliv;if(!d)return '';return d.fee>0?'From '+naira(d.fee):'Free';}
+  window.spCells=function(v,s){var a=_c.apply(this,arguments);try{if(!v||!a||!a.length)return a;var i=a.length-1,l=a[i];
+      if(!/<span>delivery<\/span>|<b>Pick up<\/b><span>only<\/span>/.test(l))return a;
+      if(card){if(v.deliv)a[i]='<div><b>'+fee(v)+'</b><span>delivery</span></div>';}
+      else{var p=low(v);if(p)a[i]='<div class="sv-pc"><b>'+naira(p)+'</b><span>starting price</span></div>';}}catch(e){}return a;};
+  var _sh=window.m2Sheet;if(typeof _sh==='function')window.m2Sheet=function(){card=1;try{return _sh.apply(this,arguments);}finally{card=0;}};
+  window.svFrom=fee;
+  /* the ticket's icon for that box: a price tag instead of the bike */
+  var TAG='<svg viewBox="0 0 24 24"><path d="M3.6 12.4V4.6a1 1 0 0 1 1-1h7.8a1 1 0 0 1 .7.3l7.3 7.3a1 1 0 0 1 0 1.4l-7.8 7.8a1 1 0 0 1-1.4 0l-7.3-7.3a1 1 0 0 1-.3-.7z"/><circle cx="8.4" cy="8.4" r="1.5"/></svg>';
+  function tag(){[].forEach.call(document.querySelectorAll('.sp-info>.sv-pc>em.sp-ic:not([data-svt])'),function(e){e.setAttribute('data-svt','1');e.innerHTML=TAG;});}
+  new MutationObserver(tag).observe(document.documentElement,{childList:true,subtree:true});})();
 </script>
 </body>
 </html>
