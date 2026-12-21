@@ -11344,7 +11344,7 @@ html body :is(.lv-tabs,.m-thm):has(>.sv-pill.rd)>button{transition:transform .12
 html body :is(#mSub,#mPage)>.m-foot{margin-top:var(--sv-fg,0px)}
 
 /* s257: shop page "Delivery and pickup": plain lines like the Menu card; the time is quieter than the name */
-html body .sv-dp .m-price small{font-size:inherit;opacity:.55;font-weight:400}
+html body .sv-dp .sv-dpr{cursor:default;pointer-events:none}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -14000,12 +14000,14 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
       var part=h.slice(c,b),rows=[],m;
       var re=/<button type="button" class="od-opt" data-mtalk="[^"]*"><span class="od-ic">[\s\S]*?<\/span><div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div><em>([\s\S]*?)<\/em><\/button>/g;
       while((m=re.exec(part))){var t=m[1].trim();
-        if(t==='Just me')rows.push(['Delivery',m[2].replace(/^Delivered to you,?\s*/,''),m[3]]);
-        else if(t==='Pick up')rows.push(['Pickup','At the shop',m[3]]);}
+        var ic=(m[0].match(/<span class="od-ic">([\s\S]*?)<\/span><div>/)||[])[1]||'';
+        if(t==='Just me'){var eta=m[2].replace(/^Delivered to you,?\s*/,'');rows.push(['Delivery','To your door'+(eta?', '+eta:''),m[3],ic]);}
+        else if(t==='Pick up')rows.push(['Pickup','Collect it at the shop',m[3],ic]);}
       if(!rows.length)return h.slice(0,a)+h.slice(b);
       var title=rows.length>1?'Delivery and pickup':rows[0][0];
-      var html='<div class="m-sh"><b>'+title+'</b></div><div class="m-card sv-dp" style="padding:4px 16px">'+rows.map(function(r){
-        return '<div class="m-price"><span>'+E(r[0])+(r[1]?'<small> · '+E(r[1])+'</small>':'')+'</span><b>'+r[2]+'</b></div>';}).join('')+'</div>';
+      /* s258 ("make the design better"): the same rows the shop page had (icon tile, name, one quiet line, price), as information only */
+      var html='<div class="m-sh"><b>'+title+'</b></div><div class="m-card od sv-dp">'+rows.map(function(r){
+        return '<div class="od-opt sv-dpr"><span class="od-ic">'+r[3]+'</span><div><b>'+E(r[0])+'</b><span>'+E(r[1])+'</span></div><em>'+r[2]+'</em></div>';}).join('')+'</div>';
       return h.slice(0,a)+html+h.slice(b);}catch(e){try{console.warn('svDP',e&&e.message);}catch(_){}return h;}};})();
 </script>
 </body>
