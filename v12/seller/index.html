@@ -4374,7 +4374,7 @@ const onMap=()=>CUR&&CUR.t==='explore'&&!CUR.s&&!document.body.classList.contain
 function frame(){try{const r=search();if(!r.length||typeof map==='undefined')return;const lls=r.map(x=>x.v.ll);if(F.area)lls.push(LM[F.area].ll);else lls.push(YOU);const h=map.getContainer().clientHeight;
   map.fitBounds(bounds(lls),{padding:document.body.classList.contains('dk')?{top:120,bottom:80,left:560,right:80}:{top:170,bottom:Math.min(260,h*.32),left:50,right:50},maxZoom:17.2,duration:900});}catch(e){}}
 function foot(){const n=search().length;return `<button type="button" class="fs-clr" data-fs="clear" ${active()?'':'disabled'}>Clear all</button><button type="button" class="fs-go" data-fs="go">${n?(onMap()?`Show ${n} on the map`:`Show ${n} ${n===1?'place':'places'}`):'No places match'}</button>`;}
-function draw(keep){const b=el.querySelector('.fs-b'),t=b?b.scrollTop:0;
+function draw(keep){const b=el.querySelector('.fs-b'),t=b?b.scrollTop:0;if(keep&&b&&window.svSwap){const f=el.querySelector('.fs-f'),h=body(),g=foot();if(b._h!==h){b._h=h;b.innerHTML=h;}if(f&&f._h!==g){f._h=g;f.innerHTML=g;}return;}
   el.innerHTML=`<div class="fs-bg" data-fs="close"></div><div class="fs-p" role="dialog" aria-modal="true" aria-label="Filters"><div class="fs-h"><b>Filters</b><button type="button" class="fs-x" data-fs="close" aria-label="Close">${XI}</button></div><div class="fs-b">${body()}</div><div class="fs-f">${foot()}</div></div>`;
   if(keep)el.querySelector('.fs-b').scrollTop=t;if(el.classList.contains('in'))el.classList.add('in');}
 function open(){draw();el.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));}
@@ -4389,7 +4389,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)retu
   else if(k==='walk'||k==='price')F[k]=Number(v);
   else if(['open','delivers','verified'].includes(k)){st.f.has(k)?st.f.delete(k):st.f.add(k);}
   else F[k]=!F[k];
-  apply();draw(true);});
+  if(window.svSwap){try{render();}catch(e){}try{m2Refresh();}catch(e){}window.__svData=1;try{m2Apply();}catch(e){}window.__svData=0;if(CUR.t==='places'&&!CUR.s){const P=document.getElementById('mPage');if(P&&P.scrollTop)P.scrollTop=0;}badge();}else apply();draw(true);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el.classList.contains('on'))close();});
 /* the filter buttons (Places search and the Explore search bar) open the sheet */
 window.addEventListener('click',e=>{const b=e.target.closest('[data-mflt], .m-search .flt, .m-field .flt:not(.lvf)');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();},true);
@@ -11295,6 +11295,31 @@ html body #mTabs .m-tab{will-change:transform}
    NOT the tilted sticker (.tk): a layer is drawn straight and then turned, which leaves its edges and words soft (tried transform and opacity,
    both soft). So on the seller home the small sticker can still blink once when a page slides away from over it. */
 html body #mSub .wa-h,html body #mSub .m-comp,html body #mSub .day,html body .lv-tabs>button,html body .m-thm>button,html body .m-h>button:not(.tk),html body .sv-ins .sv-insb{will-change:transform}
+
+/* s253 (Peter, 21 Dec: "if I click on some filters ... or toggle something ... it blinks", and after leaving the app and coming back "some parts
+   becomes broken unless I scroll"). Chrome keeps every drawing layer of the page in a fixed amount of memory (the same amount on every phone, so a
+   very sharp screen like his fills it about twice as fast). When it runs short, a part is shown one frame late (the blink) or not at all until the
+   next scroll (the broken parts). s252 kept MORE layers alive, which stopped the opening blinks but used more of that memory. This build uses less:
+   1. the page under an open inner page is not drawn (class sv-cov, set by seller.js once the inner page has stopped moving and covers the screen); */
+html body.sv-cov:not(.dk) #mPage{visibility:hidden!important}
+/* 2. the map's own buttons, chips and "near you" card are not drawn while a page covers the map (same moment the map itself is switched off); */
+html body.m-mapoff:not(.dk) :is(#mNear,.m-top,#mChips,#mLocT,#mSatB,#mLoc){visibility:hidden!important}
+/* 3. a round header button that sits on the flat page (not on a photo) has nothing behind it to blur: no glass there, so the browser does not have
+      to put the button, and then everything drawn after it, on layers of their own (looks the same: the blur was of one flat colour); */
+html body :is(#mPage,#mSub) .m-h>.m-circ{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 4. a row that scrolls sideways (chips, tabs) is drawn as one closed group, after the plain content of the page. Before, the list under such a row
+      was forced onto a second full-page layer. */
+html body :is(#mPage,#mSub) :is(.m-row,.mi-cats,.m-chips){isolation:isolate}
+/* 5. a page always has one spare pixel to scroll. A page that fits the screen is drawn on a different layer from one that scrolls, so a tap that
+      made a list shorter or longer than the screen (Orders To do / Done, a search, a chip) moved the whole page from one layer to the other; */
+html body :is(#mPage,#mSub)::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);visibility:hidden;pointer-events:none}
+/* 6. a switch keeps its sliding knob inside its own box. While the knob slides the browser cannot tell how far it will go, and it lifted every row
+      drawn after the switch onto layers for that moment. The 8 px keeps the larger tap area. */
+html body .sv-sw{overflow:clip;overflow-clip-margin:8px}
+/* 7. the same for the pill switches (Orders To do / Done, Dark / Light): the sliding pill stays inside its own box, and the box is drawn as one
+      closed group. (After its first slide the pill script leaves the two buttons raised above the page; the next redraw put them back, which changed
+      the drawing order of the rows around them once.) */
+html body :is(.lv-tabs,.m-thm){overflow:clip;position:relative;isolation:isolate}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12333,7 +12358,7 @@ function sellTabs(){var n1=todo().length,n2=youChats().length;
     return '<button class="m-tab'+(CUR.t===k?' on':'')+'" type="button" data-mtab="'+k+'" aria-label="'+x[1]+'">'+mS(x[2])+'<span>'+x[1]+'</span>'+((k==='sOrders'&&n1)||(k==='sChats'&&n2)?'<i></i>':'')+'</button>';}).join('')+
     '<button class="m-tab" type="button" data-mdrw="1" aria-label="Menu">'+mS('menu')+'<span>Menu</span></button>';}
 (function(){var T=document.getElementById('mTabs'),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!T||!d)return;
-  Object.defineProperty(T,'innerHTML',{configurable:true,get:function(){return d.get.call(this);},set:function(v){d.set.call(this,window.SELLM?sellTabs():v);}});})();
+  Object.defineProperty(T,'innerHTML',{configurable:true,get:function(){return d.get.call(this);},set:function(v){(window.svSetHTML||d.set).call(this,window.SELLM?sellTabs():v);/* s253: only what differs */}});})();
 /* s95: Display size under Appearance, in buyer and seller menus. Tapping rescales the whole page at once (the page is the preview). */
 function szHtml(){if(!matchMedia('(pointer:coarse)').matches)return '';var k=localStorage.getItem('stafly_size')||'n';
   return '<div class="m-thm sv-sz">'+[['n','Normal',16],['s','Small',13]].map(function(x){return '<button type="button" data-svsz="'+x[0]+'" class="'+(k===x[0]?'on':'')+'"><i style="font-size:'+x[2]+'px">A</i>'+x[1]+'</button>';}).join('')+'</div>';}
@@ -12388,7 +12413,7 @@ function qaPop(on){var b=document.querySelector('#mSub .sv-qa svg');if(!b||!b.an
   try{if(navigator.vibrate)navigator.vibrate(10);}catch(_){}}
 function patchChat(s){var f=s.querySelector('form[data-svform="'+CUR.id+'"]'),th=s.querySelector('#mThread'),hd=s.querySelector('.wa-h'),cp=s.querySelector('.m-comp');if(!f||!th||!hd||!cp)return false;
   var t=document.createElement('div');t.innerHTML=sTalk(CUR.id);var nth=t.querySelector('#mThread'),nhd=t.querySelector('.wa-h'),ncp=t.querySelector('.m-comp');if(!nth||!nhd||!ncp)return false;
-  var y=s.scrollTop;hd.replaceWith(nhd);th.replaceWith(nth);
+  var y=s.scrollTop;if(window.svMorphEl){svMorphEl(hd,nhd);svMorphEl(th,nth);}else{hd.replaceWith(nhd);th.replaceWith(nth);}
   [].slice.call(cp.children).forEach(function(x){if(x!==f)x.remove();});[].slice.call(ncp.children).forEach(function(x){if(x.tagName!=='FORM')cp.insertBefore(x,f);});
   s.scrollTop=y;return true;}
 function both(){redraw();resub();}
@@ -12400,7 +12425,7 @@ function both(){redraw();resub();}
    really changed, in place, with the menu and the scroll left alone, never during a page slide, never under an open sheet, never while a box is being typed in. */
 var DRAWN={};
 ['mPage','mSub'].forEach(function(id){var el=document.getElementById(id),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!el||!d||!d.set)return;
-  try{Object.defineProperty(el,'innerHTML',{configurable:true,enumerable:true,get:function(){return d.get.call(this);},set:function(h){h=String(h);DRAWN[id]=h;d.set.call(this,h);}});}catch(_){}});
+  try{Object.defineProperty(el,'innerHTML',{configurable:true,enumerable:true,get:function(){return d.get.call(this);},set:function(h){h=String(h);DRAWN[id]=h;(window.svSetHTML||d.set).call(this,h);/* s253: svSetHTML changes only what differs when the same page is drawn again */}});}catch(_){}});
 window.svDrawn=function(id){return DRAWN[id];};
 /* the one way fresh data goes onto a page that is already open: only if it changed, with the scroll spot and any text typed but not yet saved kept */
 function swap(id,h){var el=document.getElementById(id);if(!el)return false;h=String(h);if(h===DRAWN[id])return false;
@@ -12572,7 +12597,7 @@ document.addEventListener('click',function(e){var t=e.target,a=function(q){retur
   if(el=a('[data-svq]')){halt();var c2=cById(CUR.id);if(c2)send(c2,el.dataset.svq);return;}
   if(el=a('[data-svshx]')){halt();return shClose();}
   if(el=a('[data-svedit]')){halt();var ei=el.dataset.svedit;SV.edraft=null;SV.bdraft=null;shClose();setTimeout(function(){goSub('sEdit',ei);},60);return;}
-  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];var shOn=SH&&SH.classList.contains('on');if(shOn){var so2=!!SV.sold[i],it2=shop().items[i];document.querySelectorAll('.mi-row[data-svitem="'+i+'"]').forEach(function(r){r.classList.toggle('sv-so',so2);var sm=r.querySelector('.pp small');if(sm)sm.textContent=so2?'Sold out':N(it2[1]);var k2=r.querySelector('.sv-sw[data-svsold]');if(k2){k2.classList.toggle('on',!so2);k2.setAttribute('aria-checked',String(!so2));}});}else{redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();}if(SHI===i&&SH){var so=!!SV.sold[i],k=SH.querySelector('.sv-sw[data-svsold]');if(k){k.classList.toggle('on',!so);k.setAttribute('aria-checked',String(!so));}var pr=SH.querySelector('.in .pr'),tg=pr&&pr.querySelector('.sv-sot');if(pr){if(so&&!tg)pr.insertAdjacentHTML('beforeend','<span class="sv-sot">Sold out</span>');if(!so&&tg)tg.remove();}}return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
+  if(el=a('[data-svsold]')){halt();var i=+el.dataset.svsold;SV.sold[i]=!SV.sold[i];var shOn=SH&&SH.classList.contains('on'),inPl=shOn||(!CUR.s&&CUR.t==='sShop'&&!!document.querySelector('#mPage .mi-row[data-svitem="'+i+'"] .sv-sw[data-svsold]'));/* s253: on the Shop tab the switch changes its own row in place; the whole page was rebuilt for one switch */if(inPl){var so2=!!SV.sold[i],it2=shop().items[i];document.querySelectorAll('.mi-row[data-svitem="'+i+'"]').forEach(function(r){r.classList.toggle('sv-so',so2);var sm=r.querySelector('.pp small');if(sm)sm.textContent=so2?'Sold out':N(it2[1]);var k2=r.querySelector('.sv-sw[data-svsold]');if(k2){k2.classList.toggle('on',!so2);k2.setAttribute('aria-checked',String(!so2));}});if(!shOn){try{var h253=m2Page(CUR.t);DRAWN.mPage=h253;window.M2PH=h253;if(window.svWrote)svWrote(document.getElementById('mPage'),h253);}catch(_){}}}else{redraw();if(CUR.s==='sMenu'||CUR.s==='sAmara')resub();}if(SHI===i&&SH){var so=!!SV.sold[i],k=SH.querySelector('.sv-sw[data-svsold]');if(k){k.classList.toggle('on',!so);k.setAttribute('aria-checked',String(!so));}var pr=SH.querySelector('.in .pr'),tg=pr&&pr.querySelector('.sv-sot');if(pr){if(so&&!tg)pr.insertAdjacentHTML('beforeend','<span class="sv-sot">Sold out</span>');if(!so&&tg)tg.remove();}}return toastS(shop().items[i][0]+(SV.sold[i]?' is sold out':' is back in stock'));}
   if(el=a('[data-svitem]')){halt();SHM=el.dataset.svins?el.dataset.svins.split('|'):null;return shOpen(el.dataset.svitem);}
   if((el=a('.sv-swr:not(.sv-hr)'))&&!a('.sv-sw')){var sw0=el.querySelector('.sv-sw');if(sw0){halt();return sw0.click();}}
   if(el=a('[data-svpay]')){halt();var py=SV.pays[+el.dataset.svpay];if(!py)return;var bk=SV.bank;
@@ -13721,8 +13746,139 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
   if(window.MutationObserver)new MutationObserver(function(ms){if(!P.size)return;ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1)return;
     for(var a=n.parentElement,r;a;a=a.parentElement){r=P.get(a);if(r&&bad(n,true,r.tf,r.op,r.bl))un(a,'got fixed or glass inside');}});});}).observe(document.documentElement,{childList:true,subtree:true});
   /* for the tests: how many parts are kept, which ones, and which were left alone */
+  window.svKeepOf=function(el){var r=P.get(el);return r?r.set:'';};
   window.svKept=function(w){if(w===1){var o=[];P.forEach(function(r,el){o.push(nm(el)+' = '+r.set);});return o;}return w===2?SK.slice():P.size;};
 })();
+
+/* s253 (Peter, 21 Dec: actions blink, parts of a page stay broken after coming back to the app). Chrome has a fixed amount of memory for drawing
+   layers. The page under an open inner page was still drawn in full although nothing of it can be seen. Now it is switched off (body class sv-cov,
+   CSS in seller.css) once the inner page has stopped moving and covers the whole screen, and switched on again in the same frame in which the inner
+   page starts to move (Back, a slide to another inner page, a fade). Phones only: on a computer the inner page is a side panel. */
+(function(){var b=document.body,tm=0,tries=0;if(!b||!window.MutationObserver)return;
+  var S=function(){return document.getElementById('mSub');};
+  var still=function(){var s=S(),c=b.classList;if(!s||c.contains('dk')||!c.contains('m-subon')||!c.contains('m-pgon')||c.contains('m-drw')||window.__svVTp||document.querySelector('.sv-snap'))return false;
+    var cs=getComputedStyle(s);if(cs.opacity!=='1'||cs.visibility!=='visible'||(cs.transform!=='none'&&cs.transform!=='matrix(1, 0, 0, 1, 0, 0)'))return false;
+    if(s.getAnimations&&s.getAnimations().some(function(a){return a.playState==='running'||a.playState==='pending';}))return false;
+    var m=/^rgba?\(([^)]+)\)/.exec(cs.backgroundColor),p=m?m[1].split(','):[];if(!m||(p.length>3&&parseFloat(p[3])<1))return false;
+    var r=s.getBoundingClientRect();return r.left<=.5&&r.top<=.5&&r.right>=innerWidth-.5&&r.bottom>=innerHeight-.5;};
+  var arm=function(ms){clearTimeout(tm);tm=setTimeout(function(){tm=0;if(still()){tries=0;b.classList.add('sv-cov');}else if(b.classList.contains('m-subon')&&++tries<8)arm(260);},ms||560);};
+  var show=function(){if(b.classList.contains('sv-cov'))b.classList.remove('sv-cov');tries=0;if(b.classList.contains('m-subon'))arm();else{clearTimeout(tm);tm=0;}};
+  window.svCovOff=show;
+  var was=b.classList.contains('m-subon'),wasD=false;
+  new MutationObserver(function(){var c=b.classList,on=c.contains('m-subon'),d=c.contains('m-drw')||c.contains('dk')||!c.contains('m-pgon');if(on!==was||(d&&c.contains('sv-cov'))||d!==wasD){was=on;wasD=d;show();}}).observe(b,{attributes:true,attributeFilter:['class']});
+  var mine=function(e){var s=S();if(s&&e.target===s)show();};
+  document.addEventListener('animationstart',mine,true);document.addEventListener('transitionrun',mine,true);
+  var _an=Element.prototype.animate;if(_an)Element.prototype.animate=function(){if(this.id==='mSub')show();return _an.apply(this,arguments);};
+  var hook=function(){var s=S();if(!s)return;new MutationObserver(function(){var t=s.style.transform,o=s.style.opacity;if((t&&t!=='none')||(o&&o!=='1'))show();}).observe(s,{attributes:true,attributeFilter:['style']});};
+  if(S())hook();else document.addEventListener('DOMContentLoaded',hook);
+  /* A swipe Back starts with a finger at the left or right edge of the screen, well before the page is told to go back. The page under is switched
+     on again right there, so it is fully drawn by the time the inner page leaves (Chrome's own swipe preview ends with no slide at all to hide a
+     late first frame). It stays on while that finger is down. */
+  var down=0,_still=still;still=function(){return !down&&_still();};
+  document.addEventListener('touchstart',function(e){var t=e.touches&&e.touches[0];if(t&&e.touches.length===1&&(t.clientX<40||t.clientX>innerWidth-40)){down=1;show();}},{capture:true,passive:true});
+  ['touchend','touchcancel'].forEach(function(n){document.addEventListener(n,function(e){if(down&&(!e.touches||!e.touches.length)){down=0;if(b.classList.contains('m-subon'))arm(900);}},{capture:true,passive:true});});
+  if(was)arm();})();
+
+/* s253: A REDRAW OF THE PAGE YOU ARE ON CHANGES ONLY WHAT CHANGED. Until now every small action (a switch, a tab inside a page, a filter, a new chat
+   message, a server answer) threw the whole page away and built it again from text. Each part that had a drawing layer of its own (anything that had
+   moved or faded, the tab bar buttons, chip rows) lost that layer and got a new one, and on Peter's phone (Chrome) that hand-over shows as a blink:
+   "if I toggle something ... it blinks, everything blinks". Now the new page is compared with the one on screen and only the parts that differ are
+   touched: a row that did not change is not touched at all, a switch only gets its new state (so it slides instead of jumping), a removed row is
+   removed, a new one is added. A different page (another tab, another inner page) is still written fresh, so opening animations run as before.
+   Covers: the page (#mPage) and the inner page (#mSub) when they redraw the same page, the tab bar, the map chips and "near you" card, the Places
+   chips, quick filters and list, and the chat top bar and messages. Test switch: add &nomorph=1 to the address to get the old way.
+
+   THE SAFETY RULE (three texts: what was written last time, what is on screen, what is wanted now). A part on screen is kept and updated ONLY if it
+   is still exactly as it was written last time: same attributes, and nothing noted on it by a script. A part that a script has touched since (a class
+   added, a style set, a note like el._d=1) is swapped for a fresh one, exactly as the old full rebuild did, so every script that waits for "a fresh
+   part" or keeps its own notes on a part behaves as before. (Found by the picture check: the Insights price label is put back by a script that
+   marks the total as done; with the total kept, it never ran again.) */
+(function(){var HD=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!HD||!HD.set||!document.createElement('template').content||typeof WeakMap!=='function')return;
+  var OFF=/[?&]nomorph=1/.test(location.search),ALW={mTabs:1,mChips:1,mNear:1,mList:1,mPChips:1,mTg:1},FORM=/^(INPUT|TEXTAREA|SELECT)$/,PR=new WeakMap(),DP=new WeakMap(),N=0;
+  /* test help: &morphdbg=1 in the address prints, once each, which class names differ between a part on screen and the part it is matched with */
+  var DBG=/[?&]morphdbg=1/.test(location.search),SEEN={};
+  function dbg(x,y){try{var A=String(x.getAttribute('class')||'').split(/\s+/),B=String(y.getAttribute('class')||'').split(/\s+/),d=A.filter(function(c){return c&&B.indexOf(c)<0;}).map(function(c){return '-'+c;}).concat(B.filter(function(c){return c&&A.indexOf(c)<0;}).map(function(c){return '+'+c;})).sort().join(' ');if(!d)return;var k=x.tagName+'.'+(A[0]||'')+' '+d;if(SEEN[k])return;SEEN[k]=1;console.log('SVDBG cls '+k+'  @'+(function(){try{return CUR.t+'/'+(CUR.s||'-');}catch(_){return '?';}})());}catch(_){}}
+  /* Two parts are "the same part" only if they have the same tag, id, data-* values AND the same class names, apart from the few names that only say
+     what state a part is in (on, open, sold out ...). So a card is never reused as a heading or as another kind of card: those are swapped whole. */
+  var STATE={on:1,off:1,open:1,thin:1,dn:1,up:1,'sv-so':1,sel:1,act:1,cur:1,done:1,dim:1};
+  function key(e){if(e.nodeType!==1)return e.nodeType;var k=e.tagName+'#'+(e.id||''),a=e.attributes,i,n,c,j;for(i=0;i<a.length;i++){n=a[i].name;if(n==='class'){c=a[i].value.split(/\s+/);for(j=0;j<c.length;j++)if(c[j]&&STATE[c[j]]!==1)k+='.'+c[j];}else if(n.charCodeAt(0)===100&&n.lastIndexOf('data-',0)===0)k+='|'+n+'='+a[i].value;}return k;}
+  /* a part the page adds by itself after a draw and looks after itself (the sliding pill of the tab bar): it is never in the new text, and must stay */
+  function own(e){return e.nodeType===1&&e.classList.contains('m-thumb');}
+  /* an inline style, read the way the browser stores it, without the four things that are left on a part without changing what it is: the layer the
+     keep rule holds (will-change) and what the To do / Done pill leaves on its two buttons after a slide (position, z-index, transition) */
+  var SC=document.createElement('i'),SK={},SKN=0;
+  function sty(v){if(!v)return '';var r=SK[v];if(r!=null)return r;SC.setAttribute('style',v);var s=SC.style;s.removeProperty('will-change');s.removeProperty('position');s.removeProperty('z-index');s.removeProperty('transition');r=s.cssText;if(SKN++>4000){SK={};SKN=0;}SK[v]=r;return r;}
+  /* is the part on screen (x) still exactly as it was written last time (o)? */
+  function same(x,o){if(x.tagName!==o.tagName)return false;var xa=x.attributes,oa=o.attributes,i,n,xs=null,os=null,nx=0,no=0,k;
+    for(i=0;i<oa.length;i++){n=oa[i].name;if(n==='style'){os=oa[i].value;continue;}no++;if(x.getAttribute(n)!==oa[i].value)return false;}
+    for(i=0;i<xa.length;i++){if(xa[i].name==='style')xs=xa[i].value;else nx++;}
+    if(nx!==no)return false;if((xs||os)&&sty(xs)!==sty(os))return false;
+    k=Object.keys(x);for(i=0;i<k.length;i++)if(k[i].lastIndexOf('__sv',0)!==0)return false;
+    return true;}
+  /* walk the screen and last time's text side by side: PR = parts that are untouched, DP = untouched all the way down */
+  function mark(a,o){var x=a.firstChild,p=o.firstChild,all=true;while(x&&own(x))x=x.nextSibling;
+    while(x&&p){if(x.nodeType!==p.nodeType||(x.nodeType===1&&x.tagName!==p.tagName)){all=false;break;}
+      if(x.nodeType===1){if(same(x,p)){PR.set(x,1);if(mark(x,p))DP.set(x,1);else all=false;}else all=false;}
+      else if(x.nodeValue!==p.nodeValue)all=false;
+      x=x.nextSibling;while(x&&own(x))x=x.nextSibling;p=p.nextSibling;}
+    if(x||p)all=false;return all;}
+  function style(x,v){var k=window.svKeepOf?window.svKeepOf(x):'';if(v==null)x.removeAttribute('style');else x.setAttribute('style',v);if(k&&x.style.willChange!==k)x.style.willChange=k;}
+  function state(x,y){var t=x.tagName;if(t==='INPUT'){if(x.value!==y.value&&!/^(file)$/i.test(x.type))x.value=y.value;if(x.checked!==y.checked)x.checked=y.checked;}else if(t==='TEXTAREA'||t==='SELECT'){if(x.value!==y.value)x.value=y.value;}}
+  function sync(x,y){if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return;}
+    var form=FORM.test(x.tagName);
+    if(DP.has(x)&&x.isEqualNode(y)&&!form&&!x.querySelector('input,textarea,select'))return;
+    var xa=x.attributes,ya=y.attributes,i,n,v;
+    if(DBG&&x.getAttribute('class')!==y.getAttribute('class'))dbg(x,y);
+    for(i=xa.length-1;i>=0;i--){n=xa[i].name;if(!y.hasAttribute(n)){if(n==='style'){if(sty(xa[i].value)!=='')style(x,null);}else x.removeAttribute(n);}}
+    for(i=0;i<ya.length;i++){n=ya[i].name;v=ya[i].value;if(x.getAttribute(n)!==v){if(n==='style'){if(sty(x.getAttribute('style'))!==sty(v))style(x,v);}else x.setAttribute(n,v);}}
+    if(form)state(x,y);
+    if(x.tagName!=='TEXTAREA')kids(x,y);}
+  function fit(x,ky){return x.nodeType!==1||(PR.has(x)&&key(x)===ky);}
+  function kids(a,b){var x=a.firstChild,y=b.firstChild,ny,nx,m,s,n,ky;
+    while(y){ny=y.nextSibling;ky=key(y);
+      while(x&&own(x))x=x.nextSibling;
+      if(x&&x.nodeType===y.nodeType&&fit(x,ky)){sync(x,y);x=x.nextSibling;}
+      else{m=null;if(x&&y.nodeType===1){s=x.nextSibling;n=0;while(s&&n<60){if(s.nodeType===1&&!own(s)&&fit(s,ky)){m=s;break;}s=s.nextSibling;n++;}}
+        if(m){while(x!==m){nx=x.nextSibling;if(!own(x))a.removeChild(x);x=nx;}sync(x,y);x=x.nextSibling;}
+        else a.insertBefore(y,x);}
+      y=ny;}
+    while(x){nx=x.nextSibling;if(!own(x))a.removeChild(x);x=nx;}}
+  function parse(h){var t=document.createElement('template');HD.set.call(t,h);return t.content;}
+  /* scripts that wait for "the page was drawn" watch the page's own list of parts; a draw that only changed something deep inside must still tell them */
+  function poke(el){try{var c=document.createComment('');el.appendChild(c);el.removeChild(c);}catch(_){}}
+  function morph(el,oh,h){PR=new WeakMap();DP=new WeakMap();mark(el,parse(oh));kids(el,parse(h));poke(el);N++;window.__svMorphN=N;}
+  /* one part swapped for its new self (the chat top bar and the message list). The first time after a full draw there is no "last time" text for it
+     yet, so it is swapped whole as before; from then on only what differs changes. */
+  window.svMorphEl=function(x,y){if(!x||!y||!x.replaceWith)return;var oh=x.__svO,nh=y.outerHTML,o;
+    try{if(!OFF&&oh!=null&&x.nodeType===1&&key(x)===key(y)){o=parse(oh).firstElementChild;PR=new WeakMap();DP=new WeakMap();
+      if(o&&same(x,o)){PR.set(x,1);if(mark(x,o))DP.set(x,1);sync(x,y);x.__svO=nh;N++;window.__svMorphN=N;return;}}}catch(e){try{console.warn('svMorphEl',e&&e.message);}catch(_){}}
+    x.replaceWith(y);y.__svO=nh;};
+  var pk=function(id){try{return (window.SELLM?'s':'b')+'|'+(id==='mPage'?CUR.t:CUR.s+'|'+CUR.id);}catch(_){return null;}};
+  var setH=function(h){var id=this.id,mine=false,go=false,k;
+    if(id&&!OFF){h=String(h);
+      if(ALW[id]===1)mine=go=true;
+      else if(id==='mPage'||id==='mSub'){mine=true;k=pk(id);go=k!=null&&this.__svK===k&&!window.__svVTp&&!this.classList.contains('sv-snap');this.__svK=k;}
+      if(mine){if(go&&this.__svH!=null&&this.firstChild){try{morph(this,this.__svH,h);this.__svH=h;return;}catch(e){try{console.warn('svMorph',id,e&&e.message);}catch(_){}}}
+        HD.set.call(this,h);this.__svH=h;return;}}
+    HD.set.call(this,h);};
+  window.svSetHTML=setH;
+  /* for code that changes a part of the page by hand and then says "the page now reads h" (the stock switch) */
+  window.svWrote=function(el,h){if(el)el.__svH=String(h);};
+  try{Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:HD.enumerable,get:HD.get,set:setH});}catch(_){}
+  window.svMorph=function(el,h){if(OFF||!el||el.__svH==null)return HD.set.call(el,h);try{morph(el,el.__svH,String(h));el.__svH=String(h);}catch(_){HD.set.call(el,h);el.__svH=String(h);}};})();
+
+/* s253: back from another app. Peter: "anytime I minimized my phone and I come back ... some parts becomes broken unless I scroll down". When the app
+   is hidden Chrome drops everything it had drawn, and on coming back it has to draw it all again at once; parts that lose out stay empty until
+   something makes it look again, and a scroll does. So on coming back the open page is nudged the way a finger would: one pixel and back, twice. */
+(function(){if(!document.addEventListener)return;var t1=0,t2=0,own=0,last=0,down=0;
+  /* never while a finger is down or the page is still moving from a swipe: setting the scroll spot would stop it dead */
+  document.addEventListener('scroll',function(){if(Date.now()>own)last=Date.now();},true);
+  document.addEventListener('touchstart',function(){down=1;},{capture:true,passive:true});
+  ['touchend','touchcancel'].forEach(function(n){document.addEventListener(n,function(e){if(!e.touches||!e.touches.length){down=0;last=Date.now();}},{capture:true,passive:true});});
+  function nudge(){try{if(down||Date.now()-last<400)return;var b=document.body.classList,el=document.getElementById(b.contains('m-subon')?'mSub':'mPage');if(!el||(!b.contains('m-subon')&&!b.contains('m-pgon')))el=document.scrollingElement;if(!el)return;
+    var y=el.scrollTop,d=(y+el.clientHeight<el.scrollHeight-1)?1:(y>0?-1:0);if(!d)return;own=Date.now()+160;el.scrollTop=y+d;requestAnimationFrame(function(){if(!down&&Math.abs(el.scrollTop-(y+d))<2){own=Date.now()+160;el.scrollTop=y;}});}catch(_){}}
+  document.addEventListener('visibilitychange',function(){clearTimeout(t1);clearTimeout(t2);if(document.visibilityState==='visible'){t1=setTimeout(nudge,260);t2=setTimeout(nudge,1100);}});
+  window.svNudge=nudge;})();
 </script>
 </body>
 </html>
