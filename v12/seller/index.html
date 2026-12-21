@@ -11807,7 +11807,7 @@ function infoStrip(v){return '';}
 function pChips(){var o=SV.open;return '<div class="m-row sv-chips sv-pchips">'+
   '<button class="mc sv-opc'+(o?' sv-on':'')+'" type="button" data-svopen="1" role="switch" aria-checked="'+o+'">'+mS('store')+'<span class="sv-opl">'+(o?'Open':'Closed')+'</span><i class="sv-msw"><b></b></i></button>'+
   '<button class="mc" type="button" data-svsub="sDetails">'+mS('pen')+'Edit shop</button>'+
-  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+(o?'Share shop':'Share to')+'</button></div>';}
+  '<button class="mc" type="button" data-mshare="'+SHOP+'">'+mS('share')+'Share to'+'</button></div>';}
 function qa3(v){var d=wk()[tdi()],o=SV.open;
   return '<div class="sv-box sv-opn'+(o?' on':'')+'">'+
     '<button type="button" class="sv-opt" data-svsub="sHours"><span class="sv-opi">'+mS('store')+'</span><span class="tx"><b>'+(o?'Open now':'Closed now')+'</b><small>'+(o?(d.on?'Today '+tfmt(d.o)+'–'+tfmt(d.c):'Closed today'):'Buyers can’t order')+'</small></span></button>'+
