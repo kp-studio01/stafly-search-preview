@@ -471,3 +471,10 @@ html.dk .li em, html.dk .mc em, html.dk .cn { background: rgba(117,81,220,.22); 
    so the line, if Chrome draws it, sits off screen. Same trick as the Search map card. */
 #main { right: -40px; padding-right: 40px; }
 .sub { right: -40px; padding-right: 40px; }
+/* ADM6: buyer profile head, Today strips are buttons */
+.pf { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 4px 0 16px; }
+.pf .fc.xl { width: 88px; height: 88px; margin-bottom: 12px; }
+.pf h2 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.6px; line-height: 30px; }
+.pf p { margin: 4px 0 0; font-size: 14px; color: var(--mut); }
+.strip > button:active { background: var(--soft); }
+.pf .fc.xl { border-radius: 50% !important; overflow: hidden; }

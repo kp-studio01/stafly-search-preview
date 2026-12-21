@@ -146,6 +146,15 @@
       '<span class="rt"><b>' + cash(o.total) + "</b><small>" + oBadge(o) + "</small></span>");
   }
   function probs() { return (A.prob && A.prob.problems) || []; }
+  // Buyers: everyone who ordered or reported in the last 30 days, grouped by phone
+  function bKey(name, phone) { var d = String(phone || "").replace(/\D/g, ""); return d ? d : "n-" + String(name || "buyer").toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+  function buyers() {
+    var m = {}, get = function (name, phone) { var k = bKey(name, phone); if (!m[k]) m[k] = { key: k, name: name || "Buyer", phone: phone || "", orders: [], reports: [], spent: 0, last: 0, first: 0 }; if (name && m[k].name === "Buyer") m[k].name = name; return m[k]; };
+    orders().forEach(function (o) { var b = get(o.buyer, o.phone), t = ms(o.paidAt || o.createdAt); b.orders.push(o); if (o.status !== "pending") b.spent += Number(o.total) || 0; if (t > b.last) b.last = t; if (!b.first || t < b.first) b.first = t; });
+    probs().forEach(function (p) { if (p.kind !== "report") return; var b = get(p.buyer, p.phone), t = ms(p.at); b.reports.push(p); if (t > b.last) b.last = t; if (!b.first || t < b.first) b.first = t; });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.last - a.last; });
+  }
+  function buyerBy(k) { return buyers().filter(function (b) { return b.key === k; })[0] || null; }
   function probOpen() { return probs().filter(function (p) { return p.state === "open"; }); }
   function pTitle(p) {
     if (p.kind === "refund") return "Refund needed";
@@ -170,8 +179,8 @@
   }
 
   // ------------------------------------------------------------ the frame
-  var TABS = [["today", "sHome", "Today"], ["orders", "sOrders", "Orders"], ["problems", "flag", "Problems"], ["shops", "sShop", "Shops"], ["menu", "sMenu", "Menu"]];
-  function tabCount(id) { return id === "orders" ? oCount("attn") : id === "problems" ? probOpen().length : id === "shops" ? count("review") : 0; }
+  var TABS = [["today", "sHome", "Today"], ["orders", "sOrders", "Orders"], ["shops", "sShop", "Sellers"], ["buyers", "sUsers", "Buyers"], ["menu", "sMenu", "Menu"]];
+  function tabCount(id) { return id === "orders" ? oCount("attn") : id === "shops" ? count("review") : id === "menu" ? probOpen().length + (OWNER ? pendingN() : 0) : 0; }
   function drawTabs() {
     var bar = $("#tabs");
     bar.innerHTML = '<span class="thumb"></span>' + TABS.map(function (t) {
@@ -204,21 +213,19 @@
     return out.sort(function (a, b) { return ms(a.at) - ms(b.at); });
   }
   function pageToday(el) {
-    var S = (A.ord && A.ord.summary) || {}, latest = orders().filter(function (o) { return o.status !== "pending"; }).slice(0, 4);
+    var S = (A.ord && A.ord.summary) || {}, latest = orders().filter(function (o) { return o.status !== "pending"; }).slice(0, 3);
     var shopsToday = {}; orders().forEach(function (o) { if (o.status !== "pending" && day(o.paidAt || o.createdAt) === "Today") shopsToday[o.sid] = 1; });
-    var nShops = Object.keys(shopsToday).length, late = oCount("attn"), pr = probOpen().length, wait = count("review"), req = OWNER ? pendingN() : 0;
-    function chk(attrs, icn, t, n) { return '<button type="button" class="row ck" ' + attrs + '><span class="ti">' + ic(icn) + '</span><span class="tx"><b>' + t + "</b></span>" + (n ? '<span class="cn">' + n + "</span>" : '<span class="cn z">0</span>') + chev() + "</button>"; }
+    var nShops = Object.keys(shopsToday).length, B = buyers(), wk = Date.now() - 7 * 86400000;
+    var bNew = B.filter(function (b) { return b.first >= wk; }).length, bRep = B.filter(function (b) { return b.reports.some(function (p) { return p.state === "open"; }); }).length;
+    function cell(attrs, n, t) { return '<button type="button" ' + attrs + '><b class="num">' + n + "</b><span>" + t + "</span></button>"; }
     el.innerHTML =
       '<div class="m-h"><h1>Today</h1><button class="circ" type="button" data-eye aria-label="' + (A.hide ? "Show amounts" : "Hide amounts") + '">' + ic(A.hide ? "eye-off" : "sEye") + "</button></div>" +
-      '<div class="hero"><div class="t"><small>Sold on Stafly today</small><b class="num">' + cash(S.salesToday) + "</b><small>" + (S.paidToday || 0) + (S.paidToday === 1 ? " order" : " orders") + " \u00B7 " + nShops + (nShops === 1 ? " shop" : " shops") + "</small></div>" +
+      '<div class="hero"><div class="t"><small>Sold on Stafly today</small><b class="num">' + cash(S.salesToday) + "</b><small>" + (S.paidToday || 0) + (S.paidToday === 1 ? " order" : " orders") + " \u00B7 " + nShops + (nShops === 1 ? " seller" : " sellers") + "</small></div>" +
         '<button type="button" data-tab="orders">' + ic("sArrow") + "Orders</button></div>" +
-      sh("To check") +
-      '<div class="lst">' +
-        chk('data-ochk', "clock", "Late orders", late) +
-        chk('data-tab="problems"', "flag", "Problems", pr) +
-        chk('data-shops="review"', "sShop", "Shops waiting", wait) +
-        (req ? chk('data-go="team"', "sUsers", "Team requests", req) : "") +
-      "</div>" +
+      sh("Sellers", '<button type="button" class="all" data-tab="shops">See all</button>') +
+      '<div class="strip">' + cell('data-shops="live"', count("live"), "Live") + cell('data-shops="review"', count("review"), "Waiting") + cell('data-shops="setup"', count("setup"), "Setting up") + "</div>" +
+      sh("Buyers", '<button type="button" class="all" data-tab="buyers">See all</button>') +
+      '<div class="strip">' + cell('data-buyers="all"', B.length, "All") + cell('data-buyers="new"', bNew, "New this week") + cell('data-buyers="report"', bRep, "Reported") + "</div>" +
       sh("Latest orders", latest.length ? '<button type="button" class="all" data-tab="orders">See all</button>' : "") +
       (latest.length ? '<div class="lst">' + latest.map(oRow).join("") + "</div>" : emp("sOrders", "No orders yet", ""));
   }
@@ -292,11 +299,10 @@
             (np.pin ? '<a class="opt" href="' + esc(np.pin) + '" target="_blank" rel="noopener"><span class="ti">' + ic("map-pin") + '</span><span class="tx"><b>See on map</b><span>The pin the buyer dropped</span></span><span class="end">' + ic("external-link") + "</span></a>" : "")) +
         (np.words ? '<div class="opt"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>Note</b><span>' + esc(np.words) + "</span></span></div>" : "") +
       "</div>" +
-      sh("People") +
+      sh("Buyer and seller") +
       '<div class="card opts">' +
-        (o.phone ? '<a class="opt" href="' + waLink(o.phone) + '" target="_blank" rel="noopener">' + face(o.buyer + o.phone, "sm") + '<span class="tx"><b>' + esc(o.buyer || "Buyer") + "</b><span>Buyer \u00B7 " + phoneShow(o.phone) + '</span></span><span class="end">' + ic("message-circle") + "</span></a>"
-                 : '<div class="opt">' + face(o.buyer, "sm") + '<span class="tx"><b>' + esc(o.buyer || "Buyer") + "</b><span>Buyer</span></span></div>") +
-        '<button type="button" class="opt" data-go="shop/' + esc(o.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(o.shop) + '</b><span>Shop</span></span><span class="end">' + ic("sChev") + "</span></button>" +
+        '<button type="button" class="opt" data-go="buyer/' + esc(bKey(o.buyer, o.phone)) + '">' + face(o.buyer + o.phone, "sm") + '<span class="tx"><b>' + esc(o.buyer || "Buyer") + '</b><span>Buyer</span></span><span class="end">' + ic("sChev") + "</span></button>" +
+        '<button type="button" class="opt" data-go="shop/' + esc(o.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(o.shop) + '</b><span>Seller</span></span><span class="end">' + ic("sChev") + "</span></button>" +
       "</div>" +
       sh("Timeline") +
       '<div class="card tl">' + (o.timeline || []).map(function (t) { return "<div><b>" + (TLW[t.s] || esc(t.s)) + "</b><span>" + day(t.at) + ", " + clock(t.at) + "</span></div>"; }).join("") + "</div>" +
@@ -307,14 +313,14 @@
   }
 
   // ------------------------------------------------------------ PROBLEMS
-  function pageProblems(el) {
+  function subProblems(el) {
     var open = probOpen(), closed = probs().filter(function (p) { return p.state !== "open"; });
     var list = A.ptab === "open" ? open.slice().sort(function (a, b) { return ms(a.at) - ms(b.at); }) : closed.sort(function (a, b) { return ms(b.closedAt || b.at) - ms(a.closedAt || a.at); });
-    el.innerHTML = '<div class="m-h"><h1>Problems</h1></div>' +
+    el.innerHTML = subHead("Problems") +
       swHtml("data-ptab", A.ptab, [["open", "Open", open.length || ""], ["done", "Closed", closed.length || ""]]) +
       (list.length ? '<div class="lst">' + list.map(pRow).join("") + "</div>"
-        : A.ptab === "open" ? emp("sCheck", "No open problems", "Buyer reports, late orders and refunds show here until someone closes them.")
-        : emp("flag", "Nothing closed yet", "Problems you close, with what was done, show here."));
+        : A.ptab === "open" ? emp("sCheck", "No open problems", "")
+        : emp("flag", "Nothing closed yet", ""));
   }
   function subProblem(el, id) {
     var p = probs().filter(function (x) { return x.id === id; })[0];
@@ -327,10 +333,10 @@
         stubR: !open ? '<span class="tk-pill ok">' + ic("check") + "Closed</span>" : p.ref ? '<button type="button" class="tk-btn" data-copy="' + esc(code(p.ref)) + '">' + ic("copy") + "Copy</button>" : '<span class="tk-pill">' + ic("clock") + ago(p.at) + "</span>" }) +
       (!open && p.closeNote ? sh("What was done") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.closeNote) + "</p></div>" : "") +
       (p.detail ? sh(p.kind === "report" ? "What the buyer said" : "What they ordered") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.detail) + "</p>" + (p.total ? '<p class="num">' + cash(p.total) + "</p>" : "") + "</div>" : "") +
-      sh("People") +
+      sh("Buyer and seller") +
       '<div class="card opts">' +
-        (p.phone ? '<a class="opt" href="' + waLink(p.phone) + '" target="_blank" rel="noopener">' + face((p.buyer || "") + p.phone, "sm") + '<span class="tx"><b>' + esc(p.buyer || "Buyer") + "</b><span>Buyer \u00B7 " + phoneShow(p.phone) + '</span></span><span class="end">' + ic("message-circle") + "</span></a>" : "") +
-        (p.sid ? '<button type="button" class="opt" data-go="shop/' + esc(p.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(p.shop) + '</b><span>Shop</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
+        (p.phone || p.buyer ? '<button type="button" class="opt" data-go="buyer/' + esc(bKey(p.buyer, p.phone)) + '">' + face((p.buyer || "") + p.phone, "sm") + '<span class="tx"><b>' + esc(p.buyer || "Buyer") + '</b><span>Buyer</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
+        (p.sid ? '<button type="button" class="opt" data-go="shop/' + esc(p.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(p.shop) + '</b><span>Seller</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
         (p.ref ? '<button type="button" class="opt" data-go="order/' + esc(p.ref) + '"><span class="ti">' + ic("sOrders") + '</span><span class="tx"><b>See the order</b><span>' + esc(p.ref) + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
       "</div>" +
       '<div class="grow1"></div>' +
@@ -356,7 +362,7 @@
   }
   function pageShops(el) {
     var wait = others().filter(function (s) { return s.status === "review"; });
-    el.innerHTML = '<div class="m-h"><h1>Shops</h1><button class="circ" type="button" data-find="sfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
+    el.innerHTML = '<div class="m-h"><h1>Sellers</h1><button class="circ" type="button" data-find="sfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
       '<label class="find' + (A.sq ? "" : " hide") + '" id="sfind">' + ic("search") + '<input type="search" id="sq" placeholder="Shop name or email" value="' + esc(A.sq) + '"></label>' +
       '<div class="chips">' + [["all", "All"], ["review", "Waiting"], ["live", "Live"], ["setup", "Setting up"], ["approved", "Approved"], ["paused", "Paused"]].map(function (c) {
           var n = c[0] === "all" ? 0 : c[0] === "paused" ? count("paused") + count("revoked") : count(c[0]);
@@ -406,6 +412,7 @@
         '<a class="mc" href="../seller/?sellerId=' + encodeURIComponent(id) + '" data-viewas target="_blank" rel="noopener">' + ic("sEye") + (OWNER ? "View as them" : "View") + "</a>" +
         (a === "approved" && can("revoke") && !s.own ? '<button class="mc" type="button" data-unapprove="' + esc(id) + '">' + ic("undo-2") + "Take back</button>" : "") +
       "</div>" +
+      (function () { var op = probOpen().filter(function (p) { return p.sid === id; }); return op.length ? sh("Open problems") + '<div class="lst">' + op.map(pRow).join("") + "</div>" : ""; })() +
       sh("Last 30 days") +
       '<div class="strip"><div><b class="num">' + (s.replies30 || 0).toLocaleString() + "</b><span>Chats</span></div>" +
         '<div><b class="num">' + (s.orders30 || 0).toLocaleString() + "</b><span>Orders</span></div>" +
@@ -452,6 +459,51 @@
       toast(decision === "approve" ? (s.businessName || "Shop") + " approved" + (s.whatsapp ? "" : ". Connect their WhatsApp next.") : decision === "decline" ? "Declined" : "Approval taken back");
       return reload();
     }).catch(function (e) { toast(e.message); });
+  }
+
+  // ------------------------------------------------------------ BUYERS
+  function bRow(b) {
+    return row('data-go="buyer/' + esc(b.key) + '"', face(b.name + b.phone), esc(b.name),
+      sb(b.orders.length ? [b.orders.length + (b.orders.length === 1 ? " order" : " orders"), b.spent ? cash(b.spent) : "Not paid"] : ["Reported a problem"]), rt(ago(b.last)));
+  }
+  function pageBuyers(el) {
+    var all = buyers(), wk = Date.now() - 7 * 86400000;
+    var rep = all.filter(function (b) { return b.reports.some(function (p) { return p.state === "open"; }); }).length, fresh = all.filter(function (b) { return b.first >= wk; }).length;
+    el.innerHTML = '<div class="m-h"><h1>Buyers</h1><button class="circ" type="button" data-find="bfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
+      '<label class="find' + (A.bq ? "" : " hide") + '" id="bfind">' + ic("search") + '<input type="search" id="bq" placeholder="Name or phone" value="' + esc(A.bq || "") + '"></label>' +
+      '<div class="chips">' + [["all", "All", 0], ["new", "New this week", fresh], ["report", "Reported a problem", rep]].map(function (c) {
+          if (c[0] !== "all" && !c[2] && A.bchip !== c[0]) return "";
+          return '<button class="mc' + ((A.bchip || "all") === c[0] ? " on" : "") + '" type="button" data-bchip="' + c[0] + '">' + c[1] + (c[2] ? " " + c[2] : "") + "</button>";
+        }).join("") + "</div>" +
+      '<div id="blist"></div>';
+    drawBuyers();
+  }
+  function drawBuyers() {
+    var box = $("#blist"); if (!box) return;
+    var q = String(A.bq || "").trim().toLowerCase(), ch = A.bchip || "all", wk = Date.now() - 7 * 86400000;
+    var list = buyers().filter(function (b) {
+      if (ch === "new" && b.first < wk) return false;
+      if (ch === "report" && !b.reports.some(function (p) { return p.state === "open"; })) return false;
+      return !q || (b.name + " " + b.phone).toLowerCase().indexOf(q) > -1;
+    });
+    box.innerHTML = list.length ? '<div class="lst">' + list.map(bRow).join("") + "</div>" : emp(q ? "search" : "sUsers", q ? "Nothing found" : "No buyers yet", "");
+  }
+  function subBuyer(el, k) {
+    var b = buyerBy(k);
+    if (!b) { el.innerHTML = subHead("Buyer") + emp("sUsers", "Buyer not found", ""); return; }
+    var openR = b.reports.filter(function (p) { return p.state === "open"; });
+    el.innerHTML = subHead("Buyer") +
+      '<div class="pf">' + face(b.name + b.phone, "xl") + "<h2>" + esc(b.name) + "</h2><p>" + (b.phone ? phoneShow(b.phone) + " \u00B7 " : "") + (b.orders.length ? "First order " + day(b.first).toLowerCase() : "No orders yet") + "</p></div>" +
+      (b.phone ? '<div class="chips spc" style="justify-content:center"><a class="mc" href="' + waLink(b.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message</a></div>" : "") +
+      sh("Last 30 days") +
+      '<div class="strip"><div><b class="num">' + b.orders.length + "</b><span>Orders</span></div>" +
+        '<div><b class="num">' + cash(b.spent) + "</b><span>Spent</span></div>" +
+        '<div><b class="num">' + b.reports.length + "</b><span>Reports</span></div></div>" +
+      (openR.length ? sh("Open problems") + '<div class="lst">' + openR.map(pRow).join("") + "</div>" : "") +
+      (b.orders.length ? sh("Orders") + '<div class="lst">' + b.orders.map(function (o) {
+        return row('data-go="order/' + esc(o.ref) + '"', logo(by(o.sid) || { businessName: o.shop, sellerId: o.sid }), esc(o.shop), sb([day(o.paidAt || o.createdAt), itemsN(o)]), '<span class="rt"><b>' + cash(o.total) + "</b><small>" + oBadge(o) + "</small></span>");
+      }).join("") + "</div>" : "") +
+      (b.reports.length > openR.length ? sh("Closed problems") + '<div class="lst">' + b.reports.filter(function (p) { return p.state !== "open"; }).map(pRow).join("") + "</div>" : "");
   }
 
   // ------------------------------------------------------------ TEAM
@@ -666,9 +718,9 @@
     function li(a, icn, t, n, cls) { return '<button class="li' + (cls ? " " + cls : "") + '" type="button" ' + a + ">" + ic(icn) + "<span>" + t + "</span>" + (n ? "<em>" + n + "</em>" : "") + '<svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></button>"; }
     $("#drw").innerHTML =
       '<div class="dh">' + mk + "<div><b>Stafly admin</b><span>" + (me.name ? esc(me.name) + " \u00B7 " : "") + ROLE_LABEL[ROLE] + "</span></div></div>" +
-      '<div class="dg">' + li('data-dtab="today"', "sHome", "Today") + li('data-dtab="orders"', "sOrders", "Orders", oCount("attn")) + li('data-dtab="problems"', "flag", "Problems", probOpen().length) + li('data-dtab="shops"', "sShop", "Shops", count("review")) + "</div>" +
+      '<div class="dg">' + li('data-dtab="today"', "sHome", "Today") + li('data-dtab="orders"', "sOrders", "Orders", oCount("attn")) + li('data-dtab="shops"', "sShop", "Sellers", count("review")) + li('data-dtab="buyers"', "sUsers", "Buyers") + "</div>" +
       '<div class="dlb">Run Stafly</div>' +
-      '<div class="dg">' + (LEAD ? li('data-dgo="team"', "sUsers", "Team", OWNER ? p : 0) : "") + li('data-dgo="settings"', "sSettings", "Settings") + (A.sec && A.sec.log ? li('data-dgo="activity"', "history", "Activity") : "") + li('data-dgo="account"', "user-round", "Your account") + "</div>" +
+      '<div class="dg">' + li('data-dgo="problems"', "flag", "Problems", probOpen().length) + (LEAD ? li('data-dgo="team"', "users", "Team", OWNER ? p : 0) : "") + li('data-dgo="settings"', "sSettings", "Settings") + (A.sec && A.sec.log ? li('data-dgo="activity"', "history", "Activity") : "") + li('data-dgo="account"', "user-round", "Your account") + "</div>" +
       '<div class="dlb">Appearance</div>' +
       '<div class="thm"><button type="button" data-theme="dark"' + (isDark() ? ' class="on"' : "") + ">" + ic("sDark") + 'Dark</button><button type="button" data-theme="light"' + (isDark() ? "" : ' class="on"') + ">" + ic("sLight") + "Light</button></div>" +
       '<div class="dg"><a class="li" href="../seller/">' + ic("sShop") + '<span>Open my shop</span><svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></a>" + li("data-signout-me", "log-out", "Sign out", 0, "dn") + "</div>" +
@@ -685,13 +737,13 @@
   // ------------------------------------------------------------ layers and Back
   // Every layer (inner page, menu, sheet) adds one history step, so the phone's
   // Back closes the top one. Pages read the address: #orders, #order/SW-..., #team
-  var SUBS = { order: subOrder, problem: subProblem, shop: subShop, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
+  var SUBS = { order: subOrder, problem: subProblem, problems: subProblems, shop: subShop, buyer: subBuyer, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
   var L = { sub: "", drw: false, sht: null, waits: [] };
   function subHead(t, right) { return '<div class="m-h c"><button class="circ" type="button" data-back aria-label="Back">' + ic("sBack") + "</button><h1>" + t + "</h1>" + (right || "<span></span>") + "</div>"; }
   function parseHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, "")), i = h.indexOf("/"), k = i > -1 ? h.slice(0, i) : h, arg = i > -1 ? h.slice(i + 1) : "";
     if (SUBS[k]) return { sub: h, k: k, arg: arg };
-    return { tab: ["today", "orders", "problems", "shops"].indexOf(k) > -1 ? k : "today" };
+    return { tab: ["today", "orders", "shops", "buyers"].indexOf(k) > -1 ? k : "today" };
   }
   function open(h) {
     if (L.drw) { history.replaceState({ l: "sub" }, "", "#" + h); hideDrawer(); showSub(h); return; }
@@ -708,7 +760,7 @@
     if (!L.sub) return;
     var p = parseHash(), box = $("#sub .pg"), k = L.sub.split("/")[0], arg = L.sub.slice(k.length + 1);
     if (p.sub !== L.sub) { /* address moved on */ }
-    (SUBS[k] || subTeam)(box, arg);
+    (SUBS[k] || subTeam)(box, arg); fitSwitches(box);
   }
   function back() {
     if (history.state && history.state.l) history.back();
@@ -771,7 +823,7 @@
   function toast(t) { var el = $("#toast"); el.textContent = t; el.classList.add("in"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("in"); }, 2600); }
 
   // ------------------------------------------------------------ render
-  function renderTab() { var el = $("#pg"); ({ today: pageToday, orders: pageOrders, problems: pageProblems, shops: pageShops }[A.tab] || pageToday)(el); fitSwitches(el); }
+  function renderTab() { var el = $("#pg"); ({ today: pageToday, orders: pageOrders, shops: pageShops, buyers: pageBuyers }[A.tab] || pageToday)(el); fitSwitches(el); }
   function renderAll() { drawTabs(); renderTab(); if (L.sub) { renderSub(); fitSwitches($("#sub")); } if (L.drw) drawMenu(); }
   function fitSwitches(root) {
     $$("[data-sw]", root).forEach(function (sw) { var on = $("button.on", sw), i = $("i", sw); if (!on || !i) return; i.style.width = on.offsetWidth + "px"; i.style.transform = "translateX(" + (on.offsetLeft - 4) + "px)"; });
@@ -796,12 +848,14 @@
     if (has("data-theme")) { setTheme(g("data-theme")); return; }
     if (has("data-eye")) { A.hide = !A.hide; try { localStorage.setItem("stafly_adm_hide", A.hide ? "1" : "0"); } catch (x) {} renderAll(); return; }
     if (has("data-shops")) { var f = g("data-shops"); if (f === "review") { A.stab = "review"; } else { A.stab = "all"; A.schip = f; } goTab("shops"); if (A.tab === "shops") renderTab(); return; }
-    if (has("data-find")) { var box = $("#" + g("data-find")); box.classList.toggle("hide"); if (!box.classList.contains("hide")) $("input", box).focus(); else { $("input", box).value = ""; A.q = A.sq = ""; drawOrders(); drawShops(); } return; }
+    if (has("data-find")) { var box = $("#" + g("data-find")); box.classList.toggle("hide"); if (!box.classList.contains("hide")) $("input", box).focus(); else { $("input", box).value = ""; A.q = A.sq = A.bq = ""; drawOrders(); drawShops(); drawBuyers(); } return; }
     if (has("data-otab")) { A.otab = g("data-otab"); A.ochip = "all"; slideSwitch(t); setTimeout(function () { pageOrders($("#pg")); fitSwitches($("#pg")); }, 0); return; }
     if (has("data-ochip")) { A.ochip = g("data-ochip"); $$("[data-ochip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawOrders(); return; }
-    if (has("data-ptab")) { A.ptab = g("data-ptab"); slideSwitch(t); setTimeout(function () { pageProblems($("#pg")); fitSwitches($("#pg")); }, 0); return; }
+    if (has("data-ptab")) { A.ptab = g("data-ptab"); slideSwitch(t); setTimeout(function () { renderSub(); fitSwitches($("#sub")); }, 0); return; }
     if (has("data-stab")) { A.stab = g("data-stab"); A.schip = "all"; slideSwitch(t); setTimeout(function () { pageShops($("#pg")); fitSwitches($("#pg")); }, 0); return; }
     if (has("data-schip")) { var sc = g("data-schip"); if (sc === "review") A.stab = "review"; else { A.stab = "all"; A.schip = sc; } $$("[data-schip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawShops(); return; }
+    if (has("data-bchip")) { A.bchip = g("data-bchip"); $$("[data-bchip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawBuyers(); return; }
+    if (has("data-buyers")) { A.bchip = g("data-buyers"); goTab("buyers"); if (A.tab === "buyers") renderTab(); return; }
     if (has("data-ochk")) { A.otab = "todo"; A.ochip = "attn"; goTab("orders"); if (A.tab === "orders") renderTab(); return; }
     if (has("data-logtab")) { A.logTab = g("data-logtab"); A.logN = 12; renderSub(); return; }
     if (has("data-logmore")) { A.logN += 20; renderSub(); return; }
@@ -838,6 +892,7 @@
   document.addEventListener("input", function (e) {
     if (e.target.id === "oq") { A.q = e.target.value; drawOrders(); }
     if (e.target.id === "sq") { A.sq = e.target.value; drawShops(); }
+    if (e.target.id === "bq") { A.bq = e.target.value; drawBuyers(); }
   });
   window.addEventListener("resize", function () { moveThumb(true); fitSwitches(document); });
 
@@ -858,7 +913,7 @@
 
   // ------------------------------------------------------------ start
   var p0 = parseHash();
-  A.tab = p0.tab || (p0.k === "order" ? "orders" : p0.k === "problem" ? "problems" : p0.k === "shop" ? "shops" : "today");
+  A.tab = p0.tab || (p0.k === "order" ? "orders" : p0.k === "shop" ? "shops" : p0.k === "buyer" ? "buyers" : "today");
   $("#pg").innerHTML = '<div class="load"><span class="spin"></span></div>';
   drawTabs();
   load().then(function () {
