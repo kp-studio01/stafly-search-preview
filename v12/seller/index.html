@@ -11342,6 +11342,9 @@ html body :is(.lv-tabs,.m-thm):has(>.sv-pill.rd)>button{transition:transform .12
 
 /* s256: a short page's bottom bar sits on the bottom edge (seller.js sets --sv-fg only when the page is shorter than the screen). */
 html body :is(#mSub,#mPage)>.m-foot{margin-top:var(--sv-fg,0px)}
+
+/* s257: shop page "Delivery and pickup": plain lines like the Menu card; the time is quieter than the name */
+html body .sv-dp .m-price small{font-size:inherit;opacity:.55;font-weight:400}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -13984,6 +13987,26 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
     try{new MutationObserver(function(){IDS.forEach(function(id){var el=document.getElementById(id);if(el)fit(el);});}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(_){}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   window.svFootFit=function(){IDS.forEach(function(id){var el=document.getElementById(id);if(el)fit(el);});};})();
+
+/* s257 (Peter 21 Dec, shop page): "How you want it" listed Just me, Pick up and every Group order as big rows to pick from. A shop's page is its
+   profile: group orders do not belong there (they live on the Groups page), and delivery / pickup is plain information. So the part is now called
+   "Delivery and pickup" (or just "Delivery" / "Pickup"), with one simple line each, the same lines as the Menu card: what it is, and the price. */
+(function(){var _s=window.m2Sub;if(typeof _s!=='function')return;
+  function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  window.m2Sub=function(k,id){var h=_s.apply(this,arguments);if(k!=='shop'||typeof h!=='string')return h;
+    try{var a=h.indexOf('<div class="m-sh"><b>How you want it</b>');if(a<0)return h;
+      var c=h.indexOf('<div class="m-card od">',a);if(c<0)return h;
+      var b=h.indexOf('<div class="m-sh"><b>Menu</b>',c);if(b<0)b=h.indexOf('<div class="m-sh">',c+10);if(b<0)return h;
+      var part=h.slice(c,b),rows=[],m;
+      var re=/<button type="button" class="od-opt" data-mtalk="[^"]*"><span class="od-ic">[\s\S]*?<\/span><div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div><em>([\s\S]*?)<\/em><\/button>/g;
+      while((m=re.exec(part))){var t=m[1].trim();
+        if(t==='Just me')rows.push(['Delivery',m[2].replace(/^Delivered to you,?\s*/,''),m[3]]);
+        else if(t==='Pick up')rows.push(['Pickup','At the shop',m[3]]);}
+      if(!rows.length)return h.slice(0,a)+h.slice(b);
+      var title=rows.length>1?'Delivery and pickup':rows[0][0];
+      var html='<div class="m-sh"><b>'+title+'</b></div><div class="m-card sv-dp" style="padding:4px 16px">'+rows.map(function(r){
+        return '<div class="m-price"><span>'+E(r[0])+(r[1]?'<small> · '+E(r[1])+'</small>':'')+'</span><b>'+r[2]+'</b></div>';}).join('')+'</div>';
+      return h.slice(0,a)+html+h.slice(b);}catch(e){try{console.warn('svDP',e&&e.message);}catch(_){}return h;}};})();
 </script>
 </body>
 </html>
