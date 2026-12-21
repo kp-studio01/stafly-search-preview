@@ -445,3 +445,24 @@ html:not(.dk) .splg em { background: #121215; color: #fff; }
 /* hidden layers leave nothing on screen (their shadows were shading the page edges) */
 .sub:not(.in), .drw:not(.in), .sht:not(.in) { visibility: hidden; transition-property: transform, visibility; transition-delay: 0s, .45s; }
 .sub.in, .drw.in, .sht.in { visibility: visible; transition-property: transform, visibility; transition-delay: 0s, 0s; }
+
+/* ---------- ADM5: organised pass (Peter 21 Dec 19:02) */
+/* the main page scrolls in its own box, so Android draws no white scroll bar */
+html, body { height: 100%; overflow: hidden; }
+html, body, * { scrollbar-width: none !important; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+#main { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (min-width: 900px) { body { padding-left: 0; } #main { left: 84px; } }
+/* tab bar: one purple dot like Search, none on the open tab */
+.tab .dot { position: absolute; top: 12px; left: 50%; margin-left: 6px; width: 9px; height: 9px; border-radius: 50%; background: #7551DC; box-shadow: 0 0 0 2px var(--bar); }
+html.dk .tab .dot { background: #8B6BF0; box-shadow: 0 0 0 2px #0B0B0E; }
+.tab.on .dot { display: none; }
+@media (min-width: 900px) { .tab .dot { top: 8px; left: auto; right: 14px; margin: 0; box-shadow: 0 0 0 2px var(--card); } }
+/* counts in lists and the menu: Stafly purple */
+.li em, .mc em, .cn { font-style: normal; font-size: 12.5px; font-weight: 600; min-width: 24px; height: 24px; padding: 0 8px; border-radius: 12px; display: grid; place-items: center; background: #EFEAFD; color: #5B39C9; }
+html.dk .li em, html.dk .mc em, html.dk .cn { background: rgba(117,81,220,.22); color: #C9B8FF; }
+.cn.z { background: none !important; color: var(--mut2) !important; }
+.mc.on em { background: rgba(255,255,255,.2); color: #fff; }
+.row.ck { padding: 14px 0; }
+.row.ck .ti { width: 40px; height: 40px; }
+.row.ck .tx > b { margin: 0; }

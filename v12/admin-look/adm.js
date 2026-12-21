@@ -127,6 +127,8 @@
     var k = oKind(o);
     if (k === "unpaid") return badge("", "Not paid");
     if (o.handled) return badge("grn", "Handled");
+    if (k === "refund") return badge("red", "Refund");
+    if (k === "late") return badge("red", "Late");
     var x = STAGE[o.stage] || STAGE.paid; return badge(x[0], x[1]);
   }
   function orders() { return (A.ord && A.ord.orders) || []; }
@@ -139,9 +141,8 @@
   }
   function oWhere(o) { if (o.pickup) return "Pick up"; var p = noteParts(o.note); return (o.hall || "No place given") + (p.spot ? ", " + p.spot : ""); }
   function oRow(o) {
-    var k = oKind(o), warn = (k === "late" || k === "refund") && !o.handled;
     return row('data-go="order/' + esc(o.ref) + '"', face(o.buyer + o.phone), esc(o.buyer || "Buyer"),
-      warn ? sb([esc(shortStuck(o))], true) : sb([esc(o.shop), itemsN(o)]),
+      sb(["From " + esc(o.shop)]),
       '<span class="rt"><b>' + cash(o.total) + "</b><small>" + oBadge(o) + "</small></span>");
   }
   function probs() { return (A.prob && A.prob.problems) || []; }
@@ -162,8 +163,9 @@
   var PKIND = { report: ["flag", "red", "Buyer report"], order: ["clock", "amb", "Late order"], refund: ["undo-2", "red", "Refund"] };
   function pRow(p) {
     var k = PKIND[p.kind] || PKIND.report, open = p.state === "open";
-    return row('data-go="problem/' + esc(p.id) + '"', '<span class="ti ' + (open ? k[1] : "") + '">' + ic(k[0]) + "</span>", esc(pTitle(p)),
-      sb([esc(p.shop || ""), esc(p.buyer || (p.kind === "report" ? "From a buyer" : ""))]),
+    var s = by(p.sid) || { businessName: p.shop, sellerId: p.sid };
+    return row('data-go="problem/' + esc(p.id) + '"', logo(s), esc(pTitle(p)),
+      sb([esc(p.shop || "")]),
       open ? rt(ago(p.at)) : rt("", badge("grn", "Closed")));
   }
 
@@ -174,7 +176,7 @@
     var bar = $("#tabs");
     bar.innerHTML = '<span class="thumb"></span>' + TABS.map(function (t) {
       var n = tabCount(t[0]);
-      return '<button type="button" class="tab' + (A.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '" aria-label="' + t[2] + '">' + ic(t[1]) + "<span>" + t[2] + "</span>" + (n ? "<b>" + n + "</b>" : "") + "</button>";
+      return '<button type="button" class="tab' + (A.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '" aria-label="' + t[2] + '">' + ic(t[1]) + "<span>" + t[2] + "</span>" + (n ? '<i class="dot"></i>' : "") + "</button>";
     }).join("");
     moveThumb(true);
   }
@@ -202,28 +204,23 @@
     return out.sort(function (a, b) { return ms(a.at) - ms(b.at); });
   }
   function pageToday(el) {
-    var S = (A.ord && A.ord.summary) || {}, n = needs(), latest = orders().filter(function (o) { return o.status !== "pending"; }).slice(0, 3);
-    var wait = count("review");
+    var S = (A.ord && A.ord.summary) || {}, latest = orders().filter(function (o) { return o.status !== "pending"; }).slice(0, 4);
+    var shopsToday = {}; orders().forEach(function (o) { if (o.status !== "pending" && day(o.paidAt || o.createdAt) === "Today") shopsToday[o.sid] = 1; });
+    var nShops = Object.keys(shopsToday).length, late = oCount("attn"), pr = probOpen().length, wait = count("review"), req = OWNER ? pendingN() : 0;
+    function chk(attrs, icn, t, n) { return '<button type="button" class="row ck" ' + attrs + '><span class="ti">' + ic(icn) + '</span><span class="tx"><b>' + t + "</b></span>" + (n ? '<span class="cn">' + n + "</span>" : '<span class="cn z">0</span>') + chev() + "</button>"; }
     el.innerHTML =
       '<div class="m-h"><h1>Today</h1><button class="circ" type="button" data-eye aria-label="' + (A.hide ? "Show amounts" : "Hide amounts") + '">' + ic(A.hide ? "eye-off" : "sEye") + "</button></div>" +
-      '<div class="hero"><div class="t"><small>Sales today</small><b class="num">' + cash(S.salesToday) + '</b><small>' + (S.paidToday || 0) + (S.paidToday === 1 ? " paid order" : " paid orders") + " \u00B7 " + (S.open || 0) + " open</small></div>" +
+      '<div class="hero"><div class="t"><small>Sold on Stafly today</small><b class="num">' + cash(S.salesToday) + "</b><small>" + (S.paidToday || 0) + (S.paidToday === 1 ? " order" : " orders") + " \u00B7 " + nShops + (nShops === 1 ? " shop" : " shops") + "</small></div>" +
         '<button type="button" data-tab="orders">' + ic("sArrow") + "Orders</button></div>" +
-      '<div class="chips">' +
-        (wait ? '<button class="mc" type="button" data-shops="review">' + ic("shield-check") + "Approve shops<em>" + wait + "</em></button>" : "") +
-        '<button class="mc" type="button" data-tab="problems">' + ic("flag") + "Problems" + (probOpen().length ? "<em>" + probOpen().length + "</em>" : "") + "</button>" +
-        (LEAD ? '<button class="mc" type="button" data-addmember>' + ic("user-plus") + "Add to team</button>" : "") +
-        ((OWNER || PARTNER) && A.sec && A.sec.log ? '<button class="mc" type="button" data-go="activity">' + ic("history") + "Activity</button>" : "") +
+      sh("To check") +
+      '<div class="lst">' +
+        chk('data-ochk', "clock", "Late orders", late) +
+        chk('data-tab="problems"', "flag", "Problems", pr) +
+        chk('data-shops="review"', "sShop", "Shops waiting", wait) +
+        (req ? chk('data-go="team"', "sUsers", "Team requests", req) : "") +
       "</div>" +
-      sh("Needs you") +
-      (n.length ? '<div class="lst">' + n.slice(0, 6).map(function (x) { return x.html; }).join("") + "</div>" + (n.length > 6 ? '<p class="hint" style="text-align:center">' + (n.length - 6) + " more in Orders, Problems and Shops</p>" : "")
-                : emp("sCheck", "Nothing needs you", "Late orders, refunds, reports and shops waiting to go live show here.")) +
-      sh("Shops", '<button type="button" class="all" data-tab="shops">See all</button>') +
-      '<div class="strip">' +
-        '<button type="button" data-shops="live"><b class="num">' + count("live") + "</b><span>Live</span></button>" +
-        '<button type="button" data-shops="review"' + (wait ? ' class="red"' : "") + '><b class="num">' + wait + "</b><span>Waiting</span></button>" +
-        '<button type="button" data-shops="setup"><b class="num">' + count("setup") + "</b><span>Setting up</span></button></div>" +
       sh("Latest orders", latest.length ? '<button type="button" class="all" data-tab="orders">See all</button>' : "") +
-      (latest.length ? '<div class="lst">' + latest.map(oRow).join("") + "</div>" : emp("sOrders", "No orders yet", "Orders from Stafly Search show here."));
+      (latest.length ? '<div class="lst">' + latest.map(oRow).join("") + "</div>" : emp("sOrders", "No orders yet", ""));
   }
 
   // ------------------------------------------------------------ ORDERS
@@ -327,7 +324,7 @@
       ticket({ glyph: IC[k[0]], kind: kindOf(s), who: '<span class="tk-ic">' + ic(k[0]) + "</span>", small: k[2], name: esc(p.shop || ""),
         h: esc(pTitle(p)), sub: open ? (p.kind === "order" ? esc(shortStuck({ stuck: p.title }).replace(/^.*? after /, "After ")) : "") : "Closed " + agoLong(p.closedAt) + (p.by ? " by " + esc(p.by) : ""),
         stubT: p.ref ? "Order code" : "From", stubB: p.ref ? code(p.ref) : '<span class="nm">' + esc(p.buyer || "A buyer") + "</span>",
-        stubR: open ? '<span class="tk-pill">' + ic("clock") + ago(p.at) + "</span>" : '<span class="tk-pill ok">' + ic("check") + "Closed</span>" }) +
+        stubR: !open ? '<span class="tk-pill ok">' + ic("check") + "Closed</span>" : p.ref ? '<button type="button" class="tk-btn" data-copy="' + esc(code(p.ref)) + '">' + ic("copy") + "Copy</button>" : '<span class="tk-pill">' + ic("clock") + ago(p.at) + "</span>" }) +
       (!open && p.closeNote ? sh("What was done") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.closeNote) + "</p></div>" : "") +
       (p.detail ? sh(p.kind === "report" ? "What the buyer said" : "What they ordered") + '<div class="card note"><p style="color:var(--ink)">' + esc(p.detail) + "</p>" + (p.total ? '<p class="num">' + cash(p.total) + "</p>" : "") + "</div>" : "") +
       sh("People") +
@@ -361,12 +358,12 @@
     var wait = others().filter(function (s) { return s.status === "review"; });
     el.innerHTML = '<div class="m-h"><h1>Shops</h1><button class="circ" type="button" data-find="sfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
       '<label class="find' + (A.sq ? "" : " hide") + '" id="sfind">' + ic("search") + '<input type="search" id="sq" placeholder="Shop name or email" value="' + esc(A.sq) + '"></label>' +
-      swHtml("data-stab", A.stab, [["all", "All", A.list.length || ""], ["review", "Waiting", wait.length || ""]]) +
-      (A.stab === "all" ? '<div class="chips">' + [["all", "All"], ["live", "Live"], ["setup", "Setting up"], ["approved", "Approved"], ["paused", "Paused"]].map(function (c) {
+      '<div class="chips">' + [["all", "All"], ["review", "Waiting"], ["live", "Live"], ["setup", "Setting up"], ["approved", "Approved"], ["paused", "Paused"]].map(function (c) {
           var n = c[0] === "all" ? 0 : c[0] === "paused" ? count("paused") + count("revoked") : count(c[0]);
           if (c[0] !== "all" && !n && A.schip !== c[0]) return "";
-          return '<button class="mc' + (A.schip === c[0] ? " on" : "") + '" type="button" data-schip="' + c[0] + '">' + c[1] + (n ? " " + n : "") + "</button>";
-        }).join("") + "</div>" : "") +
+          var on = c[0] === "review" ? A.stab === "review" : A.stab !== "review" && A.schip === c[0];
+          return '<button class="mc' + (on ? " on" : "") + '" type="button" data-schip="' + c[0] + '">' + c[1] + (n ? " " + n : "") + "</button>";
+        }).join("") + "</div>" +
       '<div id="slist"></div>';
     drawShops();
   }
@@ -725,9 +722,9 @@
       L.after = function () { goTab(t); };
       history.back(); return;
     }
-    if (A.tab === t) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (A.tab === t) { $("#main").scrollTo({ top: 0, behavior: "smooth" }); return; }
     A.tab = t; history.replaceState(null, "", "#" + t);
-    setTab(t); renderTab(); window.scrollTo(0, 0);
+    setTab(t); renderTab(); $("#main").scrollTop = 0;
   }
   function syncFromHash() {
     var p = parseHash();
@@ -791,7 +788,7 @@
     var t = e.target.closest("button, a, label"); if (!t) { if (e.target.id === "scrim") { if (L.sht || L.drw) history.back(); } return; }
     var g = function (a) { return t.getAttribute(a); }, has = function (a) { return t.hasAttribute(a); };
     if (t.closest("#sht") && !has("data-role")) return; // sheet buttons have their own handlers
-    if (has("data-tab")) { var tb = g("data-tab"); if (tb === "menu") { showDrawer(); return; } goTab(tb); return; }
+    if (has("data-tab")) { var tb = g("data-tab"); if (tb === "orders" && t.closest(".hero, .sh")) { A.otab = "todo"; A.ochip = "all"; } if (tb === "menu") { showDrawer(); return; } goTab(tb); return; }
     if (has("data-dtab")) { goTab(g("data-dtab")); return; }
     if (has("data-dgo")) { open(g("data-dgo")); return; }
     if (has("data-go")) { if (has("disabled")) return; open(g("data-go")); return; }
@@ -804,7 +801,8 @@
     if (has("data-ochip")) { A.ochip = g("data-ochip"); $$("[data-ochip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawOrders(); return; }
     if (has("data-ptab")) { A.ptab = g("data-ptab"); slideSwitch(t); setTimeout(function () { pageProblems($("#pg")); fitSwitches($("#pg")); }, 0); return; }
     if (has("data-stab")) { A.stab = g("data-stab"); A.schip = "all"; slideSwitch(t); setTimeout(function () { pageShops($("#pg")); fitSwitches($("#pg")); }, 0); return; }
-    if (has("data-schip")) { A.schip = g("data-schip"); $$("[data-schip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawShops(); return; }
+    if (has("data-schip")) { var sc = g("data-schip"); if (sc === "review") A.stab = "review"; else { A.stab = "all"; A.schip = sc; } $$("[data-schip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawShops(); return; }
+    if (has("data-ochk")) { A.otab = "todo"; A.ochip = "attn"; goTab("orders"); if (A.tab === "orders") renderTab(); return; }
     if (has("data-logtab")) { A.logTab = g("data-logtab"); A.logN = 12; renderSub(); return; }
     if (has("data-logmore")) { A.logN += 20; renderSub(); return; }
     if (has("data-copy")) { copy(g("data-copy")); return; }
@@ -853,7 +851,7 @@
   function sync() {
     if (document.hidden || A.busy || !A.at) return;
     A.busy = true; var b4 = sig();
-    load().then(function () { A.busy = false; if (sig() !== b4 && !busy()) { var y = window.scrollY, sy = $("#sub").scrollTop; renderAll(); window.scrollTo(0, y); $("#sub").scrollTop = sy; } }, function () { A.busy = false; });
+    load().then(function () { A.busy = false; if (sig() !== b4 && !busy()) { var y = $("#main").scrollTop, sy = $("#sub").scrollTop; renderAll(); $("#main").scrollTop = y; $("#sub").scrollTop = sy; } }, function () { A.busy = false; });
   }
   setInterval(sync, 15000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
