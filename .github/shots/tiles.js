@@ -1,3 +1,4 @@
 // Fetches the small satellite pictures listed in variants.json "tiles", so pages can be photographed with the real ones. Output: shots/tiles/<z>-<y>-<x>.jpg
-const fs=require('fs');const T=JSON.parse(fs.readFileSync(__dirname+'/variants.json','utf8')).tiles;
-(async()=>{fs.mkdirSync('shots/tiles',{recursive:true});let ok=0;await Promise.all(T.map(async u=>{try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);fs.writeFileSync('shots/tiles/'+u.split('/').slice(-3).join('-')+'.jpg',Buffer.from(await r.arrayBuffer()));ok++;}catch(e){console.log('no',u,e.message);}}));console.log('tiles',ok,'of',T.length);})();
+const fs=require('fs');const V=JSON.parse(fs.readFileSync(__dirname+'/variants.json','utf8')),T=(V.tiles||[]).slice(),E='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+for(const [z,x0,x1,y0,y1] of V.boxes||[])for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)T.push(E+z+'/'+y+'/'+x);
+(async()=>{fs.mkdirSync('shots/tiles',{recursive:true});let ok=0,i=0;await Promise.all(Array.from({length:12},async()=>{while(i<T.length){const u=T[i++];try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);fs.writeFileSync('shots/tiles/'+u.split('/').slice(-3).join('-')+'.jpg',Buffer.from(await r.arrayBuffer()));ok++;}catch(e){console.log('no',u,e.message);}}}));console.log('tiles',ok,'of',T.length);})();
