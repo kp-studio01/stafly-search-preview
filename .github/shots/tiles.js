@@ -1,0 +1,3 @@
+// Fetches the small satellite pictures listed in variants.json "tiles", so pages can be photographed with the real ones. Output: shots/tiles/<z>-<y>-<x>.jpg
+const fs=require('fs');const T=JSON.parse(fs.readFileSync(__dirname+'/variants.json','utf8')).tiles;
+(async()=>{fs.mkdirSync('shots/tiles',{recursive:true});let ok=0;await Promise.all(T.map(async u=>{try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);fs.writeFileSync('shots/tiles/'+u.split('/').slice(-3).join('-')+'.jpg',Buffer.from(await r.arrayBuffer()));ok++;}catch(e){console.log('no',u,e.message);}}));console.log('tiles',ok,'of',T.length);})();
