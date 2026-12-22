@@ -2802,7 +2802,7 @@ window.sPin=v=>!(v&&v.real&&v.noloc);
 /* real follower count: the server's number, less you if you followed before it was counted, plus you now */
 window.sFol=(v,fo)=>Math.max(fo?1:0,(v.fol||0)-(v.fol0||0)+(fo?1:0));
 /* where the seller says they are: their own pin first, else the campus place they picked */
-window.hrsTxt=function(v){if(!v||!v.hours)return 'Hours not set';const D=v.days,N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],t=tfmt(v.hours[0])+' to '+tfmt(v.hours[1]);if(!D||!D.length||D.length===7)return 'Every day, '+t;const o=D.slice().sort((a,b)=>a-b),run=o.every((x,i)=>!i||x===o[i-1]+1);if(run&&o.length>2)return N[o[0]]+' to '+N[o[o.length-1]]+', '+t;return o.map(x=>N[x].slice(0,3)).join(', ')+', '+t;};
+window.hrsTxt=function(v){if(!v||!v.hours)return '';const D=v.days,N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],t=tfmt(v.hours[0])+' to '+tfmt(v.hours[1]);if(!D||!D.length||D.length===7)return 'Every day, '+t;const o=D.slice().sort((a,b)=>a-b),run=o.every((x,i)=>!i||x===o[i-1]+1);if(run&&o.length>2)return N[o[0]]+' to '+N[o[o.length-1]]+', '+t;return o.map(x=>N[x].slice(0,3)).join(', ')+', '+t;};
 window.staflySpot=function(v,d){const A=d&&LM[d.area]?d.area:'',pm=/^(-?\d+\.\d+),(-?\d+\.\d+)$/.exec(String(d&&d.pin||'')),sp=String(d&&d.spot||'').replace(/[<>"'`&\\]/g,'').trim().slice(0,80);
   if(A||pm||sp)v.place=[sp,A?LM[A].n:''].filter(Boolean).join(', ')||v.place;
   if(pm){v.pinll=[+pm[1],+pm[2]];if(A)v.near=A;v.noloc=0;}else{v.pinll=null;if(A){v.near=A;v.noloc=0;}}};
@@ -2929,8 +2929,9 @@ const V=[
 const $=s=>document.querySelector(s);
 const naira=v=>typeof v==='string'?'from ₦'+Number(v.replace('from ','')).toLocaleString('en-NG'):'₦'+v.toLocaleString('en-NG');
 const tfmt=m=>{const h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?'pm':'am';return (((h+11)%12)+1)+(mm?':'+String(mm).padStart(2,'0'):'')+ap;};
-function status(v){if(!v||!v.hours)return{k:'na',t:'Hours not set'};const[o,c]=v.hours,n=v.real&&window.__svAt==null?(()=>{const d=new Date(Date.now()+3600000);return d.getUTCHours()*60+d.getUTCMinutes();})():NOW.min;const wd=new Date(Date.now()+3600000).getUTCDay();if(v.closedToday||(v.days&&!v.days.includes(wd))){const nx=v.days&&v.days.length?v.days.map(x=>(x-wd+7)%7||7).sort((a,b)=>a-b)[0]:1;return{k:'shut',t:'Opens '+(nx===1?'tomorrow':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(wd+nx)%7])+' '+tfmt(o)};}if(n>=o&&n<c)return c-n<=60?{k:'soon',t:'Closes '+tfmt(c)}:{k:'open',t:'Open \u2019til '+tfmt(c)};return{k:'shut',t:n<o?'Opens '+tfmt(o):'Opens '+tfmt(o)+' tomorrow'};}
-const isOpen=v=>{const k=status(v).k;return k==='open'||k==='soon';};
+/* s274: only food and service shops must set hours. A shop without them ('na') takes orders any time: no words about hours, and it never looks closed */
+function status(v){if(!v||!v.hours)return{k:'na',t:''};const[o,c]=v.hours,n=v.real&&window.__svAt==null?(()=>{const d=new Date(Date.now()+3600000);return d.getUTCHours()*60+d.getUTCMinutes();})():NOW.min;const wd=new Date(Date.now()+3600000).getUTCDay();if(v.closedToday||(v.days&&!v.days.includes(wd))){const nx=v.days&&v.days.length?v.days.map(x=>(x-wd+7)%7||7).sort((a,b)=>a-b)[0]:1;return{k:'shut',t:'Opens '+(nx===1?'tomorrow':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(wd+nx)%7])+' '+tfmt(o)};}if(n>=o&&n<c)return c-n<=60?{k:'soon',t:'Closes '+tfmt(c)}:{k:'open',t:'Open \u2019til '+tfmt(c)};return{k:'shut',t:n<o?'Opens '+tfmt(o):'Opens '+tfmt(o)+' tomorrow'};}
+const isOpen=v=>{const k=status(v).k;return k==='open'||k==='soon';},isShut=v=>status(v).k==='shut';
 /* s273: open or closed when you get there, not now */
 function openAt(v,min){if(!v||!v.hours)return false;const d=new Date(Date.now()+3600000),wd=d.getUTCDay();if(v.closedToday||(v.days&&!v.days.includes(wd)))return false;const n=(v.real&&window.__svAt==null?d.getUTCHours()*60+d.getUTCMinutes():NOW.min)+min;return n>=v.hours[0]&&n<v.hours[1];}
 const logo=(v,extra='')=>`<span class="logo ${extra}" style="background:${v.bg}">${v.mono}</span>`;
@@ -3115,14 +3116,14 @@ function drawMarkers(){
   for(const id in markers)markers[id].remove();
   V.forEach(v=>{if(!sPin(v))return;
     const el=document.createElement('div');
-    el.className='pin'+(isOpen(v)?'':' shut')+(st.sel===v.id?' sel':'');
+    el.className='pin'+(isShut(v)?' shut':'')+(st.sel===v.id?' sel':'');
     const d=dropOf(v.id),fresh=d&&DROPS.indexOf(d)<2||d===LATE,g=GROUPS[v.id];
     el.classList.toggle('live',!!d);
     el.innerHTML=`${fresh?`<span class="bub"><b>LIVE</b>${d.t.length>46?d.t.slice(0,44)+'…':d.t}</span>`:''}${d?'<span class="ring"></span>':''}${logo(v)}<span class="chip${v.reviews>=3?'':' new'} num">${v.reviews>=3?STAR+v.rating.toFixed(1):'New'}</span>${g?`<span class="gp">${S(GROUPI)}${g.n+(joined.has(v.id)?1:0)} in group</span>`:''}`;
     el.title=v.name;el.tabIndex=0;
     el.addEventListener('click',e=>{e.stopPropagation();select(v.id,true);});
     el.addEventListener('keydown',e=>{if(e.key==='Enter')select(v.id,true);});
-    {el.className='tp'+(isOpen(v)?'':' shut')+(st.sel===v.id?' sel':'')+(d?' lv':'');el.innerHTML=`<span class="tpb">${v.img?`<i class="tpi" style="background-image:url(${v.img})"></i>`:S(ICON[v.cat])}</span>${d?'<i class="tpd"></i>':''}`;}
+    {el.className='tp'+(isShut(v)?' shut':'')+(st.sel===v.id?' sel':'')+(d?' lv':'');el.innerHTML=`<span class="tpb">${v.img?`<i class="tpi" style="background-image:url(${v.img})"></i>`:S(ICON[v.cat])}</span>${d?'<i class="tpd"></i>':''}`;}
     markers[v.id]=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(ll2(v.ll)).addTo(map);
   });
   hallM.forEach(m=>m.remove());hallM=[];
@@ -3401,16 +3402,16 @@ function m2Refresh(){if(!$('#mChips'))return;$('#mChips').innerHTML=m2Chips();
   const op=results.filter(r=>isOpen(r.v)),nr=op.slice().sort((a,b)=>dist(a.v)-dist(b.v))[0];
   $('#mNear').innerHTML=`<div class="t"><small>${st.type?typeL(st.type)+' open near you':st.cat==='all'?'Open near you now':catL(st.cat)+' open near you'}</small><b>${op.length} ${op.length===1?'place':'places'}</b><small style="margin:2px 0 0">${nr?'Closest is a '+walk(nr.v)+' min walk':'Nothing open right now'}</small></div><button type="button" data-mtab="places">${mS('list')}See all</button>`;
   if(CUR.t==='places')m2PlacesList();m2Tabs();}
-function mLogo(v){return v.img?`<span class="logo mlg ph${isOpen(v)?'':' off'}" style="background:url(${v.img}) center/cover;--lg:url(${v.img})"></span>`:`<span class="logo mlg${isOpen(v)?'':' off'}">${S(ICON[v.cat])}</span>`;}
+function mLogo(v){return v.img?`<span class="logo mlg ph${isShut(v)?' off':''}" style="background:url(${v.img}) center/cover;--lg:url(${v.img})"></span>`:`<span class="logo mlg${isShut(v)?' off':''}">${S(ICON[v.cat])}</span>`;}
 function m2Shop(v,extra=''){const s=status(v),g=GROUPS[v.id];
-  return`<button class="m-row2${isOpen(v)?'':' closed'}" type="button" data-mshop="${v.id}">${mLogo(v)}<span class="tx"><b>${v.name}</b><span class="sb">${v.reviews>=3?`<span class="r">${v.rating.toFixed(1)}</span>${STAR}`:'<span class="r">New</span>'}<span class="dv"><i></i>${catL(v.cat)}</span>${v.deliv?'<span class="dv"><i></i>Delivers</span>':(v.pickup||!v.real)?'<span class="dv"><i></i>Pick up</span>':''}</span>${extra}</span><span class="rt">${sKnow(v)?`<b>${walk(v)} min</b>`:''}${s.k==='na'?'':s.k!=='open'?`<small class="${s.k}">${s.k==='shut'?s.t.replace(' tomorrow',''):'Closes soon'}</small>`:g?`<small class="gq">${S(MI.users)}${g.n+(joined.has(v.id)?1:0)}/${g.need}</small>`:sKnow(v)?`<small>${dtxt(v)}</small>`:''}</span></button>`;}
+  return`<button class="m-row2${isShut(v)?' closed':''}" type="button" data-mshop="${v.id}">${mLogo(v)}<span class="tx"><b>${v.name}</b><span class="sb">${v.reviews>=3?`<span class="r">${v.rating.toFixed(1)}</span>${STAR}`:'<span class="r">New</span>'}<span class="dv"><i></i>${catL(v.cat)}</span>${v.deliv?'<span class="dv"><i></i>Delivers</span>':(v.pickup||!v.real)?'<span class="dv"><i></i>Pick up</span>':''}</span>${extra}</span><span class="rt">${sKnow(v)?`<b>${walk(v)} min</b>`:''}${s.k==='na'?'':s.k!=='open'?`<small class="${s.k}">${s.k==='shut'?s.t.replace(' tomorrow',''):'Closes soon'}</small>`:g?`<small class="gq">${S(MI.users)}${g.n+(joined.has(v.id)?1:0)}/${g.need}</small>`:sKnow(v)?`<small>${dtxt(v)}</small>`:''}</span></button>`;}
 function m2PlacesList(){const el=$('#mList');if(!el)return;
   const pc=$('#mPChips');if(pc)pc.innerHTML=m2Chips();
   const tg=$('#mTg');if(tg)tg.innerHTML=[['open','Open now','clock'],['delivers','Delivers','bike'],['verified','Verified','shield']].map(([k,l,ic])=>`<button class="${st.f.has(k)?'on':''}" type="button" data-f="${k}">${mS(ic)}${l}</button>`).join('')+`<button class="${st.sort==='near'?'on':''}" type="button" data-near="1">${mS('nav')}Nearest</button>`;
   const op=results.filter(r=>isOpen(r.v)&&status(r.v).k!=='na'),cl=results.filter(r=>!isOpen(r.v)&&status(r.v).k!=='na'),na=results.filter(r=>status(r.v).k==='na');
   const hit=r=>r.hit?`<span class="ht">${r.hit[0]} · <b>${naira(r.hit[1])}</b></span>`:'';
   const fb=$('#mFb');if(fb){const n=st.f.size+(st.sort==='near'?1:0);fb.innerHTML=mS('sliders')+(n?`<em>${n}</em>`:'');}
-  const _l0=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(op,hit):`<div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(cl,hit):`<div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):'')+(na.length?`<div class="m-sh"><b>Ask for hours</b><span>${na.length}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(na,hit):`<div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`,_lh=window.svPlHead?svPlHead(_l0):_l0;if(el._h!==_lh){el._h=_lh;el.innerHTML=_lh;}}
+  const _l0=results.length?(op.length?`<div class="m-sh"><b>Open now</b><span>${op.length} ${op.length===1?'place':'places'}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(op,hit):`<div class="m-lst">`+op.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):'')+(cl.length?`<div class="m-sh"><b>Opening later</b><span>${cl.length}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(cl,hit):`<div class="m-lst">`+cl.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):'')+(na.length?`<div class="m-sh"><b>More places</b><span>${na.length}</span></div>`+(window.svPlGrid&&svPlGrid()?svPlCards(na,hit):`<div class="m-lst">`+na.map(r=>m2Shop(r.v,hit(r))).join('')+'</div>'):''):`<div class="m-empty"><span class="ei">${mS('search')}</span><b>No match yet</b>Try another word.</div>`,_lh=window.svPlHead?svPlHead(_l0):_l0;if(el._h!==_lh){el._h=_lh;el.innerHTML=_lh;}}
 const back=()=>`<button class="m-circ" type="button" data-mback="1" aria-label="Back">${mS('back')}</button>`;
 function m2Page(t){
   if(t==='places')return`<div class="m-h"><h1>Places</h1><button class="m-circ" type="button" data-mtab="explore" aria-label="Map">${mS('compass')}</button></div>
@@ -3599,7 +3600,7 @@ function rvDist(r){const a=Math.max(40,Math.min(92,Math.round((r-3.9)*95))),b=Ma
 const dirM=v=>v.__pm&&v.__pf===YOU.join()?v.__pm:dist(v);
 function dirNums(v){if(CUR.dir!==v.id)return;const p=document.querySelector('#mDir .dir-p');if(!p)return;const m=dirM(v),w=Math.max(1,Math.round(m/80)),now=new Date(),set=(q,t)=>{const e=p.querySelector(q);if(e&&e.textContent!==t)e.textContent=t;return e;};
   set('.dir-big b',w+' min');set('.dir-big span','walk · '+(m<995?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km'));set('.dir-row div:nth-child(1) b',tfmt((now.getHours()*60+now.getMinutes()+w)%1440));
-  const s=status(v),e=set('.dir-row div:nth-child(2) b',s.k==='na'?'Hours not set':openAt(v,w)?'Open':'Closed');if(e)e.className=s.k!=='na'&&openAt(v,w)?'ok':'';}
+  if(status(v).k==='na')return;const ok=openAt(v,w),e=set('.dir-row div:nth-child(2) b',ok?'Open':'Closed');if(e)e.className=ok?'ok':'';}
 function m2DirView(){const b=document.body,id=CUR.dir,el=$('#mDir');
   if(!id){b.classList.remove('m-diron');if(el)el.innerHTML='';return;}
   const v=vOf(id),dm=dirM(v),w=Math.max(1,Math.round(dm/80)),now=new Date(),am=now.getHours()*60+now.getMinutes()+w,s=status(v);
@@ -3610,7 +3611,7 @@ function m2DirView(){const b=document.body,id=CUR.dir,el=$('#mDir');
   el.innerHTML=`<button class="m-circ dir-x" type="button" data-mdirx="1" aria-label="Back">${mS('back')}</button>
    <div class="dir-p"><div class="dir-to">${mLogo(v)}<div><small>Directions to</small><b class="sv-n1"><span>${v.name}</span>${vt(v)}</b></div></div>
     ${kn?`<div class="dir-big"><b>${w} min</b><span>walk · ${dm<995?Math.round(dm/10)*10+' m':(dm/1000).toFixed(1)+' km'}</span></div>
-    <div class="dir-row"><div><small>You arrive</small><b>${tfmt(am%1440)}</b></div><div><small>Shop at that time</small><b class="${s.k!=='na'&&openAt(v,w)?'ok':''}">${s.k==='na'?'Hours not set':openAt(v,w)?'Open':'Closed'}</b></div><div><small>By okada</small><b>~${ride} min</b></div></div>`
+    <div class="dir-row"><div><small>You arrive</small><b>${tfmt(am%1440)}</b></div>${s.k==='na'?'':`<div><small>Shop at that time</small><b class="${openAt(v,w)?'ok':''}">${openAt(v,w)?'Open':'Closed'}</b></div>`}<div><small>By okada</small><b>~${ride} min</b></div></div>`
     :`<button type="button" class="dir-loc" data-dirloc="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>Use my location</button>`}
     <div class="dir-pl">${mS('pin')}<span>${v.place}</span></div>
     <div class="dir-act"><a class="dir-go" href="https://www.google.com/maps/dir/?api=1&destination=${v.ll[0]},${v.ll[1]}&travelmode=walking" target="_blank" rel="noopener">${mS('nav')}Start walking</a><button type="button" class="dir-c" data-mtalk="${id}" aria-label="Chat">${mS('chat')}</button></div></div>`;}
@@ -4028,7 +4029,7 @@ mThreadAll=function(id){const v=vOf(id);
   return `<div class="ca-top">Today · Your number stays private</div>`+box.innerHTML;};
 const base=function(id){const v=vOf(id),L=TALK[id]||[],r=reach(v),s=status(v);const loc=(USER&&USER.hall)||'Moremi Hall';
   const qs=(window.svQs?svQs(v):[ask(v).replace(/^Hi, I found you on Stafly\. /,''),v.deliv?`Do you deliver to ${loc.replace(' Hall','')}?`:'Where exactly are you?','Can I see your prices?']);
-  return`<div class="wa-h"><button type="button" class="wa-i" data-mback="1" aria-label="Back">${mS('back')}</button><button type="button" class="wa-who" data-mshop="${id}">${mLogo(v)}<span><b>${v.name}${vt(v)}</b><small>${s.t} · Tap for shop info</small></span></button>${r==='both'?`<button type="button" class="wa-i ca-r" data-chat="${id}" aria-label="Open in WhatsApp">${mS('wa')}</button>`:''}</div>
+  return`<div class="wa-h"><button type="button" class="wa-i" data-mback="1" aria-label="Back">${mS('back')}</button><button type="button" class="wa-who" data-mshop="${id}">${mLogo(v)}<span><b>${v.name}${vt(v)}</b><small>${s.t||catL(v.cat)} · Tap for shop info</small></span></button>${r==='both'?`<button type="button" class="wa-i ca-r" data-chat="${id}" aria-label="Open in WhatsApp">${mS('wa')}</button>`:''}</div>
   <div class="m-thread" id="mThread">${mThreadAll(id)}</div>
   <div class="m-comp">${L.length?'':`<div class="m-qs">${qs.map(q=>`<button type="button" data-mq="${q.replace(/"/g,'&quot;')}">${q}</button>`).join('')}</div>`}
    <form class="m-in" id="mIn" data-id="${id}"><label class="wa-bar"><button type="button" class="att" aria-label="Send a photo">${mS('plus')}</button><input id="mMsg" type="text" placeholder="Message ${v.name}" autocomplete="off" enterkeyhint="send"><button type="submit" class="wa-send" aria-label="Send">${mS('send')}</button></label></form></div>`;};
@@ -8914,7 +8915,9 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m-light #mSub .m-qs button:act
 function start(){var p=document.getElementById('mSub');if(!p)return setTimeout(start,300);new MutationObserver(mark).observe(p,{childList:true,subtree:true});mark();}start();})();
 </script>
 <style>
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .wa-who small:is([data-k="na"],[data-k="shut"]):before{background:#8F8F9C!important;box-shadow:0 0 0 3px rgba(143,143,156,.18)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .wa-who small[data-k="shut"]:before{background:#8F8F9C!important;box-shadow:0 0 0 3px rgba(143,143,156,.18)!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .wa-who small[data-k="na"]:before{display:none!important}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .wa-who small[data-k="na"]{padding-left:0!important}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .wa-h .wa-who small[data-k="soon"]:before{background:#F59E0B!important;box-shadow:0 0 0 3px rgba(245,158,11,.2)!important}
 </style>
 <style>#mSub .m-thread :is(.msg,.tb){font-size:14px!important;line-height:1.4!important}</style><style>#shSheet .hd .lg .logo{width:100%!important;height:100%!important;min-width:0!important;margin:0!important;border-radius:inherit!important;display:grid!important;place-items:center!important;box-shadow:none!important;border:0!important}#shSheet .hd .lg .logo svg{width:22px!important;height:22px!important}#shSheet .hd .lg .logo img{width:100%;height:100%;object-fit:cover}</style><style>
@@ -12388,7 +12391,9 @@ function kArt(c){return KIMG[c]?'<img src="kind/'+c+'.webp" alt="" decoding="syn
     (im.decode?im.decode():Promise.reject()).then(function(){KIMG[c]=im;}).catch(function(){}).then(function(){(window.requestIdleCallback||setTimeout)(step);});};step();}
   setInterval(pre,3000);setTimeout(pre,1200);})();
 function sKindPick(){var K=kd(),L=kCats();
-  return slPage('What kind of shop?','<div class="cg2 sv-cg">'+L.map(function(c,ix){return kTile(c[0],c[0]===K.c,ix===0||ix===L.length-1);}).join('')+'</div>');}
+  return slPage('What kind of shop?','<div class="cg2 sv-cg">'+L.map(function(c,ix){return kTile(c[0],c[0]===K.c&&!kNew(),ix===0||ix===L.length-1);}).join('')+'</div>');}
+/* s274: a real shop that never said what it sells has no tick yet (until then its kind is only a guess from its items) */
+function kNew(){return rOn()&&!rBk()&&!RD.shop.kind;}
 function sKind(){var K=kd(),body;
   if(!K.c){var L=kCats();
     body='<div class="cg2 sv-cg">'+L.map(function(c,ix){return kTile(c[0],c[0]===K.c,ix===0||ix===L.length-1);}).join('')+'</div>';
@@ -14124,7 +14129,9 @@ window.svOpenShop=function(){if(window.SVLIVE&&!window.SVSELL)return false;try{a
 /* which kind of selling: the shop's own type decides, not the category */
 var _flow=flow;flow=function(){if(!rOn())return _flow();if(rBk())return 'book';var K=kd();return FLOWT[K.t[0]]||FLOWC[K.c]||'stock';};
 var _kHead=kHead;kHead=function(){return !rOn()?_kHead():rBk()?'Services':kd().c==='food'?'Menu':'Products';};
-var KT=0,_kApply=kApply;kApply=function(){_kApply();if(!rOn()||rBk())return;var K=kd();clearTimeout(KT);RSEQ++;KT=setTimeout(function(){KT=0;rPost('/settings',{kind:{c:K.c,t:K.t,o:K.o}}).then(function(){RD.shop.kind={c:K.c,t:K.t.slice(),o:K.o.slice()};rKeep();}).catch(bkErr);},700);};
+/* s274 (Peter 22 Dec): a food shop must set its opening hours before it opens, any other product shop may skip them. The steps follow the pick at once */
+function rSteps(c){var s=RD.shop,h=RD.hours,M=(s.missing||[]).filter(function(k){return k!=='kind'&&k!=='hours';});if(c==='food'&&!(h&&(!h.days||h.days.length)))M.splice(M[0]==='items'?1:0,0,'hours');s.missing=M;}
+var KT=0,_kApply=kApply;kApply=function(){_kApply();if(!rOn()||rBk())return;var K=kd();rSteps(K.c);clearTimeout(KT);RSEQ++;KT=setTimeout(function(){KT=0;rPost('/settings',{kind:{c:K.c,t:K.t,o:K.o}}).then(function(){RD.shop.kind={c:K.c,t:K.t.slice(),o:K.o.slice()};rKeep();}).catch(bkErr);},700);};
 var _hSyncR=hSync,RHT=0;hSync=function(){_hSyncR();if(!rOn())return;var v=MINEV,W=wk(),t=tdi(),on=W.map(function(d,i){return d.on?(i+1)%7:-1;}).filter(function(x){return x>=0;});
   v.days=on;if(on.length){var d=W[t].on?W[t]:W[(on[0]+6)%7];v.hours=[d.o,d.c];}else v.hours=null;
   if(HSKIP||rBk())return;clearTimeout(RHT);RSEQ++;RHT=setTimeout(rHours,700);};
@@ -14186,7 +14193,7 @@ var _near=near;near=function(){if(!rOn())return _near();var d=RM&&RM.days&&RM.da
   return '<div class="sv-near"><div class="t"><small>Sold today</small><b data-svbal="1">'+(n?(SV.hide?'₦ ••••':N(d.total)):RM?'No sales yet':'&nbsp;')+'</b>'+(n?'<small style="margin:2px 0 0">'+n+(rBk()?(n>1?' bookings':' booking'):(n>1?' orders':' order'))+'</small>':'')+'</div>'+
     '<button type="button" data-svsub="sPay">'+mS('bank')+'Payments</button></div>'+rSetup();};
 /* getting a new shop in front of buyers: only what is still missing */
-function rSetup(){var s=RD.shop,M=s.missing||[],T={items:['sAdd',rBk()?'store':'plus',kd().c==='food'?'Add what you sell':'Add your products'],services:['sAdd','plus','Add your services'],hours:['sHours','calD','Set your opening hours'],delivery:['sDeliv','bike','Set delivery or pick up'],bank:['sBank','bankP','Add your bank account']};
+function rSetup(){var s=RD.shop,M=s.missing||[],T={kind:['sKindPick','store','Pick your kind of shop'],items:['sAdd',rBk()?'store':'plus',kd().c==='food'?'Add what you sell':'Add your products'],services:['sAdd','plus','Add your services'],hours:['sHours','calD','Set your opening hours'],delivery:['sDeliv','bike','Set delivery or pick up'],bank:['sBank','bankP','Add your bank account']};
   if(rPub())return '';if(s.approval==='review')return '<div class="m-lst sv-rgo"><div class="m-row2"><span class="logo mlg">'+mS('clock')+'</span><span class="tx"><b>Stafly is checking your shop</b><span class="sb">We tell you on WhatsApp</span></span></div></div>';
   if(M.length)return '<div class="m-sh"><b>To open your shop</b></div><div class="m-lst sv-rgo">'+M.filter(function(k){return T[k];}).map(function(k){return linkRow('data-svsub="'+T[k][0]+'"',T[k][1],T[k][2],'','');}).join('')+'</div>';
   return '<div class="sv-addb sv-rgo"><button class="m-cta" type="button" data-svgolive="1">'+mS('store')+'Put my shop on Search</button></div>';}
