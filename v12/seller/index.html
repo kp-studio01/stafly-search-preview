@@ -11564,6 +11564,8 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mSub .sv-pby{max-width:100%;min-width:0}
 #shSheet .hd .lg,#shSheet .hd .lg span{opacity:1}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.m-light) #mSub .sl-up em{background:rgba(18,18,21,.72);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+/* s272: on a page with a big title a notice sits on the Back arrow's line, so it never covers the title */
+@media (max-width:899px){#svT.hi{max-width:calc(100vw - 156px);white-space:normal;text-align:center;border-radius:18px;transform:translate(-50%,calc(-50% - 47px))}#svT.hi.in{transform:translate(-50%,calc(-50% - 39px))}}
 </style>
 <script id="s1js">/* s1 SELLER MODE (Peter, 13 Dec): a seller runs their shop inside Stafly Search,
    same look as the buyer side. Menu > "Switch to selling". Tabs: Today, Orders,
@@ -12866,7 +12868,9 @@ function undoPlace(o){var H=innerHeight,top=H,sub=document.getElementById('mSub'
 function undoHide(){var o=document.getElementById('svU');if(o){o._fn=null;o.classList.remove('in');clearTimeout(o._t);}}
 function undoMsg(o,was){var bk=isBk();return was==='claim'?'Payment confirmed':was==='paid'?(bk?'Booking accepted':'Order accepted'):(bk?'Booking done':'Order done');}
 function undoFor(o,was,told){return function(){if(o.live&&!lCancel(o))return lFail(o,null,'Too late to undo. Open the order to move it back');o.st=was;if(told!==undefined)o.told=told;both();};}
-function toastS(t){var o=document.getElementById('svT');if(!o){o=document.createElement('div');o.id='svT';o.setAttribute('role','status');document.body.appendChild(o);}o.textContent=t;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('in');},2600);}
+/* s272: a page with a big title has room beside its Back arrow, so the notice goes there and never over the title. Looked at for as long as it shows, because the page can change under it. */
+function tPlace(){var o=document.getElementById('svT');if(o)o.classList.toggle('hi',!!(CUR.s&&document.querySelector('#mSub:not(.sv-snap) .sl-h')));}
+function toastS(t){var o=document.getElementById('svT');if(!o){o=document.createElement('div');o.id='svT';o.setAttribute('role','status');document.body.appendChild(o);}tPlace();clearInterval(o._p);o._p=setInterval(tPlace,90);o.textContent=t;o.classList.add('in');clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove('in');clearInterval(o._p);},2600);}
 function redraw(){var P=$('#mPage'),y=P.scrollTop;var h=m2Page(CUR.t);P.innerHTML=h;window.M2PH=h;P.scrollTop=y;m2Tabs();}
 function resub(){var s=$('#mSub');if(!s||!CUR.s)return;if(CUR.s==='sTalk'&&patchChat(s))return;var y=s.scrollTop;s.innerHTML=m2Sub(CUR.s,CUR.id);s.scrollTop=y;}
 /* s21: in a chat, never rebuild the typing box (rebuilding it closed and reopened the keyboard); swap only the top bar, the messages and the bits above the box */
