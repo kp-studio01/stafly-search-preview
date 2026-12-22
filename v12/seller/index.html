@@ -7893,7 +7893,7 @@ ui.innerHTML='<div class="wk-top" role="status"><span class="wk-ic"></span><div 
  +'<div class="wk-r2" hidden><button type="button" class="wk-shop"></button><button type="button" class="wk-c" aria-label="Chat">'+CH+'</button></div></div>';
 (document.getElementById('m2')||document.body).appendChild(ui);
 var $w=function(q){return ui.querySelector(q);},ic=$w('.wk-ic'),tt=$w('.wk-t'),ln=$w('.wk-l'),mn=$w('.wk-min'),sb=$w('.wk-sub'),ex=$w('.wk-x'),r2=$w('.wk-r2'),shp=$w('.wk-shop');
-var on=false,pos=null,view=null,camB=0,saved=null,me=null,gpsId=null,walked=0,tgt=null,near=null,keys={},hand=false,raf=0,lastT=0,lastJ=0,fly=0,got=false,fix=false,msg='',acc=0,awake=null;
+var on=false,pos=null,view=null,camB=0,saved=null,me=null,gpsId=null,walked=0,tgt=null,near=null,keys={},hand=false,raf=0,lastT=0,lastJ=0,fly=0,down=0,got=false,fix=false,msg='',acc=0,awake=null;
 var RT=null,RC=null,TN=null,real=false,named=false,tries=0,prog={m:0,off:0},offN=0,askN=0,askedAt=0,askedFrom=null,buzz={},done=false,IKEY='';
 var MLAT=1/111320,MLNG=1/(111320*Math.cos(7.52*Math.PI/180));
 function M(a,b){return Math.hypot((a[0]-b[0])/MLNG,(a[1]-b[1])/MLAT);}
@@ -7967,7 +7967,7 @@ function aim(){if(hand)return null;if(HD!==null)return HD;if(RT&&real)return brg
 var course=null;
 function place(ll,fromGps){if(fromGps)ll=free(ll);var moved=pos?M(ll,pos):0;
   if(pos&&moved>2&&moved<60&&fromGps){walked+=moved;course=brg(pos,ll);}
-  pos=ll;if(!view)view=pos.slice();if(!me)mkMe();if(M(view,pos)>90){view=pos.slice();me.setLngLat(view);var ab=aim();if(ab!==null)camB=ab;fly=performance.now()+850;map.easeTo({center:view,zoom:18.1,pitch:58,bearing:map.getBearing()+dA(camB,map.getBearing()),padding:pad(),duration:800});}
+  pos=ll;if(!view)view=pos.slice();if(!me)mkMe();if(M(view,pos)>90){view=pos.slice();me.setLngLat(view);var ab=aim();if(ab!==null)camB=ab;down=0;fly=performance.now()+850;map.easeTo({center:view,zoom:18.1,pitch:58,bearing:map.getBearing()+dA(camB,map.getBearing()),padding:pad(),duration:800});}
   if(moved>1.2){var el=me.getElement();el.classList.add('moving');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('moving');},1400);}
   try{YOU=[pos[1],pos[0]];if(fromGps)window.__gpsYou=1;}catch(e){}
   if(tgt&&fromGps){if(!askedFrom||(!real||!named&&tries<5)&&Date.now()-askedAt>9000||real&&prog.off>35&&++offN>1&&Date.now()-askedAt>8000)routeTo(tgt);else if(real&&prog.off<=35)offN=0;}
@@ -8007,7 +8007,10 @@ function step(t){if(!on)return;raf=requestAnimationFrame(step);var dt=Math.min(.
   if(keys.up||keys.left||keys.right){hand=true;if(keys.left)camB-=100*dt;if(keys.right)camB+=100*dt;
     if(keys.up){var r=camB*Math.PI/180;pos=[pos[0]+Math.sin(r)*5*dt*MLNG,pos[1]+Math.cos(r)*5*dt*MLAT];walked+=5*dt;}
     view=pos.slice();me.setLngLat(view);me.getElement().classList.toggle('moving',!!keys.up);map.jumpTo({center:view,bearing:camB});if(Math.random()<.15)update();return;}
-  if(t<fly)return;var k=1-Math.exp(-dt/.35),b=aim(),db=b===null?0:dA(b,camB),far=M(view,pos);
+  if(t<fly||map.isEasing&&map.isEasing()&&t<fly+3000)return;
+  /* the way down to street level was cut short (a slow phone, the address bar sliding away): finish it, else the whole walk is seen from too far up */
+  if(down<3){if(Math.abs(map.getZoom()-18.1)>.06||Math.abs(map.getPitch()-58)>1.5){down++;fly=t+650;map.easeTo({center:view,zoom:18.1,pitch:58,bearing:map.getBearing()+dA(camB,map.getBearing()),padding:pad(),duration:600});return;}down=9;}
+  var k=1-Math.exp(-dt/.35),b=aim(),db=b===null?0:dA(b,camB),far=M(view,pos);
   if(far<.15&&Math.abs(db)<.35)return;
   view=far<.15?pos.slice():[view[0]+(pos[0]-view[0])*k,view[1]+(pos[1]-view[1])*k];camB+=db*(1-Math.exp(-dt/(HD!==null?.14:.45)));
   if(t-lastJ<28)return;lastJ=t;me.setLngLat(view);map.jumpTo({center:view,bearing:camB});if(tgt&&got&&!done&&(!real||prog.off>35))needle(real?prog.at:null);}
@@ -8021,7 +8024,7 @@ function start(sid){if(on)return;on=true;saved={center:map.getCenter(),zoom:map.
   if(typeof SAT!=='undefined'&&SAT&&typeof setSat==='function'){saved.sat=true;setSat(false);}
   document.body.classList.add('m-walk');
   var y=(typeof YOU!=='undefined'&&YOU)?YOU:[7.5196,4.5186];place([y[1],y[0]],false);if(tgt)camB=brg(pos,[tgt.ll[1],tgt.ll[0]]);
-  fly=performance.now()+1150;map.easeTo({center:pos,zoom:18.1,pitch:58,bearing:map.getBearing()+dA(camB,map.getBearing()),padding:pad(),duration:1100});
+  down=0;fly=performance.now()+1150;map.easeTo({center:pos,zoom:18.1,pitch:58,bearing:map.getBearing()+dA(camB,map.getBearing()),padding:pad(),duration:1100});
   try{map.setPaintProperty('route-line','line-color','#A98BFA');map.setPaintProperty('route-line','line-width',6);map.setPaintProperty('route-glow','line-opacity',.4);}catch(e){}
   gps();startCompass();stay();if(tgt)routeTo(tgt);
   setTimeout(function(){if(!on||!pos)return;var f=free(pos);if(f!==pos){pos=f;update();}},1250);lastT=0;raf=requestAnimationFrame(step);}
@@ -8043,7 +8046,7 @@ $w('.wk-top').addEventListener('click',function(){if(on&&!got){msg='';update();g
 shp.addEventListener('click',function(){var id=r2.dataset.id;if(!on||!id)return;if(!tgt&&near&&near.id===id){tgt=near;real=named=false;tries=0;routeTo(tgt);update();return;}stop();try{m2Nav({t:'explore',s:'shop',id:id});}catch(e){}});
 $w('.wk-c').addEventListener('click',function(){var id=r2.dataset.id;if(!on||!id)return;stop();try{m2Nav({t:'explore',s:'talk',id:id});}catch(e){}});
 document.addEventListener('click',function(e){if(on)return;var g=e.target.closest&&e.target.closest('#mDir .dir-go');if(!g)return;e.stopPropagation();e.preventDefault();start(typeof CUR!=='undefined'?CUR.dir:null);},true);
-addEventListener('resize',function(){if(on)try{map.setPadding(pad());}catch(e){}});
+addEventListener('resize',function(){if(!on)return;if(performance.now()<fly+200)down=0;try{map.setPadding(pad());}catch(e){}});
 var KM={ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right'};
 addEventListener('keydown',function(e){if(!on)return;if(e.key==='Escape'){stop();return;}var k=KM[e.code];if(k){keys[k]=true;e.preventDefault();e.stopPropagation();}},true);
 addEventListener('keyup',function(e){var k=KM[e.code];if(k)keys[k]=false;},true);
