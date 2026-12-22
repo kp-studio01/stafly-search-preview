@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Stafly screens</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F5F6;--card:#fff;--ink:#121215;--mut:#6B6B75;--line:#E6E6EA;--on:#EFEFF3;--bad:#C2410C}
+html.d{--bg:#0B0B0E;--card:#141418;--ink:#F4F3F7;--mut:#9A9AA5;--line:rgba(255,255,255,.07);--on:#26262C;--bad:#FDBA74}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.4 "DM Sans",system-ui,sans-serif;padding:0 16px 48px;padding-top:env(safe-area-inset-top)}
+main{max-width:1180px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.sg{display:flex;background:var(--card);border-radius:999px;padding:4px;box-shadow:0 0 0 1px var(--line)}
+.sg[hidden]{display:none}
+.sg button{border:0;background:none;color:var(--mut);font:600 14px "DM Sans",sans-serif;height:36px;padding:0 16px;border-radius:999px;cursor:pointer}
+.sg button.on{background:var(--on);color:var(--ink)}
+h2{font-size:17px;font-weight:700;margin:26px 0 12px;letter-spacing:-.01em}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;align-items:start}
+@media(min-width:760px){.g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 20px}}
+.s{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;display:block;width:100%}
+.s span{display:block;aspect-ratio:411/760;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.s img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.s b{display:block;font-weight:600;font-size:14px;margin-top:9px}
+.s i{display:block;font-style:normal;font-size:13px;color:var(--bad);margin-top:1px}
+.v{position:fixed;inset:0;z-index:20;background:rgba(8,8,10,.94);display:none}
+.v.on{display:block}
+.vr{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.vr::-webkit-scrollbar{display:none}
+.vp{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:58px 12px 14px}
+.vp img{max-width:100%;max-height:calc(100vh - 128px);max-height:calc(100dvh - 128px);border-radius:18px;display:block}
+.vp b{color:#fff;font-weight:600;font-size:15px}
+.x{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.x svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+.s:focus-visible,.sg button:focus-visible,.x:focus-visible{outline:2px solid #7551DC;outline-offset:3px;border-radius:16px}
+</style></head><body><main>
+<div class="top"><h1>Stafly screens</h1><div class="sg" id="wh" hidden></div><div class="sg" id="th"></div></div><div id="b"></div></main>
+<div class="v" id="v" role="dialog" aria-label="Screen"><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="vr"></div></div>
+<script>
+const D={"now":[["Joining",[["first","First visit",""],["j01-menu","Menu, not signed in",""],["j04-email","Email","Button looks ready before you type"],["j05-emailcode","Code from the email",""],["j06-emailok","Email verified","Only a wait"],["j07-number","WhatsApp number",""],["j08-getcode","Code from WhatsApp","Does not say what to send"],["j09-numberok","Number verified","Only a wait"],["j10-profile","Name and hall",""],["j12-allset","Done",""],["j13-after","Back to the shop",""]]],["Menu: Sell on Stafly",[["s00-menu","Two rows for selling","They open different things"],["s01-sell-0","Start",""],["s02-sell-1","Shop name and type","Not saved"],["s03-sell-2","The rest of that page","Not saved"],["s04-sell-3","Place and hours","Not saved"],["s05-sell-4","Photo and logo","Not saved"],["s06-sell-5","End","On the live link this button does nothing"]]],["Profile: Open a shop",[["t01-profile","Profile",""],["t04-openshop","Shop name",""],["t06-firstpage","The new shop",""]]],["Getting the shop ready",[["u01-first","What is left to do","Never asks where the shop is, so it is not on the map"],["u02-kinds","Kind of shop",""],["u05-additem","First item",""],["u08-hours","Opening hours",""],["u09-delivery","Delivery and pick up",""],["u10-bank","Bank account",""],["u12-ready","Ready",""],["u13-checking","Waiting for Stafly",""],["u14-sellmenu","Selling menu",""]]]]};
+const $=q=>document.querySelector(q);let W=D.new&&!/[?&]now/.test(location.search)?'new':'now',T='dark';try{T=localStorage.getItem('stafly_theme')||T}catch(e){}if(/[?&]light/.test(location.search))T='light';
+const src=k=>W+'/'+T+'/'+k+'.webp';
+function draw(){document.documentElement.classList.toggle('d',T==='dark');
+ $('#th').innerHTML=[['dark','Dark'],['light','Light']].map(x=>`<button type="button" data-t="${x[0]}" class="${T===x[0]?'on':''}">${x[1]}</button>`).join('');
+ if(D.new){$('#wh').hidden=false;$('#wh').innerHTML=[['now','Today'],['new','New']].map(x=>`<button type="button" data-w="${x[0]}" class="${W===x[0]?'on':''}">${x[1]}</button>`).join('');}
+ let n=0;$('#b').innerHTML=D[W].map(([t,L])=>`<h2>${t}</h2><div class="g">${L.map(([k,a,w])=>`<button class="s" type="button" data-i="${n++}"><span><img src="${src(k)}" alt="${a}" loading="lazy" width="411" height="760"></span><b>${a}</b>${w?`<i>${w}</i>`:''}</button>`).join('')}</div>`).join('');}
+function open(i){const r=$('.vr');r.innerHTML=D[W].flatMap(x=>x[1]).map(([k,a])=>`<div class="vp"><img src="${src(k)}" alt="${a}" loading="lazy"><b>${a}</b></div>`).join('');$('#v').classList.add('on');document.body.style.overflow='hidden';r.scrollLeft=i*r.clientWidth;}
+function shut(){$('#v').classList.remove('on');document.body.style.overflow='';}
+addEventListener('popstate',shut);addEventListener('keydown',e=>{if(!$('#v').classList.contains('on'))return;const r=$('.vr');if(e.key==='Escape')history.back();if(e.key==='ArrowRight')r.scrollBy({left:r.clientWidth,behavior:'smooth'});if(e.key==='ArrowLeft')r.scrollBy({left:-r.clientWidth,behavior:'smooth'});});
+document.addEventListener('click',e=>{let b;if(b=e.target.closest('[data-t]')){T=b.dataset.t;const y=scrollY;draw();scrollTo(0,y);}else if(b=e.target.closest('[data-w]')){W=b.dataset.w;draw();scrollTo(0,0);}else if(b=e.target.closest('[data-i]')){history.pushState({v:1},'');open(+b.dataset.i);}else if(e.target.closest('.x'))history.back();});
+draw();
+</script></body></html>
