@@ -11289,6 +11289,7 @@ html body.m2on #mPage .sp-head .sp-follow.sv-fwb.sv-fwb{transition:background-co
 /* s285: the own shop while buying: "Your shop" where the others say how far; a dot on the menu button when an order waits */
 html body.m2on.m2on.m2on.m2on.m2on .m-row2 .rt small.sv-mine{white-space:nowrap}
 html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on .sv-shc .sv-shf small.sv-mine{margin-left:0}
+body.sv-on .m-row2 .sb.why{white-space:normal;overflow:visible;display:block}
 </style>
 <script id="stage275s">/* s277, s281 (Peter 23 Dec: "it is too oversaturated. The color is too bluish. I want something that blends with the dark mode ... and the light mode too", "very, very, very realisticness"):
    the street behind the card of joining and of opening a shop. Built in 3D from real materials (steel, oak, canvas, concrete, plants; search-seller/s281/3d) and kept as cut-out pictures in art/:
@@ -14030,11 +14031,13 @@ var _near=near;near=function(){if(!rOn())return _near();
 /* getting a new shop in front of buyers: only what is still missing */
 function rSetup(){var s=RD.shop,M=(s.missing||[]).concat(s.logo?[]:['photo']),T={photo:['sPhoto',CAM,'Add your shop photo'],kind:['sKindPick','store','Pick your kind of shop'],items:['sAdd',rBk()?'store':'plus',kd().c==='food'?'Add what you sell':'Add your products'],services:['sAdd','plus','Add your services'],hours:['sHours','calD','Set your opening hours'],delivery:['sDeliv','bike','Set delivery or pick up'],bank:['sBank','bankP','Add your bank account']};
   if(rPub())return '';if(s.approval==='review')return '<div class="m-lst sv-rgo"><div class="m-row2"><span class="logo mlg">'+mS('clock')+'</span><span class="tx"><b>Stafly is checking your shop</b><span class="sb">It goes on Search after this</span></span></div></div>';
-  if(M.length)return '<div class="m-sh"><b>To open your shop</b></div><div class="m-lst sv-rgo">'+M.filter(function(k){return T[k];}).map(function(k){return linkRow('data-svsub="'+T[k][0]+'"',T[k][1],T[k][2],'','');}).join('')+'</div>';
-  return '<div class="sv-addb sv-rgo"><button class="m-cta" type="button" data-svgolive="1">'+mS('store')+'Put my shop on Search</button></div>';}
+  var fx=rFix(),fh=fx?'<div class="m-lst sv-rgo"><div class="m-row2"><span class="logo mlg">'+mS('info')+'</span><span class="tx"><b>Please fix this</b><span class="sb why">'+esc(fx)+'</span></span></div></div>':'';
+  if(M.length)return fh+'<div class="m-sh"><b>To open your shop</b></div><div class="m-lst sv-rgo">'+M.filter(function(k){return T[k];}).map(function(k){return linkRow('data-svsub="'+T[k][0]+'"',T[k][1],T[k][2],'','');}).join('')+'</div>';
+  return fh+'<div class="sv-addb sv-rgo"><button class="m-cta" type="button" data-svgolive="1">'+mS('store')+(fx?'Send it again':'Put my shop on Search')+'</button></div>';}
 /* s275 (Peter 22 Dec: "the buyers to seller, can we work on them?"): until buyers can see the shop, Today is about one thing: what is left to do. Sales, Live and
    orders come once it is open. A finished step stays on the list with a tick, the next one is purple. The place is never a must (the server opens a shop without it),
    but a shop without one is not on the map, so it stands on the list. */
+function rFix(){var s=RD&&RD.shop;return s&&/^(declined|revoked)$/.test(s.approval||'')&&s.why?String(s.why):'';}
 function rNew(){return rOn()&&!rPub()&&!SV.orders.length&&!(RM&&RM.paid&&RM.paid.length);}
 function rTodo(){var s=RD.shop,M=s.missing||[],L=rBk()?['place','photo','services','hours']:['kind','place','photo','items'].concat(kd().c==='food'||M.indexOf('hours')>=0?['hours']:[],['delivery','bank']);
   return L.map(function(k){return {k:k,ok:k==='place'?!!(s.area||s.pin||s.spot):k==='photo'?!!s.logo:M.indexOf(k)<0};});}
@@ -14044,7 +14047,7 @@ function rNewT(){var s=RD.shop;if(rBk()&&(s.missing||[]).indexOf('hours')>=0&&!H
     rw=function(k,ok,cls){var x=T[k],to=ok&&(k==='items'||k==='services')?'data-mtab="sShop"':'data-svsub="'+x[0]+'"';return '<button type="button" class="m-row2 so-td '+cls+'" '+to+(ok?' aria-label="'+x[2]+', done"':'')+'><span class="logo mlg">'+(ok?svTick:k==='photo'?x[1]:mS(x[1]))+'</span><span class="tx"><b>'+x[2]+'</b></span>'+(ok?'':'<span class="rt sv-chev">'+mS('chev')+'</span>')+'</button>';};
   return '<div class="m-h"><h1>Today</h1></div>'+
     (rev?nwCard(1,'<h2>Stafly is checking your shop</h2><p>It goes on Search after this</p>'):
-      nwCard(n/L.length,'<div class="so-nh"><h2>'+(all?'Ready to open':'Open your shop')+'</h2><span>'+n+' of '+L.length+' done</span></div>'+(all?'<button type="button" class="so-nb" data-svgolive="1">Put my shop on Search</button>':'')))+
+      nwCard(n/L.length,(rFix()?'<h2>Please fix this</h2><p>'+esc(rFix())+'</p>':'<div class="so-nh"><h2>'+(all?'Ready to open':'Open your shop')+'</h2><span>'+n+' of '+L.length+' done</span></div>')+(all?'<button type="button" class="so-nb" data-svgolive="1">'+(rFix()?'Send it again':'Put my shop on Search')+'</button>':'')))+
     (rev?(s.logo?'':'<div class="m-lst sv-rgo">'+rw('photo',0,'')+'</div>')+chips():'<div class="m-sh so-rq"><b>Required</b></div><div class="m-lst sv-rgo">'+L.map(function(x){return rw(x.k,x.ok,x.ok?'dn':x===nx?'nx':'');}).join('')+'</div>');}
 /* s277: the card on top of it is your own shop on the Stafly street (stage.js). Its door goes up a little with every step that is done, so there is no bar to fill */
 var NWU=null;function nwCard(up,h){var v=shop(),was=NWU==null?up:NWU;NWU=up;if(was!==up)setTimeout(function(){var e=document.querySelector('#mPage .so-nw .sg-sh>div');if(e)e.style.transform='translate(0,'+(-101*up).toFixed(1)+'%)';},260);

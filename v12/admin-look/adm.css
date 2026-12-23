@@ -650,7 +650,11 @@ html:not(.dk) .splg .logo.big:not(.ph) { background: #fff !important; box-shadow
 @keyframes admWt { from { opacity: .55; } to { opacity: 1; } }
 @media (min-width: 900px) { .itg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sum > div b a, .sum > div b button { color: var(--purink); font-weight: 600; }
-.sum > div span { flex: none; }
+.sum.kv > div > span, #shp > div > span { flex: none; }
+.sum > div > span { min-width: 0; overflow-wrap: anywhere; }
+.sum > div > b.num { flex: none; }
+.spid h2, .pf h2, .pf p, .shh > div, .tk h2, .tk-top p, .note p, .wait span, .tl b, .opt .tx b { min-width: 0; overflow-wrap: anywhere; }
+.pf > * { max-width: 100%; }
 .sum > div b { min-width: 0; overflow-wrap: anywhere; }
 .sum > div b small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--mut); }
 .wait.why { align-items: flex-start; }

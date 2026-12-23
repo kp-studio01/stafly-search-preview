@@ -21,13 +21,13 @@
   // ------------------------------------------------------------ server
   var IDLE_MS = 2 * 60 * 60 * 1000, lastAct = Date.now();
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) { window.addEventListener(e, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
-  setInterval(function () { if (!B.demo && Date.now() - lastAct > IDLE_MS + 30000) location.href = "/admin/login?idle=1"; }, 30000);
+  setInterval(function () { if (!B.demo && Date.now() - lastAct > IDLE_MS + 30000) location.href = "/admin/login?idle=1" + location.hash; }, 30000);
   function url(p) { return B.key ? p + (p.indexOf("?") > -1 ? "&" : "?") + "key=" + encodeURIComponent(B.key) : p; }
   function call(p, o) {
     o = o || {}; o.credentials = "same-origin";
     o.headers = Object.assign({ "x-stafly-idle": String(Math.floor((Date.now() - lastAct) / 1000)) }, o.headers || {});
     return fetch(url(p), o).then(function (r) {
-      if ((r.status === 401 || r.status === 403) && p.indexOf("/api/admin/console") === 0 && !B.demo) { location.href = "/admin/login"; }
+      if ((r.status === 401 || r.status === 403) && p.indexOf("/api/admin/console") === 0 && !B.demo) { location.href = "/admin/login" + location.hash; }
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "That didn\u2019t work. Try again."); e.status = r.status; throw e; } return j; });
     });
   }
@@ -554,7 +554,9 @@
     A.sd = A.sd || {}; var x = A.sd[id] || (A.sd[id] = { t: 0, d: null });
     if (!x.w && Date.now() - x.t > 60000) {
       x.w = 1;
-      api("/api/admin/shop/" + encodeURIComponent(id)).then(function (d) { x.d = d; }, function () { if (!x.d) x.d = { bad: 1 }; }).then(function () {
+      api("/api/admin/shop/" + encodeURIComponent(id)).then(function (d) {
+        d.items = d.items || []; d.count = d.count || d.items.length; d.hours = d.hours || []; d.delivery = d.delivery || {}; d.delivery.zones = d.delivery.zones || []; x.d = d;
+      }, function () { if (!x.d) x.d = { bad: 1 }; }).then(function () {
         x.t = Date.now(); x.w = 0; if (L.sub !== "shop/" + id) return;
         var s = by(id), a = $("#shv"), b = $("#shp"); if (!s || !a) return;
         var h = shopItems(s, x.d), k = placeRows(s, x.d); if (a._h !== h) { a.innerHTML = h; a._h = h; } if (b && b._h !== k) { b.innerHTML = k; b._h = k; }
@@ -620,7 +622,7 @@
       (cells.length ? sh("Last 30 days") + '<div class="strip" style="grid-template-columns:' + cells.map(function (x) { return x[2] === "Sales" ? "1.3fr" : ".85fr"; }).join(" ") + '">' + cells.map(function (x) { return '<div><b class="num">' + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>" : "") +
       '<div id="shv">' + shopItems(s, d) + "</div>" +
       sh("Details") +
-      '<div class="card sum"><div id="shp">' + placeRows(s, d) + "</div>" +
+      '<div class="card sum kv"><div id="shp">' + placeRows(s, d) + "</div>" +
         kv("Payouts", s.payout ? esc(s.payout.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7 " + esc(s.payout.accountEnd) + (s.payout.accountName ? "<small>" + esc(s.payout.accountName) + "</small>" : "") : s.businessType === "bookable" ? "Paid at the shop" : "Not set up") +
         kv("Owner", jo ? '<button type="button" data-go="buyer/' + esc(bKey(jo.name, jo.phone)) + '">' + esc(owner || "See their account") + "</button>" : esc(owner || "\u2014")) +
         kv("Phone", s.ownerPhone ? '<a href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + phoneShow(s.ownerPhone) + "</a>" : "\u2014") +
@@ -852,7 +854,7 @@
   var LOGK = { all: ["All", function () { return true; }], signin: ["Sign-ins", function (x) { return /^Signed (in|out)$/.test(x.action); }], change: ["Changes", function (x) { return !logWarn(x) && !/^Signed (in|out)$/.test(x.action); }], alert: ["Alerts", function (x) { return logWarn(x); }] };
   function logWarn(x) { return /blocked|Wrong|locked|turned off|Deleted/i.test(x.action); }
   function subActivity(el) {
-    var log = (A.sec && A.sec.log) || [], all = log.filter(LOGK[A.logTab][1]), list = all.slice(0, A.logN), out = "", last = "";
+    var log = ((A.sec && A.sec.log) || []).filter(function (x) { return x && x.action; }), all = log.filter(LOGK[A.logTab][1]), list = all.slice(0, A.logN), out = "", last = "";
     list.forEach(function (x) {
       var d = day(x.at);
       if (d !== last) { if (last) out += "</div>"; out += '<div class="dl"><span>' + d + '</span></div><div class="lst">'; last = d; }
