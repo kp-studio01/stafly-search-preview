@@ -707,6 +707,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   body.m2on.m-sheeton .m-near{transform:translateY(160%);opacity:0}
   /* sheet (ref: delivery driver card) */
   .m-sheet{position:fixed;left:0;right:0;bottom:0;z-index:990;background:var(--wh);border-radius:30px 30px 0 0;padding:10px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(20,20,30,.18);transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.9,.2,1);max-height:78%;overflow-y:auto}
+  body.m2on:not(.m-sheeton) .m-sheet{transform:translateY(calc(100% + 56px))}
   body.m2on.m-sheeton .m-sheet{transform:none}
   .m-grab{width:40px;height:5px;border-radius:3px;background:#DDDCD8;margin:0 auto 14px}
   .m-who{display:flex;align-items:center;gap:12px}
