@@ -6662,10 +6662,9 @@ html body.m2on .m-dh[data-mprof]{cursor:pointer}
 const back=t=>`<div class="m-h c"><button class="m-circ" type="button" data-mback="1" aria-label="Back">${mS('back')}</button><h1>${t}</h1><span style="width:46px"></span></div>`;
 const signCard=t=>`<div class="pf-card pf-out"><span class="pf-av">${mS('user')}</span><b>${t}</b><button type="button" class="pf-cta" data-msign="1">Sign in or sign up</button></div>`;
 const esc=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-/* s275: a guest's You page says "join" once, and has the two things a guest can do here: open a shop and pick dark or light */
+/* s275: a guest's You page says "join" once, and dark or light can be picked. s278: nothing about selling before there is an account */
 function you(){if(USER&&USER.wa)return m2Sub('me','tab');const dk=curTheme()==='dark',tt=x=>`<div class="m-sh"><b>${x}</b><span></span></div>`;
   return `<div class="m-h"><h1>You</h1></div><div class="pf-card pf-out jn">${jnFaces()}<b>Join Stafly</b><button type="button" class="pf-cta" data-msign="1">Sign in or sign up</button></div>`+
-  tt('Selling')+`<div class="m-lst"><button type="button" class="m-row2" data-msub="vendor"><span class="logo mlg">${mS('store')}</span><span class="tx"><b>Open a shop</b></span><span class="rt sv-chev">${mS('chev')}</span></button></div>`+
   tt('Appearance')+`<div class="m-thm"><button type="button" data-mtheme="dark" class="${dk?'on':''}">${mS('moon')}Dark</button><button type="button" data-mtheme="light" class="${dk?'':'on'}">${mS('sun')}Light</button></div>`;}
 const _pg=m2Page;m2Page=function(t){if(t==='you')return you();return _pg.apply(this,arguments);};
 const _sb=m2Sub;m2Sub=function(k,id){
@@ -11199,6 +11198,7 @@ html body.m2on.m2on.m2on.m-subon:not(.m-pgon):not(.m-mapoff):not(.dk) .mapwrap{v
    one set for day (light theme), one for the evening with the lamps on (dark theme).
    The street stands on the edge of the card and goes up and down with it. Each question is another place on it, so you walk down the street while you answer:
    the shop, the post office (email), the phone stand (WhatsApp), the photo studio (name and photo), the hall (where you stay).
+   On the page that opens a shop (o.own, s278) it is the same street with your own shop as the last thing on it: first your account, then a few steps on from your hall your shop.
    svStage(host) gives: set(place, height of the card, height of the keyboard, how long, how), hall(its name), name(of your own shop), kind(what is in it, open or closed), and so on.
    Calm on purpose: a few big layers that only move, and no picture is taken out or put in while it can be seen. */
 (function(){
@@ -11225,7 +11225,10 @@ window.svSign=function(t,W,f0){t=String(t||'').trim();if(!t)return {f:f0,k:[]};
   return {f:f,k:k};};
 var ALL=[],MD=function(){return B.classList.contains('m-light')?'day':'eve';};
 window.svStage=function(host,o){o=o||{};
-  var day=0,U=0,cur='',s={},g=el('sg',host),L=[],sky=el('sg-k',g),sa=el('sg-sa',g),y=el('sg-y',g),far=el('sg-f',y),w=el('sg-w',y),own=null,hn=null,bb=null,on2=null,OT=0,RD=null,UP=0;
+  var AW=31.3,Q=o.own?Object.assign({},P,{shop:[AW,P.shop[1],P.shop[2]]}):P,OR=o.own?ORD.slice(1).concat('shop'):ORD,
+    RO=o.own?ROW.filter(function(r){return r[1]<28;}).concat([['lamp',AW-2.96],['lamp',AW+2.96],['tree2',AW+3.55],['tree',AW+5.9],['lamp',AW+7.7]]):ROW,
+    big=function(){return B.classList.contains('dk')&&host.clientWidth>700;},   /* a computer, and room for the card beside it. In a narrow page the street stands above the card there too */
+    day=0,U=0,cur='',s={},g=el('sg',host),L=[],sky=el('sg-k',g),sa=el('sg-sa',g),y=el('sg-y',g),far=el('sg-f',y),w=el('sg-w',y),own=null,hn=null,bb=null,on2=null,OT=0;
   g.setAttribute('aria-hidden','true');
   /* one picture. It gets its address when it is needed, and is only shown once it is there and ready to draw */
   function pic(n,x,v,par,z){var q=S[n.indexOf('in-')?n:'in'],i=new Image(),d={i:i,n:n,x:x,l:x+q[0],r:x+q[0]+q[2],ok:0};i.alt='';i.draggable=false;i.decoding='sync';i.className='sg-p';
@@ -11234,27 +11237,27 @@ window.svStage=function(host,o){o=o||{};
       go=function(){var done=function(){if(d.src!==k)return;d.ok=1;d.i.classList.add('in');d.w.splice(0).forEach(function(x){x();});};d.i.decode?d.i.decode().then(done,done):done();};
     d.i.classList.remove('in');d.i.onload=go;d.i.onerror=function(){if(d.src===k&&n++<2)setTimeout(function(){if(d.src===k)d.i.src=u+'?r='+n;},1200*n);};d.i.src=u;}
   SKY.forEach(function(c){var d=pic(c[0],c[1],c[2],far);d.top=c[2]+S[c[0]][1]+S[c[0]][3];L.push(d);});
-  ROW.forEach(function(c){L.push(pic(c[0],c[1],0,w,c[0].indexOf('tree')?2:1));});
-  ORD.forEach(function(n){if(n==='shop'&&o.own)return;var d=pic(n,P[n][0],0,w,3);s[n]=d;L.push(d);});
+  RO.forEach(function(c){L.push(pic(c[0],c[1],0,w,c[0].indexOf('tree')?2:1));});
+  ORD.forEach(function(n){if(n==='shop'&&o.own)return;var d=pic(n,Q[n][0],0,w,3);s[n]=d;L.push(d);});
   function sign(par,x,v,W,H,f){var e=el('sg-n',par);e.style.cssText='left:'+px(x-W/2)+';bottom:'+px(v-H/2)+';width:'+px(W)+';height:'+px(H);e._f=f;e._W=W;return e;}
-  if(o.own){own={b:pic('own',0,0,w,3),a:pic('awn',0,0,w,7)};L.push(own.b,own.a);var ins=el('sg-in',w),sh=el('sg-sh',w),q=S.shut,z=S['in'];
-    ins.style.cssText='left:'+px(z[0])+';bottom:'+px(z[1])+';width:'+px(z[2])+';height:'+px(z[3]);sh.style.cssText='left:'+px(q[0])+';bottom:'+px(q[1])+';width:'+px(q[2])+';height:'+px(q[3]);
-    own.i=new Image();own.i.alt='';own.i.decoding='sync';ins.appendChild(own.i);own.s=new Image();own.s.alt='';own.s.decoding='sync';sh.appendChild(own.s);own.h=sh;own.n=sign(w,0,2.947,2.5,.4,.27);}
+  if(o.own){own={b:pic('own',AW,0,w,3),a:pic('awn',AW,0,w,7)};s.shop=own.b;L.push(own.b,own.a);var ins=el('sg-in',w),sh=el('sg-sh',w),q=S.shut,z=S['in'];
+    ins.style.cssText='left:'+px(AW+z[0])+';bottom:'+px(z[1])+';width:'+px(z[2])+';height:'+px(z[3]);sh.style.cssText='left:'+px(AW+q[0])+';bottom:'+px(q[1])+';width:'+px(q[2])+';height:'+px(q[3]);
+    own.i=new Image();own.i.alt='';own.i.decoding='sync';ins.appendChild(own.i);own.s=new Image();own.s.alt='';own.s.decoding='sync';sh.appendChild(own.s);own.h=sh;own.n=sign(w,AW,2.947,2.5,.4,.27);}
   hn=sign(w,P.hall[0],1.597,2.26,.4,.26);
   function write(e,t){t=String(t||'');if(e._t===t)return;e._t=t;var q=svSign(t,e._W,e._f);e.textContent='';q.k.forEach(function(x){var u=document.createElement('span');u.textContent=x;e.appendChild(u);});e.style.fontSize=px(q.f);}
   function theme(){var d=B.classList.contains('m-light')?1:0;g.classList.toggle('day',!!d);if(d===day&&cur)return 0;day=d;L.forEach(function(x){x.src='';});if(bb)bb.src='';if(on2)on2.src='';return 1;}
   /* what has to be there: everything around this place first, then the next place on the street */
-  function need(n){n=IS[n]||n;var x=P[n][0],wd=(host.clientWidth||innerWidth)/Math.max(30,U||60),dk=B.classList.contains('dk'),a=x-wd*(dk?.36:.62),b=x+wd*(dk?.74:.62),i=ORD.indexOf(n),nx=ORD[i+1],first=L.filter(function(d){return d.r>a&&d.l<b&&d.n.indexOf('cloud');}).sort(function(p,q){return Math.abs(p.x-x)-Math.abs(q.x-x);}),left=first.length;
-    var more=function(){if((IS[cur]||cur)!==n)return;L.forEach(function(d){if(!d.n.indexOf('cloud'))load(d);});if(nx&&!o.stay)L.forEach(function(d){if(d.r>P[nx][0]-3.6&&d.l<P[nx][0]+3.6)load(d);});if(n==='call')bub();if(n==='photo'||n==='hall')lit();};
-    if(!left)more();first.forEach(function(d){load(d,function(){if(d.n===n||d.n==='own'){UP=1;if(RD){var f=RD;RD=null;f();}}if(!--left)more();});});}
+  function need(n){n=IS[n]||n;var x=Q[n][0],wd=(host.clientWidth||innerWidth)/Math.max(30,U||60),dk=big(),a=x-wd*(dk?.36:.62),b=x+wd*(dk?.74:.62),nx=OR[OR.indexOf(n)+1],first=L.filter(function(d){return d.r>a&&d.l<b&&d.n.indexOf('cloud');}).sort(function(p,q){return Math.abs(p.x-x)-Math.abs(q.x-x);}),left=first.length;
+    var more=function(){if((IS[cur]||cur)!==n)return;L.forEach(function(d){if(!d.n.indexOf('cloud'))load(d);});if(nx)L.forEach(function(d){if(d.r>Q[nx][0]-3.6&&d.l<Q[nx][0]+3.6)load(d);});if(n==='call')bub();if(n==='photo'||n==='hall')lit();};
+    if(!left)more();first.forEach(function(d){load(d,function(){if(!--left)more();});});}
   function bub(){if(!bb){bb=pic('bub',P.call[0],0,w,8);bb.i.classList.add('sg-b');}load(bb);}
-  function lit(){if(!on2){on2=pic('hallon',P.hall[0],0,w,4);on2.i.classList.add('sg-l');}load(on2);}
+  function lit(f){if(!on2){on2=pic('hallon',P.hall[0],0,w,4);on2.i.classList.add('sg-l');}load(on2,f);}
   /* where everything stands: the ground line a little above the card, the place in the middle, as big as fits. The street goes up and down exactly as the card does;
-     walking to another place takes its own time (WALK), also when the keyboard comes up meanwhile. Somewhere far away (from the hall back to your shop) is not run to: the street goes away for a
-     moment and you are there */
+     walking to another place takes its own time (WALK), also when the keyboard comes up meanwhile. Somewhere far away (from your shop back to the post office, when an email is still missing) is not
+     run to: the street goes away for a moment and you are there */
   var WALK=880,wt=0,ch=0,kb=0,at=0,GO=null;
-  function fit(ms,ease,walk){var W=host.clientWidth,H=host.clientHeight,p=P[cur],dk=B.classList.contains('dk'),gr,cx,u,e=ease||E1,now=performance.now();if(!W||!H||!p)return;
-    if(dk){if(IS[cur])p=P[IS[cur]];gr=H*.80;cx=W*.32;u=Math.min(W*.5/p[1],H*.66/p[2],136);}
+  function fit(ms,ease,walk){var W=host.clientWidth,H=host.clientHeight,p=Q[cur],dk=big(),gr,cx,u,e=ease||E1,now=performance.now();if(!W||!H||!p)return;
+    if(dk){if(IS[cur])p=Q[IS[cur]];gr=H*.80;cx=W*.32;u=Math.min(W*.5/p[1],H*.66/p[2],136);}
     else{gr=H-Math.max(10,sa.offsetHeight,kb?kb+10:0)-ch-24;cx=W/2;u=Math.max(36,Math.min((W-14)/p[1],(gr-sa.offsetWidth-14)/p[2],128));}
     var hop=walk&&!RM&&Math.abs(p[0]-at)>9;at=p[0];if(walk)wt=now;var k=ms&&!RM&&U,d=Math.max(ms||0,WALK-(now-wt)),fu=Math.max(u,dk?70:60)*.9;U=u;s.gr=gr;s.cx=cx;s.W=W;s.H=H;
     y.style.transition=k?'transform '+ms+'ms '+e:'none';y.style.transform='translate3d(0,'+gr.toFixed(1)+'px,0)';
@@ -11266,25 +11269,22 @@ window.svStage=function(host,o){o=o||{};
     GO=go;}
   var A={el:g,
     /* n: the place. h: how high the card is, k: how much the keyboard covers, ms and ease: how the card gets there */
-    set:function(n,h,k,ms,ease){if(!P[n])return;var t=theme(),go=cur!==n;ch=h;kb=k||0;cur=n;if(go||t)need(n);fit(ms,ease,go&&U&&ms);},
+    set:function(n,h,k,ms,ease){if(!Q[n])return;var t=theme(),go=cur!==n;ch=h;kb=k||0;cur=n;if(go||t)need(n);fit(ms,ease,go&&U&&ms);},
     theme:function(){if(!cur||!theme())return;need(cur);if(g.classList.contains('msg'))bub();if(g.classList.contains('lit'))lit();if(own)A.kind(own.w,own.up);},
     at:function(){return cur;},
-    ready:function(f){if(UP)f();else RD=f;},   /* once the place itself is there */
+    ready:function(f){load(s[IS[cur]||cur],f);},   /* once the place itself is there */
+    still:function(v){g.classList.toggle('still',!!v);},   /* what is changed now is simply there */
     hall:function(t){write(hn,t);hn.classList.toggle('on',!!t);},
-    lit:function(v){if(v)lit();g.classList.toggle('lit',!!v);},
+    lit:function(v,f){if(v)lit(f);g.classList.toggle('lit',!!v);},
     chat:function(v){if(v)bub();g.classList.toggle('msg',!!v);},
-    name:function(t,ghost){if(!own)return;write(own.n,t);own.n.classList.toggle('gh',!!ghost);},
+    name:function(t,ghost){if(!own)return;write(own.n,t);own.n.classList.toggle('sg-gh',!!ghost);},
     /* what the shop sells, behind the door: closed, or open once the picture is there */
     kind:function(k,op){if(!own)return;own.w=k;own.up=op;var md=day?'day':'eve';if(!own.s._m||own.s._m!==md){own.s._m=md;own.s.src=DIR+'shut-'+md+'.webp';}
       var set=function(){own.h.classList.toggle('up',!!(op&&k));};if(!k){own.k='';return set();}
       if(own.k===k+md)return set();var was=own.k&&own.h.classList.contains('up');own.k=k+md;own.h.classList.remove('up');clearTimeout(OT);
       OT=setTimeout(function(){var i=new Image(),n=0;i.alt='';i.decoding='sync';var ok=function(){if(own.k!==k+md)return;if(own.i.parentNode)own.i.replaceWith(i);own.i=i;set();};i.onload=function(){i.decode?i.decode().then(ok,ok):ok();};i.onerror=function(){if(n++<2)setTimeout(function(){i.src=DIR+'in-'+k+'-'+md+'.webp?r='+n;},900*n);};i.src=DIR+'in-'+k+'-'+md+'.webp';},was?420:0);},
-    /* the welcome's shop is still there and turns into yours */
-    ghost:function(){var d=pic('shop',0,0,w,9),t0=Date.now(),go=function(){if(!(own.b.ok&&own.a.ok)&&Date.now()-t0<2500)return setTimeout(go,60);d.i.style.transition='opacity .6s';d.i.style.opacity='0';setTimeout(function(){d.i.remove();},700);};
-      d.i.style.transition='none';d.i.src=DIR+'shop-'+(day?'day':'eve')+'.webp';d.i.classList.add('in');setTimeout(go,90);},
     /* a point of the street on the glass (metres from the middle of the place, metres up) */
-    point:function(x,v){var r=host.getBoundingClientRect();return [r.left+(s.cx||0)+x*U,r.top+(s.gr||0)-v*U];},
-    pre:function(ks){var md=B.classList.contains('m-light')?'day':'eve';ks.forEach(function(k){(new Image()).src=DIR+'in-'+k+'-'+md+'.webp';});}
+    point:function(x,v){var r=host.getBoundingClientRect();return [r.left+(s.cx||0)+x*U,r.top+(s.gr||0)-v*U];}
   };
   ALL.push(A);
   if(window.ResizeObserver)new ResizeObserver(function(){if(cur&&(host.clientWidth!==s.W||host.clientHeight!==s.H))fit(0);}).observe(host);
@@ -13843,7 +13843,12 @@ mode=function(x,q){if(x&&window.SVLIVE&&!window.SVSELL)return;/* the live page w
   window.SELLM=x;if(x)rStart();_mode(x,q);if(!x){try{drawMarkers();}catch(_){}try{render();}catch(_){}}};
 window.svMode=mode;
 /* "Your shop" and a shop just opened: straight to the selling side */
-window.svOpenShop=function(q){if(window.SVLIVE&&!window.SVSELL)return false;try{authClose();}catch(_){document.body.classList.remove('m-authon');}try{localStorage.setItem(LKEY,rVid());}catch(_){}LHINT=true;if(DMO){dSet(false);return true;}setTimeout(function(){mode(true,q===1);},200);return true;};
+window.svOpenShop=function(q,u){if(window.SVLIVE&&!window.SVSELL)return false;if(!u)try{authClose();}catch(_){document.body.classList.remove('m-authon');}try{localStorage.setItem(LKEY,rVid());}catch(_){}LHINT=true;if(DMO){dSet(false);return true;}
+  setTimeout(function(){mode(true,q===1);},u?0:200);return true;};   /* u: while the card of joining is still on top (start.js) */
+/* s278: the owner signed out on this phone, or somebody else signed in: nothing of the shop stays, on the phone or in the page */
+var SVA=JSON.stringify(SV);
+function rLeave(){rForget();if(!(RD||LHINT||LIVE||RW))return;clearTimeout(RRT);clearTimeout(KT);clearTimeout(RHT);RHT=0;RD=RM=RP=MINEV=LIVE=DLS=JUST=null;LHINT=false;RW='';RNO=RAT=RMAT=RFLY=RDIRTY=0;RSEQ++;RGOT={};XCH={};DSIG=LSIG=CSIG=BSIG='';SHOP='mamatee';NWU=FWN=SHV=PLS=null;FWQ='';FWT=INSN=0;SVM={q:'',k:'',t:'',s:'',n:30,len:-1};window.__svLive=0;window.__svLiveBk=0;
+  var a=JSON.parse(SVA);a.orders=JSON.parse(JSON.stringify(SV0.o));a.chats=SV0.c;Object.keys(SV).forEach(function(k){if(!(k in a))delete SV[k];});Object.assign(SV,a);}
 
 /* which kind of selling: the shop's own type decides, not the category */
 var _flow=flow;flow=function(){if(!rOn())return _flow();if(rBk())return 'book';var K=kd();return FLOWT[K.t[0]]||FLOWC[K.c]||'stock';};
@@ -14147,7 +14152,7 @@ window.svQa=function(v,t){if(v.real||v.sid)return '';var q=String(t).toLowerCase
     [/soups/,'Ewedu, gbegiri and egusi today.'],[/prescription/,'Only for some medicines. Tell me the one you need.'],[/book first/,'No, you can walk in. Booking is faster.'],[/one month|per month/,'One month is ₦8,000.'],[/try it first/,'Yes, your first visit is free.'],[/courses|class/,'We teach the 100 and 200 level courses. The next class is on Saturday at 10am.'],[/free room|space now/,'Yes, there is space. Do you want to come and see it?'],[/come and look/,'Yes, come any time we are open.'],[/wi-?fi/,'Yes, it is free when you buy something.'],[/people/,'Tell me what you need and I will plan for it.'],[/package/,'I will send you the full list and the price.'],[/what do you (have|offer)/,'']];
   for(var i=0;i<A.length;i++)if(A[i][0].test(q))return A[i][1];return '';};
 /* s275: for start.js (opening a shop) */
-window.SVX={cats:kCats,types:kTypes,label:kCatL,svc:KSV,flowt:FLOWT,toast:function(m){toastS(m);},api:function(p,b){return lApi(p,b);},kept:function(){return !!(RD||LHINT||rCached());},buy:buyQ,name:function(){return shop().name;},place:function(x){if(x===0)PLS=null;else return plS();},savePlace:plSave,err:function(e){bkErr(e);}};
+window.SVX={cats:kCats,types:kTypes,label:kCatL,svc:KSV,flowt:FLOWT,toast:function(m){toastS(m);},api:function(p,b){return lApi(p,b);},kept:function(){return !!(RD||LHINT||rCached());},buy:buyQ,name:function(){return shop().name;},leave:function(){rLeave();},place:function(x){if(x===0)PLS=null;else return plS();},savePlace:plSave,err:function(e){bkErr(e);}};
 })();
 /* s35 debug readout, only with ?kb=1 in the link: shows what the phone reports about the keyboard */
 (function(){if(window.SVLIVE||!/[?&]kb=1/.test(location.search))return;
@@ -14743,10 +14748,11 @@ MI.chkr='<g transform="scale(0.09375)" fill="currentColor" stroke="none"><path d
 .sg.day .sg-f .sg-p.in{opacity:.42}
 .sg .sg-p.no{opacity:0!important}
 body.dk .sg-w>.sg-p{transition:opacity .5s}
+.sg.still *{transition:none!important}
 /* the letters on the boards */
 .sg-n{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#35188F;font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif;font-weight:700;line-height:1.06;letter-spacing:-.035em;white-space:nowrap;text-align:center}
 .sg:not(.day) .sg-n{color:#2B1276}
-.sg-n.gh{opacity:.36}
+.sg-n.sg-gh{opacity:.36}   /* (.gh alone is also the head of a group card, on a computer it pushed the name up) */
 /* the shop: what is in it, and its roller door */
 .sg-in,.sg-sh{position:absolute;z-index:4;overflow:hidden}
 .sg-sh{z-index:5}
@@ -14798,7 +14804,6 @@ body.m-authon #mAuth.jo.kbm{transition:transform .285s cubic-bezier(.2,0,0,1),vi
 body.m2on .m-ascrim{transition:opacity .3s}
 body.m2on .m-ascrim.st{background:none}
 body.m2on.so-hi .m-ascrim{opacity:1;pointer-events:auto}
-body.m2on.so-mrf .m-ascrim{opacity:0;transition:none}   /* the shop card stands under it */
 /* ---- top: back, how far you are, close ---- */
 :is(#mAuth,#soCd) .jo-top{position:absolute;z-index:3;left:12px;right:12px;top:12px;height:44px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 /* what scrolls away goes under the arrow and the X (with hardly any room, on a phone on its side, only the field is there) */
@@ -14819,7 +14824,6 @@ body.m2on.so-mrf .m-ascrim{opacity:0;transition:none}   /* the shop card stands 
 @keyframes joIn{from{opacity:0;transform:translate3d(26px,0,0)}to{opacity:1;transform:none}}
 @keyframes joInB{from{opacity:0;transform:translate3d(-26px,0,0)}to{opacity:1;transform:none}}
 @keyframes joOut{from{opacity:1}to{opacity:0}}
-#mSub #soCd .jo-w{padding:30px 16px 16px}
 :is(#mAuth,#soCd) :is(h1,h2),#soHi h1{margin:0;font-size:27px;line-height:1.17;font-weight:600;letter-spacing:-.036em;text-wrap:balance;color:var(--tx)}
 #mAuth .jo-s{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--mu);overflow-wrap:anywhere}
 #mAuth .jo-s b{font-weight:600;color:var(--tx);white-space:nowrap}
@@ -14922,8 +14926,8 @@ body.m-light #mAuth .jo-av{background:#EDEDF1;color:#A3A3AB}
 #mAuth.tt .jo-l{margin:2px 0 -8px}
 #mAuth.tt .jo-av{top:-68px}
 #mAuth.sm .jo-av.on{opacity:0;pointer-events:none}   /* a phone on its side with the keyboard up: no room for the face */
-/* ---- from the welcome to "Open your shop": the app's own bars are not seen in between ---- */
-body:not(.dk):is(.so-hi,.so-mrf) :is(.m-top,.m-chips,.m-near,.m-tabs,#mSatB,#mLoc){pointer-events:none!important}
+/* ---- under the welcome: the app's own bars can not be tapped ---- */
+body:not(.dk).so-hi :is(.m-top,.m-chips,.m-near,.m-tabs,#mSatB,#mLoc){pointer-events:none!important}
 /* ---- computers: the same card, on the right of the street (in the middle for a small thing of somebody who is in already) ---- */
 body.dk #mAuth.jo,body.dk #soHi{left:50%;right:auto;bottom:50%;width:420px;margin-left:-210px;opacity:0;transform:translate3d(0,calc(50% + 18px),0);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .3s;pointer-events:none}
 body.dk.m-authon #mAuth.jo,body.dk.so-hi #soHi{opacity:1;transform:translate3d(0,calc(50% - var(--kb,0px)/2),0);transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s;pointer-events:auto}
@@ -14936,8 +14940,7 @@ body.dk .m-ascrim.st~#mAuth.jo,body.dk #soHi{left:73%}
 body.so-hi #soHi{transform:translate3d(0,calc(-1 * var(--lift)),0);transition-delay:.15s}
 .jo-w{padding:30px 16px 16px}
 .jo-w .jo-b{margin-top:22px!important}
-.jo-w .jo-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.jo-w .jo-2 button{height:52px;padding:0;border:0;border-radius:26px;background:var(--in);color:var(--tx);font-size:15.5px;font-weight:600;letter-spacing:-.005em;cursor:pointer}
+.jo-w .jo-n{display:block;width:100%;height:56px;margin-top:10px;padding:0;border:0;border-radius:28px;background:var(--in);color:var(--tx);font-size:16.5px;font-weight:600;letter-spacing:-.005em;cursor:pointer}
 body.dk .jo-w{padding-left:22px;padding-right:22px;padding-bottom:22px}
 </style>
 <script id="join275s">/* s275 (Peter 22 Dec: "The onboarding and the buyers to seller, can we work on them?"), drawn again in s276 the same evening: joining Stafly, all of it in one place.
@@ -14945,6 +14948,7 @@ body.dk .jo-w{padding-left:22px;padding-right:22px;padding-bottom:22px}
    - one card on our own street (stage.js; it was the map until s277), one question at a time, and the code goes on by itself: no "verified" screens to wait for
    - no "Open WhatsApp" page (Peter: "they know that they'll get it from WhatsApp"): from the number straight to the code. As long as Stafly may not write first on WhatsApp
      (that needs an approved code message at Meta), "Get code" opens WhatsApp with the message ready and Stafly's reply has the code; the day it may, nothing changes here
+   - the account comes before the shop (s278, Peter 23 Dec): "Sell on Stafly" without an account opens this same card, and after "You're all set" it goes on to "Open your shop" (start.js)
    - where you are is kept on the phone for 30 minutes, also when the phone drops the page while you are on WhatsApp
    - the arrow and the phone's Back both go one question back (body classes jo-2 and jo-3 are layers in the Back rule, seller.js) */
 (function(){
@@ -15027,7 +15031,7 @@ function draw(dir,from){var A=AUTH,old=cur(),n=document.createElement('form'),h0
 /* the street stands on the card: the place that goes with this question, and where the card's edge is going to be */
 var BH=0,PLACE={em:'post',e2:'post',evadd:'post',ev:'post',ph:'call',code:'call',3:'photo',4:'hall'};
 function aim(ms,ease){var A=AUTH,v=view(A),sh=B.classList.contains('jo-shop'),n=v==='ok'?(A.back||sh&&!A.hall?'shop':'home'):PLACE[v],S;if(!opened()||!n||A.acct&&!sh)return;S=sh?window.soStreet&&soStreet():street();if(!S)return;
-  S.set(n,BH,KY.now(),ms,ease);S.chat(v==='code');S.hall(hallOk(A.hall)?HALLS.filter(function(h){return h[0]===A.hall;})[0][1]:'');S.lit(v==='ok');}
+  S.set(n,BH,KY.now(),ms,ease);S.chat(v==='code');S.hall(hallOk(A.hall)?HALLS.filter(function(h){return h[0]===A.hall;})[0][1]:'');S.lit(v==='ok');if(n==='photo'&&PEND&&PEND.k==='shop'&&window.shopPre)shopPre();}
 if(window.ResizeObserver)new ResizeObserver(function(){if(opened()&&!BOX.classList.contains('mv')&&Math.abs(BOX.offsetHeight-BH)>1){BH=BOX.offsetHeight;aim(200);}}).observe(BOX);   /* a line of help opened, or the field for your room */
 function end(f){try{var n=f.value.length;if(f.type!=='email')f.setSelectionRange(n,n);}catch(_){}}
 function upd(){var A=AUTH,p=cur();if(!p)return;var b=p.querySelector('.jo-b'),e=p.querySelector('.jo-e'),i=p.querySelector('[data-jcode]'),g=p.querySelector('.jo-gm'),f=p.querySelector('.jo-f'),r=p.querySelector('[data-jre]');
@@ -15056,8 +15060,9 @@ window.authOpen=function(why,pend,from){PEND=pend||null;var d=kept();   /* close
 /* a kept screen we can really go on from: the last one needs the sign-in key it was given */
 function resume(d){return d.step!=='em'&&d.step!=='ok'&&(!/^[34]$/.test(d.step)||!!(window.staflyKey&&staflyKey()));}
 window.authSheet=function(st){PEND=null;AUTH=Object.assign(start(),{acct:1},st,{hist:[st.step],base:1});open(window.joFrom);};   /* joFrom: the open-a-shop card, when it is that card that asks */
-window.authClose=function(){if(!opened())return;var A=AUTH,ac=document.activeElement;clearTimeout(FT);clearTimeout(T);B.classList.remove('m-authon','jo-2','jo-3','jo-shop');AV.classList.remove('on');if(ac&&EL.contains(ac))ac.blur();KY.lift(0);svStreet.off();if(window.soBack)soBack();
-  if(A.step==='ok')after();else{A.rq++;A.busy=0;keep();}};
+/* x=1: the page under it goes on from this card and this street (start.js, shopOut), so they are gone at once */
+window.authClose=function(x){if(!opened())return;var A=AUTH,ac=document.activeElement;x=x===1;clearTimeout(FT);clearTimeout(T);if(x)EL.classList.add('now');B.classList.remove('m-authon','jo-2','jo-3','jo-shop');AV.classList.remove('on');if(ac&&EL.contains(ac))ac.blur();KY.lift(0);svStreet.off(x);if(window.soBack&&!x)soBack();
+  if(A.step==='ok')after();else{A.rq++;A.busy=0;keep();}if(x){void EL.offsetWidth;EL.classList.remove('now');}};
 window.authRender=upd;
 
 /* ---- s277: the street behind the card (Peter: "a very very high quality design. Not the map. It makes it looks old"). It fills the window whenever somebody joins, from any page, and in the
@@ -15154,7 +15159,8 @@ function inside(p){var A=AUTH,hk=hallOk(p.hk)?p.hk:A.hall,hl=profHall(hk),who=p.
   try{m2Home();if(window.youFace)youFace();}catch(_){}try{B.classList.remove('m-guest');}catch(_){}try{(window.svData||m2Apply)();}catch(_){}dispatchEvent(new Event('sv-in'));}
 function done(back){var A=AUTH;A.back=back;step('ok',{only:1});
   if(!back)setTimeout(function(){if(AUTH!==A||!opened())return;var c=AV.getBoundingClientRect();if(window.sfConfetti)try{sfConfetti(c.left+c.width/2,c.top+c.height/2);}catch(_){}},800);
-  clearTimeout(T);T=setTimeout(function(){if(AUTH===A)authClose();},back?1500:2600);}
+  var sell=PEND&&PEND.k==='shop'&&!B.classList.contains('jo-shop')&&window.shopIn;if(sell)shopIn(EL,back);   /* they came to sell: the shop's page is made ready under this one */
+  clearTimeout(T);T=setTimeout(function(){if(AUTH===A)sell?shopOut():authClose();},back?1500:2600);}
 /* the sheet has closed: do what they came to do */
 function after(){var A=AUTH,p=PEND;PEND=null;AUTH=start();
   try{localStorage.removeItem(KEY);}catch(_){}
@@ -15254,6 +15260,7 @@ body:not(.m-light) .so-mp:before{background:linear-gradient(180deg,rgba(10,10,14
 #mSub #soCd.kbm{transition:transform .285s cubic-bezier(.2,0,0,1)}
 #mSub #soCd.now{transition:none}
 body.jo-shop #mSub #soCd{opacity:0;pointer-events:none}   /* joining stands in its place */
+#mSub .so-v.un #soCd{visibility:hidden}   /* and here it is still on top of it: this one comes out of it */
 :is(#soCd,#mAuth) .jo-pg[data-st="start"]{padding-top:32px}
 :is(#soCd,#mAuth) .jo-pg[data-st="start"] h2{padding:0 44px}
 /* (also in the joining card: for a moment it shows the question it takes the place of) */
@@ -15298,9 +15305,6 @@ body.jo-shop #mSub #soCd{opacity:0;pointer-events:none}   /* joining stands in i
 /* a small phone with the keyboard up */
 #soCd.tt .so-cs{margin-top:14px}
 #soCd.tt .so-ch{margin-top:14px}
-/* from the welcome: its card stays and turns into this one, and the Stafly shop turns into yours */
-html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.so-mrf #mSub{transition:none!important;transform:none!important;background:transparent!important;box-shadow:none!important}
-body.m2on.so-mrf .m-ascrim{opacity:0!important}
 @media (prefers-reduced-motion:reduce){#mSub .so *,#mSub .so *:before,#mSub .so *:after,.so-mp *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 /* ---- "Join Stafly": three of our own faces (guest menu, guest You page) ---- */
 .jn-f{display:flex;font-style:normal}
@@ -15309,7 +15313,7 @@ body:not(.m-light) .jn-f>i{box-shadow:0 0 0 3px #17171B}
 .jn-f>i+i{margin-left:-13px}
 .jn-f .sf-face,.jn-f .sf-face svg{display:block;width:100%;height:100%}
 #mDrawer .m-sign.jn{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:16px}
-#mDrawer .m-sign.jn>b{margin:0!important;padding:0!important;align-self:center;line-height:1.2}
+html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on #mDrawer .m-sign.jn>b{margin:0!important;padding:0!important;align-self:center;line-height:1.2}
 #mDrawer .m-sign.jn .jn-f>i{width:38px;height:38px}
 #mDrawer .m-sign.jn .jn-f>i+i{margin-left:-10px}
 #mDrawer .m-sign.jn button{grid-column:1 / -1}
@@ -15343,13 +15347,15 @@ body.m-light #mPage .so-td.dn .mlg{background:#EDE7FB!important;color:#5B2FD4!im
 #mPage .so-td .rt small{font-size:13px}
 </style>
 <script id="start275s">/* s275 (Peter 22 Dec: "The onboarding and the buyers to seller, can we work on them?"), drawn again in s276 the same evening ("can we better design the pages to be better"): opening a shop.
-   One door for all of it: page 'vendor' (menu "Sell on Stafly", the Groups banner, Profile "Open a shop").
+   One door for all of it: page 'vendor' (menu "Sell on Stafly", Profile "Open a shop").
+   THE ACCOUNT COMES FIRST (s278, Peter 23 Dec: "maybe we should first prioritize creating acct as buyers then once that's set up, then they can sell on Stafly"): somebody without an account who opens
+   that door joins like everybody else (join.js) and then walks on to their own shop, the last thing on the same street. Before, they answered the questions about the shop first and had to join in the middle.
    One card (the card of joining, join.css) that goes from question to question: start, name, kind of shop, what you sell, where it is.
    Behind it stands your shop on the Stafly street (stage.js, s277; it was the map before): your name comes on its sign while you type, and when you pick a kind its door rolls up and it is full of
    that kind. Only the last question has the satellite map, because there you put your pin on the real place.
    Then the shop is made on the server with all of that in it, and the selling side opens.
    - what you type is kept on the phone for 14 days, so you can stop and go on later
-   - someone who is not signed in joins at the end (join.js, in the same card), and the shop is made right after, without another tap
+   - an account whose email was never confirmed does that first too, in the same card
    - someone who already has a shop goes straight into it; nothing of theirs is ever written over
    The first welcome (someone who never opened Search before) is at the end of this file. */
 (function(){
@@ -15472,7 +15478,7 @@ function chip(on,at,t){return '<button type="button" class="'+(on?'on':'')+'" ar
 var ER='<div class="jo-e" role="alert"><p></p></div>';
 var PG={
   start:function(){return '<h2>Open your shop on Stafly</h2><ul class="so-ol">'+[['pin','Put your shop on the map'],['tag','Add what you sell'],['bankP','Get paid straight to your bank']].map(function(r){return '<li>'+mS(r[0])+r[1]+'</li>';}).join('')+'</ul>'+
-      btn(nameOk()?'Continue':'Get started','data-sogo="'+stepOf()+'"')+(IN()?'':'<div class="jo-l"><button type="button" class="jo-lk" data-sohave="1">I already have a shop</button></div>');},
+      btn(nameOk()?'Continue':'Get started','data-sogo="'+stepOf()+'"');},
   name:function(){return '<h2>Name your shop</h2><label class="jo-f"><input id="soNm" type="text" maxlength="40" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Shop name" aria-label="Shop name" value="'+esc(D.name)+'"></label>'+btn('Continue','data-sogo="kind"',!nameOk());},
   kind:function(){return '<h2>What kind of shop?</h2><div class="so-kd" role="group">'+X.cats().map(function(c){var k=c[0],on=D.c===k;
       return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-stc="'+k+'"><b>'+X.label(k)+'</b><img src="kind/'+k+'.webp" alt="" decoding="sync" draggable="false"></button>';}).join('')+'</div>';},
@@ -15498,26 +15504,26 @@ function view(){if(W)return W;var e=document.createElement('div');e.className='s
   return w;}
 var cur=function(){return W&&W.box.querySelector('.jo-pg:not(.out)');};
 /* the street stands on the card and moves with it. On the map the pin stands in the middle of what is seen above the card */
-function aim(ms,ease){var w=W;if(!w||B.classList.contains('jo-shop'))return;if(!w.mp)return w.st&&w.st.set('shop',w.h,w.ky.now(),ms,ease);
+function aim(ms,ease){var w=W;if(!w||B.classList.contains('jo-shop'))return;if(!w.mp)return w.st&&(w.at?w.st.set(w.at[0],w.at[1],0,0):w.st.set('shop',w.h,w.ky.now(),ms,ease));
   if(!w.map)return;var H=w.pic.clientHeight||innerHeight,k=w.ky.now(),t=H-Math.max(10,w.sa.offsetHeight,k?k+10:0)-w.h;w.map.pin(Math.round(cl((t+106)/2,122,H-60)),ms);}
 function street(){var w=W;if(!w.st)w.st=svStage(w.sh,{own:1});return w.st;}
 /* what is behind the card: the map (1) or the street (0) */
 function ground(m){W.mp=m?1:0;W.el.classList.toggle('mp',!!m);svStreet.bar(!m);}
 /* joining stands in this card's place and walks down this street (join.js). Afterwards you are back at your shop; somebody who stopped half way gets the last question and its map again */
 window.soStreet=function(){if(!W)return null;ground(0);return street();};
-var HOLD=0;window.soBack=function(){if(!W||!W.el.isConnected||CUR.s!=='vendor'&&CUR.s!=='sPlace')return;HOLD=CUR.s==='vendor'&&D&&D.go&&IN()?1:0;if(W.st){W.st.chat(0);W.st.lit(0);}ground(!HOLD&&(CUR.id==='place'||CUR.s==='sPlace'));aim(400);};
+var HOLD=0;window.soBack=function(){if(!W||!W.el.isConnected||CUR.s!=='vendor'&&CUR.s!=='sPlace')return;HOLD=CUR.s==='vendor'&&GO===1&&IN()?1:0;if(W.at){under(null);bars('start');}if(W.st){W.st.chat(0);W.st.lit(0);}ground(!HOLD&&(CUR.id==='place'||CUR.s==='sPlace'));aim(400);};
 window.sellPage=function(){draft();var id=CUR.id,ok=PG[id]&&id!=='ok'&&(id==='name'||nameOk())&&(id!=='type'||D.c)&&(id!=='place'||D.c&&typeOk());return frame(ok?id:'start');};
 function frame(id){Promise.resolve().then(function(){show(id);});return '<div class="so" data-so="'+id+'"></div>';}
 /* the frame is in: put the view into it. The same question: only what changed. Another one: the card goes on to it */
 function show(id){var h=q('.so');if(!h||h.getAttribute('data-so')!==id||(CUR.s!=='vendor'&&CUR.s!=='sPlace'))return;var w=view(),k=CUR.s+'/'+id,was=AT,go=was&&was.split('/')[0]===CUR.s?IX[id]-IX[was.split('/')[1]]:0;
   if(w.el.parentNode!==h){if(was)[].forEach.call(w.el.querySelectorAll('.dr,.hop'),function(x){x.classList.remove('dr','hop');});h.appendChild(w.el);}   /* put in again: the pin does not fall a second time */
   if(was===k||DONE&&was==='vendor/ok')return upd();   /* "Shop created" stays, also when Stafly's answers draw the page again */
-  AT=k;BUSY=was?BUSY:0;if(!was)DONE=HOLD=0;var hi=!was&&MRF;MRF=null;scene(id,!was);if(hi){w.st.set('shop',hi.offsetHeight,0,0);w.st.ghost();svStreet.off(1);}draw(id,hi?1:go,hi);later(id);}
-var MRF=null;   /* the welcome's card, when this page was opened from it */
-function draw(id,dir,hi){var w=W,X0=w.box,old=cur(),h0=hi?hi.offsetHeight:X0.offsetHeight,n=document.createElement(id==='name'?'form':'div'),f,ac=document.activeElement;
+  AT=k;BUSY=was?BUSY:0;if(!was)DONE=HOLD=0;scene(id,!was);draw(id,go);later(id);}
+/* from: the card of joining. This one takes its place, and only what is in it changes */
+function draw(id,dir,from){var w=W,X0=w.box,old=cur(),h0=from?from.offsetHeight:X0.offsetHeight,n=document.createElement(id==='name'?'form':'div'),f,ac=document.activeElement;
   [].forEach.call(X0.querySelectorAll('.jo-pg.out'),function(x){x.remove();});
   n.className='jo-pg'+(dir?' in'+(dir<0?' bk':''):'');n.setAttribute('data-st',id);if(id==='name'){n.noValidate=true;n.setAttribute('data-sof','name');}
-  if(hi){if(old)old.remove();old=document.createElement('div');old.className='jo-pg jo-w';old.innerHTML=hi.querySelector('.jo-w').innerHTML;X0.appendChild(old);hi.remove();}
+  if(from){var fp=from.querySelector('.jo-pg:not(.out)');if(old)old.remove();old=document.createElement('div');old.className='jo-pg';old.innerHTML=fp.innerHTML;old.style.padding=getComputedStyle(fp).padding;X0.appendChild(old);}
   n.innerHTML=PG[id]();X0.appendChild(n);X0.scrollTop=0;bars(id);
   f=id==='name'&&!D.name&&n.querySelector('input');if(f&&dir)f.focus({preventScroll:true});else if(ac&&w.cd.contains(ac))ac.blur();if(!w.ky.typing())w.ky.lift(0);
   if(old){if(!dir)old.remove();else{old.classList.remove('in','bk');old.classList.add('out');old.inert=true;setTimeout(function(){old.remove();},170);}}
@@ -15550,15 +15556,16 @@ function gps(e){var gb=e.currentTarget,m=W.map;e.preventDefault();e.stopPropagat
       m.go(l,17.4,function(){plRest(ST(),[la(m.y),ln(m.x)]);if(CUR.s!=='sPlace')keep();upd();plChip(1);});},
     function(){gb.classList.remove('bz');toast('Location is off. Move the map');},{enableHighAccuracy:true,timeout:12000,maximumAge:30000});}
 function later(id){
-  if(id==='start'){if(IN())look();setTimeout(function(){X.cats().forEach(function(c){var i=new Image();i.src='kind/'+c[0]+'.webp';});},900);}
+  if(id==='start'){if(IN())ask(1).then(function(d){if(d&&d.shop&&CUR.s==='vendor')welcome(d.shop);});setTimeout(function(){X.cats().forEach(function(c){var i=new Image();i.src='kind/'+c[0]+'.webp';});},900);}
   if(id==='type'){var a=plAt(D),n=1<<17,x=Math.floor(mx(a.ll[1])*n),y=Math.floor(my(a.ll[0])*n);setTimeout(function(){for(var r=-2;r<3;r++)for(var c=-1;c<2;c++)tile(17,x+c,y+r);},500);}}   /* the ground of the next question is on its way before you get there */
 /* from one question to the next the page stays: only the card and the map change (asked by the page slide in seller.js) */
 window.svOneCard=function(a,b){return !!(a&&b&&a.s==='vendor'&&b.s==='vendor');};
-var off=function(){if(AT)svStreet.bar(0);AT='';ADD=0;if(!BUSY)ERR='';};
-var _nav=m2Nav;m2Nav=function(o){if(!(o&&(o.s==='vendor'||o.s==='sPlace')))off();if(o&&o.s==='sPlace'&&CUR.s!=='sPlace'){off();X.place(0);}return _nav.apply(this,arguments);};   /* what was picked there and not saved is gone */
+var off=function(){if(AT)svStreet.bar(0);AT='';ADD=GO=0;if(W)under(null);if(!BUSY)ERR='';};
+var _nav=m2Nav;m2Nav=function(o){if(o&&o.s==='vendor'&&CUR.s!=='vendor'&&!IN())return void authOpen('',{k:'shop'});   /* the account first */
+  if(!(o&&(o.s==='vendor'||o.s==='sPlace')))off();if(o&&o.s==='sPlace'&&CUR.s!=='sPlace'){off();X.place(0);}return _nav.apply(this,arguments);};   /* what was picked there and not saved is gone */
 addEventListener('popstate',function(){setTimeout(function(){if(CUR.s!=='vendor'&&CUR.s!=='sPlace')off();},0);});
 function re(){if(CUR.s==='vendor'||CUR.s==='sPlace')upd();}
-function go(id){ADD=0;ERR='';m2Nav({t:CUR.t,s:'vendor',id:id});}
+function go(id){ADD=GO=0;ERR='';m2Nav({t:CUR.t,s:'vendor',id:id});}
 /* the X: out of all the questions at once, to where you came from */
 var LV=0;function leave(){LV=1;var ac=document.activeElement;if(ac&&W.cd.contains(ac))ac.blur();window.__svBk=Date.now();history.back();}
 var mapOf=function(){return W&&W.map;};
@@ -15567,21 +15574,48 @@ var mapOf=function(){return W&&W.map;};
 /* joining comes in the same card: this one turns into it */
 function here(){return CUR.s==='vendor'&&W&&W.el.isConnected&&!B.classList.contains('dk')?W.cd:null;}
 function join(){authOpen('',{k:'shop'},here());}
-/* a shop needs an email that is confirmed: asked in the same card too */
-function mailOk(){window.joFrom=here();var ok=acctEmail(shopOn);window.joFrom=null;return ok;}
-function make(){if(BUSY||DONE||!plOk(D))return;D.go=1;ERR='';keep();if(!IN())return join();if(!mailOk())return;run();}
-/* after joining, or once the email is confirmed */
-window.shopOn=function(){draft();if(!IN())return;if(D.go&&nameOk()&&D.c&&typeOk()&&plOk(D)){if(mailOk())run();return;}look(1);};
-/* do they have a shop already? */
-function look(say){authGet('/api/search/shop?vid='+vidQ()).then(function(d){if(!d||!('shop' in d))return;acctHas(d);if(d.shop)return welcome(d.shop);if(say){re();toast('No shop on this account yet');}}).catch(function(){if(say)toast('No connection. Try again');});}
+/* a shop needs an email that is confirmed: asked in the same card too, and then it goes on (f) */
+function mailOk(f){window.joFrom=here();var ok=acctEmail(f);window.joFrom=null;return ok;}
+/* what was tapped while something of the account was still missing: 1 = "Create my shop", 2 = "Get started" */
+var GO=0;
+/* "Get started": first the account is complete, then the questions */
+function begin(){if(!IN()){GO=2;return join();}if(mailOk(begin))go(stepOf());}
+function make(){if(BUSY||DONE||!plOk(D))return;GO=1;ERR='';keep();if(!IN())return join();if(!mailOk(shopOn))return;GO=0;run();}
+/* they are in now, and came for a shop */
+window.shopOn=function(){var g=GO;if(!IN()||window.SELLM)return;draft();
+  if(CUR.s==='vendor'){GO=0;if(g===2)begin();else if(g&&nameOk()&&D.c&&typeOk()&&plOk(D)&&mailOk(shopOn))run();return;}
+  Promise.race([ask(),wait(900)]).then(function(d){if(d&&d.shop)welcome(d.shop);else if(CUR.s!=='vendor'&&IN())m2Nav({t:CUR.t||'explore',s:'vendor'});});};   /* a slow answer is not waited for: when it says that there is a shop, the start page goes on to it (later) */
+/* does this account have a shop already? Asked once, also when several parts of the page want to know. x: not older than a quarter of a minute */
+var ASK=null;function ask(x){var h=acctHas(),a=ASK;if(!IN())return Promise.resolve(null);if(h&&(h.shop||!x))return Promise.resolve(h);if(a&&(!a.d||Date.now()-a.at<15e3))return a.p;
+  a=ASK={at:Date.now(),d:null};return a.p=authGet('/api/search/shop?vid='+vidQ()).then(function(d){if(ASK!==a)return null;if(!d||!('shop' in d)){ASK=null;return null;}a.d=d;acctHas(d);return d;},function(){if(ASK===a)ASK=null;return null;});}
+/* ---- from joining to here ----
+   shopIn: "You're all set" is on the card now. Has this account a shop already? Then that one opens under the street. If not, this page is made ready there, with its own street at the same hall
+   shopOut: that card has been read. The street and the card are changed for this page's own, which look the same, the card goes on to "Open your shop" and you walk on from your hall to your shop */
+var NX=null;
+/* v: this page stands under that card, its street at the same place [place, height of the card], and its own card is not seen yet. null: from here on it stands by itself */
+function under(v){W.at=v;W.el.classList.toggle('un',!!v);if(!v&&W.st)W.st.still(0);}
+function stay(n){return NX===n&&B.classList.contains('m-authon')&&AUTH.step==='ok';}
+window.shopPre=function(){var d=B.classList.contains('m-light')?'day':'eve';['own','awn','shut'].forEach(function(n){(new Image()).src='art/'+n+'-'+d+'.webp';});};
+window.shopIn=function(el,back){var n=NX={el:el,back:back,at:Date.now(),on:0};
+  ask().then(function(d){if(!d)return void(n.on=3);   /* no answer: this page opens the plain way */
+    setTimeout(function(){if(!stay(n))return;if(d.shop){n.on=2;forget();return mine(1,1);}
+      var w=view(),big=B.classList.contains('dk'),h=HALLS.filter(function(x){return x[0]===AUTH.hall;})[0];if(!big)under([back?'shop':'home',el.offsetHeight]);
+      m2Nav({t:CUR.t,s:'vendor'});if(big)return void(n.on=1);
+      (function meet(){if(!stay(n)||!w.at)return;if(AT!=='vendor/start')return void setTimeout(meet,60);w.st.still(1);w.st.hall(h?h[1]:'');w.cd.querySelector('.jo-x.r').classList.add('no');
+        w.st.ready(function(){if(back)n.on=1;else w.st.lit(1,function(){n.on=1;});});})();},back?0:Math.max(0,1000-(Date.now()-n.at)));});};
+window.shopOut=function(){var n=NX;if(!n||!stay(n))return authClose();if(!n.on&&Date.now()-n.at<4000)return void setTimeout(shopOut,100);
+  if(n.on!==1||!W||!W.at||CUR.s!=='vendor'){NX=null;if(n.on===1||n.on===2)PEND=null;return authClose();}
+  n.el.querySelector('.jo-av').classList.remove('on');   /* the face goes first */
+  if(n.back)svStreet.off();svStreet.bar(1);   /* "Welcome back" stands at the Stafly shop: that one turns into yours, under the same card */
+  setTimeout(function(){if(!stay(n))return;NX=null;PEND=null;if(CUR.s!=='vendor')return authClose();under(null);draw('start',1,n.el);authClose(1);svStreet.bar(1);},n.back?360:170);};
 function welcome(s){forget();BUSY=0;toast('Welcome back to '+(String(s.name||'').replace(/[<>]/g,'').slice(0,28)||'your shop'));mine(1);}
-function mine(q){if(!(window.svOpenShop&&svOpenShop(q)))acctShop();}
+function mine(q,u){if(!(window.svOpenShop&&svOpenShop(q,u)))acctShop();}   /* u: under the card of joining */
 var wait=function(n){return new Promise(function(r){setTimeout(r,n);});};
 function run(){if(BUSY)return;BUSY=1;ERR='';if(CUR.s==='vendor'&&CUR.id==='place')re();else toast('Opening your shop');if(HOLD)aim(400);
-  authGet('/api/search/shop?vid='+vidQ()).then(function(d){if(!d||!('shop' in d)){BUSY=0;re();return join();}   /* signed out on the server: join again, then go on */
+  authGet('/api/search/shop?vid='+vidQ()).then(function(d){if(!d||!('shop' in d)){BUSY=0;GO=1;re();return join();}   /* signed out on the server: join again, then go on */
     if(d.shop){acctHas(d);return welcome(d.shop);}
     return authApi('/api/search/shop/open',{vid:vidQ(),businessName:nm(),businessType:how()}).then(function(r){return tell(0).then(function(){return desk();}).then(function(){ready(r);});});})
-  .catch(function(e){BUSY=0;if(HOLD&&W&&CUR.s==='vendor'){HOLD=0;ground(CUR.id==='place');aim(0);}var t=String(e&&e.message||'');if(/confirm your email/i.test(t)){delete USER.ev;acctSave();re();return void mailOk();}ERR=/failed to fetch|networkerror|load failed/i.test(t)?'No connection. Try again.':t||'Something went wrong. Please try again.';re();});}
+  .catch(function(e){BUSY=0;if(HOLD&&W&&CUR.s==='vendor'){HOLD=0;ground(CUR.id==='place');aim(0);}var t=String(e&&e.message||'');if(/confirm your email/i.test(t)){delete USER.ev;acctSave();GO=1;re();return void mailOk(shopOn);}ERR=/failed to fetch|networkerror|load failed/i.test(t)?'No connection. Try again.':t||'Something went wrong. Please try again.';re();});}
 /* what kind it is, what it sells and where it is go in at once; a bad line gets two more tries, and what is still missing can be set on Today */
 function tell(n){return X.api('/settings',{kind:{c:D.c,t:D.t.slice(),o:D.o.slice()},area:D.area==='off'?'':D.area,spot:String(D.spot).trim(),pin:D.pin}).catch(function(e){if(n<2&&(!e||!e.st||e.st>=500))return wait(900).then(function(){return tell(n+1);});});}
 /* the new shop's own records, so Today is there at once */
@@ -15590,9 +15624,11 @@ function ready(r){BUSY=0;DONE=1;acctHas({shop:r.shop,email:USER.email});window._
   setTimeout(function(){if(!(window.svOpenShop&&svOpenShop(1))){forget();location.href=(window.staflyApi||'https://kp-assistant.onrender.com')+(r.go||'/');return;}setTimeout(function(){DONE=0;forget();},900);},m?2300:300);}
 /* does this person have a shop? (what the server said, or what this phone kept) */
 window.svHasShop=function(){var h=acctHas();return !!(IN()&&(h&&h.shop||X.kept()));};
-/* asked once, quietly, so the menu says the right thing */
-function ask(){if(!IN()||acctHas())return;authGet('/api/search/shop?vid='+vidQ()).then(function(d){if(d&&'shop' in d&&!acctHas())acctHas(d);}).catch(function(){});}
-setTimeout(ask,4000);addEventListener('sv-in',function(){setTimeout(ask,600);});
+/* asked once, quietly, so the menu says the right thing. Somebody who signs in now is not who was here before */
+setTimeout(ask,4000);addEventListener('sv-in',function(){ASK=null;acctHas(null);setTimeout(ask,600);});
+/* what belongs to one person goes with them when they sign out, or when somebody else signs in on this phone: the shop they were opening and the shop they have.
+   Before, the next person on this phone got "Switch to selling" and the first one's shop */
+['staflySignOut','staflyWipe'].forEach(function(k){var f=window[k];if(f)window[k]=function(){forget();ASK=null;acctHas(null);if(window.SELLM)svMode(false);X.leave();return f.apply(this,arguments);};});
 
 /* ---- taps and typing ---- */
 window.addEventListener('click',function(e){var t=e.target,b;if(!t||!t.closest)return;var halt=function(){e.preventDefault();e.stopImmediatePropagation();};
@@ -15602,8 +15638,7 @@ window.addEventListener('click',function(e){var t=e.target,b;if(!t||!t.closest)r
   if(CUR.s!=='vendor'||!t.closest('#mSub .so'))return;draft();
   if(BUSY||DONE){if(!t.closest('[data-mback]'))halt();else if(DONE)halt();return;}
   if(t.closest('[data-sox]')){halt();return leave();}
-  if(b=t.closest('[data-sogo]')){halt();if(!b.disabled)go(b.getAttribute('data-sogo'));return;}
-  if(b=t.closest('[data-sohave]')){halt();return IN()?look(1):join();}
+  if(b=t.closest('[data-sogo]')){halt();if(!b.disabled){if((CUR.id||'start')==='start')begin();else go(b.getAttribute('data-sogo'));}return;}
   if(b=t.closest('[data-stc]')){halt();var g=b.parentNode;if(g._go)return;g._go=1;var c=b.getAttribute('data-stc');if(c!==D.c){D.c=c;D.t=[];D.o=[];D.how='';}keep();upd();W.st.kind(D.c,1);
     setTimeout(function(){g._go=0;if(CUR.s==='vendor'&&CUR.id==='kind')go('type');},340);return;}
   if(b=t.closest('[data-stt]')){halt();var v=b.getAttribute('data-stt'),i=D.t.indexOf(v),q0=asks();if(i<0)D.t.push(v);else D.t.splice(i,1);keep();return asks()===q0?upd():redo();}
@@ -15624,7 +15659,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
    2. Back from selling to a page you were on as a buyer: you are buying again (before, the seller's tabs stayed under a buyer's page) */
 var _n2=m2Nav;m2Nav=function(o){if(window.SELLM&&o&&!o.sl)o=Object.assign({},o,{sl:1});return _n2.call(this,o);};
 var _sp=window.svPop;window.svPop=function(e){if(_sp&&_sp(e))return true;var s=e&&(e.svSt||e.state)||{};
-  if(s.s==='vendor'&&(LV||svHasShop())){try{history.back();}catch(_){}return true;}   /* the X, and every Back once there is a shop */
+  if(s.s==='vendor'&&(LV||svHasShop()||!IN())){try{history.back();}catch(_){}return true;}   /* the X, and every Back once there is a shop, or once they signed out */
   LV=0;
   if(window.SELLM&&s.t&&!s.sl&&!/^s[A-Z]/.test(s.t))X.buy();
   return false;};
@@ -15632,21 +15667,20 @@ var _sp=window.svPop;window.svPop=function(e){if(_sp&&_sp(e))return true;var s=e
 window.svStart={page:frame,mapOf:mapOf,plOk:plOk,PL:PL,draft:draft,forget:forget};
 
 /* ---- the first welcome: someone who never opened Search before (window.__svHi, set at the top of the page before anything is drawn).
-   It is the same card as joining (join.css, join.js) on the same street (stage.js), at the Stafly shop: "Join Stafly" walks on to the post office, "Sell on Stafly" turns the shop into yours,
-   "Look around" takes the street away and there is the map. The card has no mark on it: our name is on the shop ---- */
+   It is the same card as joining (join.css, join.js) on the same street (stage.js), at the Stafly shop: "Join Stafly" walks on to the post office, "Look around" takes the street away and
+   there is the map. The card has no mark on it: our name is on the shop. Nothing about selling here (s278, Peter: "Sell on Stafly on first page?????"): that comes once they have an account ---- */
 (function(){if(!window.__svHi||IN()||window.SELLM){if(window.__svArt)__svArt();return end();}
   var F='stafly_hi',el=document.createElement('div'),off=0,S=document.getElementById('mAScrim'),G=svStreet.get();el.id='soHi';if(S)S.classList.add('st');el.setAttribute('role','dialog');el.setAttribute('aria-label','Welcome to Stafly');
-  el.innerHTML='<div class="jo-w"><h1>Find what you need around OAU</h1><button type="button" class="jo-b" data-hi="join">Join Stafly</button><div class="jo-2"><button type="button" data-hi="look">Look around</button><button type="button" data-hi="sell">Sell on Stafly</button></div></div>';
+  el.innerHTML='<div class="jo-w"><h1>Find what you need around OAU</h1><button type="button" class="jo-b" data-hi="join">Join Stafly</button><button type="button" class="jo-n" data-hi="look">Look around</button></div>';
   try{localStorage.setItem(F,'0');}catch(_){}
   B.appendChild(el);B.classList.add('so-hi');var sit=function(ms){if(!off)G.set('shop',el.offsetHeight,0,ms||0);};sit();svStreet.on(1);void el.offsetWidth;end();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){sit();});addEventListener('resize',function(){sit();});
-  /* the first screen goes away as soon as the shop is there (it no longer waits for the map, that is behind it). Your own shop is fetched next, in case they come to sell */
-  G.ready(function(){if(window.__svArt)__svArt();setTimeout(function(){if(!off)['own','awn','shut'].forEach(function(n){(new Image()).src='art/'+n+'-'+(B.classList.contains('m-light')?'day':'eve')+'.webp';});},1500);});
+  /* the first screen goes away as soon as the shop is there (it no longer waits for the map, that is behind it) */
+  G.ready(function(){if(window.__svArt)__svArt();});
   function end(){document.documentElement.classList.remove('so-hi1');}
   function bye(){if(off)return;off=1;try{localStorage.setItem(F,'1');}catch(_){}B.classList.remove('so-hi');setTimeout(function(){el.remove();},700);}
   el.addEventListener('click',function(e){var b=e.target.closest('[data-hi]');if(!b||off)return;e.preventDefault();e.stopPropagation();var k=b.getAttribute('data-hi');
-    if(k==='join')authOpen('',null,el);else if(k==='sell'&&!B.classList.contains('dk')){MRF=el;B.classList.add('so-mrf');setTimeout(function(){B.classList.remove('so-mrf');},620);}else svStreet.off();
-    bye();if(k==='sell')m2Nav({t:'explore',s:'vendor'});});
+    if(k==='join')authOpen('',null,el);else svStreet.off();bye();});
   (new MutationObserver(function(_,o){if(off)o.disconnect();else if(B.classList.contains('m-sheeton')||B.classList.contains('m-subon')||B.classList.contains('m-pgon')&&!B.classList.contains('dk')){o.disconnect();svStreet.off();bye();}})).observe(B,{attributes:true,attributeFilter:['class']});
 })();
 })();
