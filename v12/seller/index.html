@@ -141,7 +141,7 @@ window.staflyKey=get;
 })();
 </script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><link rel="manifest" href="manifest.webmanifest"><script>(function(){try{var L=localStorage,v=L.getItem("stafly_hi");if(v!=="1"&&(v==="0"||!L.getItem("stafly_vid")&&!L.getItem("stafly_user"))&&!L.getItem("stafly_sellmode")&&location.hash.length<2&&!/[?&](shop|grp|track|sid|embed|preview|order)=/.test(location.search)){window.__svHi=1;document.documentElement.classList.add("so-hi1","so-b1");var d=L.getItem("stafly_theme"),y=d?d==="light":matchMedia("(prefers-color-scheme: light)").matches,k=document.createElement("link");k.rel="preload";k.as="image";k.href="art/shop-"+(y?"day":"eve")+".webp";document.head.appendChild(k);}}catch(_){}})();</script><meta name="robots" content="noindex"><script>(function(){var m=/[?&]at=(\d{1,2})(?:[:.]|%3A)?(\d{2})?/.exec(location.search);if(m)window.__svAt=(+m[1])*60+(+(m[2]||0));})();window.__svSp=history.state&&history.state.svly?(+history.state.svq||1):0;addEventListener("popstate",function(e){if(window.svPop&&window.svPop(e))e.stopImmediatePropagation();});</script><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="m369">/* m369: small phones get a 400px layout scaled to fit */(function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return;var D="width=device-width,initial-scale=1,viewport-fit=cover",N="width=400,viewport-fit=cover";function fit(){try{var w=screen.width,h=screen.height,touch=matchMedia("(pointer:coarse)").matches;var f={s:.9}[localStorage.getItem("stafly_size")]||1,bw=(touch&&w<h&&w<390)?400:w,W=Math.max(360,Math.round(bw/f)),want=(touch&&(bw!==w||f!==1))?"width="+W+",viewport-fit=cover":D;window.stVpC=want;if(m.getAttribute("content")!==want)m.setAttribute("content",want);}catch(_){}}window.stFit=fit;fit();addEventListener("orientationchange",function(){setTimeout(fit,60);});if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",function(){setTimeout(fit,60);});})();</script><link rel="manifest" href="manifest.webmanifest"><script>(function(){try{var L=localStorage,v=L.getItem("stafly_hi");if(v!=="1"&&(v==="0"||!L.getItem("stafly_vid")&&!L.getItem("stafly_user"))&&!L.getItem("stafly_sellmode")&&location.hash.length<2&&!/[?&](shop|grp|track|sid|embed|preview|order)=/.test(location.search)){window.__svHi=1;document.documentElement.classList.add("so-hi1","so-b1");var d=L.getItem("stafly_theme"),y=d?d==="light":matchMedia("(prefers-color-scheme: light)").matches,k=document.createElement("link");k.rel="preload";k.as="image";k.href="art/shop-"+(y?"day":"eve")+".webp";document.head.appendChild(k);}}catch(_){}})();</script><meta name="robots" content="noindex"><script>(function(){var m=/[?&]at=(\d{1,2})(?:[:.]|%3A)?(\d{2})?/.exec(location.search);if(m)window.__svAt=(+m[1])*60+(+(m[2]||0));if(/[?&]map=dark\b/.test(location.search))window.SVMAP="dark";})();window.__svSp=history.state&&history.state.svly?(+history.state.svq||1):0;addEventListener("popstate",function(e){if(window.svPop&&window.svPop(e))e.stopImmediatePropagation();});</script><meta name="theme-color" content="#121216"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stafly"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Stafly Search · OAU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -2572,7 +2572,7 @@ html body.m2on .gx-hero{position:relative;overflow:hidden;border-radius:28px;pad
 
 
 /* fun moments */
-@keyframes pinDrop{0%{transform:translateY(-34px) scale(.6);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes pinDrop{0%{transform:translateY(-34px) rotate(-45deg) scale(.6);opacity:0}60%{opacity:1}100%{opacity:1}}
 body.pin-drop .tpb{animation:pinDrop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--pd,0ms)}
 @keyframes cardPop{0%{transform:scale(1)}35%{transform:scale(1.025)}70%{transform:scale(.995)}100%{transform:scale(1)}}
 .g-card.gpop{animation:cardPop .5s ease-out}
@@ -3158,11 +3158,35 @@ const STYLE={version:8,glyphs:OFM+'/fonts/{fontstack}/{range}.pbf',sources:{ofm:
   {id:'poi',type:'symbol',source:'ofm','source-layer':'poi',minzoom:15.5,filter:['has','name'],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11.5,'text-max-width':8,'text-padding':6},paint:{'text-color':C.label,'text-halo-color':C.halo,'text-halo-width':1.5}},
   {id:'place',type:'symbol',source:'ofm','source-layer':'place',layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':13,'text-letter-spacing':.04},paint:{'text-color':'#6E6D75','text-halo-color':C.halo,'text-halo-width':1.6}}
  ]};
-{STYLE.sources.sat={type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:17,attribution:'Imagery © Esri, Maxar'};
-  STYLE.layers.splice(1,0,{id:'sat',type:'raster',source:'sat',paint:{'raster-brightness-max':.92,'raster-saturation':-.05,'raster-contrast':.05,'raster-fade-duration':200}});}
 var SAT=true;try{const v=localStorage.getItem('stafly_sat');if(v!==null)SAT=v==='1';}catch(_){}
+/* s280: two sets of satellite pictures of the same place. 'sat' = Esri's newest ones, hazy and yellow over campus; dark mode uses them, toned down.
+   'satl' = a clear day in Esri's own archive (release 45441, 2022 to 2023), for light mode; sfg() below takes out what haze is left. Only the set that shows is asked for. */
+const SATU='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/',SATLU='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45441/',SATLBG='#616C5D';
+/* the line of the way to a shop: c and o are the colour and glow a page asks for; on the light photo it is always our purple with a white edge, or roofs and roads hide it */
+let RLC='#5B2FD4',RLO=.18;
+function routeLook(c,o){if(c){RLC=c;RLO=o;}if(!map.getLayer('route-line'))return;const l=SAT&&satId()==='satl',s=(id,k,v)=>map.setPaintProperty(id,k,v);
+  s('route-line','line-color',l?'#5B2FD4':RLC);s('route-glow','line-color',l?'#FFFFFF':'#5B2FD4');s('route-glow','line-width',l?9:10);s('route-glow','line-blur',l?.5:6);s('route-glow','line-opacity',l?1:RLO);}
+function satId(){return document.body.classList.contains('m-light')&&!window.SATNO&&window.SVMAP!=='dark'?'satl':'sat';}
+try{THEME=localStorage.getItem('stafly_theme');}catch(_){}
+{const l=curTheme()==='light'&&window.SVMAP!=='dark',vis=on=>({visibility:SAT&&on?'visible':'none'});
+  STYLE.sources.sat={type:'raster',tiles:[SATU+'{z}/{y}/{x}'],tileSize:256,maxzoom:17,attribution:'Imagery © Esri, Maxar'};
+  STYLE.sources.satl={type:'raster',tiles:[SATLU+'{z}/{y}/{x}'],tileSize:200,maxzoom:18,attribution:'Imagery © Esri, Maxar'};
+  STYLE.layers.splice(1,0,{id:'sat',type:'raster',source:'sat',layout:vis(!l),paint:{'raster-saturation':-.62,'raster-contrast':.3,'raster-brightness-max':.6,'raster-brightness-min':0,'raster-fade-duration':200}},
+    {id:'sat-tint',type:'background',paint:{'background-color':'#0A1320','background-opacity':SAT&&!l?.3:0}},
+    {id:'satl',type:'raster',source:'satl',layout:vis(l),paint:{'raster-hue-rotate':.3,'raster-fade-duration':200}});
+  /* before everything has loaded the page would show the drawn map in its dark colours; with the photo on, start the way setSat() leaves it (m351js has the same numbers) */
+  if(SAT)STYLE.layers.forEach(y=>{const k=y.id;if(/^(landuse|green|park|water|bld|poi)$/.test(k))y.layout=Object.assign({},y.layout,{visibility:'none'});
+    if(k==='bg'&&l)y.paint['background-color']=SATLBG;if(k==='minor'||k==='paths')y.paint['line-color']=l?'rgba(255,255,255,.45)':'rgba(255,255,255,.26)';if(k==='major')y.paint['line-color']=l?'rgba(255,255,255,.88)':'rgba(255,255,255,.72)';
+    if(k==='roadname'||k==='place'){y.paint['text-color']='#FFFFFF';y.paint['text-halo-color']='rgba(0,0,0,.6)';}if(k==='roadname')y.minzoom=17.6;});}
+/* the colours of 'satl', worked out on the graphics chip while a picture is painted: haze off, shadows and whites back in place, greens a little cooler, bright lawns not too loud, no glare.
+   The map library has no such setting, so it goes into its raster shader; that layer is known there by its tiny raster-hue-rotate. start.js has the same sums for the small map. */
+const SFG='vec3 sfg(vec3 c){c=clamp((c-vec3(0.055,0.113,0.02))/vec3(0.765,0.657,0.625),0.0,1.0);c=pow(c+0.0001,vec3(0.82));float l=dot(c,vec3(0.2126,0.7152,0.0722));float v=clamp((c.g-max(c.r,c.b))*6.0,0.0,1.0);'+
+  'float w=clamp((c.r-c.g)*9.0,0.0,1.0)*(1.0-clamp((c.r-c.g)*5.0-0.6,0.0,1.0));c=mix(c,c*vec3(0.985,1.018,0.925),w*0.9);c=mix(c,l*vec3(0.7,1.16,0.84),v*0.35);c+=vec3(0.3,-0.35,0.3)*max(c.g-max(c.r,c.b)-0.1,0.0);l=dot(c,vec3(0.2126,0.7152,0.0722));'+
+  'c=clamp(mix(vec3(l),c,1.02),0.0,1.0);c=c*(1.0-0.13*c*c);return 0.015+0.985*c;}\n';
+[window.WebGL2RenderingContext,window.WebGLRenderingContext].forEach(G=>{if(!G)return;const f=G.prototype.shaderSource;
+  G.prototype.shaderSource=function(s,t){if(/u_spin_weights/.test(t)&&/u_brightness_low/.test(t))t=t.replace('void main()',SFG+'void main()').replace('vec3 rgb=color.rgb;','if(u_spin_weights.z>0.0015)color.rgb=sfg(color.rgb);vec3 rgb=color.rgb;');return f.call(this,s,t);};});
 function setSat(on){SAT=on;try{localStorage.setItem('stafly_sat',on?'1':'0');}catch(_){}if(!map.getLayer('sat'))return;
-  map.setLayoutProperty('sat','visibility',on?'visible':'none');
+  ['sat','satl'].forEach(id=>map.setLayoutProperty(id,'visibility',on&&id===satId()?'visible':'none'));
   ['landuse','green','park','water','bld'].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'none':'visible'));
   map.setPaintProperty('minor','line-color',on?'rgba(255,255,255,.35)':C.minor);map.setPaintProperty('major','line-color',on?'rgba(255,255,255,.55)':C.major);
   map.setPaintProperty('paths','line-color',on?'rgba(255,255,255,.35)':C.path);
@@ -3187,13 +3211,20 @@ const SFPR={B:3.2e6,
 SFPR.aa=(SFPR.phone()?Math.min(screen.width,screen.height)*(devicePixelRatio||1)<700:(matchMedia('(min-width:821px)').matches||(devicePixelRatio||1)<2))&&innerWidth*innerHeight*Math.pow(Math.min(devicePixelRatio||1,2),2)<=2.4e6;
 const map=new maplibregl.Map({container:'map',style:STYLE,center:[4.5262,7.5185],zoom:16,pitch:42,bearing:-18,maxPitch:50,minZoom:13.5,maxBounds:[[4.47,7.47],[4.58,7.56]],antialias:SFPR.aa,pixelRatio:SFPR.pr(),attributionControl:false,fadeDuration:120});
 addEventListener('resize',()=>{try{const r=SFPR.pr();if(Math.abs(r-map.getPixelRatio())>.05)map.setPixelRatio(r);}catch(e){}});
+/* Android can take the drawing away from an app that stands in the background. The map library comes back from that with empty, black pictures: throw them out, it fetches them again (they are still on the phone) */
+map.on('webglcontextrestored',()=>{try{const S=map.style;for(const k in S.sourceCaches)S.sourceCaches[k].clearTiles();map.painter._tileTextures={};if(S.lineAtlas){S.lineAtlas.texture=null;S.lineAtlas.dirty=true;}map._update(true);}catch(_){}});
+/* the archive gives nothing while the everyday pictures do come: light mode uses those, the way it did before s280 */
+let satOk=0,satBad=0;
+function satTry(){if(satOk||window.SATNO||satTry.on)return;satTry.on=1;const im=new Image();im.onload=()=>{if(satOk)return;window.SATNO=1;try{setSat(SAT);}catch(_){}dispatchEvent(new Event('satno'));};im.onerror=()=>{satTry.on=0;satBad=0;};im.src=SATU+'15/15697/16795';}
+map.on('data',e=>{if(e.sourceId==='satl'&&e.tile&&e.tile.state==='loaded')satOk=1;});
+map.on('error',e=>{if(e.sourceId==='satl'){if(++satBad>5)satTry();}else console.error(e.error||e);});
 
 map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'© OpenStreetMap contributors · OpenFreeMap'}),'bottom-left');
 let ready=false;
 map.on('load',()=>{ready=true;applyTheme();setSat(SAT);
   map.addSource('route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   map.addLayer({id:'route-glow',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#5B2FD4','line-width':10,'line-blur':6,'line-opacity':.18}});
-  map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#5B2FD4','line-width':5}});
+  map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#5B2FD4','line-width':5}});routeLook();
   if(st.sel)route(V.find(x=>x.id===st.sel));
 });
 const markers={};let youM,hallM=[];
@@ -3692,7 +3723,7 @@ function m2DirView(){const b=document.body,id=CUR.dir,el=$('#mDir');
   if(!id){b.classList.remove('m-diron');if(el)el.innerHTML='';return;}
   const v=vOf(id),dm=dirM(v),w=Math.max(1,Math.round(dm/80)),now=new Date(),am=now.getHours()*60+now.getMinutes()+w,s=status(v);
   st.sel=id;for(const k in markers){const e=markers[k].getElement();e.classList.toggle('sel',k===id);e.style.zIndex=k===id?5:'';}
-  const kn=sKnow(v);if(kn)route(v);else{try{map.getSource('route')&&map.getSource('route').setData({type:'FeatureCollection',features:[]});}catch(e){}}b.classList.add('m-diron');try{map.setPaintProperty('route-line','line-color','#A98BFA');map.setPaintProperty('route-glow','line-opacity',.35);}catch(e){}
+  const kn=sKnow(v);if(kn)route(v);else{try{map.getSource('route')&&map.getSource('route').setData({type:'FeatureCollection',features:[]});}catch(e){}}b.classList.add('m-diron');try{routeLook('#A98BFA',.35);}catch(e){}
   if(!window.__dirQuiet)try{if(kn)map.fitBounds(bounds([YOU,v.ll]),{padding:{top:110,bottom:330,left:70,right:70},maxZoom:17.6,duration:700});else map.easeTo({center:ll2(v.ll),zoom:17,offset:[0,-110],duration:700});}catch(e){}
   const ride=Math.max(2,Math.round(dist(v)/350)+2);
   el.innerHTML=`<button class="m-circ dir-x" type="button" data-mdirx="1" aria-label="Back">${mS('back')}</button>
@@ -7480,9 +7511,9 @@ function scan(){let fs;try{fs=map.querySourceFeatures('ofm',{sourceLayer:'buildi
   for(const f of fs){if(f.id==null||HIDE.has(f.id))continue;const g=f.geometry,r=g.type==='Polygon'?g.coordinates[0]:g.type==='MultiPolygon'?g.coordinates[0][0]:null;if(!r)continue;const c=cen(ring(r));
     for(const h of HOLD)if(inside(c,h)){HIDE.add(f.id);ch=true;break;}}
   if(ch&&map.getLayer('bld'))map.setFilter('bld',['!',['in',['id'],['literal',[...HIDE]]]]);}
-const SAT=()=>document.body.classList.contains('m-sat');
-function paint(){if(!map.getLayer('pop3'))return;const d=!document.body.classList.contains('m-light');
-  map.setPaintProperty('pop3l','text-color',d?'rgba(255,255,255,.8)':'#3a3a40');map.setPaintProperty('pop3l','text-halo-color',d?'rgba(0,0,0,.75)':'#FFFFFF');}
+const SAT=()=>!!window.SAT;
+function paint(){if(!map.getLayer('pop3'))return;const d=!document.body.classList.contains('m-light');map.setLayoutProperty('pop3','visibility',SAT()?'none':'visible');
+  const ph=!d&&SAT();map.setPaintProperty('pop3l','text-color',ph?'#FFFFFF':d?'rgba(255,255,255,.8)':'#3a3a40');map.setPaintProperty('pop3l','text-halo-color',ph?'rgba(12,16,12,.72)':d?'rgba(0,0,0,.75)':'#FFFFFF');}
 function addL(){if(map.getSource('pop3'))return;
   map.addSource('pop3',{type:'geojson',data:{type:'FeatureCollection',features:F}});map.addSource('pop3l',{type:'geojson',data:{type:'FeatureCollection',features:LB}});
   map.addLayer({id:'pop3',type:'fill-extrusion',source:'pop3',minzoom:14,paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','a'],'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15,['get','b']],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true}},map.getLayer('lmk3')?'lmk3':undefined);
@@ -7490,7 +7521,7 @@ function addL(){if(map.getSource('pop3'))return;
   paint();}
 const tk=setInterval(()=>{try{if(map.isStyleLoaded()){addL();scan();}}catch(e){}},700);setTimeout(()=>clearInterval(tk),20000);
 map.on('styledata',()=>{try{if(!map.getLayer('pop3')){addL();paint();}}catch(e){}});map.on('sourcedata',e=>{if(e.sourceId==='ofm'&&e.isSourceLoaded)scan();});
-(function(){let lt=document.body.classList.contains('m-light');new MutationObserver(()=>{const n=document.body.classList.contains('m-light');if(n!==lt){lt=n;paint();}}).observe(document.body,{attributes:true,attributeFilter:['class']});})();
+(function(){let lt=document.body.classList.contains('m-light'),sa=SAT();new MutationObserver(()=>{const n=document.body.classList.contains('m-light'),s=SAT();if(n!==lt||s!==sa){lt=n;sa=s;paint();}}).observe(document.body,{attributes:true,attributeFilter:['class']});})();
 window.__POP3=P3;
 })();
 </script>
@@ -7814,7 +7845,7 @@ function start(sid){if(on)return;on=true;saved={center:map.getCenter(),zoom:map.
   document.body.classList.add('m-walk');
   var y=(typeof YOU!=='undefined'&&YOU)?YOU:[7.5196,4.5186];place([y[1],y[0]],false);if(tgt)camB=brg(pos,[tgt.ll[1],tgt.ll[0]]);
   down=0;fly=performance.now()+1150;map.easeTo({center:pos,zoom:18.1,pitch:58,bearing:map.getBearing()+dA(camB,map.getBearing()),padding:pad(),duration:1100});
-  try{map.setPaintProperty('route-line','line-color','#A98BFA');map.setPaintProperty('route-line','line-width',6);map.setPaintProperty('route-glow','line-opacity',.4);}catch(e){}
+  try{routeLook('#A98BFA',.4);map.setPaintProperty('route-line','line-width',6);}catch(e){}
   gps();startCompass();stay();if(tgt)routeTo(tgt);
   setTimeout(function(){if(!on||!pos)return;var f=free(pos);if(f!==pos){pos=f;update();}},1250);lastT=0;raf=requestAnimationFrame(step);}
 function stop(){if(!on)return;on=false;cancelAnimationFrame(raf);keys={};
@@ -9021,7 +9052,8 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.
 var G=window.SATG={dark:{sat:-.62,con:.3,max:.6,min:0,tint:'#0A1320',top:.3,minor:'rgba(255,255,255,.26)',major:'rgba(255,255,255,.72)'},light:{sat:-.45,con:.28,max:1,min:.28,tint:'#F1F3F5',top:0,minor:'rgba(255,255,255,.45)',major:'rgba(255,255,255,.88)'}};
 var _s=setSat;
 setSat=function(on){_s(on);try{
-  if(!map.getLayer('sat'))return;var g=G[document.body.classList.contains('m-light')?'light':'dark'];
+  if(!map.getLayer('sat'))return;var g=G[document.body.classList.contains('m-light')&&window.SVMAP!=='dark'?'light':'dark'];
+  routeLook();if(on&&satId()==='satl')map.setPaintProperty('bg','background-color',SATLBG);else if(on&&window.SVMAP==='dark')map.setPaintProperty('bg','background-color','#16161A');
   if(!map.getLayer('sat-tint')){var L=map.getStyle().layers,i=L.findIndex(function(l){return l.id==='sat'});
     map.addLayer({id:'sat-tint',type:'background',paint:{'background-color':g.tint,'background-opacity':0}},L[i+1]?L[i+1].id:undefined);}
   map.setPaintProperty('sat','raster-saturation',g.sat);map.setPaintProperty('sat','raster-contrast',g.con);
@@ -15379,12 +15411,28 @@ function asks(){return /^(beauty|services|health|study|places)$/.test(D.c)||(D.c
 function how(){if(!asks())return 'goods';if(D.how)return D.how;var t=D.t[0];if(D.c==='gadgets')return D.t.length>1?'goods':'bookable';return t&&X.flowt[t]?'goods':'bookable';}
 
 /* ---- the small map: satellite pictures on a canvas. The pin stands still and the ground moves under it ---- */
-var TU='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/',TC=new Map(),MAPS=[],
+var TC=new Map(),MAPS=[],TB=0,
   mx=function(ln){return (ln+180)/360;},my=function(la){var r=la*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2;},ln=function(x){return x*360-180;},la=function(y){return Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;},
   BX=[mx(4.472),mx(4.578),my(7.558),my(7.472)],cl=function(v,a,b){return Math.max(a,Math.min(b,v));};
-function tile(z,x,y){var k=z+'/'+y+'/'+x,t=TC.get(k);if(t&&t.ok<0&&Date.now()-t.at>4000){TC.delete(k);t=null;}
-  if(!t){t={im:new Image(),ok:0,at:0};TC.set(k,t);t.im.onload=function(){var d=function(){t.ok=1;t.at=performance.now();MAPS=MAPS.filter(function(m){return m.el.isConnected;});MAPS.forEach(function(m){m.ask();});};t.im.decode?t.im.decode().then(d,d):d();};
-    t.im.onerror=function(){t.ok=-1;t.at=Date.now();};t.im.src=TU+k;if(TC.size>420)TC.delete(TC.keys().next().value);}return t;}
+function askAll(){MAPS=MAPS.filter(function(m){return m.el.isConnected;});MAPS.forEach(function(m){m.ask();});}
+addEventListener('satno',askAll);
+/* s280: light mode has the pictures and the colours of the big light map (sfg in next-base2.html); here each picture is coloured once, when it has come */
+var FT=null;
+function fresh(im,f){var n=256,c=document.createElement('canvas'),x,d,p,i,r,g,b,l,v,w,e,q;c.width=c.height=n;x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);
+  try{d=x.getImageData(0,0,n,n);}catch(_){f(im);return;}p=d.data;
+  if(!FT)FT=[[.055,.765],[.113,.657],[.02,.625]].map(function(o){var a=new Float32Array(n);for(var i=0;i<n;i++)a[i]=Math.pow(cl((i/255-o[0])/o[1],0,1)+.0001,.82);return a;});
+  q=function(u){u=u<0?0:u>1?1:u;return (.015+.985*u*(1-.13*u*u))*255;};
+  for(i=0;i<p.length;i+=4){r=FT[0][p[i]];g=FT[1][p[i+1]];b=FT[2][p[i+2]];l=.2126*r+.7152*g+.0722*b;
+    v=.35*cl((g-(r>b?r:b))*6,0,1);w=r-g;w=w>0?.9*Math.min(1,w*9)*(1-cl(w*5-.6,0,1)):0;
+    if(w){r*=1-.015*w;g*=1+.018*w;b*=1-.075*w;}
+    if(v){r+=(.7*l-r)*v;g+=(1.16*l-g)*v;b+=(.84*l-b)*v;}e=g-(r>b?r:b)-.1;if(e>0){r+=.3*e;g-=.35*e;b+=.3*e;}
+    l=.2126*r+.7152*g+.0722*b;p[i]=q(l+(r-l)*1.02);p[i+1]=q(l+(g-l)*1.02);p[i+2]=q(l+(b-l)*1.02);}
+  x.putImageData(d,0,0);if(window.createImageBitmap)createImageBitmap(d).then(f,function(){f(c);});else f(c);}
+function lit(){return !!window.satId&&(satId()==='satl'||window.SVMAP==='dark'&&!window.SATNO&&document.body.classList.contains('m-light'));}
+function tkey(z,x,y){return (lit()?'L':'')+z+'/'+y+'/'+x;}
+function tile(z,x,y){var k=tkey(z,x,y),L=k[0]==='L',t=TC.get(k);if(t&&t.ok<0&&Date.now()-t.at>4000){TC.delete(k);t=null;}
+  if(!t){t={im:new Image(),ok:0,at:0};TC.set(k,t);if(L)t.im.crossOrigin='anonymous';t.im.onload=function(){var d=function(){t.ok=1;t.at=performance.now();askAll();};if(L)TB=-1e9;t.im.decode?t.im.decode().then(L?e:d,L?e:d):L?e():d();function e(){fresh(t.im,function(c){t.im=c;d();});}};
+    t.im.onerror=function(){t.ok=-1;t.at=Date.now();if(L&&++TB>5&&window.satTry)satTry();};t.im.src=L?SATLU+k.slice(1):SATU+k;if(TC.size>420)TC.delete(TC.keys().next().value);}return t;}
 function far(a,b){var R=6371000,t=Math.PI/180,x=(b[1]-a[1])*t*Math.cos((a[0]+b[0])/2*t),y=(b[0]-a[0])*t;return R*Math.sqrt(x*x+y*y);}
 /* o: ll, z, py (how far down the pin stands), drop (the pin falls in), from (starts a little further up), rest(ll) after it was moved.
    m.mode(1): it can be moved, and the places are written on it. m.pin(py,ms): the pin goes up or down on the glass and takes its ground with it */
@@ -15401,9 +15449,9 @@ function MapBox(host,o){
     if(w!==m.W||h!==m.H||r!==R){m.W=w;m.H=h;R=r;cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.style.width=w+'px';cv.style.height=h+'px';}return true;}
   function fit(){m.z=cl(m.z,14,18.4);m.x=cl(m.x,BX[0],BX[1]);m.y=cl(m.y,BX[2],BX[3]);}
   /* a square that is not here yet shows the same ground from further up */
-  function under(z,c,r,X0,Y0,w,h){for(var k=1;k<4&&z-k>=14;k++){var n=1<<k,t=k===3||z-k===14?tile(z-k,c>>k,r>>k):TC.get((z-k)+'/'+(r>>k)+'/'+(c>>k));if(t&&t.ok===1){var s=256/n;g.drawImage(t.im,(c%n)*s,(r%n)*s,s,s,X0,Y0,w,h);return;}}}
-  function draw(){var S=256*Math.pow(2,m.z),L=m.x*S-m.W/2,T=m.y*S-m.py,tz=cl(Math.round(m.z+(R>1.4?.9:0)),14,17),ts=256*Math.pow(2,m.z-tz),now=performance.now(),more=0,c,r;
-    g.setTransform(1,0,0,1,0,0);g.fillStyle='#2F362C';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';
+  function under(z,c,r,X0,Y0,w,h){for(var k=1;k<4&&z-k>=14;k++){var n=1<<k,t=k===3||z-k===14?tile(z-k,c>>k,r>>k):TC.get(tkey(z-k,c>>k,r>>k));if(t&&t.ok===1){var s=256/n;g.drawImage(t.im,(c%n)*s,(r%n)*s,s,s,X0,Y0,w,h);return;}}}
+  function draw(){var S=256*Math.pow(2,m.z),L=m.x*S-m.W/2,T=m.y*S-m.py,lt=lit(),tz=cl(Math.round(m.z+(R>1.4?.9:0)),14,lt?18:17),ts=256*Math.pow(2,m.z-tz),now=performance.now(),more=0,c,r;
+    g.setTransform(1,0,0,1,0,0);g.fillStyle=lt?SATLBG:'#2F362C';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';
     for(r=Math.floor(T/ts);r<=Math.floor((T+m.H)/ts);r++)for(c=Math.floor(L/ts);c<=Math.floor((L+m.W)/ts);c++){
       var t=tile(tz,c,r),a=t.ok===1?(RM?1:cl((now-t.at)/220,0,1)):0,X0=Math.round((c*ts-L)*R),X1=Math.round(((c+1)*ts-L)*R),Y0=Math.round((r*ts-T)*R),Y1=Math.round(((r+1)*ts-T)*R);
       if(a<1)under(tz,c,r,X0,Y0,X1-X0,Y1-Y0);if(a>0){g.globalAlpha=a;g.drawImage(t.im,X0,Y0,X1-X0,Y1-Y0);g.globalAlpha=1;if(a<1)more=1;}}
