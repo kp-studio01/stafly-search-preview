@@ -15280,7 +15280,6 @@ body.m-light #mSub .so{background:#F5F5F6}
 .so-mp{position:absolute;inset:0;overflow:hidden;outline:0;-webkit-user-select:none;user-select:none}
 .so-mp canvas{position:absolute;left:0;top:0;display:block}
 .so-mp:before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,14,.3),rgba(10,10,14,0) 90px,rgba(10,10,14,0) 34%,rgba(10,10,14,.42) 78%)}
-body:not(.m-light) .so-mp:before{background:linear-gradient(180deg,rgba(10,10,14,.5),rgba(10,10,14,.26) 90px,rgba(10,10,14,.26) 34%,rgba(10,10,14,.6) 78%)}
 .so-mp.mv{touch-action:none;cursor:grab}
 .so-mp.mv.up{cursor:grabbing}
 /* your pin: the tip stands on the spot */
@@ -15433,7 +15432,7 @@ var TC=new Map(),MAPS=[],TB=0,
   BX=[mx(4.472),mx(4.578),my(7.558),my(7.472)],cl=function(v,a,b){return Math.max(a,Math.min(b,v));};
 function askAll(){MAPS=MAPS.filter(function(m){return m.el.isConnected;});MAPS.forEach(function(m){m.ask();});}
 addEventListener('satno',askAll);
-/* s280: light mode has the pictures and the colours of the big light map (sfg in next-base2.html); here each picture is coloured once, when it has come */
+/* s280: the pictures and colours of the big map (sfg and SATG.dark in next-base2.html); here each picture is coloured once, when it has come */
 var FT=null;
 function fresh(im,f){var n=256,c=document.createElement('canvas'),x,d,p,i,r,g,b,l,v,w,e,q;c.width=c.height=n;x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);
   try{d=x.getImageData(0,0,n,n);}catch(_){f(im);return;}p=d.data;
@@ -15445,11 +15444,17 @@ function fresh(im,f){var n=256,c=document.createElement('canvas'),x,d,p,i,r,g,b,
     if(v){r+=(.7*l-r)*v;g+=(1.16*l-g)*v;b+=(.84*l-b)*v;}e=g-(r>b?r:b)-.1;if(e>0){r+=.3*e;g-=.35*e;b+=.3*e;}
     l=.2126*r+.7152*g+.0722*b;p[i]=q(l+(r-l)*1.02);p[i+1]=q(l+(g-l)*1.02);p[i+2]=q(l+(b-l)*1.02);}
   x.putImageData(d,0,0);if(window.createImageBitmap)createImageBitmap(d).then(f,function(){f(c);});else f(c);}
-function lit(){return !!window.satId&&(satId()==='satl'||window.SVMAP==='dark'&&!window.SATNO&&document.body.classList.contains('m-light'));}
-function tkey(z,x,y){return (lit()?'L':'')+z+'/'+y+'/'+x;}
-function tile(z,x,y){var k=tkey(z,x,y),L=k[0]==='L',t=TC.get(k);if(t&&t.ok<0&&Date.now()-t.at>4000){TC.delete(k);t=null;}
-  if(!t){t={im:new Image(),ok:0,at:0};TC.set(k,t);if(L)t.im.crossOrigin='anonymous';t.im.onload=function(){var d=function(){t.ok=1;t.at=performance.now();askAll();};if(L)TB=-1e9;t.im.decode?t.im.decode().then(L?e:d,L?e:d):L?e():d();function e(){fresh(t.im,function(c){t.im=c;d();});}};
-    t.im.onerror=function(){t.ok=-1;t.at=Date.now();if(L&&++TB>5&&window.satTry)satTry();};t.im.src=L?SATLU+k.slice(1):SATU+k;if(TC.size>420)TC.delete(TC.keys().next().value);}return t;}
+/* dark mode: the numbers of the big dark map on the clear pictures, a little lighter, because here roofs have to be found without its white roads */
+function night(im,f){var n=256,c=document.createElement('canvas'),x,d,p,i,k,a,T=[10,19,32],q=function(v){v=((v+(a-v)*.62)/255-.5)*1.43+.5;return (v<0?0:v>1?1:v)*143+T[k]*.22;};c.width=c.height=n;x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);
+  try{d=x.getImageData(0,0,n,n);}catch(_){f(im);return;}p=d.data;
+  for(i=0;i<p.length;i+=4){a=(p[i]+p[i+1]+p[i+2])/3;for(k=0;k<3;k++)p[i+k]=q(p[i+k]);}
+  x.putImageData(d,0,0);if(window.createImageBitmap)createImageBitmap(d).then(f,function(){f(c);});else f(c);}
+/* C = the clear pictures (not when their archive cannot be reached), N = night colours */
+function look(){return (window.satId&&!window.SATNO?'C':'')+(document.body.classList.contains('m-light')?'':'N');}
+function tkey(z,x,y){return look()+':'+z+'/'+y+'/'+x;}
+function tile(z,x,y){var k=tkey(z,x,y),L=k[0]==='C',N=/N:/.test(k),t=TC.get(k);if(t&&t.ok<0&&Date.now()-t.at>4000){TC.delete(k);t=null;}
+  if(!t){t={im:new Image(),ok:0,at:0};TC.set(k,t);if(L||N)t.im.crossOrigin='anonymous';t.im.onload=function(){var d=function(){t.ok=1;t.at=performance.now();askAll();};if(L)TB=-1e9;var g=L||N?e:d;t.im.decode?t.im.decode().then(g,g):g();function e(){(N?night:fresh)(t.im,function(c){t.im=c;d();});}};
+    t.im.onerror=function(){t.ok=-1;t.at=Date.now();if(L&&++TB>5&&window.satTry)satTry();};t.im.src=(L?SATLU:SATU)+k.split(':')[1];if(TC.size>420)TC.delete(TC.keys().next().value);}return t;}
 function far(a,b){var R=6371000,t=Math.PI/180,x=(b[1]-a[1])*t*Math.cos((a[0]+b[0])/2*t),y=(b[0]-a[0])*t;return R*Math.sqrt(x*x+y*y);}
 /* o: ll, z, py (how far down the pin stands), drop (the pin falls in), from (starts a little further up), rest(ll) after it was moved.
    m.mode(1): it can be moved, and the places are written on it. m.pin(py,ms): the pin goes up or down on the glass and takes its ground with it */
@@ -15467,8 +15472,8 @@ function MapBox(host,o){
   function fit(){m.z=cl(m.z,14,18.4);m.x=cl(m.x,BX[0],BX[1]);m.y=cl(m.y,BX[2],BX[3]);}
   /* a square that is not here yet shows the same ground from further up */
   function under(z,c,r,X0,Y0,w,h){for(var k=1;k<4&&z-k>=14;k++){var n=1<<k,t=k===3||z-k===14?tile(z-k,c>>k,r>>k):TC.get(tkey(z-k,c>>k,r>>k));if(t&&t.ok===1){var s=256/n;g.drawImage(t.im,(c%n)*s,(r%n)*s,s,s,X0,Y0,w,h);return;}}}
-  function draw(){var S=256*Math.pow(2,m.z),L=m.x*S-m.W/2,T=m.y*S-m.py,lt=lit(),tz=cl(Math.round(m.z+(R>1.4?.9:0)),14,lt?18:17),ts=256*Math.pow(2,m.z-tz),now=performance.now(),more=0,c,r;
-    g.setTransform(1,0,0,1,0,0);g.fillStyle=lt?SATLBG:'#2F362C';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';
+  function draw(){var S=256*Math.pow(2,m.z),L=m.x*S-m.W/2,T=m.y*S-m.py,lk=look(),tz=cl(Math.round(m.z+(R>1.4?.9:0)),14,lk[0]==='C'?18:17),ts=256*Math.pow(2,m.z-tz),now=performance.now(),more=0,c,r;
+    g.setTransform(1,0,0,1,0,0);g.fillStyle=lk==='C'?SATLBG:lk?'#1B1E1C':'#2F362C';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';
     for(r=Math.floor(T/ts);r<=Math.floor((T+m.H)/ts);r++)for(c=Math.floor(L/ts);c<=Math.floor((L+m.W)/ts);c++){
       var t=tile(tz,c,r),a=t.ok===1?(RM?1:cl((now-t.at)/220,0,1)):0,X0=Math.round((c*ts-L)*R),X1=Math.round(((c+1)*ts-L)*R),Y0=Math.round((r*ts-T)*R),Y1=Math.round(((r+1)*ts-T)*R);
       if(a<1)under(tz,c,r,X0,Y0,X1-X0,Y1-Y0);if(a>0){g.globalAlpha=a;g.drawImage(t.im,X0,Y0,X1-X0,Y1-Y0);g.globalAlpha=1;if(a<1)more=1;}}
