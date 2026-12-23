@@ -2893,9 +2893,14 @@ window.sFol=(v,fo)=>Math.max(fo?1:0,(v.fol||0)-(v.fol0||0)+(fo?1:0));
 window.hrsTxt=function(v){if(!v||!v.hours)return '';const D=v.days,N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],t=tfmt(v.hours[0])+' to '+tfmt(v.hours[1]);if(!D||!D.length||D.length===7)return 'Every day, '+t;const o=D.slice().sort((a,b)=>a-b),run=o.every((x,i)=>!i||x===o[i-1]+1);if(run&&o.length>2)return N[o[0]]+' to '+N[o[o.length-1]]+', '+t;return o.map(x=>N[x].slice(0,3)).join(', ')+', '+t;};
 /* s275: words from the server, safe to put on the page. The ' in "Bisi's Kitchen" and the & in "Hair & Beauty" stay (they used to vanish) */
 window.svTxt=function(t,n){return String(t==null?'':t).replace(/[<>`\\]/g,'').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/\s*&\s*/g,' & ').replace(/\s+/g,' ').trim().slice(0,n||160).trim();};
-window.staflySpot=function(v,d){const A=d&&LM[d.area]?d.area:'',pm=/^(-?\d+\.\d+),(-?\d+\.\d+)$/.exec(String(d&&d.pin||'')),sp=svTxt(d&&d.spot,80);
-  if(A||pm||sp)v.place=[sp,A?LM[A].n:''].filter(Boolean).join(', ')||v.place;
+window.staflySpot=function(v,d){const A=d&&LM[d.area]?d.area:'',pm=/^(-?\d+\.\d+),(-?\d+\.\d+)$/.exec(String(d&&d.pin||'')),sp=svTxt(d&&d.spot,80).replace(/[\s.,;:]+$/,''),an=A?LM[A].n:'',has=!!an&&sp.toLowerCase().includes(an.toLowerCase());   /* "In front of Fajuyi Hall" already names the place */
+  if(A||pm||sp)v.place=[sp,has?'':an].filter(Boolean).join(', ')||v.place;v.wh=[an,sp,has];
   if(pm){v.pinll=[+pm[1],+pm[2]];if(A)v.near=A;v.noloc=0;}else{v.pinll=null;if(A){v.near=A;v.noloc=0;}}};
+/* the shop page: [the place, the exact spot in a few words]. Directions has the whole address */
+window.whTxt=function(v){const w=v.wh&&(v.wh[0]||v.wh[1])?v.wh:['',v.place||'',false],low=x=>x.toLowerCase(),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);let a=w[0],P=w[1].split(/[.,;]+(?:\s+|$)/).map(x=>x.trim()).filter(Boolean),t='';
+  if(a){P=P.filter(x=>low(x)!==low(a));if(w[2]&&P.length===1&&low(P[0]).includes(low(a))){a=P[0];P=[];}}else a=P.shift()||'';
+  for(const x of P){const n=t?t+', '+x:x;if(t&&n.length>44&&sPin(v))break;t=n;}
+  return [a?cap(a):v.pinll?'On the map':'Location not added yet',t?cap(t):''];};
 window.sDel=v=>v.deliv?(v.deliv.fee?naira(v.deliv.fee):'Free'):'';
 window.youGeo=()=>{const g=window.USER&&USER.geo;if(!g||g.length!==2||!LM.sub)return null;const R=6371000,t=Math.PI/180,a=LM.sub.ll,dLa=(g[0]-a[0])*t,dLo=(g[1]-a[1])*t,x=Math.sin(dLa/2)**2+Math.cos(a[0]*t)*Math.cos(g[0]*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))<8000?g:null;};
 window.youPlace=()=>{try{if(window.__gpsYou)return;const g=youGeo();if(g){YOU=g.slice();return;}if(window.USER&&USER.hk&&LM[USER.hk])YOU=shift(LM[USER.hk].ll,[40,-30]);}catch(_){}};
@@ -3590,7 +3595,7 @@ function m2Sub(k,id){if(k==='talk')return mTalk(id);
       ${g&&v.deliv?`<button type="button" class="od-opt" data-mjoin="${id}"><span class="od-ic g">${mS('users')}</span><div><b>${joined.has(id)?'You’re in the group':'Group order'}</b><span>${g.n+(joined.has(id)?1:0)} of ${g.need} to ${g.hall} · ${g.closes} min left</span></div><em>${naira(share(v,g.n+1))}<s>${naira(v.deliv.fee)}</s></em></button>`:''}
     </div>`:''}
     <div class="m-sh"><b>Menu</b><span>Prices set by the shop</span></div><div class="m-card" style="padding:4px 16px">${v.items.map(i=>`<div class="m-price"><span>${i[0]}</span><b>${naira(i[1])}</b></div>`).join('')}</div>
-    <div class="m-sh"><b>Where</b><span>${s.k==='na'?'':s.k==='shut'?s.t:hrsTxt(v)}</span></div><div class="m-card"><div class="m-where wh"><span class="wh-ic">${mS('pin')}</span><div><b style="font-size:16px">${v.place||'Location not added yet'}</b><span>${v.deliv?(v.deliv.to?'Delivers to '+v.deliv.to+', '+v.deliv.eta:((v.real||v.id==='mamatee')&&v.pickup?'Delivers or pick up':'Delivers')):v.real?(v.pickup?'Pick up only':'Ask the shop about delivery'):'Pick up only. Chat first and it will be ready when you arrive'}</span></div></div></div>
+    <div class="m-sh"><b>Where</b><span>${s.k==='na'?'':s.k==='shut'?s.t:hrsTxt(v)}</span></div><div class="m-card od sv-dp"><div class="od-opt sv-dpr sv-wh"><span class="od-ic">${mS('pin')}</span><div><b>${whTxt(v)[0]}</b>${whTxt(v)[1]?`<span>${whTxt(v)[1]}</span>`:''}</div></div></div>
     <div class="m-sh"><b>Reviews</b><span>${v.reviews?'From paid orders':'None yet'}</span></div><div class="m-card rv2">${v.reviews?`<div class="rv-sum"><div class="rv-big"><b>${v.rating.toFixed(1)}</b>${stz(Math.round(v.rating))}<span>${v.reviews} review${v.reviews===1?'':'s'}</span></div><div class="rv-bars">${(v.dist||rvDist(v.rating)).map((x,i)=>`<div><span>${5-i}</span><i><u style="width:${x}%"></u></i></div>`).join('')}</div></div>`:''}${v.rev.length?v.rev.map(r=>`<div class="rv-it"><div class="rv-h"><span class="rv-av">${sfFace(r[0])}</span><div><b>${r[0]}</b><div class="rv-s">${stz(r[1])}<span>${r[3]}</span></div></div></div><p>${r[2]}</p>${r[4]?`<div class="rv-rp"><b>${v.name}</b>${r[4]}</div>`:''}</div>`).join(''):`<div class="rv-it"><p>${v.real?'Buyers who pay can leave a review.':`New on Stafly with ${v.orders} completed orders. Stars show after 3 reviews from real buyers.`}</p></div>`}</div>
     <p class="m-note">${v.tier==='trusted'?'ID and stall checked. Top rated by buyers.':v.tier==='verified'?'ID and stall checked by Stafly.':v.real?'':'Phone number confirmed.'} Only buyers who paid can review.</p>
     <div class="m-foot">${mFoot(v)}</div>`;}
@@ -15700,7 +15705,7 @@ var PG={
       (asks()?'<h3>How do people buy?</h3><div class="so-how" role="group">'+[['goods',BAG,'Order and pay'],['bookable',CAL,'Book a time']].map(function(x){return chip(h===x[0],'data-sthow="'+x[0]+'"',x[1]+x[2]);}).join('')+'</div>':'')+btn('Continue','data-sogo="place"',!typeOk());},
   /* also the seller's own "Where is your shop?" (page sPlace) */
   place:function(){var s=ST(),own=CUR.s==='sPlace';return '<h2>Where is your shop?</h2><div class="so-cs" role="group">'+PL.map(function(p){return chip(s.area===p[0],'data-sopl="'+p[0]+'"',p[1]);}).join('')+'</div>'+
-      '<label class="jo-f"><input id="soSpot" type="text" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Exact spot, e.g. Block C" aria-label="Exact spot" value="'+esc(s.spot)+'"></label>'+ER+
+      '<label class="jo-f"><input id="soSpot" type="text" maxlength="45" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Exact spot, e.g. Block C" aria-label="Exact spot" value="'+esc(s.spot)+'"></label>'+ER+
       (own?btn('Save','data-soplsave="1"',!plOk(s)):btn('Create my shop','data-somake="1"',!plOk(s)));},
   ok:function(){return '<h2>Shop created</h2>';}};
 function kIc(){return D&&D.c&&typeof ICON!=='undefined'&&ICON[D.c]?svg(ICON[D.c]):SHOPI;}

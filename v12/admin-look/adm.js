@@ -308,8 +308,8 @@
     if (where.length > 4) where = where.slice(0, 3).concat([{ id: "Other places", n: where.slice(3).reduce(function (n, x) { return n + x.n; }, 0) }]);
     var hrs = []; now.forEach(function (o) { var h = Math.floor(lagHour(paidT(o)) / 2); hrs[h] = (hrs[h] || 0) + 1; });
     var h0 = hrs.findIndex(function (x) { return x; }), hm = Math.max.apply(null, hrs.filter(Boolean).concat([1])), hl = function (h) { h *= 2; return (h % 12 || 12) + (h < 12 ? "am" : "pm"); };
-    if (!now.length) { el.innerHTML = subHead("Analytics") + swHtml("data-rng", k, [["1", "Today"], ["7", "7 days"], ["30", "30 days"]]) + emp("sOrders", k === "1" ? "Nothing sold today yet" : "Nothing sold in " + k + " days", ""); return; }
-    el.innerHTML = subHead("Analytics") + swHtml("data-rng", k, [["1", "Today"], ["7", "7 days"], ["30", "30 days"]]) +
+    if (!now.length) { put(el, subHead("Analytics") + swHtml("data-rng", k, [["1", "Today"], ["7", "7 days"], ["30", "30 days"]]) + emp("sOrders", k === "1" ? "Nothing sold today yet" : "Nothing sold in " + k + " days", "")); return; }
+    put(el, subHead("Analytics") + swHtml("data-rng", k, [["1", "Today"], ["7", "7 days"], ["30", "30 days"]]) +
       '<div class="ins"><div class="top"><small>Sold on Search ' + (k === "1" ? "today" : "in " + k + " days") + '</small></div><div class="nr"><b class="n num">' + big(sum) + "</b>" + (sum0 ? dl(sum, sum0) + '<span class="u">vs ' + (k === "1" ? "yesterday" : "last week") + "</span>" : "") + "</div>" +
         '<div class="ichw">' + bars(S, sum ? pk : -1, "data-abar", grow, thin) + '<span class="tip num"></span></div>' +
         (thin ? '<div class="ichx thin"><span>' + S[0].label + "</span><span>" + S[15].label + "</span><span>Today</span></div>" : labels(S, sum ? pk : -1)) + "</div>" +
@@ -319,7 +319,7 @@
         sh("Top items") + '<div class="lst">' + items.map(function (x, i) { return '<div class="row"><span class="rk num">' + (i + 1) + '</span><span class="tx"><b>' + esc(x.name) + "</b>" + sb([esc(x.sub), x.n + " sold"]) + share(x.sum, items[0].sum) + '</span><span class="rt"><b>' + cash(x.sum) + "</b></span></div>"; }).join("") + "</div>" +
         sh("Where orders go") + '<div class="card spl"><div class="bar">' + where.map(function (x, i) { return '<span class="c' + i + '" style="flex:' + x.n + '"></span>'; }).join("") + "</div>" +
           where.map(function (x, i) { return '<div class="r"><i class="c' + i + '"></i><span>' + esc(x.id) + '</span><b class="num">' + x.n + "</b><small>" + Math.round(x.n / now.length * 100) + "%</small></div>"; }).join("") + "</div>" +
-        (k === "1" ? "" : sh("Busy hours") + '<div class="card hrs">' + Array.from({ length: hrs.length - h0 }, function (_, i) { var h = h0 + i, n = hrs[h] || 0; return !n ? "" : "<div><span>" + hl(h) + '</span><i><u style="width:' + Math.round(n / hm * 100) + '%"></u></i><b class="num">' + n + "</b></div>"; }).join("") + "</div>"));
+        (k === "1" ? "" : sh("Busy hours") + '<div class="card hrs">' + Array.from({ length: hrs.length - h0 }, function (_, i) { var h = h0 + i, n = hrs[h] || 0; return !n ? "" : "<div><span>" + hl(h) + '</span><i><u style="width:' + Math.round(n / hm * 100) + '%"></u></i><b class="num">' + n + "</b></div>"; }).join("") + "</div>")));
     if (sum) requestAnimationFrame(function () { tip(pk, 0); });
   }
   // the amount sits just above the picked bar and never on top of a taller one beside it
@@ -339,7 +339,7 @@
   function pageOrders(el) {
     var bkO = books().filter(function (b) { return b.stage === "booked"; }).length, todo = oCount("todo") + bkO, done = oCount("done") + books().length - bkO;
     if (A.ochip === "book" && !bkO) A.ochip = "all";
-    el.innerHTML =
+    put(el,
       '<div class="m-h"><h1>Orders</h1><button class="circ" type="button" data-find="ofind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
       '<label class="find' + (A.q ? "" : " hide") + '" id="ofind">' + ic("search") + '<input type="search" id="oq" placeholder="Buyer, shop or order code" value="' + esc(A.q) + '"></label>' +
       swHtml("data-otab", A.otab, [["todo", "To do", todo || ""], ["done", "Done", done || ""]]) +
@@ -348,7 +348,7 @@
           var n = c[0] === "attn" ? oCount("attn") : c[0] === "unpaid" ? oCount("unpaid") : c[0] === "book" ? bkO : 0;
           return '<button class="mc' + (A.ochip === c[0] ? " on" : "") + '" type="button" data-ochip="' + c[0] + '">' + ic(c[2]) + c[1] + (n && c[0] === "attn" ? "<em>" + n + "</em>" : n ? " " + n : "") + "</button>";
         }).join("") + "</div>" : "") +
-      '<div id="olist"></div>';
+      '<div id="olist"></div>');
     drawOrders();
   }
   function more(list, n, k) { return list.length > n ? '<button type="button" class="btn" data-more="' + k + '" style="width:100%;margin-top:10px">Show more</button>' : ""; }
@@ -450,11 +450,11 @@
   function subProblems(el) {
     var open = probOpen(), closed = probs().filter(function (p) { return p.state !== "open"; });
     var list = A.ptab === "open" ? open.slice().sort(function (a, b) { return ms(a.at) - ms(b.at); }) : closed.sort(function (a, b) { return ms(b.closedAt || b.at) - ms(a.closedAt || a.at); });
-    el.innerHTML = subHead("Problems") +
+    put(el, subHead("Problems") +
       swHtml("data-ptab", A.ptab, [["open", "Open", open.length || ""], ["done", "Closed", closed.length || ""]]) +
       (list.length ? '<div class="lst">' + list.map(pRow).join("") + "</div>"
         : A.ptab === "open" ? emp("sCheck", "No open problems", "")
-        : emp("flag", "Nothing closed yet", ""));
+        : emp("flag", "Nothing closed yet", "")));
   }
   function subProblem(el, id) {
     var p = probs().filter(function (x) { return x.id === id; })[0];
@@ -516,13 +516,13 @@
   function pageShops(el) {
     var n = { live: 0, wait: 0, off: 0 }, kinds = {}; A.list.forEach(function (s) { var g = sGroup(s); n[g]++; if (g === "live") kinds[kindOf(s)] = 1; });
     if (A.skind && !kinds[A.skind]) A.skind = "";
-    el.innerHTML = '<div class="m-h"><h1>Sellers</h1><button class="circ" type="button" data-find="sfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
+    put(el, '<div class="m-h"><h1>Sellers</h1><button class="circ" type="button" data-find="sfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
       '<label class="find' + (A.sq ? "" : " hide") + '" id="sfind">' + ic("search") + '<input type="search" id="sq" placeholder="Shop name or email" value="' + esc(A.sq) + '"></label>' +
       swHtml("data-stab", A.stab, [["live", "Live", n.live || ""], ["wait", "Waiting", n.wait || ""], ["off", "Not live", n.off || ""]]) +
       (A.stab === "live" && Object.keys(kinds).length > 1 ? '<div class="chips">' + [""].concat(Object.keys(KIND).filter(function (k) { return kinds[k]; })).map(function (k) {
         return '<button class="mc' + ((A.skind || "") === k ? " on" : "") + '" type="button" data-skind="' + k + '">' + (k ? '<svg class="i cat" viewBox="0 0 24 24">' + ((window.ADM_CAT || {})[k] || "") + "</svg>" + KIND[k] : "All") + "</button>";
       }).join("") + "</div>" : "") +
-      '<div id="slist"></div>';
+      '<div id="slist"></div>');
     drawShops();
   }
   function emptyWait() {
@@ -559,7 +559,7 @@
       }, function () { if (!x.d) x.d = { bad: 1 }; }).then(function () {
         x.t = Date.now(); x.w = 0; if (L.sub !== "shop/" + id) return;
         var s = by(id), a = $("#shv"), b = $("#shp"); if (!s || !a) return;
-        var h = shopItems(s, x.d), k = placeRows(s, x.d); if (a._h !== h) { a.innerHTML = h; a._h = h; } if (b && b._h !== k) { b.innerHTML = k; b._h = k; }
+        var h = shopItems(s, x.d), k = shopFacts(s, x.d); if (a._h !== h) { a.innerHTML = h; a._h = h; } if (b && b._h !== k) { b.innerHTML = k; b._h = k; }
       });
     }
     return x.d;
@@ -576,33 +576,56 @@
       }).join("") + "</div>";
   }
   function minsText(m) { return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); }
-  function hoursText(l) {
+  // ---- What a shop says about itself, in Search's own rows: the fact, then the small print under it.
+  function fact(icon, t, sub, end) {
+    return '<div class="opt"><span class="ti">' + ic(icon) + '</span><span class="tx"><b>' + t + "</b>" + [].concat(sub || []).filter(Boolean).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</span>" + (end ? '<span class="end">' + end + "</span>" : "") + "</div>";
+  }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  // The campus place first, then the exact spot, as on the shop's own page
+  function placeTwo(x, s) {
+    var n = AREA[x.area] || "", low = function (t) { return t.toLowerCase(); }, a = n, p = String(x.spot || s.location || "").split(/[.,;]+(?:\s+|$)/).map(function (t) { return t.trim(); }).filter(Boolean);
+    if (n) { p = p.filter(function (t) { return low(t) !== low(n); }); if (p.length === 1 && low(p[0]).indexOf(low(n)) > -1) { a = p[0]; p = []; } } // "In front of Fajuyi Hall" already says where
+    else a = p.shift() || "";
+    return [cap(a), cap(p.join(", "))];
+  }
+  // [days, hours] when every open day is the same, else the first line and the others
+  function hoursTwo(l) {
     var D = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], g = [];
     [1, 2, 3, 4, 5, 6, 0].forEach(function (k) {
       var x = l.filter(function (y) { return y.day === k; })[0], p = g[g.length - 1], t = x && (x.close - x.open >= 1440 ? "all day" : hm(x.open) + " to " + hm(x.close));
       if (x && p && p.t === t && p.on) { p.b = D[k]; p.n++; } else if (x) g.push({ a: D[k], b: "", n: 1, t: t, on: 1 }); else if (p) p.on = 0;
     });
-    return g.map(function (x) { return (x.n === 7 ? "Every day" : x.b ? x.a + (x.n > 2 ? " to " : " and ") + x.b : x.a) + ", " + x.t; }).join("<br>");
+    var d = function (x) { return x.n === 7 ? "Every day" : x.b ? x.a + (x.n > 2 ? " to " : " and ") + x.b : x.a; }, two = function (x) { return d(x) + ", " + x.t; };
+    return !g.length ? ["", []] : g.length === 1 ? [d(g[0]), [cap(g[0].t)]] : [two(g[0]), g.slice(1).map(two)];
   }
-  function placeText(x) { var n = AREA[x.area] || "", t = x.spot || ""; return t && n && t.toLowerCase().indexOf(n.toLowerCase()) < 0 ? t + ", " + n : t || n; } // "In front of Fajuyi Hall" already says where
-  function placeRows(s, d) {
-    function kv(k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }
-    if (!d) return kv("Place", esc(placeText(s) || s.location || "\u2014"));
-    if (d.bad) return kv("Place", esc(near(s) || "\u2014"));
-    var bk = s.businessType === "bookable", w = placeText(d) || s.location, f = d.delivery.on ? [d.delivery.fee].concat(d.delivery.zones).sort(function (a, b) { return a - b; }) : [], lo = f[0], hi = f[f.length - 1];
-    var fee = f.length ? (hi ? money(lo) + (hi > lo ? " to " + money(hi) : "") : "Free") : "";
-    var see = d.pin ? '<a href="https://www.google.com/maps?q=' + esc(d.pin) + '" target="_blank" rel="noopener">See on map</a>' : "";
-    return kv("Place", w ? esc(w) + (see ? "<small>" + see + "</small>" : "") : see || "\u2014") +
-      kv("Open", d.hours && d.hours.length ? hoursText(d.hours) : bk ? "\u2014" : "No hours given") +
-      (bk ? kv("Home service", fee || "No") : kv("Delivery", fee ? fee + (d.delivery.pickup ? " or pick up" : "") : d.delivery.pickup ? "Pick up only" : "\u2014"));
+  function shopFacts(s, d) {
+    var bk = s.businessType === "bookable", all = s.status !== "setup", x = d && !d.bad ? d : null, w = placeTwo(x && (x.area || x.spot) ? x : s, s), out = ""; // a shop still setting up: what is missing is said under Setup
+    if (w[0] || (x && x.pin) || all) out += fact("sPin", esc(w[0]) || (x && x.pin ? "On the map" : "Place"), w[0] || (x && x.pin) ? esc(w[1]) : "Not set", x && x.pin ? '<a class="btn sm" href="https://www.google.com/maps?q=' + esc(x.pin) + '" target="_blank" rel="noopener">Map</a>' : "");
+    if (x) {
+      var h = hoursTwo(x.hours), v = x.delivery, f = v.on ? [v.fee].concat(v.zones).filter(function (n) { return n != null; }).sort(function (a, b) { return a - b; }) : [], lo = f[0], hi = f[f.length - 1], fee = hi ? " " + money(lo) + (hi > lo ? " to " + money(hi) : "") : "", free = f.length && !hi;
+      if (h[0] || all) out += fact("sClock", h[0] || "Opening hours", h[0] ? h[1] : "Not set");
+      if (v.on) out += fact("sBike", free ? (bk ? "Free home service" : "Free delivery") : (bk ? "Home service" : "Delivery") + fee, bk ? "Or at the shop" : v.pickup ? "Or pick up" : "");
+      else if (bk ? all : v.pickup || all) out += fact(bk || v.pickup ? "sShop" : "sBike", bk ? "At the shop only" : v.pickup ? "Pick up only" : "Delivery", bk || v.pickup ? "" : "Not set");
+    } else if (!d) out += '<div class="opt wt"><span class="ti">' + ic("sClock") + '</span><span class="tx"></span></div><div class="opt wt"><span class="ti">' + ic("sBike") + '</span><span class="tx"></span></div>';
+    return out ? sh("Details") + '<div class="card opts">' + out + "</div>" : "";
+  }
+  // Who owns it and where their money goes: the two names stand under each other
+  function ownerCard(s, jo) {
+    var n = s.contactName || (jo && jo.name) || "", p = s.ownerPhone ? phoneShow(s.ownerPhone) : "", b = jo && buyerBy(bKey(jo.name, jo.phone)), bank = s.payout;
+    var tx = '<span class="tx"><b>' + (esc(n) || p || "No name yet") + "</b>" + (n && p ? "<span>" + p + "</span>" : "") + (s.email ? "<span>" + esc(s.email) + "</span>" : "") + "</span>", f = face(b ? b.name + b.phone : n + (s.ownerPhone || ""), "sm");
+    return sh("Owner") + '<div class="card opts">' + (b ? '<button type="button" class="opt" data-go="buyer/' + esc(b.key) + '">' + f + tx + '<span class="end">' + ic("sChev") + "</span></button>" : '<div class="opt">' + f + tx + "</div>") +
+      (bank ? fact("sBank", esc(bank.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7\u00A0" + esc(bank.accountEnd), esc(bank.accountName)) : s.status === "setup" ? "" : fact("sBank", s.businessType === "bookable" ? "Paid at the shop" : "Bank account", s.businessType === "bookable" ? "" : "Not set")) + "</div>";
   }
   function subShop(el, id) {
     var s = by(id);
     if (!s) { el.innerHTML = subHead("Shop") + emp("sShop", "Shop not found", "It may have been deleted."); return; }
     var a = s.approval, steps = (s.setup && s.setup.steps) || [], d = shopData(id), asks = s.status === "review", so = sold30(s), bks = booked30(s).length, jo = joinOf(s);
-    function kv(k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }
-    var renew = ""; if (s.waExpiresAt) { var dl = Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000); renew = dl <= 0 ? '<span class="os red">Ran out</span>' : dl <= 10 ? '<span class="os amb">' + dl + (dl === 1 ? " day left" : " days left") + "</span>" : when(s.waExpiresAt); }
-    var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {}, owner = s.contactName || (jo && jo.name) || "";
+    var wd = s.whatsapp && s.waExpiresAt ? Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000) : 99, wm = (s.whatsapp && s.waMonth) || {};
+    var waTx = '<span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>WhatsApp number</b>' + [s.whatsapp ? "Connected" + (s.waNumber ? " \u00B7 " + esc(s.waNumber) : "") : "Not connected",
+      wm.replies ? Number(wm.replies).toLocaleString("en-US") + " of " + Number(wm.free).toLocaleString("en-US") + " messages this month" : "", s.orders30 ? cash(s.sales30) + " from " + plural(s.orders30, "order") + " in 30 days" : "",
+      s.whatsapp && s.waExpiresAt && wd > 10 ? "Renews " + when(s.waExpiresAt) : ""].filter(Boolean).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</span>", waEnd = wd <= 0 ? badge("red", "Ran out") : wd <= 10 ? badge("amb", plural(wd, "day") + " left") : "";
+    var waRow = can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '">' + waTx + '<span class="end">' + waEnd + ic("sChev") + "</span></button>" : s.whatsapp || !s.fromSearch ? '<div class="opt">' + waTx + (waEnd ? '<span class="end">' + waEnd + "</span>" : "") + "</div>" : "";
+    var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {};
     var cells = [[s.replies30, (s.replies30 || 0).toLocaleString("en-US"), "Chats"], [bks, bks, bks === 1 ? "Booking" : "Bookings"], [so.n, so.n.toLocaleString("en-US"), so.n === 1 ? "Order" : "Orders"], [so.n, cash(so.sum), "Sales"]].filter(function (x) { return x[0]; });
     el.innerHTML =
       '<div class="cov' + (s.cover ? " ph" : "") + '" style="' + (s.cover ? "background-image:url(&quot;" + esc(s.cover) + "&quot;)" : "") + '"><div class="cbar"><button class="circ gl" type="button" data-back aria-label="Back">' + ic("sBack") + "</button></div></div>" +
@@ -621,31 +644,22 @@
       (function () { var op = probOpen().filter(function (p) { return p.sid === id; }); return op.length ? sh("Open problems") + '<div class="lst">' + op.map(function (p) { return pRow(p, true); }).join("") + "</div>" : ""; })() +
       (cells.length ? sh("Last 30 days") + '<div class="strip" style="grid-template-columns:' + cells.map(function (x) { return x[2] === "Sales" ? "1.3fr" : ".85fr"; }).join(" ") + '">' + cells.map(function (x) { return '<div><b class="num">' + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>" : "") +
       '<div id="shv">' + shopItems(s, d) + "</div>" +
-      sh("Details") +
-      '<div class="card sum kv"><div id="shp">' + placeRows(s, d) + "</div>" +
-        kv("Payouts", s.payout ? esc(s.payout.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7 " + esc(s.payout.accountEnd) + (s.payout.accountName ? "<small>" + esc(s.payout.accountName) + "</small>" : "") : s.businessType === "bookable" ? "Paid at the shop" : "Not set up") +
-        kv("Owner", jo ? '<button type="button" data-go="buyer/' + esc(bKey(jo.name, jo.phone)) + '">' + esc(owner || "See their account") + "</button>" : esc(owner || "\u2014")) +
-        kv("Phone", s.ownerPhone ? '<a href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + phoneShow(s.ownerPhone) + "</a>" : "\u2014") +
-        kv("Email", esc(s.email || "\u2014")) +
-        (s.whatsapp || !s.fromSearch ? kv("WhatsApp", s.whatsapp ? "Connected" + (s.waNumber ? " \u00B7 " + esc(s.waNumber) : "") : "Not connected") : "") +
-        (s.orders30 ? kv("WhatsApp sales", cash(s.sales30) + " \u00B7 " + plural(s.orders30, "order")) : "") +
-        (s.whatsapp && s.waMonth ? kv("Messages this month", Number(s.waMonth.replies).toLocaleString() + " of " + Number(s.waMonth.free).toLocaleString()) : "") +
-        (renew ? kv("Connection renews", renew) : "") +
-        kv("Joined", when(s.createdAt)) + kv("Shop ID", esc(id)) + "</div>" +
+      '<div id="shp">' + shopFacts(s, d) + "</div>" + ownerCard(s, jo) +
+      '<p class="fn">' + (s.createdAt ? "<span>Joined " + when(s.createdAt) + "</span>" : "") + "<span>Shop ID " + esc(id) + "</span></p>" +
       (!s.setup || s.setup.done === s.setup.total || live ? "" : sh("Setup", '<span class="all" style="padding:0">' + s.setup.done + " of " + s.setup.total + "</span>") +
         '<div class="card opts">' + steps.map(function (x) { return '<div class="opt"><span class="ti ' + (x.ok ? "grn" : "") + '">' + ic(x.ok ? "check" : "clock") + '</span><span class="tx"><b>' + esc(x.t) + '</b></span><span class="end">' + (x.ok ? badge("grn", "Done") : badge("", "Not yet")) + "</span></div>"; }).join("") + "</div>") +
       sh("Private note") +
       '<div class="card cardf"><label class="fld"><textarea class="inp" id="snote" rows="3" maxlength="2000" placeholder="Only the team sees this"' + (can("note") ? "" : " readonly") + ">" + esc(s.note || "") + "</textarea></label>" +
-        (can("note") ? '<button type="button" class="btn sm" data-savenote="' + esc(id) + '" style="margin-top:10px">Save note</button>' : "") + "</div>" +
-      (can("connect") || (!s.own && (can("pause") || OWNER || can("request"))) ? sh("Manage") +
+        (can("note") ? '<button type="button" class="btn sm" data-savenote="' + esc(id) + '">Save note</button>' : "") + "</div>" +
+      (waRow || (!s.own && (can("pause") || OWNER || can("request"))) ? sh("Manage") +
         '<div class="card opts">' +
-          (can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>WhatsApp number</b><span>' + (s.whatsapp ? "Connected" : "Not connected") + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
+          waRow +
           (!s.own && can("pause") && (live || s.status === "paused") ? '<button type="button" class="opt" data-pause="' + esc(id) + '"><span class="ti">' + ic(s.status === "paused" ? "play" : "pause") + '</span><span class="tx"><b>' + (s.status === "paused" ? "Open the shop again" : "Pause the shop") + "</b></span></button>" : "") +
           (!s.own && (OWNER || can("request")) ? '<button type="button" class="opt" data-del="' + esc(id) + '" style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>' + (OWNER ? "Delete account" : "Ask to delete") + "</b></span></button>" : "") +
         "</div>" : "") +
       '<div class="grow1"></div>' +
       (!s.own && can("approve") && a !== "approved" ? '<div class="foot">' + (asks ? '<button type="button" class="btn grow" data-decline="' + esc(id) + '">Decline</button>' : "") + '<button type="button" class="btn pr grow" data-approve="' + esc(id) + '">' + ic("check") + "Approve</button></div>" : "");
-    var A1 = $("#shv", el), B1 = $("#shp", el); A1._h = shopItems(s, d); B1._h = placeRows(s, d);
+    var A1 = $("#shv", el), B1 = $("#shp", el); A1._h = shopItems(s, d); B1._h = shopFacts(s, d);
   }
   // an item's photo, big
   function openItem(id, i) {
@@ -695,11 +709,11 @@
   function pageBuyers(el) {
     var all = buyers(), wk = Date.now() - 7 * 86400000, fresh = all.filter(function (b) { return b.first >= wk; }).length, rep = all.filter(bRep).length;
     var top = all.filter(function (b) { return b.spent; }).sort(function (a, b) { return b.spent - a.spent; }).slice(0, 8);
-    el.innerHTML = '<div class="m-h"><h1>Buyers</h1><button class="circ" type="button" data-find="bfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
+    put(el, '<div class="m-h"><h1>Buyers</h1><button class="circ" type="button" data-find="bfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
       '<label class="find' + (A.bq ? "" : " hide") + '" id="bfind">' + ic("search") + '<input type="search" id="bq" placeholder="Name or phone" value="' + esc(A.bq || "") + '"></label>' +
       (top.length > 3 ? sh("Top buyers", '<span class="all" style="padding:0">last 30 days</span>') + '<div class="rail">' + top.map(function (b) { return '<button type="button" data-go="buyer/' + esc(b.key) + '">' + face(b.name + b.phone, "lg") + "<b>" + esc(/^[\d+]/.test(b.name) ? "\u2026" + String(b.name).replace(/\D/g, "").slice(-4) : String(b.name).split(" ")[0]) + '</b><small class="num">' + cash(b.spent) + "</small></button>"; }).join("") + "</div>" : "") +
       swHtml("data-bchip", A.bchip || "all", [["all", "All", all.length || ""], ["new", "New", fresh || ""], ["report", "Reported", rep || ""]]) +
-      '<div id="blist"></div>';
+      '<div id="blist"></div>');
     drawBuyers();
   }
   function drawBuyers() {
@@ -1051,8 +1065,26 @@
   // ------------------------------------------------------------ render
   function renderTab() { var el = $("#pg"); ({ today: pageToday, orders: pageOrders, shops: pageShops, buyers: pageBuyers }[A.tab] || pageToday)(el); fitSwitches(el); }
   function renderAll() { drawTabs(); renderTab(); if (L.sub) { renderSub(); fitSwitches($("#sub")); } if (L.drw) drawMenu(); }
+  // The pill of a new switch stands in its place at once. Only a tap makes it slide
   function fitSwitches(root) {
-    $$("[data-sw]", root).forEach(function (sw) { var on = $("button.on", sw), i = $("i", sw); if (!on || !i) return; i.style.width = on.offsetWidth + "px"; i.style.transform = "translateX(" + (on.offsetLeft - 4) + "px)"; });
+    $$("[data-sw]", root).forEach(function (sw) {
+      var on = $("button.on", sw), i = $("i", sw); if (!on || !i) return;
+      var w = on.offsetWidth + "px", x = "translateX(" + (on.offsetLeft - 4) + "px)"; if (i.style.width === w && i.style.transform === x) return;
+      i.style.transition = "none"; i.style.width = w; i.style.transform = x; void i.offsetWidth; i.style.transition = "";
+    });
+  }
+  // The page again, but its switch stays the same one, because the pill may still be sliding. Every other part that did not change stays too
+  function put(el, html) {
+    var box = document.createElement("div"), a = $("[data-sw]", el), b; box.innerHTML = html; b = $("[data-sw]", box);
+    var x = a ? $$("button", a) : [], y = b ? $$("button", b) : [];
+    if (!a || !b || a.parentNode !== el || b.parentNode !== box || x.length !== y.length || x.some(function (n, i) { return n.attributes[1].name !== y[i].attributes[1].name; })) { el.innerHTML = html; return; }
+    y.forEach(function (n, i) { if (x[i].innerHTML !== n.innerHTML) x[i].innerHTML = n.innerHTML; x[i].classList.toggle("on", n.classList.contains("on")); });
+    swap(el, el.firstChild, a, box.firstChild, b); swap(el, a.nextSibling, null, b.nextSibling, null);
+  }
+  function swap(el, o, oEnd, n, nEnd) {
+    var x;
+    while (n !== nEnd) { x = n.nextSibling; if (o !== oEnd && o.isEqualNode(n)) o = o.nextSibling; else { el.insertBefore(n, o); if (o !== oEnd) { var z = o; o = o.nextSibling; el.removeChild(z); } } n = x; }
+    while (o !== oEnd) { x = o.nextSibling; el.removeChild(o); o = x; }
   }
   function slideSwitch(btn) {
     var sw = btn.parentNode, i = $("i", sw);

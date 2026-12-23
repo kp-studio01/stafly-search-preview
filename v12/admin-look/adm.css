@@ -147,8 +147,7 @@ html.dk .sw > i { background-image: linear-gradient(rgba(255,255,255,.05), rgba(
 /* cards used on inner pages */
 .card { background: var(--card); border-radius: 24px; box-shadow: var(--ring); margin: 0 0 12px; }
 .sum { padding: 10px 18px; }
-.sum > div, .sum > #shp > div { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; color: var(--mut); }
-.sum > #shp { display: contents; }
+.sum > div { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; color: var(--mut); }
 .sum > div b { color: var(--ink); font-weight: 600; text-align: right; }
 .sum > div.tot { border-top: 1px solid var(--line); margin-top: 6px; padding: 12px 0 7px; font-size: 17px; color: var(--ink); }
 .sum > div.tot b { font-weight: 700; }
@@ -650,7 +649,6 @@ html:not(.dk) .splg .logo.big:not(.ph) { background: #fff !important; box-shadow
 @keyframes admWt { from { opacity: .55; } to { opacity: 1; } }
 @media (min-width: 900px) { .itg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sum > div b a, .sum > div b button { color: var(--purink); font-weight: 600; }
-.sum.kv > div > span, #shp > div > span { flex: none; }
 .sum > div > span { min-width: 0; overflow-wrap: anywhere; }
 .sum > div > b.num { flex: none; }
 .spid h2, .pf h2, .pf p, .shh > div, .tk h2, .tk-top p, .note p, .wait span, .tl b, .opt .tx b { min-width: 0; overflow-wrap: anywhere; }
@@ -663,6 +661,12 @@ html:not(.dk) .splg .logo.big:not(.ph) { background: #fff !important; box-shadow
 .qk button { height: 36px; border-radius: 18px; padding: 0 14px; font-size: 13.5px; font-weight: 500; background: var(--qk); }
 .qk button:active { transform: scale(.97); }
 .sht textarea.inp { resize: none; }
+/* a shop's page: its facts (place, hours, delivery), its owner, and the quiet line under them */
+.opt.wt .tx::before, .opt.wt .tx::after { content: ""; display: block; height: 13px; width: 42%; border-radius: 6px; background: var(--tile); animation: admWt 1.1s ease-in-out infinite alternate; }
+.opt.wt .tx::after { width: 28%; height: 11px; margin-top: 9px; }
+.fn { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 4px 0; font-size: 13px; color: var(--mut); overflow-wrap: anywhere; } .fn span { min-width: 0; }
+#snote { display: block; resize: none; field-sizing: content; max-height: 320px; } /* the box grows with the note */
+.cardf .fld:has(#snote) { margin: 0; } .cardf [data-savenote] { margin-top: 12px; }
 .inp.bad { box-shadow: inset 0 0 0 1.5px var(--red); }
 .sht .bigim { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; margin: 0 auto; border-radius: 20px; }
 /* ---------- ADM11 (23 Dec): the chosen chip like Search, and two buttons that fit a narrow phone */
