@@ -599,32 +599,34 @@
     return !g.length ? ["", []] : g.length === 1 ? [d(g[0]), [cap(g[0].t)]] : [two(g[0]), g.slice(1).map(two)];
   }
   function shopFacts(s, d) {
-    var bk = s.businessType === "bookable", all = s.status !== "setup", x = d && !d.bad ? d : null, w = placeTwo(x && (x.area || x.spot) ? x : s, s), out = ""; // a shop still setting up: what is missing is said under Setup
-    if (w[0] || (x && x.pin) || all) out += fact("sPin", esc(w[0]) || (x && x.pin ? "On the map" : "Place"), w[0] || (x && x.pin) ? esc(w[1]) : "Not set", x && x.pin ? '<a class="btn sm" href="https://www.google.com/maps?q=' + esc(x.pin) + '" target="_blank" rel="noopener">Map</a>' : "");
+    var bk = s.businessType === "bookable", x = d && !d.bad ? d : null, w = placeTwo(x && (x.area || x.spot) ? x : s, s), pin = x && x.pin;
+    var out = fact("sPin", esc(w[0]) || (pin ? "On the map" : "Place"), w[0] || pin ? esc(w[1]) : "Not set", pin ? '<a class="btn sm" href="https://www.google.com/maps?q=' + esc(pin) + '" target="_blank" rel="noopener">Map</a>' : "");
     if (x) {
       var h = hoursTwo(x.hours), v = x.delivery, f = v.on ? [v.fee].concat(v.zones).filter(function (n) { return n != null; }).sort(function (a, b) { return a - b; }) : [], lo = f[0], hi = f[f.length - 1], fee = hi ? " " + money(lo) + (hi > lo ? " to " + money(hi) : "") : "", free = f.length && !hi;
-      if (h[0] || all) out += fact("sClock", h[0] || "Opening hours", h[0] ? h[1] : "Not set");
+      out += fact("sClock", h[0] || "Opening hours", h[0] ? h[1] : "Not set");
       if (v.on) out += fact("sBike", free ? (bk ? "Free home service" : "Free delivery") : (bk ? "Home service" : "Delivery") + fee, bk ? "Or at the shop" : v.pickup ? "Or pick up" : "");
-      else if (bk ? all : v.pickup || all) out += fact(bk || v.pickup ? "sShop" : "sBike", bk ? "At the shop only" : v.pickup ? "Pick up only" : "Delivery", bk || v.pickup ? "" : "Not set");
+      else out += bk ? fact("sShop", "At the shop only") : v.pickup ? fact("sShop", "Pick up only") : fact("sBike", "Delivery", "Not set");
     } else if (!d) out += '<div class="opt wt"><span class="ti">' + ic("sClock") + '</span><span class="tx"></span></div><div class="opt wt"><span class="ti">' + ic("sBike") + '</span><span class="tx"></span></div>';
-    return out ? sh("Details") + '<div class="card opts">' + out + "</div>" : "";
+    return out;
   }
-  // Who owns it and where their money goes: the two names stand under each other
-  function ownerCard(s, jo) {
-    var n = s.contactName || (jo && jo.name) || "", p = s.ownerPhone ? phoneShow(s.ownerPhone) : "", b = jo && buyerBy(bKey(jo.name, jo.phone)), bank = s.payout;
+  // The seller first: who it is, and right under it the bank account, so the two names can be compared
+  function sellerRows(s, jo) {
+    var n = s.contactName || (jo && jo.name) || "", p = s.ownerPhone ? phoneShow(s.ownerPhone) : "", b = jo && buyerBy(bKey(jo.name, jo.phone)), bank = s.payout, bk = s.businessType === "bookable";
     var tx = '<span class="tx"><b>' + (esc(n) || p || "No name yet") + "</b>" + (n && p ? "<span>" + p + "</span>" : "") + (s.email ? "<span>" + esc(s.email) + "</span>" : "") + "</span>", f = face(b ? b.name + b.phone : n + (s.ownerPhone || ""), "sm");
-    return sh("Owner") + '<div class="card opts">' + (b ? '<button type="button" class="opt" data-go="buyer/' + esc(b.key) + '">' + f + tx + '<span class="end">' + ic("sChev") + "</span></button>" : '<div class="opt">' + f + tx + "</div>") +
-      (bank ? fact("sBank", esc(bank.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7\u00A0" + esc(bank.accountEnd), esc(bank.accountName)) : s.status === "setup" ? "" : fact("sBank", s.businessType === "bookable" ? "Paid at the shop" : "Bank account", s.businessType === "bookable" ? "" : "Not set")) + "</div>";
+    return (b ? '<button type="button" class="opt" data-go="buyer/' + esc(b.key) + '">' + f + tx + '<span class="end">' + ic("sChev") + "</span></button>" : '<div class="opt">' + f + tx + "</div>") +
+      (bank ? fact("sBank", esc(bank.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7\u00A0" + esc(bank.accountEnd), esc(bank.accountName)) : bk ? fact("sBank", "Paid at the shop") : fact("sBank", "Bank account", "Not set"));
+  }
+  // Their WhatsApp, when it is connected: the number, what was used and sold, and how long it still runs
+  function waFact(s) {
+    if (!s.whatsapp) return can("connect") || s.fromSearch ? "" : fact("message-circle", "WhatsApp", "Not connected"); // who can connect it reads this under Manage
+    var m = s.waMonth || {}, days = s.waExpiresAt ? Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000) : 99;
+    return fact("message-circle", "WhatsApp connected", [esc(s.waNumber), m.replies ? Number(m.replies).toLocaleString("en-US") + " of " + Number(m.free).toLocaleString("en-US") + " messages this month" : "",
+      s.orders30 ? cash(s.sales30) + " from " + plural(s.orders30, "order") + " in 30 days" : "", s.waExpiresAt && days > 10 ? "Renews " + when(s.waExpiresAt) : ""], days <= 0 ? badge("red", "Ran out") : days <= 10 ? badge("amb", plural(days, "day") + " left") : "");
   }
   function subShop(el, id) {
     var s = by(id);
     if (!s) { el.innerHTML = subHead("Shop") + emp("sShop", "Shop not found", "It may have been deleted."); return; }
     var a = s.approval, steps = (s.setup && s.setup.steps) || [], d = shopData(id), asks = s.status === "review", so = sold30(s), bks = booked30(s).length, jo = joinOf(s);
-    var wd = s.whatsapp && s.waExpiresAt ? Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000) : 99, wm = (s.whatsapp && s.waMonth) || {};
-    var waTx = '<span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>WhatsApp number</b>' + [s.whatsapp ? "Connected" + (s.waNumber ? " \u00B7 " + esc(s.waNumber) : "") : "Not connected",
-      wm.replies ? Number(wm.replies).toLocaleString("en-US") + " of " + Number(wm.free).toLocaleString("en-US") + " messages this month" : "", s.orders30 ? cash(s.sales30) + " from " + plural(s.orders30, "order") + " in 30 days" : "",
-      s.whatsapp && s.waExpiresAt && wd > 10 ? "Renews " + when(s.waExpiresAt) : ""].filter(Boolean).map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</span>", waEnd = wd <= 0 ? badge("red", "Ran out") : wd <= 10 ? badge("amb", plural(wd, "day") + " left") : "";
-    var waRow = can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '">' + waTx + '<span class="end">' + waEnd + ic("sChev") + "</span></button>" : s.whatsapp || !s.fromSearch ? '<div class="opt">' + waTx + (waEnd ? '<span class="end">' + waEnd + "</span>" : "") + "</div>" : "";
     var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {};
     var cells = [[s.replies30, (s.replies30 || 0).toLocaleString("en-US"), "Chats"], [bks, bks, bks === 1 ? "Booking" : "Bookings"], [so.n, so.n.toLocaleString("en-US"), so.n === 1 ? "Order" : "Orders"], [so.n, cash(so.sum), "Sales"]].filter(function (x) { return x[0]; });
     el.innerHTML =
@@ -644,16 +646,16 @@
       (function () { var op = probOpen().filter(function (p) { return p.sid === id; }); return op.length ? sh("Open problems") + '<div class="lst">' + op.map(function (p) { return pRow(p, true); }).join("") + "</div>" : ""; })() +
       (cells.length ? sh("Last 30 days") + '<div class="strip" style="grid-template-columns:' + cells.map(function (x) { return x[2] === "Sales" ? "1.3fr" : ".85fr"; }).join(" ") + '">' + cells.map(function (x) { return '<div><b class="num">' + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>" : "") +
       '<div id="shv">' + shopItems(s, d) + "</div>" +
-      '<div id="shp">' + shopFacts(s, d) + "</div>" + ownerCard(s, jo) +
+      sh("Details") + '<div class="card opts">' + sellerRows(s, jo) + '<div id="shp">' + shopFacts(s, d) + "</div>" + waFact(s) + "</div>" +
       '<p class="fn">' + (s.createdAt ? "<span>Joined " + when(s.createdAt) + "</span>" : "") + "<span>Shop ID " + esc(id) + "</span></p>" +
       (!s.setup || s.setup.done === s.setup.total || live ? "" : sh("Setup", '<span class="all" style="padding:0">' + s.setup.done + " of " + s.setup.total + "</span>") +
         '<div class="card opts">' + steps.map(function (x) { return '<div class="opt"><span class="ti ' + (x.ok ? "grn" : "") + '">' + ic(x.ok ? "check" : "clock") + '</span><span class="tx"><b>' + esc(x.t) + '</b></span><span class="end">' + (x.ok ? badge("grn", "Done") : badge("", "Not yet")) + "</span></div>"; }).join("") + "</div>") +
       sh("Private note") +
       '<div class="card cardf"><label class="fld"><textarea class="inp" id="snote" rows="3" maxlength="2000" placeholder="Only the team sees this"' + (can("note") ? "" : " readonly") + ">" + esc(s.note || "") + "</textarea></label>" +
         (can("note") ? '<button type="button" class="btn sm" data-savenote="' + esc(id) + '">Save note</button>' : "") + "</div>" +
-      (waRow || (!s.own && (can("pause") || OWNER || can("request"))) ? sh("Manage") +
+      (can("connect") || (!s.own && (can("pause") || OWNER || can("request"))) ? sh("Manage") +
         '<div class="card opts">' +
-          waRow +
+          (can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>' + (s.whatsapp ? "Change WhatsApp number</b>" : "WhatsApp number</b><span>Not connected</span>") + '</span><span class="end">' + ic("sChev") + "</span></button>" : "") +
           (!s.own && can("pause") && (live || s.status === "paused") ? '<button type="button" class="opt" data-pause="' + esc(id) + '"><span class="ti">' + ic(s.status === "paused" ? "play" : "pause") + '</span><span class="tx"><b>' + (s.status === "paused" ? "Open the shop again" : "Pause the shop") + "</b></span></button>" : "") +
           (!s.own && (OWNER || can("request")) ? '<button type="button" class="opt" data-del="' + esc(id) + '" style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>' + (OWNER ? "Delete account" : "Ask to delete") + "</b></span></button>" : "") +
         "</div>" : "") +
