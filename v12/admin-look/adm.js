@@ -45,11 +45,12 @@
       OWNER ? api("/api/admin/security").catch(none) : PARTNER ? api("/api/admin/log").catch(none) : null,
       LEAD ? api("/api/admin/team").catch(none) : null, api("/api/admin/me").catch(none),
       LEAD ? api("/api/admin/requests").catch(none) : null, api("/api/admin/sessions").catch(none),
-      api("/api/admin/orders").catch(none), api("/api/admin/problems").catch(none)])
+      api("/api/admin/orders").catch(none), api("/api/admin/problems").catch(none), api("/api/admin/buyers").catch(none)])
       .then(function (r) {
         A.at = Date.now(); A.list = r[0].sellers || []; A.settings = r[0].settings || A.settings; A.media = r[1] || A.media;
         A.sec = r[2] || { log: [] }; A.team = r[3]; A.me = r[4] || A.me || {}; A.reqs = (r[5] && r[5].requests) || []; A.sess = r[6] || A.sess;
         A.ord = r[7] || A.ord || { orders: [], summary: {} }; A.prob = r[8] || A.prob || { problems: [] };
+        A.join = (r[9] && r[9].buyers) || A.join || [];
       });
   }
 
@@ -62,14 +63,16 @@
     if (m < 1) return "now"; if (m < 60) return m + " min"; var h = Math.floor(m / 60); if (h < 24) return h + " h"; var d = Math.floor(h / 24); return d + (d === 1 ? " day" : " days");
   }
   function agoLong(t) { var a = ago(t); return a === "now" ? "just now" : a + " ago"; }
-  function clock(t) { return new Date(ms(t)).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).replace(" ", "").toLowerCase(); }
+  // Lagos time wherever the phone is
+  function lag(t, o) { o.timeZone = "Africa/Lagos"; return new Date(ms(t)).toLocaleString("en-GB", o); }
+  function hm(min) { min = min % 1440; var h = Math.floor(min / 60), m = min % 60; return (h % 12 || 12) + (m ? ":" + (m < 10 ? "0" : "") + m : "") + (h < 12 ? "am" : "pm"); }
+  function clock(t) { var d = new Date(ms(t) + 3600000); return hm(d.getUTCHours() * 60 + d.getUTCMinutes()); }
   function day(t) {
-    var d = new Date(ms(t)), today = new Date(); today.setHours(0, 0, 0, 0);
-    var diff = Math.round((today - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-    if (diff === 0) return "Today"; if (diff === 1) return "Yesterday";
-    return d.toLocaleDateString("en-GB", diff < 7 ? { weekday: "long" } : { weekday: "short", day: "numeric", month: "short" });
+    var diff = lagDay(Date.now()) - lagDay(ms(t));
+    if (diff === 0) return "Today"; if (diff === 1) return "Yesterday"; if (diff === -1) return "Tomorrow";
+    return lag(t, diff > 0 && diff < 7 ? { weekday: "long" } : diff < 0 && diff > -7 ? { weekday: "short" } : { day: "numeric", month: "short" });
   }
-  function when(t) { return t ? new Date(ms(t)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "\u2014"; }
+  function when(t) { return t ? lag(t, { day: "numeric", month: "short", year: "numeric" }) : "\u2014"; }
   function face(seed, cls) {
     var h = 0, t = String(seed || "");
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
@@ -85,9 +88,12 @@
     if (s.logo) return '<span class="' + c + ' ph"><img src="' + esc(s.logo) + '" alt="" loading="lazy"></span>';
     return '<span class="' + c + '">' + kindIcon(s) + "</span>";
   }
+  // the places on the Search map
+  var AREA = { moremi: "Moremi Hall", awo: "Awolowo Hall", fajuyi: "Fajuyi Hall", angola: "Angola Hall", mozambique: "Mozambique Hall", etf: "ETF Hall", alumni: "Alumni Hall", pg: "Postgraduate Hall", sub: "SUB", buka: "New Buka", health: "Health Centre", oduduwa: "Oduduwa Hall", senate: "Senate building", library: "Hezekiah Oluwasanmi Library", staff: "Staff School", gate: "Main gate" };
+  function near(s) { return s.location || AREA[s.area] || s.spot || ""; }
   function tick() { return '<svg class="vtick" viewBox="0 0 24 24" aria-label="Approved">' + (window.ADM_TICK || "") + "</svg>"; }
-  var TKT = { food: "#F07A3A", fashion: "#7C93FF", beauty: "#FF7AA8", printing: "#45BCD0", gadgets: "#4CC7A4", services: "#D7BC4A" };
-  var KIND = { food: "Food", fashion: "Fashion", beauty: "Beauty", printing: "Printing", gadgets: "Gadgets", services: "Services" };
+  var TKT = { food: "#F07A3A", fashion: "#7C93FF", beauty: "#FF7AA8", printing: "#45BCD0", gadgets: "#4CC7A4", services: "#D7BC4A", health: "#F07A3A", study: "#F07A3A", places: "#F07A3A" };
+  var KIND = { food: "Food", fashion: "Fashion", beauty: "Beauty", printing: "Printing", gadgets: "Gadgets", services: "Services", health: "Health", study: "Study", places: "Places" };
   function kindOf(s) { return (s && s.kind && TKT[s.kind]) ? s.kind : s && s.businessType === "bookable" ? "services" : "food"; }
   function code(ref) { return "SF-" + String(ref || "").replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase(); }
   // The Search order ticket: dark top with the shop's kind drawn big, a cut, and a stub
@@ -146,11 +152,22 @@
       '<span class="rt"><b>' + cash(o.total) + "</b><small>" + oBadge(o) + "</small></span>");
   }
   function probs() { return (A.prob && A.prob.problems) || []; }
-  // Buyers: everyone who ordered or reported in the last 30 days, grouped by phone
-  function bKey(name, phone) { var d = String(phone || "").replace(/\D/g, ""); return d ? d : "n-" + String(name || "buyer").toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+  // Bookings from Search (salons and other shops that work by time). They are paid at the shop.
+  var BST = { booked: "Booked", past: "Time passed", done: "Done", cancelled: "Cancelled" };
+  function books() { return (A.ord && A.ord.bookings) || []; }
+  function bkWhen(b) { return day(b.at) + ", " + clock(b.at); }
+  function kRow(b, onShop) {
+    return row('data-go="booking/' + esc(b.id) + '"', onShop === 2 ? logo(by(b.sid) || { businessName: b.shop, sellerId: b.sid }) : face(b.buyer + b.phone), esc(onShop === 2 ? b.shop : b.buyer || "Buyer"),
+      sb([onShop ? esc(b.what) : "From " + esc(b.shop)]), '<span class="rt"><b>' + bkWhen(b) + "</b><small>" + badge("", BST[b.stage] || BST.booked) + "</small></span>");
+  }
+  function obk(o) { return bKey(o.buyer, o.acct || o.phone); }
+  // Buyers: everyone who joined, and what they ordered, booked or reported in the last 30 days
+  function bKey(name, phone) { var d = String(phone || "").replace(/\D/g, ""); if (/^0\d{10}$/.test(d)) d = "234" + d.slice(1); return d ? d : "n-" + String(name || "buyer").toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
   function buyers() {
-    var m = {}, get = function (name, phone) { var k = bKey(name, phone); if (!m[k]) m[k] = { key: k, name: name || "Buyer", phone: phone || "", orders: [], reports: [], spent: 0, last: 0, first: 0 }; if (name && m[k].name === "Buyer") m[k].name = name; return m[k]; };
-    orders().forEach(function (o) { var b = get(o.buyer, o.phone), t = ms(o.paidAt || o.createdAt); b.orders.push(o); if (isSold(o)) b.spent += Number(o.total) || 0; if (t > b.last) b.last = t; if (!b.first || t < b.first) b.first = t; });
+    var m = {}, get = function (name, phone) { var k = bKey(name, phone); if (!m[k]) m[k] = { key: k, name: name || "Buyer", phone: phone || "", orders: [], books: [], reports: [], spent: 0, last: 0, first: 0 }; if (name && m[k].name === "Buyer") m[k].name = name; return m[k]; };
+    (A.join || []).forEach(function (j) { var b = get(j.name || phoneShow(j.phone), j.phone); b.hall = j.hall; b.sid = j.sid; b.joined = b.first = b.last = j.at || 0; b.old = !j.at; });
+    books().forEach(function (k) { var b = get(k.buyer, k.phone), t = ms(k.createdAt); b.books.push(k); if (t > b.last) b.last = t; if (!b.first || t < b.first) b.first = t; });
+    orders().forEach(function (o) { var b = get(o.buyer, o.acct || o.phone), t = ms(o.paidAt || o.createdAt); b.orders.push(o); if (isSold(o)) b.spent += Number(o.total) || 0; if (t > b.last) b.last = t; if (!b.first || t < b.first) b.first = t; });
     probs().forEach(function (p) { if (p.kind !== "report") return; var b = get(p.buyer, p.phone), t = ms(p.at); b.reports.push(p); if (t > b.last) b.last = t; if (!b.first || t < b.first) b.first = t; });
     return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.last - a.last; });
   }
@@ -165,7 +182,8 @@
   function dayDate(back) { return new Date((lagDay(Date.now()) - back) * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); }
   function plural(n, w) { return n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s"); }
   function big(n) { if (A.hide) return cash(n); var t = money(n), i = t.lastIndexOf(","); return i < 0 ? t : t.slice(0, i) + "<i>" + t.slice(i) + "</i>"; }
-  function lastPlace(b) { for (var i = 0; i < b.orders.length; i++) if (b.orders[i].hall) return b.orders[i].hall; return ""; }
+  function lastPlace(b) { for (var i = 0; i < b.orders.length; i++) if (b.orders[i].hall) return b.orders[i].hall; return b.hall || ""; }
+  function joinOf(s) { return (A.join || []).filter(function (j) { return j.sid === s.sellerId || (s.ownerPhone && bKey("", j.phone) === bKey("", s.ownerPhone)); })[0] || null; }
   function buyerBy(k) { return buyers().filter(function (b) { return b.key === k; })[0] || null; }
   function probOpen() { return probs().filter(function (p) { return p.state === "open"; }); }
   function pTitle(p) {
@@ -174,11 +192,12 @@
     return p.title;
   }
   // "Paid 24 min ago, not accepted" -> "Not accepted after 24 min"; "Not delivered 2 h 10 min after payment" -> "Not delivered after 2 h"
+  function longT(t) { return t.replace(/ \d+ min$/, "").replace(/^(\d+) d\b.*$/, function (x, n) { return n + (n === "1" ? " day" : " days"); }); }
   function shortStuck(o) {
     if (o.stage === "declined") return "Declined. Refund the buyer";
     var t = String(o.stuck || ""), m;
-    if ((m = t.match(/^Paid (.+?) ago, not accepted/i))) return "Not accepted after " + m[1].replace(/ \d+ min$/, "");
-    if ((m = t.match(/^(Not delivered|Not picked up) (.+?) after payment/i))) return m[1] + " after " + m[2].replace(/ \d+ min$/, "");
+    if ((m = t.match(/^Paid (.+?) ago, not accepted/i))) return "Not accepted after " + longT(m[1]);
+    if ((m = t.match(/^(Not delivered|Not picked up) (.+?) after payment/i))) return m[1] + " after " + longT(m[2]);
     return t;
   }
   var PKIND = { report: ["flag", "red", "Buyer report"], order: ["clock", "amb", "Late order"], refund: ["undo-2", "red", "Refund"] };
@@ -233,7 +252,7 @@
   }
   function labels(list, on) { return '<div class="ichx">' + list.map(function (d, i) { return '<span class="' + (i === on ? "on" : "") + '">' + d.label + "</span>"; }).join("") + "</div>"; }
   function dayText(d) {
-    return ["Sold on Search " + (d.back ? "on " + dayName(d.back, 1) : "today"), big(d.sum), d.list.length ? plural(d.list.length, "order") + " \u00B7 " + plural(uniq(d.list, function (o) { return o.sid; }), "seller") : "No orders"];
+    return ["Sold on Search " + (d.back ? "on " + dayName(d.back, 1) : "today"), d.list.length ? big(d.sum) : "Nothing yet", d.list.length ? plural(d.list.length, "order") + " \u00B7 " + plural(uniq(d.list, function (o) { return o.sid; }), "seller") : ""];
   }
   function pickDay(i) {
     A.tday = i; var w = week(), t = dayText(w[i]), h = $("#sold"); if (!h) return;
@@ -241,17 +260,18 @@
     $$(".ich button", h).forEach(function (b, k) { b.classList.toggle("on", k === i); }); $$(".ichx span", h).forEach(function (b, k) { b.classList.toggle("on", k === i); });
   }
   function stack(a, cls) { var m = cls && a.length > 4 ? 3 : 4, n = a.length; return n ? '<span class="stk' + (cls ? " " + cls : "") + '">' + a.slice(0, m).join("") + (n > m ? "<em>+" + (n - m) + "</em>" : "") + "</span>" : ""; }
+  function dn(n) { return n ? '<b class="num">' + n.toLocaleString("en-US") + "</b>" : '<b class="no">None yet</b>'; }
   function pageToday(el) {
     var w = week(), on = A.tday == null ? 6 : A.tday, t = dayText(w[on]), B = buyers(), wk = Date.now() - 7 * 86400000;
-    var fresh = B.filter(function (b) { return b.first >= wk; }).length;
+    var fresh = B.filter(function (b) { return b.first >= wk; }).length, any = w.some(function (d) { return d.list.length; });
     var live = A.list.filter(function (s) { return s.status === "live"; }).sort(bySales), wait = waiting();
     el.innerHTML =
       '<div class="m-h"><h1>Today</h1><button class="circ" type="button" data-eye aria-label="' + (A.hide ? "Show amounts" : "Hide amounts") + '">' + ic(A.hide ? "eye-off" : "sEye") + "</button></div>" +
       '<div class="ins" id="sold"><div class="top"><small>' + t[0] + '</small><button type="button" class="go" data-an>' + ic("sArrow") + 'Analytics</button></div><b class="n num">' + t[1] + '</b><span class="u">' + t[2] + "</span>" +
-        bars(w, on, "data-tbar", !A.seen) + labels(w, on) + "</div>" +
+        (any ? bars(w, on, "data-tbar", !A.seen) + labels(w, on) : "") + "</div>" +
       '<div class="duo">' +
-        '<button type="button" data-tab="shops"><span class="dt">Sellers' + ic("sChev") + '</span><b class="num">' + A.list.length.toLocaleString("en-US") + "</b><small>" + live.length + " live</small>" + stack(live.map(function (s) { return logo(s, "xs"); }), "sq") + "</button>" +
-        '<button type="button" data-tab="buyers"><span class="dt">Buyers' + ic("sChev") + '</span><b class="num">' + B.length.toLocaleString("en-US") + "</b><small>" + fresh + " new this week</small>" + stack(B.map(function (b) { return face(b.name + b.phone, "xs"); })) + "</button></div>" +
+        '<button type="button" data-tab="shops"><span class="dt">Sellers' + ic("sChev") + '</span>' + dn(A.list.length) + "<small>" + (live.length ? live.length + " live" : "&nbsp;") + "</small>" + stack(live.map(function (s) { return logo(s, "xs"); }), "sq") + "</button>" +
+        '<button type="button" data-tab="buyers"><span class="dt">Buyers' + ic("sChev") + '</span>' + dn(B.length) + "<small>" + (fresh ? fresh + " new this week" : "&nbsp;") + "</small>" + stack(B.map(function (b) { return face(b.name + b.phone, "xs"); })) + "</button></div>" +
       (wait.length ? sh("Waiting to go live", wait.length > 3 ? '<button type="button" class="all" data-shops="wait">See all</button>' : "") + waitList(wait.slice(0, 3)) : "");
     A.seen = true;
   }
@@ -276,7 +296,7 @@
     var grow = A.grow && Date.now() - A.grow < 700;
     S.forEach(function (d, i) { if (d.sum > S[pk].sum) pk = i; }); A.anS = S; A.anThin = thin;
     var sum = sumOf(now), sum0 = sumOf(prev), av = now.length ? sum / now.length : 0, av0 = prev.length ? sum0 / prev.length : 0;
-    var bk = function (o) { return bKey(o.buyer, o.phone); }, nb = uniq(now, bk), start = (lagDay(Date.now()) - +k + 1) * 86400000 - 3600000;
+    var bk = obk, nb = uniq(now, bk), start = (lagDay(Date.now()) - +k + 1) * 86400000 - 3600000;
     var firsts = {}, cnt = {}; orders().forEach(function (o) { if (!isSold(o)) return; var b = bk(o), t = paidT(o); cnt[b] = (cnt[b] || 0) + 1; if (!firsts[b] || t < firsts[b]) firsts[b] = t; });
     var mine = {}; now.forEach(function (o) { mine[bk(o)] = 1; }); mine = Object.keys(mine);
     var fresh = mine.filter(function (b) { return firsts[b] >= start; }).length, again = mine.filter(function (b) { return cnt[b] > 1; }).length;
@@ -288,17 +308,18 @@
     if (where.length > 4) where = where.slice(0, 3).concat([{ id: "Other places", n: where.slice(3).reduce(function (n, x) { return n + x.n; }, 0) }]);
     var hrs = []; now.forEach(function (o) { var h = Math.floor(lagHour(paidT(o)) / 2); hrs[h] = (hrs[h] || 0) + 1; });
     var h0 = hrs.findIndex(function (x) { return x; }), hm = Math.max.apply(null, hrs.filter(Boolean).concat([1])), hl = function (h) { h *= 2; return (h % 12 || 12) + (h < 12 ? "am" : "pm"); };
+    if (!now.length) { el.innerHTML = subHead("Analytics") + swHtml("data-rng", k, [["1", "Today"], ["7", "7 days"], ["30", "30 days"]]) + emp("sOrders", k === "1" ? "Nothing sold today yet" : "Nothing sold in " + k + " days", ""); return; }
     el.innerHTML = subHead("Analytics") + swHtml("data-rng", k, [["1", "Today"], ["7", "7 days"], ["30", "30 days"]]) +
       '<div class="ins"><div class="top"><small>Sold on Search ' + (k === "1" ? "today" : "in " + k + " days") + '</small></div><div class="nr"><b class="n num">' + big(sum) + "</b>" + (sum0 ? dl(sum, sum0) + '<span class="u">vs ' + (k === "1" ? "yesterday" : "last week") + "</span>" : "") + "</div>" +
         '<div class="ichw">' + bars(S, sum ? pk : -1, "data-abar", grow, thin) + '<span class="tip num"></span></div>' +
         (thin ? '<div class="ichx thin"><span>' + S[0].label + "</span><span>" + S[15].label + "</span><span>Today</span></div>" : labels(S, sum ? pk : -1)) + "</div>" +
-      '<div class="tiles">' + tile("Orders", now.length.toLocaleString("en-US"), dl(now.length, prev.length)) + tile("Average", cash(av), dl(av, av0)) + tile("Buyers", nb, k !== "30" && fresh ? "<em>" + fresh + " new</em>" : "") + tile("Came back", nb ? Math.round(again / nb * 100) + "%" : "0%") + "</div>" +
+      '<div class="tiles">' + tile("Orders", now.length.toLocaleString("en-US"), dl(now.length, prev.length)) + tile("Average", cash(av), dl(av, av0)) + tile("Buyers", nb, k !== "30" && fresh ? "<em>" + fresh + " new</em>" : "") + tile("Came back", again ? Math.round(again / nb * 100) + "%" : "Nobody yet") + "</div>" +
       (!now.length ? "" :
         sh("Top sellers") + '<div class="lst">' + shops.map(function (x) { return row('data-go="shop/' + esc(x.id) + '"', logo(by(x.id) || { businessName: x.name, sellerId: x.id }), esc(x.name), '<span class="sb"><span>' + plural(x.n, "order") + "</span></span>" + share(x.sum, shops[0].sum), '<span class="rt"><b>' + cash(x.sum) + "</b></span>"); }).join("") + "</div>" +
         sh("Top items") + '<div class="lst">' + items.map(function (x, i) { return '<div class="row"><span class="rk num">' + (i + 1) + '</span><span class="tx"><b>' + esc(x.name) + "</b>" + sb([esc(x.sub), x.n + " sold"]) + share(x.sum, items[0].sum) + '</span><span class="rt"><b>' + cash(x.sum) + "</b></span></div>"; }).join("") + "</div>" +
         sh("Where orders go") + '<div class="card spl"><div class="bar">' + where.map(function (x, i) { return '<span class="c' + i + '" style="flex:' + x.n + '"></span>'; }).join("") + "</div>" +
           where.map(function (x, i) { return '<div class="r"><i class="c' + i + '"></i><span>' + esc(x.id) + '</span><b class="num">' + x.n + "</b><small>" + Math.round(x.n / now.length * 100) + "%</small></div>"; }).join("") + "</div>" +
-        (k === "1" ? "" : sh("Busy hours") + '<div class="card hrs">' + Array.from({ length: hrs.length - h0 }, function (_, i) { var h = h0 + i, n = hrs[h] || 0; return "<div><span>" + hl(h) + '</span><i><u style="width:' + Math.round(n / hm * 100) + '%"></u></i><b class="num">' + n + "</b></div>"; }).join("") + "</div>"));
+        (k === "1" ? "" : sh("Busy hours") + '<div class="card hrs">' + Array.from({ length: hrs.length - h0 }, function (_, i) { var h = h0 + i, n = hrs[h] || 0; return !n ? "" : "<div><span>" + hl(h) + '</span><i><u style="width:' + Math.round(n / hm * 100) + '%"></u></i><b class="num">' + n + "</b></div>"; }).join("") + "</div>"));
     if (sum) requestAnimationFrame(function () { tip(pk, 0); });
   }
   // the amount sits just above the picked bar and never on top of a taller one beside it
@@ -316,14 +337,15 @@
   // ------------------------------------------------------------ ORDERS
   function swHtml(attr, cur, a) { return '<div class="sw" data-sw>' + a.map(function (x) { return '<button type="button" ' + attr + '="' + x[0] + '"' + (cur === x[0] ? ' class="on"' : "") + ">" + x[1] + (x[2] ? "<span>" + x[2] + "</span>" : "") + "</button>"; }).join("") + "<i></i></div>"; }
   function pageOrders(el) {
-    var todo = oCount("todo"), done = oCount("done");
+    var bkO = books().filter(function (b) { return b.stage === "booked"; }).length, todo = oCount("todo") + bkO, done = oCount("done") + books().length - bkO;
+    if (A.ochip === "book" && !bkO) A.ochip = "all";
     el.innerHTML =
       '<div class="m-h"><h1>Orders</h1><button class="circ" type="button" data-find="ofind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
       '<label class="find' + (A.q ? "" : " hide") + '" id="ofind">' + ic("search") + '<input type="search" id="oq" placeholder="Buyer, shop or order code" value="' + esc(A.q) + '"></label>' +
       swHtml("data-otab", A.otab, [["todo", "To do", todo || ""], ["done", "Done", done || ""]]) +
-      (A.otab === "todo" ? '<div class="chips">' +
-        [["all", "All", "sOrders"], ["attn", "Late", "clock"], ["unpaid", "Not paid", "banknote"]].map(function (c) {
-          var n = c[0] === "attn" ? oCount("attn") : c[0] === "unpaid" ? oCount("unpaid") : 0;
+      (A.otab === "todo" && (todo || A.ochip !== "all") ? '<div class="chips">' +
+        [["all", "All", "sOrders"], ["attn", "Late", "clock"], ["unpaid", "Not paid", "banknote"]].concat(bkO ? [["book", "Bookings", "calendar"]] : []).map(function (c) {
+          var n = c[0] === "attn" ? oCount("attn") : c[0] === "unpaid" ? oCount("unpaid") : c[0] === "book" ? bkO : 0;
           return '<button class="mc' + (A.ochip === c[0] ? " on" : "") + '" type="button" data-ochip="' + c[0] + '">' + ic(c[2]) + c[1] + (n && c[0] === "attn" ? "<em>" + n + "</em>" : n ? " " + n : "") + "</button>";
         }).join("") + "</div>" : "") +
       '<div id="olist"></div>';
@@ -341,13 +363,19 @@
       else ok = k === "late" || k === "refund" || k === "open";
       return ok && (!q || [o.ref, o.buyer, o.shop, o.hall, o.phone].join(" ").toLowerCase().indexOf(q) > -1);
     });
-    if (A.otab === "todo") list.sort(function (a, b) { var x = /late|refund/.test(oKind(a)) ? 0 : 1, y = /late|refund/.test(oKind(b)) ? 0 : 1; return x - y || ms(b.createdAt) - ms(a.createdAt); });
-    box.innerHTML = list.length ? '<div class="lst">' + list.slice(0, A.oN).map(oRow).join("") + "</div>" + more(list, A.oN, "o")
-      : q ? emp("search", "Nothing found", "Try a buyer\u2019s name, a shop or an order code.")
-      : A.otab === "done" ? emp("sOrders", "No finished orders yet", "Delivered and handled orders from the last 30 days show here.")
-      : A.ochip === "attn" ? emp("sCheck", "Nothing late", "Orders not accepted in 15 minutes or not delivered in 90 show here.")
-      : A.ochip === "unpaid" ? emp("banknote", "No unpaid checkouts", "Buyers who started paying and stopped show here.")
-      : emp("sCheck", "Nothing to do", "New orders from Stafly Search show here.");
+    if (A.ochip === "book" && A.otab === "todo") list = [];
+    list = list.concat(books().filter(function (b) {
+      return (A.otab === "done" ? b.stage !== "booked" : b.stage === "booked" && /all|book/.test(A.ochip)) && (!q || [b.ref, b.buyer, b.shop, b.what, b.phone].join(" ").toLowerCase().indexOf(q) > -1);
+    }));
+    var late = function (o) { return !o.what && /late|refund/.test(oKind(o)) ? 0 : 1; };
+    if (A.ochip === "book") list.sort(function (a, b) { return ms(a.at) - ms(b.at); }); // the next one first
+    else list.sort(function (a, b) { return (A.otab === "todo" ? late(a) - late(b) : 0) || ms(b.createdAt) - ms(a.createdAt); });
+    box.innerHTML = list.length ? '<div class="lst">' + list.slice(0, A.oN).map(function (o) { return o.what ? kRow(o) : oRow(o); }).join("") + "</div>" + more(list, A.oN, "o")
+      : q ? emp("search", "Nothing found", "")
+      : A.otab === "done" ? emp("sOrders", "No finished orders yet", "")
+      : A.ochip === "attn" ? emp("sCheck", "Nothing late", "")
+      : A.ochip === "unpaid" ? emp("banknote", "No unpaid checkouts", "")
+      : emp("sCheck", "Nothing to do", "");
   }
   function orderStatus(o) {
     var k = oKind(o);
@@ -385,7 +413,7 @@
       "</div>" +
       sh("Buyer and seller") +
       '<div class="card opts">' +
-        '<button type="button" class="opt" data-go="buyer/' + esc(bKey(o.buyer, o.phone)) + '">' + face(o.buyer + o.phone, "sm") + '<span class="tx"><b>' + esc(o.buyer || "Buyer") + '</b><span>Buyer</span></span><span class="end">' + ic("sChev") + "</span></button>" +
+        '<button type="button" class="opt" data-go="buyer/' + esc(obk(o)) + '">' + face(o.buyer + o.phone, "sm") + '<span class="tx"><b>' + esc(o.buyer || "Buyer") + '</b><span>Buyer</span></span><span class="end">' + ic("sChev") + "</span></button>" +
         '<button type="button" class="opt" data-go="shop/' + esc(o.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(o.shop) + '</b><span>Seller</span></span><span class="end">' + ic("sChev") + "</span></button>" +
       "</div>" +
       sh("Timeline") +
@@ -394,6 +422,28 @@
       '<div class="foot">' + (o.phone ? '<a class="btn grow" href="' + waLink(o.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message buyer</a>" : "") +
         (pr && pr.state === "open" && can("note") ? '<button type="button" class="btn pr grow" data-pclose="' + esc(pr.id) + '">Mark handled</button>'
           : s.ownerPhone ? '<a class="btn grow" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("sShop") + "Message shop</a>" : "") + "</div>";
+  }
+
+  function subBooking(el, id) {
+    var b = books().filter(function (x) { return x.id === id; })[0];
+    if (!b) { el.innerHTML = subHead("Booking") + emp("calendar", "Booking not found", "It may be older than 30 days."); return; }
+    var s = by(b.sid) || { businessName: b.shop, sellerId: b.sid };
+    el.innerHTML = subHead("Booking") +
+      ticket({ kind: kindOf(s), who: face(b.buyer + b.phone, "sm"), small: esc(b.shop), name: esc(b.buyer || "Buyer"), h: BST[b.stage] || BST.booked, sub: bkWhen(b),
+        stubT: "Booking code", stubB: esc(b.ref), stubR: '<button type="button" class="tk-btn" data-copy="' + esc(b.ref) + '">' + ic("copy") + "Copy</button>" }) +
+      sh("What they booked") +
+      '<div class="card sum"><div><span>' + esc(b.what) + '</span><b class="num">' + cash(b.price) + "</b></div>" + (b.fee ? '<div><span>Home service</span><b class="num">' + cash(b.fee) + "</b></div>" : "") +
+        '<div class="tot"><span>Pays at the ' + (b.home ? "visit" : "shop") + '</span><b class="num">' + cash(b.price + b.fee) + "</b></div></div>" +
+      sh("Where") +
+      '<div class="card opts"><div class="opt"><span class="ti">' + ic(b.home ? "sPin" : "sShop") + '</span><span class="tx"><b>' + (b.home ? "Home service" : "At the shop") + "</b>" + (b.home ? "<span>" + esc(b.addr) + "</span>" : "") + "</span></div></div>" +
+      sh("Buyer and seller") +
+      '<div class="card opts">' +
+        '<button type="button" class="opt" data-go="buyer/' + esc(bKey(b.buyer, b.phone)) + '">' + face(b.buyer + b.phone, "sm") + '<span class="tx"><b>' + esc(b.buyer || "Buyer") + '</b><span>Buyer</span></span><span class="end">' + ic("sChev") + "</span></button>" +
+        '<button type="button" class="opt" data-go="shop/' + esc(b.sid) + '">' + logo(s, "sm") + '<span class="tx"><b>' + esc(b.shop) + '</b><span>Seller</span></span><span class="end">' + ic("sChev") + "</span></button>" +
+      "</div>" +
+      '<div class="grow1"></div>' +
+      '<div class="foot">' + (b.phone ? '<a class="btn grow" href="' + waLink(b.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message buyer</a>" : "") +
+        (s.ownerPhone ? '<a class="btn grow" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("sShop") + "Message shop</a>" : "") + "</div>";
   }
 
   // ------------------------------------------------------------ PROBLEMS
@@ -436,7 +486,7 @@
   }
 
   // ------------------------------------------------------------ SHOPS
-  var STATUS = { setup: ["", "Setting up"], review: ["amb", "Waiting"], approved: ["pur", "Approved"], live: ["grn", "Live"], paused: ["red", "Paused"], declined: ["", "Declined"], revoked: ["red", "Taken back"] };
+  var STATUS = { setup: ["", "Setting up"], review: ["amb", "Waiting"], approved: ["pur", "Approved"], live: ["grn", "Live"], paused: ["red", "Paused"], declined: ["", "Declined"], revoked: ["red", "Taken off"] };
   function sBadge(st) { var x = STATUS[st] || STATUS.setup; return badge(x[0], x[1]); }
   // What a shop sold through Stafly Search in 30 days. (s.sales30 is only what Amara closed in WhatsApp chats.)
   function sold30(s) { var l = orders().filter(function (o) { return o.sid === s.sellerId && isSold(o); }); return { n: l.length, sum: sumOf(l) }; }
@@ -446,11 +496,12 @@
   function you(s) { return s.own ? '<span class="os">You</span>' : ""; }
   function cover(s, cls) { return '<span class="' + cls + (s.cover ? " ph" : "") + '"' + (s.cover ? ' style="background-image:url(&quot;' + esc(s.cover) + '&quot;)"' : "") + "></span>"; }
   // A shop that is live: its cover, logo and what it sold, like a shop front
+  function booked30(s) { return books().filter(function (b) { return b.sid === s.sellerId && b.stage !== "cancelled"; }); }
   function shopCard(s) {
-    var r = s.rating || {}, so = sold30(s);
+    var r = s.rating || {}, so = sold30(s), bk = booked30(s).length;
     return '<button type="button" class="shc" data-go="shop/' + esc(s.sellerId) + '">' + cover(s, "cv") + logo(s) +
       '<span class="nm"><b>' + esc(s.businessName || "Unnamed") + "</b>" + (s.own ? you(s) : tick()) + '</span><span class="mt">' + (r.count ? ic("star") + "<b>" + Number(r.avg).toFixed(1) + "</b><i></i>" : "") + kindName(s) + "</span>" +
-      '<span class="ft"><b class="num">' + cash(so.sum) + "</b><small>" + plural(so.n, "order") + "</small></span></button>";
+      '<span class="ft">' + (so.n ? '<b class="num">' + cash(so.sum) + "</b><small>" + plural(so.n, "order") + "</small>" : bk ? '<b class="num">' + plural(bk, "booking") + "</b>" : "<small>No sales yet</small>") + "</span></button>";
   }
   // A shop that asked to go live. Approve and Decline are on its page, after a look.
   function waitRow(s) {
@@ -459,7 +510,7 @@
   function waitList(l) { return '<div class="lst">' + l.map(waitRow).join("") + "</div>"; }
   function offRow(s) {
     var su = s.setup || {}, setup = s.status === "setup" && su.total;
-    return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb(setup ? [su.done + " of " + su.total + " steps done"] : [KIND[kindOf(s)], esc(s.location || "")]) + (setup ? share(su.done, su.total) : ""),
+    return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb(setup ? [su.done ? su.done + " of " + su.total + " steps done" : "Just started"] : [kindName(s), esc(near(s))]),
       setup ? rt(ago(s.createdAt)) : '<span class="rt">' + sBadge(s.status) + "</span>");
   }
   function pageShops(el) {
@@ -484,7 +535,7 @@
     var hit = function (s) { return [s.businessName, s.email, s.contactName, s.sellerId].join(" ").toLowerCase().indexOf(q) > -1; };
     if (q) { // searching looks through every shop, whatever the tab
       var f = A.list.filter(hit);
-      box.innerHTML = f.length ? '<div class="lst">' + f.map(function (s) { return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb([kindName(s), esc(s.location || "")]), '<span class="rt">' + sBadge(s.status) + "</span>"); }).join("") + "</div>" : emp("search", "Nothing found", "");
+      box.innerHTML = f.length ? '<div class="lst">' + f.map(function (s) { return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb([kindName(s), esc(near(s))]), '<span class="rt">' + sBadge(s.status) + "</span>"); }).join("") + "</div>" : emp("search", "Nothing found", "");
       return;
     }
     if (A.stab === "wait") {
@@ -498,55 +549,119 @@
     var live = A.list.filter(function (s) { return sGroup(s) === "live" && (!A.skind || kindOf(s) === A.skind); }).sort(bySales);
     box.innerHTML = live.length ? sh("Sold on Search", '<span class="all" style="padding:0">last 30 days</span>') + '<div class="sgr">' + live.slice(0, A.sN).map(shopCard).join("") + "</div>" + more(live, A.sN, "s") : emp("sShop", "No live shops yet", "");
   }
+  // What buyers see of a shop (or will see): asked for when its page opens, kept a minute
+  function shopData(id) {
+    A.sd = A.sd || {}; var x = A.sd[id] || (A.sd[id] = { t: 0, d: null });
+    if (!x.w && Date.now() - x.t > 60000) {
+      x.w = 1;
+      api("/api/admin/shop/" + encodeURIComponent(id)).then(function (d) { x.d = d; }, function () { if (!x.d) x.d = { bad: 1 }; }).then(function () {
+        x.t = Date.now(); x.w = 0; if (L.sub !== "shop/" + id) return;
+        var s = by(id), a = $("#shv"), b = $("#shp"); if (!s || !a) return;
+        var h = shopItems(s, x.d), k = placeRows(s, x.d); if (a._h !== h) { a.innerHTML = h; a._h = h; } if (b && b._h !== k) { b.innerHTML = k; b._h = k; }
+      });
+    }
+    return x.d;
+  }
+  function shopItems(s, d) {
+    var bk = s.businessType === "bookable", t = bk ? "Services" : "Items";
+    if (!d) return sh(t) + '<div class="itg wt"><div><span class="im"></span></div><div><span class="im"></span></div></div>';
+    if (d.bad) return "";
+    if (!d.items.length) return s.status === "review" ? sh(t) + emp(bk ? "calendar" : "package", "Nothing added yet", "") : "";
+    var all = A.shAll === s.sellerId, two = matchMedia("(min-width: 900px)").matches ? 6 : 4, l = all ? d.items : d.items.slice(0, two); // two full rows
+    return sh(t, d.items.length > two ? '<button type="button" class="all" data-shall="' + esc(s.sellerId) + '">' + (all ? "Show less" : "See all " + d.count.toLocaleString("en-US")) + "</button>" : "") +
+      '<div class="itg">' + l.map(function (x, i) {
+        return (x.img ? '<button type="button" data-itm="' + i + '">' : "<div>") + '<span class="im">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : kindIcon(s)) + "</span><b>" + esc(x.name) + '</b><small class="num">' + money(x.price) + (x.mins ? " \u00B7 " + minsText(x.mins) : "") + "</small>" + (x.img ? "</button>" : "</div>");
+      }).join("") + "</div>";
+  }
+  function minsText(m) { return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); }
+  function hoursText(l) {
+    var D = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], g = [];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (k) {
+      var x = l.filter(function (y) { return y.day === k; })[0], p = g[g.length - 1], t = x && (x.close - x.open >= 1440 ? "all day" : hm(x.open) + " to " + hm(x.close));
+      if (x && p && p.t === t && p.on) { p.b = D[k]; p.n++; } else if (x) g.push({ a: D[k], b: "", n: 1, t: t, on: 1 }); else if (p) p.on = 0;
+    });
+    return g.map(function (x) { return (x.n === 7 ? "Every day" : x.b ? x.a + (x.n > 2 ? " to " : " and ") + x.b : x.a) + ", " + x.t; }).join("<br>");
+  }
+  function placeText(x) { var n = AREA[x.area] || "", t = x.spot || ""; return t && n && t.toLowerCase().indexOf(n.toLowerCase()) < 0 ? t + ", " + n : t || n; } // "In front of Fajuyi Hall" already says where
+  function placeRows(s, d) {
+    function kv(k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }
+    if (!d) return kv("Place", esc(placeText(s) || s.location || "\u2014"));
+    if (d.bad) return kv("Place", esc(near(s) || "\u2014"));
+    var bk = s.businessType === "bookable", w = placeText(d) || s.location, f = d.delivery.on ? [d.delivery.fee].concat(d.delivery.zones).sort(function (a, b) { return a - b; }) : [], lo = f[0], hi = f[f.length - 1];
+    var fee = f.length ? (hi ? money(lo) + (hi > lo ? " to " + money(hi) : "") : "Free") : "";
+    var see = d.pin ? '<a href="https://www.google.com/maps?q=' + esc(d.pin) + '" target="_blank" rel="noopener">See on map</a>' : "";
+    return kv("Place", w ? esc(w) + (see ? "<small>" + see + "</small>" : "") : see || "\u2014") +
+      kv("Open", d.hours && d.hours.length ? hoursText(d.hours) : bk ? "\u2014" : "No hours given") +
+      (bk ? kv("Home service", fee || "No") : kv("Delivery", fee ? fee + (d.delivery.pickup ? " or pick up" : "") : d.delivery.pickup ? "Pick up only" : "\u2014"));
+  }
   function subShop(el, id) {
     var s = by(id);
     if (!s) { el.innerHTML = subHead("Shop") + emp("sShop", "Shop not found", "It may have been deleted."); return; }
-    var a = s.approval, steps = (s.setup && s.setup.steps) || [];
+    var a = s.approval, steps = (s.setup && s.setup.steps) || [], d = shopData(id), asks = s.status === "review", so = sold30(s), bks = booked30(s).length, jo = joinOf(s);
     function kv(k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }
-    var wa = s.whatsapp ? "Connected" + (s.waNumber ? " \u00B7 " + esc(s.waNumber) : "") : "Not connected";
-    var renew = ""; if (s.waExpiresAt) { var d = Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000); renew = d <= 0 ? '<span class="os red">Ran out</span>' : d <= 10 ? '<span class="os amb">' + d + (d === 1 ? " day left" : " days left") + "</span>" : when(s.waExpiresAt); }
-    var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {};
+    var renew = ""; if (s.waExpiresAt) { var dl = Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000); renew = dl <= 0 ? '<span class="os red">Ran out</span>' : dl <= 10 ? '<span class="os amb">' + dl + (dl === 1 ? " day left" : " days left") + "</span>" : when(s.waExpiresAt); }
+    var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {}, owner = s.contactName || (jo && jo.name) || "";
+    var cells = [[s.replies30, (s.replies30 || 0).toLocaleString("en-US"), "Chats"], [bks, bks, bks === 1 ? "Booking" : "Bookings"], [so.n, so.n.toLocaleString("en-US"), so.n === 1 ? "Order" : "Orders"], [so.n, cash(so.sum), "Sales"]].filter(function (x) { return x[0]; });
     el.innerHTML =
       '<div class="cov' + (s.cover ? " ph" : "") + '" style="' + (s.cover ? "background-image:url(&quot;" + esc(s.cover) + "&quot;)" : "") + '"><div class="cbar"><button class="circ gl" type="button" data-back aria-label="Back">' + ic("sBack") + "</button></div></div>" +
       '<div class="sph"><span class="splg">' + logo(s, "big") + '<em class="' + (st[0] || "set") + '">' + st[1] + "</em></span></div>" +
       '<div class="spid"><h2>' + esc(s.businessName || "Unnamed") + (live ? tick() : "") + "</h2>" +
-        '<div class="spm">' + (rt0.count ? ic("star") + "<b>" + Number(rt0.avg).toFixed(1) + "</b> (" + rt0.count + ")<i></i>" : "") + (s.own ? "<span>Your shop</span><i></i>" : "") + "<span>" + esc(s.location || kindName(s)) + "</span></div>" +
+        '<div class="spm">' + (rt0.count ? ic("star") + "<b>" + Number(rt0.avg).toFixed(1) + "</b> (" + rt0.count + ")<i></i>" : "") + (s.own ? "<span>Your shop</span><i></i>" : "") + "<span>" + esc([kindName(s), near(s)].filter(Boolean).join(" \u00B7 ") || "New shop") + "</span></div>" +
         (s.tagline ? "<p>" + esc(s.tagline) + "</p>" : "") + "</div>" +
-      (s.status === "review" ? '<div class="wait">' + ic("clock") + "<span>Asked to go live " + agoLong(s.reviewRequestedAt) + "</span></div>" : "") +
+      (asks ? '<div class="wait">' + ic("clock") + "<span>Asked to go live " + agoLong(s.reviewRequestedAt) + "</span></div>" : "") +
+      ((s.status === "declined" || s.status === "revoked") && s.why ? '<div class="wait why">' + ic("message-square-text") + "<span>" + esc(s.why) + "</span></div>" : "") +
       '<div class="chips spc">' +
+        (s.search ? '<a class="mc" href="../seller/?shop=' + (s.own ? "foodhunt" : encodeURIComponent(id)) + '" data-shoplink target="_blank" rel="noopener">' + ic("sArrow") + "See on Search</a>" : "") +
         (s.ownerPhone ? '<a class="mc" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message</a>" : "") +
-        '<a class="mc" href="../seller/?sellerId=' + encodeURIComponent(id) + '" data-viewas target="_blank" rel="noopener">' + ic("sEye") + (OWNER ? "View as them" : "View") + "</a>" +
-        (a === "approved" && can("revoke") && !s.own ? '<button class="mc" type="button" data-unapprove="' + esc(id) + '">' + ic("undo-2") + "Take back</button>" : "") +
+        (s.fromSearch && !s.whatsapp ? "" : '<a class="mc" href="../seller/?sellerId=' + encodeURIComponent(id) + '" data-viewas target="_blank" rel="noopener">' + ic("sEye") + (OWNER ? "View as them" : "View") + "</a>") + // the old dashboard: a shop that sells inside Search never uses it
+        (a === "approved" && can("revoke") && !s.own ? '<button class="mc" type="button" data-unapprove="' + esc(id) + '">' + ic("undo-2") + "Take off</button>" : "") +
       "</div>" +
       (function () { var op = probOpen().filter(function (p) { return p.sid === id; }); return op.length ? sh("Open problems") + '<div class="lst">' + op.map(function (p) { return pRow(p, true); }).join("") + "</div>" : ""; })() +
-      sh("Last 30 days") +
-      '<div class="strip"><div><b class="num">' + (s.replies30 || 0).toLocaleString() + "</b><span>Chats</span></div>" +
-        '<div><b class="num">' + sold30(s).n.toLocaleString() + "</b><span>Orders</span></div>" +
-        '<div><b class="num">' + cash(sold30(s).sum) + "</b><span>Sales</span></div></div>" +
+      (cells.length ? sh("Last 30 days") + '<div class="strip" style="grid-template-columns:' + cells.map(function (x) { return x[2] === "Sales" ? "1.3fr" : ".85fr"; }).join(" ") + '">' + cells.map(function (x) { return '<div><b class="num">' + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>" : "") +
+      '<div id="shv">' + shopItems(s, d) + "</div>" +
       sh("Details") +
-      '<div class="card sum">' + kv("Owner", esc(s.contactName || "\u2014")) + kv("Email", esc(s.email || "\u2014")) +
+      '<div class="card sum"><div id="shp">' + placeRows(s, d) + "</div>" +
+        kv("Payouts", s.payout ? esc(s.payout.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7 " + esc(s.payout.accountEnd) + (s.payout.accountName ? "<small>" + esc(s.payout.accountName) + "</small>" : "") : s.businessType === "bookable" ? "Paid at the shop" : "Not set up") +
+        kv("Owner", jo ? '<button type="button" data-go="buyer/' + esc(bKey(jo.name, jo.phone)) + '">' + esc(owner || "See their account") + "</button>" : esc(owner || "\u2014")) +
         kv("Phone", s.ownerPhone ? '<a href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + phoneShow(s.ownerPhone) + "</a>" : "\u2014") +
-        kv("Sells", (kindName(s) || "\u2014") + (s.businessType === "bookable" ? " \u00B7 Bookings" : "")) +
-        kv("WhatsApp", wa) +
-        kv("Payouts", s.payout ? esc(s.payout.bankName || "Bank") + " \u00B7\u00B7\u00B7\u00B7 " + esc(s.payout.accountEnd) : "Not set up") +
+        kv("Email", esc(s.email || "\u2014")) +
+        (s.whatsapp || !s.fromSearch ? kv("WhatsApp", s.whatsapp ? "Connected" + (s.waNumber ? " \u00B7 " + esc(s.waNumber) : "") : "Not connected") : "") +
         (s.orders30 ? kv("WhatsApp sales", cash(s.sales30) + " \u00B7 " + plural(s.orders30, "order")) : "") +
         (s.whatsapp && s.waMonth ? kv("Messages this month", Number(s.waMonth.replies).toLocaleString() + " of " + Number(s.waMonth.free).toLocaleString()) : "") +
         (renew ? kv("Connection renews", renew) : "") +
         kv("Joined", when(s.createdAt)) + kv("Shop ID", esc(id)) + "</div>" +
-      sh("Setup", s.setup && s.setup.done < s.setup.total ? '<span class="all" style="padding:0">' + s.setup.done + " of " + s.setup.total + "</span>" : "") +
-      (s.setup && s.setup.done === s.setup.total ? '<div class="card opts"><div class="opt"><span class="ti grn">' + ic("check") + '</span><span class="tx"><b>All ' + s.setup.total + " steps done</b></span></div></div>" :
-      '<div class="card opts">' + steps.map(function (x) { return '<div class="opt"><span class="ti ' + (x.ok ? "grn" : "") + '">' + ic(x.ok ? "check" : "clock") + '</span><span class="tx"><b>' + esc(x.t) + '</b></span><span class="end">' + (x.ok ? badge("grn", "Done") : badge("", "Not yet")) + "</span></div>"; }).join("") + "</div>") +
+      (!s.setup || s.setup.done === s.setup.total || live ? "" : sh("Setup", '<span class="all" style="padding:0">' + s.setup.done + " of " + s.setup.total + "</span>") +
+        '<div class="card opts">' + steps.map(function (x) { return '<div class="opt"><span class="ti ' + (x.ok ? "grn" : "") + '">' + ic(x.ok ? "check" : "clock") + '</span><span class="tx"><b>' + esc(x.t) + '</b></span><span class="end">' + (x.ok ? badge("grn", "Done") : badge("", "Not yet")) + "</span></div>"; }).join("") + "</div>") +
       sh("Private note") +
       '<div class="card cardf"><label class="fld"><textarea class="inp" id="snote" rows="3" maxlength="2000" placeholder="Only the team sees this"' + (can("note") ? "" : " readonly") + ">" + esc(s.note || "") + "</textarea></label>" +
         (can("note") ? '<button type="button" class="btn sm" data-savenote="' + esc(id) + '" style="margin-top:10px">Save note</button>' : "") + "</div>" +
       (can("connect") || (!s.own && (can("pause") || OWNER || can("request"))) ? sh("Manage") +
         '<div class="card opts">' +
-          (can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>WhatsApp number</b><span>' + (s.whatsapp ? "Connected" : "Not connected yet") + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
-          (!s.own && can("pause") ? '<button type="button" class="opt" data-pause="' + esc(id) + '"><span class="ti">' + ic(s.status === "paused" ? "play" : "pause") + '</span><span class="tx"><b>' + (s.status === "paused" ? "Resume replies" : "Pause replies") + "</b></span></button>" : "") +
+          (can("connect") ? '<button type="button" class="opt" data-wa="' + esc(id) + '"><span class="ti">' + ic("message-circle") + '</span><span class="tx"><b>WhatsApp number</b><span>' + (s.whatsapp ? "Connected" : "Not connected") + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
+          (!s.own && can("pause") && (live || s.status === "paused") ? '<button type="button" class="opt" data-pause="' + esc(id) + '"><span class="ti">' + ic(s.status === "paused" ? "play" : "pause") + '</span><span class="tx"><b>' + (s.status === "paused" ? "Open the shop again" : "Pause the shop") + "</b></span></button>" : "") +
           (!s.own && (OWNER || can("request")) ? '<button type="button" class="opt" data-del="' + esc(id) + '" style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>' + (OWNER ? "Delete account" : "Ask to delete") + "</b></span></button>" : "") +
         "</div>" : "") +
       '<div class="grow1"></div>' +
-      (!s.own && can("approve") && a !== "approved" ? '<div class="foot">' + (a === "review" ? '<button type="button" class="btn grow" data-decline="' + esc(id) + '">Decline</button>' : "") + '<button type="button" class="btn pr grow" data-approve="' + esc(id) + '">' + ic("check") + "Approve</button></div>" : "");
+      (!s.own && can("approve") && a !== "approved" ? '<div class="foot">' + (asks ? '<button type="button" class="btn grow" data-decline="' + esc(id) + '">Decline</button>' : "") + '<button type="button" class="btn pr grow" data-approve="' + esc(id) + '">' + ic("check") + "Approve</button></div>" : "");
+    var A1 = $("#shv", el), B1 = $("#shp", el); A1._h = shopItems(s, d); B1._h = placeRows(s, d);
+  }
+  // an item's photo, big
+  function openItem(id, i) {
+    var s = by(id), d = A.sd && A.sd[id] && A.sd[id].d, x = d && d.items && d.items[i]; if (!s || !x) return;
+    sheet({ title: esc(x.name), sub: money(x.price) + (x.mins ? " \u00B7 " + minsText(x.mins) : "") + (x.cat ? " \u00B7 " + esc(x.cat) : ""), body: '<img class="bigim" src="' + esc(x.img) + '" alt="">', acts: [{ t: "Close" }] });
+  }
+  // a no always says what to fix; the seller reads it in their shop and can send it again
+  var FIX = ["Add a clearer shop photo.", "Add photos of your real items.", "Check your shop\u2019s place on the map.", "The bank account is not in your name."],
+    FIXB = ["Add a clearer shop photo.", "Add photos of your own work.", "Check your shop\u2019s place on the map.", "Check your opening hours."];
+  function askFix(id, decision) {
+    var s = by(id) || {}, no = decision === "decline", Q = s.businessType === "bookable" ? FIXB : FIX;
+    sheet({ title: no ? "Decline " + esc(s.businessName || "this shop") + "?" : "Take " + esc(s.businessName || "this shop") + " off Stafly?", sub: "What should they fix? They will see this.",
+      body: '<div class="qk">' + Q.map(function (t, i) { return '<button type="button" data-fix="' + i + '">' + t.replace(/\.$/, "") + "</button>"; }).join("") + '</div><label class="fld"><textarea class="inp" id="fixt" maxlength="200" aria-label="What should they fix?"></textarea></label>',
+      init: function (box) { var f = $("#fixt", box); f.oninput = function () { f.classList.remove("bad"); }; $$("[data-fix]", box).forEach(function (b) { b.onclick = function () { var t = Q[+b.getAttribute("data-fix")]; if (f.value.indexOf(t) < 0) f.value = (f.value.trim() ? f.value.trim() + " " : "") + t; f.classList.remove("bad"); }; }); },
+      acts: [{ t: "Cancel" }, { t: no ? "Decline" : "Take off", dn: 1, fn: function (box, done) {
+        var f = $("#fixt", box), v = f.value.trim(); if (!v) { f.classList.add("bad"); f.placeholder = "Say what they should fix"; f.focus(); return; }
+        done().then(function () { decide(id, decision, v); });
+      } }] });
   }
   function waSheet(id) {
     var s = by(id) || {};
@@ -560,27 +675,27 @@
         post("/api/admin/connect-seller-whatsapp", v).then(function () { done().then(function () { toast("WhatsApp connected"); reload(); }); }).catch(function (e) { toast(e.message); });
       } }] });
   }
-  function decide(id, decision) {
+  function decide(id, decision, why) {
     var s = by(id) || {};
-    return post("/api/admin/approval", { sellerId: id, decision: decision }).then(function () {
-      toast(decision === "approve" ? (s.businessName || "Shop") + " approved" + (s.whatsapp ? "" : ". Connect their WhatsApp next.") : decision === "decline" ? "Declined" : "Approval taken back");
+    return post("/api/admin/approval", { sellerId: id, decision: decision, why: why || "" }).then(function () {
+      toast(decision === "approve" ? (s.businessName || "Shop") + (s.fromSearch ? " is on Stafly now" : " approved" + (s.whatsapp ? "" : ". Connect their WhatsApp next.")) : decision === "decline" ? "Declined. They can fix it and ask again" : (s.businessName || "Shop") + " is off Stafly");
       return reload();
-    }).catch(function (e) { toast(e.message); });
+    }).then(function () { if (L.sub) $("#sub").scrollTop = 0; }).catch(function (e) { toast(e.message); });
   }
 
   // ------------------------------------------------------------ BUYERS
   function bRep(b) { return b.reports.some(function (p) { return p.state === "open"; }); }
   function bRow(b) {
     var pl = lastPlace(b), n = b.orders.length;
-    return row('data-go="buyer/' + esc(b.key) + '"', face(b.name + b.phone), esc(b.name), sb([esc(pl), n ? plural(n, "order") : "No orders yet"]),
-      '<span class="rt"><b>' + (b.spent ? cash(b.spent) : "") + "</b><small>" + (bRep(b) ? badge("", "Reported") : n && b.orders.every(function (o) { return o.status === "pending"; }) ? badge("", "Not paid") : ago(b.last)) + "</small></span>");
+    return row('data-go="buyer/' + esc(b.key) + '"', face(b.name + b.phone), esc(b.name), sb([esc(pl), n ? plural(n, "order") : b.books.length ? plural(b.books.length, "booking") : "No orders yet"]),
+      '<span class="rt"><b>' + (b.spent ? cash(b.spent) : "") + "</b><small>" + (bRep(b) ? badge("", "Reported") : n && b.orders.every(function (o) { return o.status === "pending"; }) ? badge("", "Not paid") : b.last ? ago(b.last) : "") + "</small></span>");
   }
   function pageBuyers(el) {
     var all = buyers(), wk = Date.now() - 7 * 86400000, fresh = all.filter(function (b) { return b.first >= wk; }).length, rep = all.filter(bRep).length;
     var top = all.filter(function (b) { return b.spent; }).sort(function (a, b) { return b.spent - a.spent; }).slice(0, 8);
     el.innerHTML = '<div class="m-h"><h1>Buyers</h1><button class="circ" type="button" data-find="bfind" aria-label="Search">' + ic("sSearch") + "</button></div>" +
       '<label class="find' + (A.bq ? "" : " hide") + '" id="bfind">' + ic("search") + '<input type="search" id="bq" placeholder="Name or phone" value="' + esc(A.bq || "") + '"></label>' +
-      (top.length > 3 ? sh("Top buyers", '<span class="all" style="padding:0">last 30 days</span>') + '<div class="rail">' + top.map(function (b) { return '<button type="button" data-go="buyer/' + esc(b.key) + '">' + face(b.name + b.phone, "lg") + "<b>" + esc(String(b.name).split(" ")[0]) + '</b><small class="num">' + cash(b.spent) + "</small></button>"; }).join("") + "</div>" : "") +
+      (top.length > 3 ? sh("Top buyers", '<span class="all" style="padding:0">last 30 days</span>') + '<div class="rail">' + top.map(function (b) { return '<button type="button" data-go="buyer/' + esc(b.key) + '">' + face(b.name + b.phone, "lg") + "<b>" + esc(/^[\d+]/.test(b.name) ? "\u2026" + String(b.name).replace(/\D/g, "").slice(-4) : String(b.name).split(" ")[0]) + '</b><small class="num">' + cash(b.spent) + "</small></button>"; }).join("") + "</div>" : "") +
       swHtml("data-bchip", A.bchip || "all", [["all", "All", all.length || ""], ["new", "New", fresh || ""], ["report", "Reported", rep || ""]]) +
       '<div id="blist"></div>';
     drawBuyers();
@@ -597,13 +712,16 @@
   function subBuyer(el, k) {
     var b = buyerBy(k);
     if (!b) { el.innerHTML = subHead("Buyer") + emp("sUsers", "Buyer not found", ""); return; }
-    var openR = b.reports.filter(function (p) { return p.state === "open"; });
+    var openR = b.reports.filter(function (p) { return p.state === "open"; }), own = b.sid && by(b.sid), nx = b.books.filter(function (x) { return x.stage === "booked"; }).length;
     el.innerHTML = subHead("Buyer") +
-      '<div class="pf">' + face(b.name + b.phone, "xl") + "<h2>" + esc(b.name) + "</h2><p>" + [b.phone ? phoneShow(b.phone) : "", esc(lastPlace(b))].filter(Boolean).join(" \u00B7 ") + "</p></div>" +
+      '<div class="pf">' + face(b.name + b.phone, "xl") + "<h2>" + esc(b.name) + "</h2><p>" + [b.phone ? phoneShow(b.phone) : "", esc(lastPlace(b))].filter(Boolean).join(" \u00B7 ") + "</p>" + (b.joined ? "<p>Joined " + when(b.joined) + "</p>" : "") + "</div>" +
       (b.phone ? '<div class="chips spc" style="justify-content:center"><a class="mc" href="' + waLink(b.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message</a></div>" : "") +
-      sh("Last 30 days") +
-      '<div class="tiles"><div><div class="t9"><span>Spent</span></div><b class="num">' + cash(b.spent) + '</b></div><div><div class="t9"><span>Orders</span></div><b class="num">' + b.orders.length + "</b></div></div>" +
+      (own ? sh("Their shop") + '<div class="lst">' + row('data-go="shop/' + esc(own.sellerId) + '"', logo(own), esc(own.businessName || "Unnamed"), sb([kindName(own), esc(near(own))]), '<span class="rt">' + sBadge(own.status) + "</span>") + "</div>" : "") +
+      (b.orders.length ? sh("Last 30 days") +
+        '<div class="tiles"><div><div class="t9"><span>Spent</span></div><b class="num">' + cash(b.spent) + '</b></div><div><div class="t9"><span>Orders</span></div><b class="num">' + b.orders.length + "</b></div></div>" : "") +
+      (!b.orders.length && !b.books.length && !b.reports.length ? sh("Orders") + emp("sOrders", "No orders yet", "") : "") +
       (openR.length ? sh("Open problems") + '<div class="lst">' + openR.map(pRow).join("") + "</div>" : "") +
+      (b.books.length ? sh("Bookings", nx && nx < b.books.length ? '<span class="all" style="padding:0">' + nx + " to come</span>" : "") + '<div class="lst">' + b.books.slice().sort(function (x, y) { return ms(y.at) - ms(x.at); }).slice(0, 10).map(function (x) { return kRow(x, 2); }).join("") + "</div>" : "") +
       (b.orders.length ? sh("Orders") + '<div class="lst">' + b.orders.slice(0, A.boN).map(function (o) {
         return row('data-go="order/' + esc(o.ref) + '"', logo(by(o.sid) || { businessName: o.shop, sellerId: o.sid }), esc(o.shop), sb([day(o.paidAt || o.createdAt), itemsN(o)]), '<span class="rt"><b>' + cash(o.total) + "</b><small>" + oBadge(o) + "</small></span>");
       }).join("") + "</div>" + more(b.orders, A.boN, "bo") : "") +
@@ -739,12 +857,12 @@
       var d = day(x.at);
       if (d !== last) { if (last) out += "</div>"; out += '<div class="dl"><span>' + d + '</span></div><div class="lst">'; last = d; }
       var w = logWarn(x);
-      out += '<div class="row"><span class="ti ' + (w ? "red" : "") + '">' + ic(w ? "triangle-alert" : /Signed/.test(x.action) ? "shield-check" : "check") + '</span><span class="tx"><b style="white-space:normal">' + esc(x.action) + (x.name || x.detail ? " \u00B7 " + esc(x.name || x.detail) : "") + "</b>" +
-        sb([x.by ? esc(x.by) : "", esc(x.device || "")]) + "</span>" + rt("", clock(x.at)) + "</div>";
+      out += '<div class="row"><span class="ti ' + (w ? "red" : "") + '">' + ic(w ? "triangle-alert" : /Signed/.test(x.action) ? "shield-check" : /^(Declin|Took|Remov|Withdr|Paused)/.test(x.action) ? "x" : "check") + '</span><span class="tx"><b style="white-space:normal">' + esc(x.action.replace("Took back approval", "Took off Stafly")) + (x.name || x.detail ? " \u00B7 " + esc(x.name || x.detail) : "") + "</b>" +
+        sb([x.by === "Owner" && OWNER ? "You" : esc(x.by || ""), esc(x.device || "")]) + "</span>" + rt("", clock(x.at)) + "</div>";
     });
     if (last) out += "</div>";
     el.innerHTML = subHead("Activity") +
-      (log.length ? '<div class="chips">' + Object.keys(LOGK).map(function (k) { var n = log.filter(LOGK[k][1]).length; return '<button class="mc' + (A.logTab === k ? " on" : "") + '" type="button" data-logtab="' + k + '">' + LOGK[k][0] + (k === "all" ? "" : " " + n) + "</button>"; }).join("") + "</div>" : "") +
+      (Object.keys(LOGK).filter(function (k) { return k !== "all" && log.some(LOGK[k][1]); }).length > 1 ? '<div class="chips">' + Object.keys(LOGK).map(function (k) { var n = log.filter(LOGK[k][1]).length; return !n ? "" : '<button class="mc' + (A.logTab === k ? " on" : "") + '" type="button" data-logtab="' + k + '">' + LOGK[k][0] + (k === "all" ? "" : " " + n) + "</button>"; }).join("") + "</div>" : "") +
       (all.length ? out : emp("history", "Nothing here yet", "")) +
       (all.length > list.length ? '<button type="button" class="btn grow" data-logmore style="width:100%;margin-top:14px">Show more</button>' : "");
   }
@@ -834,14 +952,14 @@
   function setTheme(t) {
     document.documentElement.classList.toggle("dk", t === "dark");
     try { localStorage.setItem("stafly_adm_theme", t); } catch (e) {}
-    var m = $('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0F0F12" : "#F5F5F6";
+    var m = $('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#111114" : "#F5F5F6";
     $$("#drw [data-theme]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-theme") === t); });
   }
 
   // ------------------------------------------------------------ layers and Back
   // Every layer (inner page, menu, sheet) adds one history step, so the phone's
   // Back closes the top one. Pages read the address: #orders, #order/SW-..., #team
-  var SUBS = { order: subOrder, problem: subProblem, problems: subProblems, shop: subShop, buyer: subBuyer, analytics: subAnalytics, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
+  var SUBS = { order: subOrder, booking: subBooking, problem: subProblem, problems: subProblems, shop: subShop, buyer: subBuyer, analytics: subAnalytics, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
   var L = { pos: {}, sub: "", drw: false, sht: null, waits: [] };
   function subHead(t, right) { return '<div class="m-h c"><button class="circ" type="button" data-back aria-label="Back">' + ic("sBack") + "</button><h1>" + t + "</h1>" + (right || "<span></span>") + "</div>"; }
   function parseHash() {
@@ -925,6 +1043,7 @@
     });
   }
   var tt;
+  function inView(b) { try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (e) {} } // a chip that was cut off at the side comes into view
   function toast(t) { var el = $("#toast"); el.textContent = t; el.classList.add("in"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("in"); }, 2600); }
 
   // ------------------------------------------------------------ render
@@ -954,14 +1073,14 @@
     if (has("data-abar")) { var ai = +g("data-abar"); $$("#sub .ich button").forEach(function (b, k) { b.classList.toggle("on", k === ai); }); if (!A.anThin) $$("#sub .ichx span").forEach(function (b, k) { b.classList.toggle("on", k === ai); }); tip(ai, 1); return; }
     if (has("data-rng")) { A.rng = g("data-rng"); A.grow = Date.now(); slideSwitch(t); setTimeout(function () { renderSub(); }, 0); return; }
     if (has("data-more")) { var mk = g("data-more"); if (mk === "bo") { A.boN += 20; renderSub(); } else if (mk === "o") { A.oN += 30; drawOrders(); } else if (mk === "b") { A.bN += 30; drawBuyers(); } else { A.sN += 24; drawShops(); } return; }
-    if (has("data-skind")) { A.skind = g("data-skind"); $$("[data-skind]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawShops(); return; }
+    if (has("data-skind")) { A.skind = g("data-skind"); $$("[data-skind]").forEach(function (b) { b.classList.toggle("on", b === t); }); inView(t); drawShops(); return; }
     if (has("data-back")) { back(); return; }
     if (has("data-theme")) { setTheme(g("data-theme")); return; }
     if (has("data-eye")) { A.hide = !A.hide; try { localStorage.setItem("stafly_adm_hide", A.hide ? "1" : "0"); } catch (x) {} renderAll(); return; }
     if (has("data-shops")) { A.stab = g("data-shops"); goTab("shops"); return; }
     if (has("data-find")) { var box = $("#" + g("data-find")); box.classList.toggle("hide"); if (!box.classList.contains("hide")) $("input", box).focus(); else { $("input", box).value = ""; A.q = A.sq = A.bq = ""; drawOrders(); drawShops(); drawBuyers(); } return; }
     if (has("data-otab")) { A.otab = g("data-otab"); A.ochip = "all"; slideSwitch(t); setTimeout(function () { pageOrders($("#pg")); fitSwitches($("#pg")); }, 0); return; }
-    if (has("data-ochip")) { A.ochip = g("data-ochip"); $$("[data-ochip]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawOrders(); return; }
+    if (has("data-ochip")) { A.ochip = g("data-ochip"); $$("[data-ochip]").forEach(function (b) { b.classList.toggle("on", b === t); }); inView(t); drawOrders(); return; }
     if (has("data-ptab")) { A.ptab = g("data-ptab"); slideSwitch(t); setTimeout(function () { renderSub(); fitSwitches($("#sub")); }, 0); return; }
     if (has("data-stab")) { A.stab = g("data-stab"); A.skind = ""; slideSwitch(t); setTimeout(function () { pageShops($("#pg")); fitSwitches($("#pg")); }, 0); return; }
     if (has("data-bchip")) { A.bchip = g("data-bchip"); A.bN = 30; slideSwitch(t); drawBuyers(); return; }
@@ -971,14 +1090,16 @@
     if (has("data-copy")) { copy(g("data-copy")); return; }
     if (has("data-pclose")) { closeProblem(g("data-pclose")); return; }
     if (has("data-popen")) { post("/api/admin/problems/state", { id: g("data-popen"), state: "open" }).then(function () { toast("Opened again"); reload(); }).catch(function (x) { toast(x.message); }); return; }
-    if (has("data-approve")) { var s1 = by(g("data-approve")) || {}; confirmIt("Approve " + (s1.businessName || "this shop") + "?", "They go live on Stafly" + (s1.whatsapp ? "." : ". Connect their WhatsApp next."), "Approve").then(function (ok) { if (ok) decide(s1.sellerId, "approve"); }); return; }
-    if (has("data-decline")) { var s2 = by(g("data-decline")) || {}; confirmIt("Decline " + (s2.businessName || "this shop") + "?", "They stay on Stafly and can fix their shop and ask again.", "Decline", 1).then(function (ok) { if (ok) decide(s2.sellerId, "decline"); }); return; }
-    if (has("data-unapprove")) { confirmIt("Take back approval?", "Their assistant stops replying right away. They\u2019ll need to ask to go live again.", "Take back", 1).then(function (ok) { if (ok) decide(g("data-unapprove"), "reset"); }); return; }
+    if (has("data-approve")) { var s1 = by(g("data-approve")) || {}; confirmIt("Approve " + (s1.businessName || "this shop") + "?", s1.fromSearch ? "Buyers see it on Stafly right away." : "They go live on Stafly" + (s1.whatsapp ? "." : ". Connect their WhatsApp next."), "Approve").then(function (ok) { if (ok) decide(s1.sellerId, "approve"); }); return; }
+    if (has("data-decline")) { askFix(g("data-decline"), "decline"); return; }
+    if (has("data-unapprove")) { askFix(g("data-unapprove"), "reset"); return; }
+    if (has("data-shall")) { var sa = g("data-shall"); A.shAll = A.shAll === sa ? "" : sa; var sv = $("#shv"), sh1 = shopItems(by(sa), A.sd[sa] && A.sd[sa].d); sv.innerHTML = sh1; sv._h = sh1; return; }
+    if (has("data-itm")) { openItem(L.sub.slice(5), +g("data-itm")); return; }
     if (has("data-viewas")) { e.preventDefault(); var href = t.href; confirmIt("Open their dashboard?", OWNER ? "It opens as them. What you change there changes their real shop." : "You can look but not change anything.", "Open").then(function (ok) { if (ok) window.open(href, "_blank", "noopener"); }); return; }
     if (has("data-savenote")) { var id = g("data-savenote"), v = $("#snote").value; post("/api/admin/note", { sellerId: id, note: v }).then(function () { var s = by(id); if (s) s.note = v; toast("Note saved"); }).catch(function (x) { toast(x.message); }); return; }
     if (has("data-wa")) { waSheet(g("data-wa")); return; }
     if (has("data-connect")) { var cid = g("data-connect"), cv = { sellerId: cid, phoneNumberId: $("#cpid").value.trim(), whatsappToken: $("#ctok").value.trim(), ownerPhoneNumber: $("#cown").value.trim() }; if (!cv.phoneNumberId || !cv.whatsappToken) { toast("Phone number ID and token are both needed"); return; } post("/api/admin/connect-seller-whatsapp", cv).then(function () { toast("WhatsApp connected"); reload(); }).catch(function (x) { toast(x.message); }); return; }
-    if (has("data-pause")) { var ps = by(g("data-pause")) || {}, on = ps.status !== "paused"; confirmIt((on ? "Pause " : "Resume ") + (ps.businessName || "this shop") + "?", on ? "Their assistant stops replying to customers until you resume." : "Their assistant starts replying again.", on ? "Pause" : "Resume", on).then(function (ok) { if (ok) post("/api/admin/suspend-seller", { sellerId: ps.sellerId, suspended: on }).then(function () { toast(on ? "Paused" : "Resumed"); reload(); }).catch(function (x) { toast(x.message); }); }); return; }
+    if (has("data-pause")) { var ps = by(g("data-pause")) || {}, on = ps.status !== "paused"; confirmIt((on ? "Pause " : "Open ") + (ps.businessName || "this shop") + (on ? "?" : " again?"), on ? "Buyers stop seeing it" + (ps.whatsapp ? " and their assistant stops replying" : "") + " until you open it again." : "Buyers see it on Stafly right away.", on ? "Pause" : "Open", on).then(function (ok) { if (ok) post("/api/admin/suspend-seller", { sellerId: ps.sellerId, suspended: on }).then(function () { toast(on ? "Paused" : "Open again"); reload(); }).catch(function (x) { toast(x.message); }); }); return; }
     if (has("data-del")) { var ds = by(g("data-del")) || {}; confirmIt((OWNER ? "Delete " : "Ask to delete ") + (ds.businessName || "this shop") + "?", OWNER ? "Products, chats and settings are removed for good. This can\u2019t be undone." : "The founder gets a request first.", OWNER ? "Delete" : "Send request", 1).then(function (ok) { if (!ok) return; post("/api/admin/delete-seller", { sellerId: ds.sellerId }).then(function (r) { if (r.requested) { toast("Sent to the founder"); reload(); return; } toast("Account deleted"); back(); reload(); }).catch(function (x) { toast(x.message); }); }); return; }
     if (has("data-addmember")) { addMember(); return; }
     if (has("data-member")) { openMember(g("data-member")); return; }
@@ -1007,9 +1128,9 @@
 
   // ------------------------------------------------------------ keep fresh
   function sig() {
-    return JSON.stringify([(A.list || []).map(function (s) { return [s.sellerId, s.status, s.approval, s.setup && s.setup.done, s.reviewRequestedAt, s.replies30, s.whatsapp, s.note]; }), A.settings, A.sec && A.sec.log && A.sec.log.length && A.sec.log[0].at,
+    return JSON.stringify([(A.list || []).map(function (s) { return [s.sellerId, s.status, s.approval, s.logo, s.setup && s.setup.done, s.reviewRequestedAt, s.replies30, s.whatsapp, s.note]; }), A.settings, A.sec && A.sec.log && A.sec.log.length && A.sec.log[0].at,
       A.team && (A.team.members || []).map(function (m) { return m.id + m.status + m.role; }).join(","), (A.reqs || []).map(function (r) { return r.id + r.status; }).join(","), A.me && [A.me.name, A.me.photo && A.me.photo.length],
-      orders().map(function (o) { return o.ref + o.stage + o.stuck + (o.handled ? 1 : 0); }).join(","), probs().map(function (p) { return p.id + p.state; }).join(",")]);
+      orders().map(function (o) { return o.ref + o.stage + o.stuck + (o.handled ? 1 : 0); }).join(","), books().map(function (b) { return b.id + b.stage; }).join(","), (A.join || []).length, probs().map(function (p) { return p.id + p.state; }).join(",")]);
   }
   function busy() { var a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || L.sht; }
   function sync() {
@@ -1022,7 +1143,7 @@
 
   // ------------------------------------------------------------ start
   var p0 = parseHash();
-  A.tab = p0.tab || (p0.k === "order" ? "orders" : p0.k === "shop" ? "shops" : p0.k === "buyer" ? "buyers" : "today");
+  A.tab = p0.tab || (p0.k === "order" || p0.k === "booking" ? "orders" : p0.k === "shop" ? "shops" : p0.k === "buyer" ? "buyers" : "today");
   $("#pg").innerHTML = '<div class="load"><span class="spin"></span></div>';
   drawTabs();
   load().then(function () {

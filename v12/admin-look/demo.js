@@ -3,22 +3,41 @@
 (function () {
   var now = Date.now(), M = 60000, H = 60 * M, D = 24 * H;
   function iso(t) { return new Date(t).toISOString(); }
-  function steps(done) { var all = [["products", "Products"], ["delivery", "Delivery fees"], ["bank", "Bank account"], ["test", "Test chat"], ["whatsapp", "WhatsApp"]]; return { done: done, total: 5, ready: done === 5, steps: all.map(function (x, i) { return { id: x[0], t: x[1], ok: i < done }; }) }; }
+  var ST = { goods: [["photo", "Shop photo"], ["place", "Place on the map"], ["kind", "Kind of shop"], ["items", "Items"], ["hours", "Opening hours"], ["delivery", "Delivery or pick up"], ["bank", "Bank account"]], bookable: [["photo", "Shop photo"], ["place", "Place on the map"], ["services", "Services"], ["hours", "Opening hours"]] };
+  function steps(done, bk) { var all = ST[bk ? "bookable" : "goods"]; if (done == null) done = all.length; return { done: done, total: all.length, ready: done === all.length, steps: all.map(function (x, i) { return { id: x[0], t: x[1], ok: i < done }; }) }; }
   function shop(id, name, st, o) {
-    return Object.assign({ sellerId: id, own: false, businessName: name, contactName: "", email: "", ownerPhone: "", businessType: "goods", location: "", createdAt: iso(now - 20 * D), status: st, approval: st === "review" ? "review" : st === "setup" ? "none" : "approved",
-      reviewRequestedAt: "", approvedAt: iso(now - 18 * D), note: "", whatsapp: st === "live" || st === "paused", phoneNumberId: st === "live" ? "PNID_" + id.toUpperCase() : "", waExpiresAt: "", waNumber: "", setup: steps(st === "live" || st === "paused" ? 5 : st === "review" ? 5 : 2),
-      replies30: 0, orders30: 0, sales30: 0, payout: null, waMonth: { replies: 0, templates: 0, free: 1000, saving: false, style: "auto" } }, o || {});
+    o = o || {}; var bk = o.businessType === "bookable", on = st === "live" || st === "paused";
+    return Object.assign({ sellerId: id, own: false, businessName: name, contactName: "", email: "", ownerPhone: "", businessType: "goods", location: "", createdAt: iso(now - 20 * D), status: st, approval: st === "review" ? "review" : st === "setup" ? "none" : st === "declined" ? "declined" : "approved",
+      search: st === "live", fromSearch: true, area: "", spot: "", why: "", rating: { count: 0, avg: 0 },
+      reviewRequestedAt: "", approvedAt: on ? iso(now - 18 * D) : "", note: "", whatsapp: false, phoneNumberId: "", waExpiresAt: "", waNumber: "", setup: steps(st === "setup" ? 2 : null, bk),
+      replies30: 0, orders30: 0, sales30: 0, payout: null, waMonth: { replies: 0, templates: 0, free: 1000, saving: false, style: "auto" } }, o);
   }
   var sellers = [
-    shop("seller1", "Foodhunt", "live", { kind: "food", tagline: "Test shop on Stafly", own: true, email: "hello@foodhunt.test", ownerPhone: "2348000000101", location: "Moremi Hall", replies30: 412, orders30: 61, sales30: 186500, setup: steps(5), payout: { bankName: "GTBank", accountEnd: "4821" } }),
-    shop("mamatee", "Mama Tee's Kitchen", "live", { kind: "food", rating: { count: 126, avg: 4.8 }, tagline: "Party jollof, every afternoon", logo: "shop-logo.jpg", cover: "shop-cover.jpg", contactName: "Tolani Ade", email: "mamatee@example.test", ownerPhone: "2348000000102", location: "Awolowo Hall", replies30: 268, orders30: 47, sales30: 143200, payout: { bankName: "Opay", accountEnd: "1190" }, note: "Busiest at lunch. Asked about group orders." }),
-    shop("glow", "Glow by Tolu", "live", { kind: "beauty", rating: { count: 31, avg: 4.9 }, tagline: "Lashes and nails in Moremi", businessType: "bookable", contactName: "Tolu Bello", email: "glow@example.test", ownerPhone: "2348000000103", location: "Moremi Hall", replies30: 96, orders30: 9, sales30: 52000 }),
-    shop("prints", "Campus Prints", "live", { kind: "printing", rating: { count: 12, avg: 4.6 }, contactName: "Seyi Ojo", email: "prints@example.test", ownerPhone: "2348000000104", location: "SUB", replies30: 51, orders30: 18, sales30: 23400 }),
-    shop("gadgets", "Kunle Gadgets", "review", { kind: "gadgets", tagline: "Chargers, earpieces and phone repairs", contactName: "Kunle Ajayi", email: "kunle@example.test", ownerPhone: "2348000000105", location: "Fajuyi Hall", reviewRequestedAt: iso(now - 40 * M), approvedAt: "", createdAt: iso(now - 2 * D) }),
-    shop("adire", "Adire Threads", "review", { kind: "fashion", contactName: "Bisola Ade", email: "adire@example.test", ownerPhone: "2348000000106", location: "Mozambique Hall", reviewRequestedAt: iso(now - 3 * H), approvedAt: "", createdAt: iso(now - 4 * D) }),
-    shop("sweet", "Sweet Tooth Bakes", "setup", { kind: "food", email: "sweettooth@example.test", approvedAt: "", createdAt: iso(now - 1 * D) }),
-    shop("cuts", "Fresh Cuts Barbers", "paused", { kind: "services", businessType: "bookable", contactName: "Femi Ola", email: "cuts@example.test", ownerPhone: "2348000000107", location: "Angola Hall", replies30: 12 })
+    shop("seller1", "Foodhunt", "live", { kind: "food", tagline: "Test shop on Stafly", own: true, fromSearch: false, contactName: "Peter", email: "hello@foodhunt.test", ownerPhone: "2348000000101", area: "moremi", spot: "Shop 2", whatsapp: true, phoneNumberId: "PNID_SELLER1", replies30: 412, payout: { bankName: "GTBank", accountEnd: "4821", accountName: "FOODHUNT KITCHEN" } }),
+    shop("mamatee", "Mama Tee's Kitchen", "live", { kind: "food", rating: { count: 126, avg: 4.8 }, tagline: "Party jollof, every afternoon", logo: "shop-logo.jpg", cover: "shop-cover.jpg", contactName: "Tolani Ade", email: "mamatee@example.test", ownerPhone: "2348000000102", area: "awo", spot: "Beside the car park", payout: { bankName: "Opay", accountEnd: "1190", accountName: "TOLANI ADE" }, note: "Busiest at lunch, 12 to 2." }),
+    shop("prints", "Campus Prints", "live", { kind: "printing", rating: { count: 12, avg: 4.6 }, contactName: "Seyi Ojo", email: "prints@example.test", ownerPhone: "2348000000104", area: "library", spot: "Shop 9", payout: { bankName: "Kuda", accountEnd: "7703", accountName: "SEYI OJO" } }),
+    shop("adire", "Adire Threads", "live", { kind: "fashion", rating: { count: 9, avg: 4.7 }, contactName: "Bisola Ade", email: "adire@example.test", ownerPhone: "2348000000106", area: "mozambique", spot: "Room 14", payout: { bankName: "Access Bank", accountEnd: "2246", accountName: "BISOLA ADE" } }),
+    shop("lash", "Lash Room", "live", { kind: "beauty", rating: { count: 31, avg: 4.9 }, tagline: "Lashes and nails", businessType: "bookable", contactName: "Zee Musa", email: "lash@example.test", ownerPhone: "2348000000108", area: "moremi", spot: "Shop 11" }),
+    shop("tolu", "Glow by Tolu", "review", { kind: "beauty", tagline: "Braids, lashes and nails near New Buka", logo: "tolu/logo.jpg", cover: "tolu/cover.jpg", businessType: "bookable", contactName: "Tolu Bello", email: "tolu@example.test", ownerPhone: "2348000000103", area: "buka", spot: "Shop 4, beside the ATM", reviewRequestedAt: iso(now - 12 * M), createdAt: iso(now - 5 * H) }),
+    shop("shawarma", "Shawarma Spot", "review", { kind: "food", tagline: "Hot shawarma till 10pm", logo: "food/shawarma.jpg", contactName: "Kunle Ajayi", email: "spot@example.test", ownerPhone: "2348000000105", area: "fajuyi", spot: "In front of Fajuyi Hall", reviewRequestedAt: iso(now - 3 * H), createdAt: iso(now - 26 * H), payout: { bankName: "Moniepoint", accountEnd: "5518", accountName: "KUNLE AJAYI" } }),
+    shop("sweet", "Sweet Tooth Bakes", "setup", { kind: "food", contactName: "Ronke Alli", email: "sweettooth@example.test", ownerPhone: "2348000000109", setup: steps(4), createdAt: iso(now - 1 * D) }),
+    shop("gadgets", "Kunle Gadgets", "declined", { kind: "gadgets", contactName: "Kunle Dare", email: "kunle@example.test", ownerPhone: "2348000000110", area: "etf", spot: "Shop 3", why: "Add photos of your real items.", createdAt: iso(now - 4 * D), payout: { bankName: "Opay", accountEnd: "3307", accountName: "KUNLE DARE" } }),
+    shop("cuts", "Fresh Cuts Barbers", "paused", { kind: "services", businessType: "bookable", contactName: "Femi Ola", email: "cuts@example.test", ownerPhone: "2348000000107", area: "angola", spot: "Shop 6" })
   ];
+  // what a shop sells, its hours and how things get to the buyer
+  var wk = function (a) { return a.reduce(function (o, x) { x[0].forEach(function (d) { o.push({ day: d, open: x[1], close: x[2] }); }); return o; }, []); }, it = function (n, p, img, mins) { return { name: n, price: p, img: img || "", cat: "", mins: mins || 0 }; }, all7 = [1, 2, 3, 4, 5, 6, 0];
+  var INFO = {
+    seller1: { pin: "7.51960,4.52290", hours: wk([[all7, 540, 1260]]), delivery: { on: true, fee: 300, zones: [], pickup: true }, items: [it("Fried rice and turkey", 3000), it("Jollof rice and chicken", 2500), it("Bottled water", 200)] },
+    mamatee: { pin: "7.51870,4.51630", hours: wk([[[1, 2, 3, 4, 5, 6], 540, 1200], [[0], 780, 1080]]), delivery: { on: true, fee: 300, zones: [500], pickup: true }, items: [it("Jollof rice and chicken", 2500, "food/jollof.jpg"), it("Suya and chips", 3500, "food/suya.jpg"), it("Ofada rice and ayamase", 3500), it("White rice and stew", 2000)] },
+    prints: { pin: "7.51850,4.52100", hours: wk([[[1, 2, 3, 4, 5], 480, 1080]]), delivery: { on: false, fee: null, zones: [], pickup: true }, items: [it("Printing per page", 50), it("Binding", 1500)] },
+    adire: { pin: "7.52180,4.51980", hours: null, delivery: { on: true, fee: 500, zones: [], pickup: true }, items: [it("Adire shirt", 8000), it("Tote bag", 5000)] },
+    lash: { pin: "7.51960,4.52290", hours: wk([[[1, 2, 3, 4, 5, 6], 600, 1140]]), delivery: { on: true, fee: 1000, zones: [], pickup: false }, items: [it("Classic lash", 8000, "", 120), it("Gel nails", 5000, "", 60)] },
+    tolu: { pin: "7.51722,4.51464", hours: wk([[[1, 2, 3, 4, 5], 540, 1140], [[6], 600, 960]]), delivery: { on: true, fee: 1500, zones: [], pickup: false }, items: [it("Knotless braids", 15000, "tolu/knotless.jpg", 240), it("Boho braids", 18000, "tolu/boho.jpg", 300), it("Fulani braids", 12000, "tolu/fulani.jpg", 180), it("Sleek ponytail", 6000, "tolu/ponytail.jpg", 60), it("Coffin nails", 5000, "tolu/coffin.jpg", 90), it("Stiletto nails", 5500, "tolu/stiletto.jpg", 90)] },
+    shawarma: { pin: "7.51990,4.52060", hours: wk([[all7, 720, 1320]]), delivery: { on: true, fee: 300, zones: [500], pickup: true }, items: [it("Chicken shawarma", 3000, "food/shawarma.jpg"), it("Beef shawarma", 3000), it("Shawarma with double sausage", 3800)] },
+    sweet: { pin: "", hours: null, delivery: { on: false, fee: null, zones: [], pickup: false }, items: [it("Meat pie", 700)] },
+    gadgets: { pin: "7.52010,4.51790", hours: null, delivery: { on: false, fee: null, zones: [], pickup: true }, items: [it("Phone charger", 4500), it("Earpiece", 2500)] },
+    cuts: { pin: "", hours: wk([[[1, 2, 3, 4, 5, 6], 540, 1200]]), delivery: { on: false, fee: null, zones: [], pickup: false }, items: [it("Low cut", 1500, "", 30), it("Shave", 1000, "", 15)] }
+  };
   var SH = {}; sellers.forEach(function (s) { SH[s.sellerId] = s; });
   function order(ref, sid, buyer, phone, items, fee, stage, paidAgo, o) {
     var paid = now - paidAgo, tl = [{ s: "placed", at: iso(paid - 2 * M) }, { s: "paid", at: iso(paid) }];
@@ -37,7 +56,7 @@
     order("SW-MAMATEE-B3C9LP", "mamatee", "Bisi Lawal", "2348030000203", [J("Ofada rice and ayamase", 3500)], 300, "declined", 70 * M, { hall: "Mozambique Hall", paidVia: "transfer" }),
     order("SW-PRINTS-T6W1ZE", "prints", "Kunle Bello", "2348030000204", [J("Printing per page", 50, 40)], 0, "ready", 35 * M, { pickup: true }),
     order("SW-SELL-K2D5RU", "seller1", "Tolu Adeyemi", "2348030000205", [J("Jollof rice and chicken", 2500), J("Bottled water", 200, 2)], 300, "on_the_way", 22 * M, { hall: "Awolowo Hall", note: "Spot: Block 2, Room 8 | Call when you reach the gate" }),
-    order("SW-GLOW-N8P4AX", "glow", "Amaka Eze", "2348030000206", [J("Classic lash", 8000)], 0, "accepted", 3 * H, { pickup: true }),
+    order("SW-ADIRE-N8P4AX", "adire", "Amaka Eze", "2348030000206", [J("Adire shirt", 8000)], 0, "accepted", 3 * H, { pickup: true }),
     order("SW-MAMATEE-F1G7HS", "mamatee", "Femi Johnson", "2348030000207", [J("White rice and stew", 2000)], 300, "delivered", 4 * H, { hall: "Angola Hall", note: "Spot: Room 105" }),
     order("SW-SELL-R5S3VB", "seller1", "Zainab Musa", "2348030000208", [J("Fried rice and turkey", 3000)], 300, "delivered", 5 * H, { hall: "Moremi Hall", note: "Spot: Block A, Room 3" }),
     order("SW-PRINTS-C9X2JM", "prints", "David Okon", "2348030000209", [J("Binding", 1500)], 0, "delivered", 26 * H, { pickup: true }),
@@ -49,17 +68,35 @@
     var P = ["Tolu Adeyemi", "Chidera Okafor", "Samuel Kalu", "Funke Ola", "Ifeoluwa Ade", "Bisi Lawal", "Kunle Bello", "Ada Nwosu", "Zainab Musa", "Femi Johnson", "Grace Udo", "David Okon", "Halima Sani", "Emeka Obi", "Seun Akin", "Blessing Eze", "Tobi Alade", "Ruth Danjuma", "Yusuf Bala", "Kemi Oni", "Ngozi Eke", "Dayo Fash", "Simi Coker", "Ugo Nnamdi", "Lola Bakare", "Peace Etim"];
     var PH = { "Chidera Okafor": 201, "Ifeoluwa Ade": 202, "Bisi Lawal": 203, "Kunle Bello": 204, "Tolu Adeyemi": 205, "Femi Johnson": 207, "Zainab Musa": 208, "David Okon": 209, "Grace Udo": 210, "Ngozi Eke": 211 };
     var HL = ["Moremi Hall", "Awolowo Hall", "Fajuyi Hall", "Moremi Hall", "Mozambique Hall", "Angola Hall", "Awolowo Hall"], HR = [9, 11, 12, 12, 13, 13, 14, 15, 17, 18, 18, 19, 20];
-    var M2 = { seller1: [["Fried rice and turkey", 3000], ["Jollof rice and chicken", 2500], ["Bottled water", 200]], mamatee: [["Jollof rice and chicken", 2500], ["White rice and stew", 2000], ["Ofada rice and ayamase", 3500]], prints: [["Printing per page", 50], ["Binding", 1500]], glow: [["Classic lash", 8000], ["Gel nails", 5000]] };
-    var SD = ["mamatee", "seller1", "mamatee", "prints", "seller1", "glow", "mamatee", "seller1", "prints"], day0 = Math.floor((now + H) / D) * D - H, n = 0;
+    var M2 = { seller1: [["Fried rice and turkey", 3000], ["Jollof rice and chicken", 2500], ["Bottled water", 200]], mamatee: [["Jollof rice and chicken", 2500], ["White rice and stew", 2000], ["Ofada rice and ayamase", 3500]], prints: [["Printing per page", 50], ["Binding", 1500]], adire: [["Adire shirt", 8000], ["Tote bag", 5000]] };
+    var SD = ["mamatee", "seller1", "mamatee", "prints", "seller1", "adire", "mamatee", "seller1", "prints"], day0 = Math.floor((now + H) / D) * D - H, n = 0;
     for (var d = 29; d >= 0; d--) {
       var k = 3 + Math.floor(r() * 4) + (d < 14 ? 1 : 0);
       for (var i = 0; i < k; i++) {
         var t = day0 - d * D + HR[Math.floor(r() * HR.length)] * H + Math.floor(r() * 59) * M; if (t > now - 6 * H) continue;
-        var sid = SD[Math.floor(r() * SD.length)], pool = d > 6 ? 19 : P.length, bi = Math.floor(Math.pow(r(), 1.7) * pool), m = M2[sid][Math.floor(r() * M2[sid].length)], q = m[1] === 50 ? 10 + Math.floor(r() * 5) * 10 : m[1] === 200 ? 4 : r() > .8 ? 2 : 1, pick = sid === "prints" || sid === "glow", hall = HL[(bi + (r() > .8 ? 1 : 0)) % HL.length];
+        var sid = SD[Math.floor(r() * SD.length)], pool = d > 6 ? 19 : P.length, bi = Math.floor(Math.pow(r(), 1.7) * pool), m = M2[sid][Math.floor(r() * M2[sid].length)], q = m[1] === 50 ? 10 + Math.floor(r() * 5) * 10 : m[1] === 200 ? 4 : r() > .8 ? 2 : 1, pick = sid === "prints" || sid === "adire", hall = HL[(bi + (r() > .8 ? 1 : 0)) % HL.length];
         orders.push(order("SW-DEMO-" + ("00000" + (++n * 7919 % 1000000).toString(36).toUpperCase()).slice(-6), sid, P[bi], "2348030000" + (PH[P[bi]] || 220 + bi), [J(m[0], m[1], q)], pick ? 0 : 300, "delivered", now - t, pick ? { pickup: true } : { hall: hall }));
       }
     }
   })();
+  orders.forEach(function (o) { o.acct = o.phone; });
+  // bookings at the salons: day 0 is today, hour in Lagos
+  var bday = Math.floor((now + H) / D) * D - H;
+  function book(id, buyer, phone, what, mins, price, d, h, stage, madeAgo, o) { return Object.assign({ id: id, ref: "SF-" + id.toUpperCase(), sid: "lash", shop: "Lash Room", buyer: buyer, phone: phone, what: what, mins: mins, at: iso(bday + d * D + h * H), home: false, addr: "", price: price, fee: 0, stage: stage, createdAt: iso(now - madeAgo) }, o || {}); }
+  var bookings = [
+    book("b7k2q9", "Amaka Eze", "2348030000206", "Classic lash", 120, 8000, 1, 11, "booked", 2 * H),
+    book("c4m8t1", "Ruth Danjuma", "2348030000237", "Gel nails", 60, 5000, 1, 15, "booked", 6 * H, { home: true, addr: "Moremi Hall, Block B, Room 7", fee: 1000 }),
+    book("d9x3w6", "Halima Sani", "2348030000232", "Classic lash", 120, 8000, 3, 13, "booked", 20 * H),
+    book("e2v5n8", "Funke Ola", "2348030000223", "Gel nails", 60, 5000, -2, 12, "done", 3 * D)
+  ];
+  // everyone who joined, with or without an order
+  function joined() {
+    var m = {}, out = [];
+    orders.forEach(function (o) { var t = Date.parse(o.createdAt); if (!m[o.phone]) out.push(m[o.phone] = { phone: o.phone, name: o.buyer, hall: o.hall, sid: "", at: t }); m[o.phone].at = Math.min(m[o.phone].at, t); if (!m[o.phone].hall) m[o.phone].hall = o.hall; });
+    [["Nneka Ibe", 241, "Moremi Hall", 25 * M], ["Wale Ojo", 242, "Awolowo Hall", 5 * H], ["Sade Balogun", 243, "Off campus", 30 * H]].forEach(function (x) { out.push({ phone: "2348030000" + x[1], name: x[0], hall: x[2], sid: "", at: now - x[3] }); });
+    sellers.forEach(function (s) { if (!s.own && s.ownerPhone) out.push({ phone: s.ownerPhone, name: s.contactName, hall: "", sid: s.sellerId, at: Date.parse(s.createdAt) - 30 * M }); });
+    return out.sort(function (a, b) { return b.at - a.at; });
+  }
   var reports = [
     { id: "a1b2c3d4e5f6", kind: "report", title: "Order never came", shop: "Campus Prints", sid: "prints", detail: "Paid at 1pm for printing. Nobody answered my messages.", phone: "2348030000211", buyer: "Ngozi Eke", at: iso(now - 55 * M) },
     { id: "b7c8d9e0f1a2", kind: "report", title: "Rude reply", shop: "Mama Tee's Kitchen", sid: "mamatee", detail: "The seller shouted at me when I asked about my change.", phone: "2348030000212", buyer: "Uche Obi", at: iso(now - 2 * D) }
@@ -110,8 +147,8 @@
   var log = [
     [8 * M, "Signed in", "", "Peter", "owner", "Chrome on Android"], [40 * M, "Approved", "Campus Prints", "Tunde Bakare", "support", "Chrome on Windows"],
     [3 * H, "Signed in", "", "Tunde Bakare", "support", "Chrome on Windows"], [5 * H, "Wrong password", "", "", "", "Chrome on Linux"],
-    [26 * H, "Saved a note", "Mama Tee's Kitchen", "Peter", "owner", "Chrome on Android"], [40 * H, "Closed a problem", "Rude reply", "Peter", "owner", "Chrome on Android"],
-    [50 * H, "Paused replies", "Fresh Cuts Barbers", "Peter", "owner", "Safari on Mac"], [3 * D, "Added a team member", "Ada Obi", "Peter", "owner", "Chrome on Android"]
+    [26 * H, "Saved a note", "Mama Tee's Kitchen", "Peter", "owner", "Chrome on Android"], [28 * H, "Declined", "Kunle Gadgets", "Peter", "owner", "Chrome on Android"], [40 * H, "Closed a problem", "Rude reply", "Peter", "owner", "Chrome on Android"],
+    [50 * H, "Paused", "Fresh Cuts Barbers", "Peter", "owner", "Safari on Mac"], [3 * D, "Added a team member", "Ada Obi", "Peter", "owner", "Chrome on Android"]
   ].map(function (x) { return { at: now - x[0], action: x[1], name: x[2], detail: "", by: x[3], role: x[4], device: x[5], ip: "" }; });
   var settings = { approvalMode: "manual", alertPhone: "" };
   var sessions = { sessions: [
@@ -122,7 +159,9 @@
 
   function get(p) {
     if (p === "/api/admin/console") return { settings: settings, sellers: sellers };
-    if (p === "/api/admin/orders") { var l = ordersOut(); return { orders: l, days: 30, summary: summary(l) }; }
+    if (p === "/api/admin/orders") { var l = ordersOut(); return { orders: l, bookings: bookings, days: 30, summary: summary(l) }; }
+    if (p === "/api/admin/buyers") { var j = joined(); return { total: j.length, buyers: j }; }
+    if (p.indexOf("/api/admin/shop/") === 0) { var id = decodeURIComponent(p.slice(16)), q = INFO[id], h = SH[id]; return q && h ? { sid: id, about: h.tagline || "", area: h.area, spot: h.spot, pin: q.pin, pickAt: "", hours: q.hours, open: h.status !== "paused", delivery: q.delivery, count: q.items.length, items: q.items } : null; }
     if (p === "/api/admin/problems") return { problems: problems() };
     if (p === "/api/admin/me") return me;
     if (p === "/api/admin/team") return team;
@@ -136,9 +175,9 @@
   function act(p, b) {
     b = b || {};
     if (p === "/api/admin/problems/state") { if (b.state === "done") { if (!String(b.note || "").trim()) throw "Write what was done, so the team knows."; states[b.id] = { state: "done", note: b.note, by: "Peter", at: Date.now() }; logIt("Closed a problem"); } else { delete states[b.id]; logIt("Opened a problem again"); } return { ok: true }; }
-    if (p === "/api/admin/approval") { var s = SH[b.sellerId]; if (b.decision === "approve") { s.approval = "approved"; s.status = s.whatsapp ? "live" : "approved"; s.approvedAt = iso(Date.now()); logIt("Approved", s.businessName); } else if (b.decision === "decline") { s.approval = "declined"; s.status = "declined"; logIt("Declined", s.businessName); } else { s.approval = "none"; s.status = "setup"; logIt("Took back approval", s.businessName); } return { ok: true }; }
+    if (p === "/api/admin/approval") { var s = SH[b.sellerId], yes = b.decision === "approve"; s.approval = yes ? "approved" : b.decision === "decline" ? "declined" : "revoked"; s.status = yes ? "live" : s.approval; s.search = yes; s.why = yes ? "" : b.why || ""; if (yes) s.approvedAt = iso(Date.now()); logIt(yes ? "Approved" : b.decision === "decline" ? "Declined" : "Took off Stafly", s.businessName); return { ok: true }; }
     if (p === "/api/admin/note") { SH[b.sellerId].note = b.note; logIt("Saved a note", SH[b.sellerId].businessName); return { ok: true }; }
-    if (p === "/api/admin/suspend-seller") { var x = SH[b.sellerId]; x.status = b.suspended ? "paused" : "live"; logIt(b.suspended ? "Paused replies" : "Resumed replies", x.businessName); return { ok: true }; }
+    if (p === "/api/admin/suspend-seller") { var x = SH[b.sellerId]; x.status = b.suspended ? "paused" : "live"; x.search = !b.suspended; logIt(b.suspended ? "Paused" : "Opened again", x.businessName); return { ok: true }; }
     if (p === "/api/admin/delete-seller") { sellers = sellers.filter(function (s) { return s.sellerId !== b.sellerId; }); logIt("Deleted a shop"); return { ok: true }; }
     if (p === "/api/admin/connect-seller-whatsapp") { var w = SH[b.sellerId]; w.whatsapp = true; w.phoneNumberId = b.phoneNumberId; if (b.ownerPhoneNumber) w.ownerPhone = b.ownerPhoneNumber; return { ok: true }; }
     if (p === "/api/admin/settings") { Object.keys(b).forEach(function (k) { settings[k] = b[k]; }); return { ok: true, settings: settings }; }
