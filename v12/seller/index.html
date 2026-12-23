@@ -11404,7 +11404,7 @@ var LS='stafly_sellmode';
 /* the live page (build.py LIVE=...) is for buyers only: seller mode still shows made-up money, customers and insights, and reviews are only kept
    on the phone, so there both are off whatever this phone has saved. */
 var OFF=!!(window.SVLIVE&&!window.SVSELL);
-function on(){if(OFF)return false;if(window.SVLIVE){try{if(!(JSON.parse(localStorage.getItem('stafly_user')||'null')||{}).wa)return false;}catch(e){return false;}}try{return localStorage.getItem(LS)==='1';}catch(_){return false;}}
+function on(){if(OFF)return false;if(window.SVLIVE){try{if(!(JSON.parse(localStorage.getItem('stafly_user')||'null')||{}).wa)return false;var k=localStorage.getItem('stafly_svlive');if(!k||k!==localStorage.getItem('stafly_vid'))return false;}catch(e){return false;}}try{return localStorage.getItem(LS)==='1';}catch(_){return false;}}   /* stafly_svlive = LKEY: this phone knows the shop of the person signed in here */
 function setOn(x){if(OFF)return;try{x?localStorage.setItem(LS,'1'):localStorage.removeItem(LS);}catch(_){}}
 window.SELLM=on();
 MI.home='<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
@@ -13693,7 +13693,7 @@ function lTxt(m){return String(m.content||'').replace(/^\[Receipt PDF\]\s*/,'').
 var CSIG='';
 function lChats(){if(!LIVE||RW)return;lApi('/chats').then(function(d){var old={};SV.chats.forEach(function(c){if(c.live)old[c.id]=c;});
     var L=(d.customers||[]).filter(function(x){return x.phone&&x.last_activity;}).map(function(x){var at=Date.parse(x.last_activity)||Date.now(),o=old[x.phone],p=x.paused==='yes'||x.paused===true;
-      var dg=String(x.phone).replace(/^web_b/,''),who=x.name||(/^\d{8,}$/.test(dg)?(dg.indexOf('234')===0?'0'+dg.slice(3,6):'+'+dg.slice(0,5))+' ••• '+dg.slice(-2):'Customer');
+      var dg=String(x.phone).replace(/^web_b/,''),who=x.name||x.wa_name||(/^\d{8,}$/.test(dg)?(dg.indexOf('234')===0?'0'+dg.slice(3,6):'+'+dg.slice(0,5))+' ••• '+dg.slice(-2):'Customer');
       var c={id:String(x.phone),who:who,m:Math.max(0,Math.round((Date.now()-at)/60000)),you:p&&!(o&&o.mine)?1:0,mine:o&&o.mine?1:0,short:'Waiting for you',live:1,at:at,
         L:o&&o.loaded&&o.at===at?o.L:[[x.last_message_role==='user'?'them':'amara',lTxt({content:x.last_message_preview||''}),hm(at)]],loaded:!!(o&&o.loaded&&o.at===at)};
       return c;});
@@ -14108,7 +14108,7 @@ var _bkAsk=bkAsk;bkAsk=function(){if(!rOn())return _bkAsk();var d=bd(),bt=docume
 document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='svCod')return;t.value=t.value.replace(/\D/g,'').slice(0,6);pinDots(t.value.length);var er=document.getElementById('svCodE');if(er)er.textContent='';if(t.value.length<6||t.disabled)return;t.disabled=true;var d=bd();
   rPost('/bank',{bankCode:d.code,accountNumber:d.num,code:t.value}).then(function(r){RP=Object.assign({},RP||{},{payout:r.payout});rBank();SV.bd=null;RSEQ++;rAgain();rPay();try{t.blur();}catch(_){}
     cmSwap('<div class="cm-c sv-wst"><div class="sv-bdw"><i class="sv-bdr"></i><i class="sv-bdr r2"></i>'+BADGE+'</div><h3 class="sv-in d1">Bank saved</h3><p class="cm-sub sv-in d1">Your money goes to '+esc(SV.bank.bank)+' •••• '+esc(SV.bank.num.slice(-4))+'</p></div><div class="cm-bt sv-in d3"><button type="button" class="cm-go" data-svbkend="1">Done</button></div>');})
-   .catch(function(e2){t.disabled=false;t.value='';pinDots(0);if(er)er.textContent=e2.st&&e2.message?e2.message:'No connection. Try again';t.focus();});},true);
+   .catch(function(e2){t.disabled=false;t.value='';pinDots(0);if(er)er.textContent=!e2.st||!e2.message?'No connection. Try again':/^Tap Verify with WhatsApp/.test(e2.message)?'Send the message on WhatsApp first, then type the code.':e2.message;t.focus();});},true);
 
 /* customers */
 SUBS.sCus=function(){if(!rOn())return sCus();var q=(SV.cq||'').toLowerCase(),A=(RM&&RM.customers)||[],nm=function(c){return c.name||(c.end?'Customer ••• '+c.end:'Customer');},L=A.filter(function(c){return !q||nm(c).toLowerCase().indexOf(q)>-1||String(c.hall||'').toLowerCase().indexOf(q)>-1;});
@@ -14208,8 +14208,8 @@ if(window.SELLM&&(RD||RW)){try{if(CUR&&PAGES[CUR.t]&&document.body.classList.con
   window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#lvView .lv-hd,#lvView [data-lvtalk],#lvView [data-lvmap]')&&!t.closest('.lv-x'))ping('open');},true);})();
 /* buyers: a rating of a real order goes to the shop */
 function rvSend(){if(!(window.USER&&USER.wa))return;var m=rvMine(),O=rvOrders();Object.keys(m).forEach(function(ref){var r=m[ref];if(!r||!r.rating||r.sent||(r.try||0)>5||Date.now()-(r.at||0)>14*864e5)return;var v=vOf(r.shop),o=O.find(function(x){return x.ref===ref;});if(!v||!v.real||!v.sid||!o||o.demo||!o.track)return;
-  r.try=(r.try||0)+1;rvSave(m);
-  fetch((window.staflyApi||'https://kp-assistant.onrender.com')+'/api/w/'+encodeURIComponent(v.sid)+'/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:rVid(),track:o.track,rating:r.rating,tags:r.tags||[],text:r.text||''})}).then(function(x){if(x.ok||x.status===409){var n=rvMine();if(n[ref]){n[ref].sent=Date.now();rvSave(n);}}}).catch(function(){});});}
+  r.try=(r.try||0)+1;rvSave(m);var k='';try{k=localStorage.getItem('stafly_key')||'';}catch(_){}
+  fetch((window.staflyApi||'https://kp-assistant.onrender.com')+'/api/w/'+encodeURIComponent(v.sid)+'/review',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},k?{'X-Stafly-Key':k}:{}),body:JSON.stringify({vid:rVid(),track:o.track,rating:r.rating,tags:r.tags||[],text:r.text||''})}).then(function(x){if(x.ok||x.status===409){var n=rvMine();if(n[ref]){n[ref].sent=Date.now();rvSave(n);}}}).catch(function(){});});}
 setTimeout(rvSend,6000);setInterval(rvSend,60000);
 /* until the shop is here, no page can show another shop's things */
 Object.keys(SUBS).forEach(function(k){var f=SUBS[k];SUBS[k]=function(){return RW?subHead('')+'<div class="m-empty sv-rw"><span class="ei">'+SPIN+'</span><b>Opening your shop</b></div>':f.apply(this,arguments);};});
