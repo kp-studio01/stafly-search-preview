@@ -2793,7 +2793,7 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on:not(.dk).m-pgon #mTa
 var CLD='hoqerwou', SRC=/^https:\/\/kp-assistant\.onrender\.com\//, ORIG={}, OFF=false;
 try{if(localStorage.getItem('stafly_cdn_off')==='1')OFF=true;}catch(_){}
 window.back0=function(u){return u;};window.SCDN=function(u,w){u=String(u||'');if(!u||!CLD||OFF||!SRC.test(u))return u;
-  var c='https://res.cloudinary.com/'+CLD+'/image/fetch/f_auto,q_auto,c_limit,w_'+(w||800)+',dpr_2.0/'+u;ORIG[c]=u;return c;};
+  var c='https://res.cloudinary.com/'+CLD+'/image/fetch/f_auto,q_auto,c_limit,w_'+(w||800)+',dpr_2.0/'+u.replace(/[?&#%]/g,encodeURIComponent);ORIG[c]=u;return c;};
 function back(x){if(typeof x==='string')return ORIG[x]||x;if(Array.isArray(x))return x.map(back);return x;}
 function undo(){OFF=true;try{localStorage.setItem('stafly_cdn_off','1');}catch(_){}
   try{(typeof V!=='undefined'?V:[]).forEach(function(v){v.img=back(v.img);v.cover=back(v.cover);(v.items||[]).forEach(function(it){it[2]=back(it[2]);it[5]=back(it[5]);});});
@@ -8888,14 +8888,14 @@ html body.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on.m2on :is(.g-go,
 <script id="m314js">
 (function(){
   if(typeof m2Apply!=='function')return;
-  var ORDER=['explore','places','live','groups','you','chats'], prev=null, base=m2Apply;
+  var ORDER=['explore','places','live','groups','you','chats'], prev=typeof CUR!=='undefined'&&CUR?{t:CUR.t,s:CUR.s}:null, base=m2Apply;
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   m2Apply=function(){
     var was=prev, r=base.apply(this,arguments);
     try{
       var now={t:CUR.t,s:CUR.s}; prev=now;
       if(calm||!was||document.body.classList.contains('dk'))return r;
-      if(window.SELLM||was.s||now.s||was.t===now.t||was.t==='explore'||now.t==='explore')return r;
+      if(was.s||now.s||was.t===now.t||now.t==='explore'||/^s[A-Z]/.test(was.t)!==/^s[A-Z]/.test(now.t))return r;if(window.svFade)svFade();if(was.t==='explore')return r;
       var P=document.getElementById('mPage'); if(!P||!P.animate)return r;
       
       [].forEach.call(P.children,function(el){
@@ -11001,6 +11001,10 @@ html body #mSub .wa-h,html body #mSub .m-comp,html body #mSub .day,html body .lv
    1. (s282: the page under an inner page is drawn again: see the end of seller.js)
    2. (s282: nor are the map and its buttons: see m212 in next-base2.html) */
 @media (max-width:820.98px){html body.m2on #mSheet.m-sheet{z-index:983!important}}   /* the small shop card on the map: under an inner page (985), over the bottom bar (980) */
+/* s291: the fade in of a tab page: a plain sheet that clears off it (svFade, seller.js) */
+#svFade{position:fixed;inset:0;z-index:975;background:#111114;opacity:0;pointer-events:none;will-change:opacity}
+body.m-light #svFade{background:#F5F5F6}
+@media (min-width:821px){#svFade{display:none}}
 #svCov{position:fixed;inset:0;z-index:984;background:#111114;pointer-events:none;transform:translateX(-102%);will-change:transform}
 body.m-light #svCov{background:#F5F5F6}
 body.sv-cov:not(.dk) #svCov{transform:none}
@@ -13847,6 +13851,9 @@ function rBk(){return !!(LIVE&&LIVE.bookable);}
 function rTxt(t,n){return String(t==null?'':t).replace(/[<>`\\]/g,'').replace(/"/g,'\u201D').replace(/'/g,'\u2019').replace(/\s+/g,' ').trim().slice(0,n||160);}
 function rUrl(u){u=String(u||'');return /^https?:\/\/[^\s"'<>`()\\]+$/.test(u)||window.SVTRY&&/^data:image\/(?:jpeg|png|webp);base64,[\w+\/=]+$/.test(u)?u:'';}   /* (the try-out on the test link keeps its photos on the phone) */
 function rImg(u,w){u=rUrl(u);if(!u)return '';var s=u;try{s=window.SCDN?SCDN(u,w):u;}catch(_){}RAWU[s]=u;return s;}
+/* a photo that was just saved is fetched before the page goes back, so it stands there at once (it waits 6 seconds at most) */
+function rWarm(u,w){u=String(u||'');if(u.charAt(0)==='/')u=(window.staflyApi||'https://kp-assistant.onrender.com')+u;var s=rImg(u,w);if(!s)return Promise.resolve();
+  return new Promise(function(ok){var im=new Image();im.onload=im.onerror=function(){ok();};im.src=s;setTimeout(ok,6000);});}
 function rVid(){return window.staflyVid?staflyVid():'';}
 function rDay(at){var d=new Date(+at),t=new Date(),a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(t.getFullYear(),t.getMonth(),t.getDate()),k=Math.round((b-a)/864e5);
   return k<=0?'Today':k===1?'Yesterday':k<7?DAYS[(d.getDay()+6)%7].slice(0,3):d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];}
@@ -13983,7 +13990,7 @@ function rRaw(path,b){var A=window.staflyApi||'https://kp-assistant.onrender.com
 function rPhotos(key,IM,O){if(IM.join('|')===O.join('|'))return Promise.resolve();var p='/items/'+encodeURIComponent(key)+'/photo',k0=0,ch=Promise.resolve();while(k0<IM.length&&IM[k0]===O[k0])k0++;
   /* photos that stay but move are read before anything is overwritten */
   return Promise.all(IM.slice(k0).map(function(s){return fetch(RAWU[s]||s).then(function(r){return r.blob();});})).then(function(B){B.forEach(function(b,n){ch=ch.then(function(){return rRaw(p+'?slot='+(k0+n),b);});});
-    return ch.then(function(){if(O.length>IM.length)return rRaw(p+'?keep='+IM.length);});});}
+    return ch.then(function(d){return O.length>IM.length?rRaw(p+'?keep='+IM.length):d;});}).then(function(d){return d&&d.photos?rWarm(d.photos[0],600):0;});}
 /* a Save button: wait for the server, take the fresh records, then leave the page with its tick */
 function rSave(el,go,msg,after){var h=el.innerHTML;el.disabled=true;el.textContent='Saving…';
   return go().then(function(){return lApi('/desk').then(function(d){rTake(d,1);},function(){});}).then(function(){if(after)after();SV.fromSave=true;done(msg);rMoneySoon();}).catch(function(e){el.disabled=false;el.innerHTML=h;bkErr(e);});}
@@ -14162,7 +14169,7 @@ function rDetails(el){var s=RD.shop,nm=val('svNm'),wn=val('svWaN').replace(/\D/g
   if(!J.length){SV.shd=null;SV.fromSave=true;return done('Shop saved');}
   return rSave(el,function(){return J.reduce(function(a,f){return a.then(f);},Promise.resolve());},'Shop saved',function(){SV.shd=null;});}
 function rPics(D){var J=[];[['img','avatar'],['cover','cover']].forEach(function(x){if(D[x[0]])J.push(function(){return fetch(D[x[0]]).then(function(r){return r.blob();}).then(function(b){var f=new FormData();f.append('kind',x[1]);f.append('photo',b,x[1]+'.jpg');RSEQ++;RPEND++;
-    return fetch((window.staflyApi||'https://kp-assistant.onrender.com')+'/api/search/seller/profile/photo?vid='+encodeURIComponent(rVid()),{method:'POST',body:f}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){RPEND--;if(!r.ok){var e=new Error(j.error||'Photo not saved. Try again');e.st=r.status;throw e;}});},function(e){RPEND--;throw e;});});});});return J;}
+    return fetch((window.staflyApi||'https://kp-assistant.onrender.com')+'/api/search/seller/profile/photo?vid='+encodeURIComponent(rVid()),{method:'POST',body:f}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){RPEND--;if(!r.ok){var e=new Error(j.error||'Photo not saved. Try again');e.st=r.status;throw e;}return rWarm(j.url,x[0]==='cover'?640:120);});},function(e){RPEND--;throw e;});});});});return J;}
 function rPhoto(el){var D=SV.shd||{},J=rPics(D);if(!D.img&&!RD.shop.logo)return toastS('Add your shop photo');if(!J.length)return history.back();
   return rSave(el,function(){return J.reduce(function(a,f){return a.then(f);},Promise.resolve());},'Photo saved',function(){SV.shd=null;});}
 function rItem(el,nw){var A=itDraft(nw?'a':'e'),n=nw?val('svIn'):val('svEn'),p=+(nw?val('svIp'):val('svEp')).replace(/\D/g,''),ds=nw?val('svId'):val('svEd'),it=nw?null:shop().items[+el.dataset.i];if(!nw&&!it)return;
@@ -14593,6 +14600,11 @@ window.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.cl
   window.svCov=function(){if(b.classList.contains('m-subon')&&!b.classList.contains('dk'))set(true);};   /* two inner pages slide over each other: together they cover the screen all the way */
   new MutationObserver(function(){var on=b.classList.contains('m-subon')&&!b.classList.contains('dk');if(on===was)return;was=on;n=0;if(on){var s=S();if(!C.parentNode&&s)s.parentNode.insertBefore(C,s);arm(560);}else{clearTimeout(tm);set(false);}}).observe(b,{attributes:true,attributeFilter:['class']});
   var s0=S();if(s0)s0.parentNode.insertBefore(C,s0);})();
+
+/* s291: the fade in of a tab page. The page is complete from its first frame; this plain sheet over it clears in 0.24 s. It starts a little see-through, so no frame is empty. It is always there
+   (one colour: it costs no drawing memory), never made again, and lies under the bottom bar, which stays as it is. */
+(function(){var P=document.getElementById('mPage');if(!P||!P.animate)return;var V=document.createElement('i'),a=null;V.id='svFade';V.setAttribute('aria-hidden','true');P.parentNode.insertBefore(V,P.nextSibling);
+  window.svFade=function(){if(document.body.classList.contains('dk'))return;if(a)a.cancel();a=V.animate([{opacity:.7},{opacity:0}],{duration:240,easing:'ease-out'});};})();
 
 /* s253: A REDRAW OF THE PAGE YOU ARE ON CHANGES ONLY WHAT CHANGED. Until now every small action (a switch, a tab inside a page, a filter, a new chat
    message, a server answer) threw the whole page away and built it again from text. Each part that had a drawing layer of its own (anything that had
