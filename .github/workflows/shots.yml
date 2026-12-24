@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   shots:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.page == 'engines' && 'ubuntu-24.04' || 'ubuntu-latest' }} # this Playwright's WebKit does not run on a newer Ubuntu
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
