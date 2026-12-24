@@ -20,14 +20,14 @@ async function iphone(name) {
   const all = JSON.parse(sim('list', '-j', 'devices', 'available')).devices, k = Object.keys(all).find((x) => x.endsWith('iOS-' + IOS.replace('.', '-')));
   if (!k) throw new Error('no iOS ' + IOS + ' here, only ' + Object.keys(all).join(', '));
   const d = all[k].find((x) => x.name === name); if (!d) throw new Error('no ' + name + ' in ' + k + ': ' + all[k].map((x) => x.name).join(', '));
-  const t0 = Date.now(), s = await ask('POST', '/session', { capabilities: { firstMatch: [{}], alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': d.udid, 'appium:platformVersion': IOS, 'appium:deviceName': name, 'appium:derivedDataPath': '/tmp/wda-' + IOS,
+  const t0 = Date.now(), s = await ask('POST', '/session', { capabilities: { firstMatch: [{}], alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': d.udid, 'appium:platformVersion': IOS, 'appium:deviceName': name, 'appium:derivedDataPath': '/tmp/wda', 'appium:usePrebuiltWDA': fs.existsSync('/tmp/wda/Build/Products'),
     'appium:wdaLaunchTimeout': 420000, 'appium:wdaConnectionTimeout': 420000, 'appium:simulatorStartupTimeout': 420000, 'appium:newCommandTimeout': 600, 'appium:connectHardwareKeyboard': false, 'appium:forceSimulatorSoftwareKeyboardPresence': true, 'appium:safariInitialUrl': S.blank, 'appium:webviewConnectTimeout': 60000 } } });
   const at = '/session/' + s.sessionId, run = (script, ...args) => ask('POST', at + '/execute/sync', { script, args });
   say(NAME + name + ': iOS ' + s.capabilities.platformVersion + ', ready after ' + Math.round((Date.now() - t0) / 1000) + ' s');
   const x = { js: (f, ...a) => run('return (' + f + ').apply(null, arguments)', ...a), go: (url) => ask('POST', at + '/url', { url }), tapAt: (X, Y) => run('mobile: tap', { x: X, y: Y }),
     picture: async (f) => { sim('io', d.udid, 'screenshot', '--type=jpeg', f); execFileSync('sips', ['-Z', '1300', f], { stdio: 'ignore' }); }, turn: async (o) => { await ask('POST', at + '/orientation', { orientation: o }); },
-    // letters come from the phone's own keyboard, so the app is asked for them, not the page
-    write: async (t) => { const c = await ask('GET', at + '/context'); await ask('POST', at + '/context', { name: 'NATIVE_APP' }); try { const e = await ask('POST', at + '/element', { using: '-ios predicate string', value: 'hasKeyboardFocus == 1' }); await ask('POST', at + '/element/' + Object.values(e)[0] + '/value', { text: t }); } finally { await ask('POST', at + '/context', { name: c }); } },
+    // letters go in as key presses to the app that has the keyboard, not through the page
+    write: async (t) => { const c = await ask('GET', at + '/context'); await ask('POST', at + '/context', { name: 'NATIVE_APP' }); try { await ask('POST', at + '/actions', { actions: [{ type: 'key', id: 'keys', actions: [...t].flatMap((k) => [{ type: 'keyDown', value: k }, { type: 'keyUp', value: k }]) }] }); } finally { await ask('POST', at + '/context', { name: c }); } },
     end: async () => { await ask('DELETE', at).catch(() => {}); try { sim('shutdown', d.udid); } catch (_) {} } };
   return x;
 }
@@ -40,7 +40,7 @@ async function chrome(name) {
 
 // ---- what both can do -------------------------------------------------------------------------------------------------
 const HOW = () => { const v = visualViewport, a = document.activeElement, r = a && a !== document.body && a.getBoundingClientRect(), n = (x) => Math.round(x * 10) / 10, box = (s) => { const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length); if (!e) return undefined; const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(n).join(' '); };
-  return { inner: innerWidth + 'x' + innerHeight, seen: n(v.width) + 'x' + n(v.height), scale: Math.round(v.scale * 1e4) / 1e4, off: n(v.offsetLeft) + ' ' + n(v.offsetTop), scroll: scrollX + ' ' + scrollY, field: r ? (a.id || a.tagName) + ' ' + [r.left, r.top, r.right, r.bottom].map(n).join(' ') + ' letters ' + getComputedStyle(a).fontSize : 'none', head: box('#mSub .wa-h'), bar: box('#mSub .m-comp'), sub: box('#mSub'), viewport: document.querySelector('meta[name=viewport]').content }; };
+  const pg = document.getElementById('mPage'); return { inner: innerWidth + 'x' + innerHeight, doc: document.documentElement.clientHeight, page: pg && pg.offsetHeight, seen: n(v.width) + 'x' + n(v.height), scale: Math.round(v.scale * 1e4) / 1e4, off: n(v.offsetLeft) + ' ' + n(v.offsetTop), scroll: scrollX + ' ' + scrollY, field: r ? (a.id || a.tagName) + ' ' + [r.left, r.top, r.right, r.bottom].map(n).join(' ') + ' letters ' + getComputedStyle(a).fontSize : 'none', head: box('#mSub .wa-h'), bar: box('#mSub .m-comp'), sub: box('#mSub'), viewport: document.querySelector('meta[name=viewport]').content }; };
 async function phone(name) {
   const x = await (TRY ? chrome : iphone)(name), nm = NAME + name.replace(/ \(.*/, '').replace(/ /g, '-'); let n = 0, dx = 0, dy = 0;
   const till = async (f, what, a = [], ms = 15000) => { for (const t0 = Date.now(); ;) { const r = await x.js(f, ...a).catch(() => null); if (r) return r; if (Date.now() - t0 > ms) throw new Error('waited in vain: ' + what); await sleep(250); } };

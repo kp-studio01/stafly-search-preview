@@ -39,6 +39,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4 # the program that taps, built once
+        with:
+          path: /tmp/wda
+          key: wda-13.13.1-xcode${{ matrix.xcode }}
       - name: Walk
         env:
           NAME: ${{ matrix.name }}
@@ -46,23 +50,10 @@ jobs:
           PHONES: ${{ matrix.phones }}
         run: |
           sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
-          node --version && npm i -g appium@4.1.0 >/dev/null && appium driver install --source=npm appium-xcuitest-driver@13.13.1
+          npm i -g appium@4.1.0 >/dev/null && appium driver install --source=npm appium-xcuitest-driver@13.13.1 >/dev/null
           node .github/shots/iphone.js
-      - uses: actions/upload-artifact@v4
+      - name: Save to its own branch
         if: always()
-        with:
-          name: ${{ matrix.name }}
-          path: shots
-  iphone-save:
-    needs: iphone
-    if: always() && inputs.page == 'iphone'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: shots
-          merge-multiple: true
-      - name: Save to shots-out branch
         run: |
-          cd shots && git init -q -b shots-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "iphone shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
+          cd shots && git init -q -b shots-${{ matrix.name }} && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "iphone shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-${{ matrix.name }}
