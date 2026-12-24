@@ -26,14 +26,14 @@ jobs:
         run: |
           cd shots && git init -q -b shots-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "map shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
-  # the real Safari of an iPhone, with its keyboard: only a Mac has it. page=iphone: both systems, iphone18 or iphone26: only that one
+  # the real Safari of an iPhone, with its keyboard: only a Mac has it. page=iphone: both systems, iphone18 or iphone26: only that one; with -intel behind it on GitHub's older Macs, which are often free sooner
   iphone:
     if: startsWith(inputs.page, 'iphone')
     strategy:
       fail-fast: false
       matrix:
-        name: ${{ fromJSON(inputs.page == 'iphone18' && '["ios18"]' || inputs.page == 'iphone26' && '["ios26"]' || '["ios18","ios26"]') }}
-    runs-on: ${{ matrix.name == 'ios18' && 'macos-15' || 'macos-26' }}
+        name: ${{ fromJSON(startsWith(inputs.page, 'iphone18') && '["ios18"]' || startsWith(inputs.page, 'iphone26') && '["ios26"]' || '["ios18","ios26"]') }}
+    runs-on: ${{ format('{0}{1}', matrix.name == 'ios18' && 'macos-15' || 'macos-26', endsWith(inputs.page, '-intel') && '-intel' || '') }}
     timeout-minutes: 45
     env: # which system, which of the Mac's Xcodes has it, which phones
       IOS: ${{ matrix.name == 'ios18' && '18.5' || '26.5' }}
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/cache@v4 # the program that taps, built once
         with:
           path: /tmp/wda
-          key: wda-13.13.1-xcode${{ env.XCODE }}
+          key: wda-13.13.1-xcode${{ env.XCODE }}-${{ runner.arch }}
       - name: Walk
         env:
           NAME: ${{ matrix.name }}
