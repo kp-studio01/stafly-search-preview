@@ -19,6 +19,8 @@ const WALKS={
  seller:{url:E.test,ls:{stafly_hi:'1',stafly_sellmode:'1'},async go({tap,shot,back,type,p}){await shot('today');await tap('[data-mtab=sOrders]');await shot('orders');await tap('#mPage [data-svoop]');await shot('order-in-the-list');await tap('#mPage [data-svord]');await shot('order');await back();await tap('[data-mtab=sChats]');await shot('chats');await tap('#mPage [data-svtalk]');await type('#svMsg','Yes, we have it');await shot('chat');await tap('#mSub .wa-send');await shot('sent');await back();
   await tap('[data-mtab=sShop]');await shot('shop');await tap('#mPage [data-svsub=sDetails]');await shot('edit-shop');await back();await tap('#mPage [data-svitem]');await shot('item');await back();await tap('[data-mdrw]');await shot('menu');}},
 };
+// the same look around, on the test page
+WALKS.lookt={...WALKS.look,url:E.test};
 async function walk(look,th,what){const[engine,dev]=LOOK[look],W=WALKS[what],nm=[look,th,what].join('-'),line=(t,v)=>say(nm+' | '+t+': '+(typeof v==='string'?v:JSON.stringify(v)));let n=0;
  const b=await pw[engine].launch(engine==='chromium'?{args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}:{}),c=await b.newContext({...dev,colorScheme:th,serviceWorkers:'block'});
  await c.addInitScript(([t,ls])=>{try{localStorage.setItem('stafly_theme',t);for(const k in ls)localStorage.setItem(k,ls[k]);}catch(_){}},[th,W.ls]);

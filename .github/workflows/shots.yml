@@ -28,13 +28,13 @@ jobs:
           git add -A && git commit -qm "map shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
   # the real Safari of an iPhone, with its keyboard: only a Mac has it. page=iphone: both systems, iphone18 or iphone26: only that one; with -intel behind it on GitHub's older Macs, which are often free sooner
   iphone:
-    if: startsWith(inputs.page, 'iphone')
+    if: startsWith(inputs.page, 'iphone') && inputs.page != 'iphonelook'
     strategy:
       fail-fast: false
       matrix:
         name: ${{ fromJSON(startsWith(inputs.page, 'iphone18') && '["ios18"]' || startsWith(inputs.page, 'iphone26') && '["ios26"]' || '["ios18","ios26"]') }}
     runs-on: ${{ format('{0}{1}', matrix.name == 'ios18' && 'macos-15' || 'macos-26', endsWith(inputs.page, '-intel') && '-intel' || '') }}
-    timeout-minutes: 45
+    timeout-minutes: 100 # an Intel Mac needs half an hour before iOS 26 is awake
     env: # which system, which of the Mac's Xcodes has it, which phones
       IOS: ${{ matrix.name == 'ios18' && '18.5' || '26.5' }}
       XCODE: ${{ matrix.name == 'ios18' && '16.4' || '26.6' }}
@@ -57,4 +57,35 @@ jobs:
         if: always()
         run: |
           cd shots && git init -q -b shots-${{ matrix.name }} && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -name '*.mp4' -size +45M -print -delete # GitHub takes no file over 100 MB, and one refused film lost every other answer
           git add -A && git commit -qm "iphone shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-${{ matrix.name }}
+  # page=iphonelook: only looking, in a few minutes: a plain page, the main page and the test page side by side on two kinds of Macs. Says whether a blank picture is the Mac's fault or the page's.
+  iphone-look:
+    if: inputs.page == 'iphonelook'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          (python3 -m http.server 8000 >/dev/null 2>&1 &)
+          mkdir shots
+          ID=$(xcrun simctl create look "iPhone 16" com.apple.CoreSimulator.SimRuntime.iOS-18-5)
+          xcrun simctl boot $ID && xcrun simctl bootstatus $ID -b | tail -1
+          look() { xcrun simctl openurl $ID "http://localhost:8000/$2"; for n in 1 2; do sleep 40; xcrun simctl io $ID screenshot --type=jpeg shots/$1-$n.jpg; done; date -u +"%T $1" >> shots/look.txt; }
+          look plain .github/shots/plain.html
+          look main ".github/shots/plain.html?to=/v12/next/"
+          look test ".github/shots/plain.html?to=/v12/seller/"
+          look main-light ".github/shots/plain.html?theme=light&to=/v12/next/"
+          look test-light ".github/shots/plain.html?theme=light&to=/v12/seller/"
+          look plain-again .github/shots/plain.html
+      - name: Save to its own branch
+        if: always()
+        run: |
+          cd shots && git init -q -b shots-look-${{ matrix.os }} && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "iphone look" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-look-${{ matrix.os }}

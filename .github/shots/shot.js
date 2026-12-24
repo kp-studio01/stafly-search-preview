@@ -1,6 +1,6 @@
 // Real-tile screenshots of the satellite map with several grades, for design review.
 const {chromium}=require('playwright');const fs=require('fs');
-const V0=JSON.parse(fs.readFileSync(__dirname+'/variants.json','utf8'));const PG=process.env.PAGE||'';/* page=map, demo, cap, time, live or engines picks that job; the settings are in variants.json */if(/^(map|demo|cap|time|live|engines)$/.test(PG))require('./'+PG+'.js');else if(V0.demo)require('./demo.js');else if(V0.first)require('./first.js');else if(V0.tiles||V0.boxes)require('./tiles.js');else if(V0.walk)require('./walk.js');else (async()=>{const page=process.env.PAGE||'v12/brand/index.html';const b=await chromium.launch();
+const V0=JSON.parse(fs.readFileSync(__dirname+'/variants.json','utf8'));const PG=process.env.PAGE||'';/* page=map, demo, cap, time, live, engines or cost picks that job; the settings are in variants.json */if(/^(map|demo|cap|time|live|engines|cost)$/.test(PG))require('./'+PG+'.js');else if(V0.demo)require('./demo.js');else if(V0.first)require('./first.js');else if(V0.tiles||V0.boxes)require('./tiles.js');else if(V0.walk)require('./walk.js');else (async()=>{const page=process.env.PAGE||'v12/brand/index.html';const b=await chromium.launch();
 const V=JSON.parse(fs.readFileSync(__dirname+'/variants.json','utf8'));const out=[];
 for(const theme of ['dark','light']) for(const [w,h,d,name] of [[390,844,2,'phone'],[1280,760,1,'desk']]){
   const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:d,colorScheme:theme});
