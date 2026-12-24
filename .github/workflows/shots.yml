@@ -33,11 +33,11 @@ jobs:
       fail-fast: false
       matrix:
         name: ${{ fromJSON(inputs.page == 'iphone18' && '["ios18"]' || inputs.page == 'iphone26' && '["ios26"]' || '["ios18","ios26"]') }}
-    runs-on: macos-15
+    runs-on: ${{ matrix.name == 'ios18' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 45
     env: # which system, which of the Mac's Xcodes has it, which phones
-      IOS: ${{ matrix.name == 'ios18' && '18.5' || '26.2' }}
-      XCODE: ${{ matrix.name == 'ios18' && '16.4' || '26.3' }}
+      IOS: ${{ matrix.name == 'ios18' && '18.5' || '26.5' }}
+      XCODE: ${{ matrix.name == 'ios18' && '16.4' || '26.6' }}
       PHONES: ${{ matrix.name == 'ios18' && 'iPhone SE (3rd generation),iPhone 16' || 'iPhone 17' }}
     steps:
       - uses: actions/checkout@v4
