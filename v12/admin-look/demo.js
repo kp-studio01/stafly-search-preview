@@ -25,14 +25,38 @@
     shop("cuts", "Fresh Cuts Barbers", "paused", { kind: "services", businessType: "bookable", contactName: "Femi Ola", email: "cuts@example.test", ownerPhone: "2348000000107", area: "angola", spot: "Shop 6" })
   ];
   // what a shop sells, its hours and how things get to the buyer
-  var wk = function (a) { return a.reduce(function (o, x) { x[0].forEach(function (d) { o.push({ day: d, open: x[1], close: x[2] }); }); return o; }, []); }, it = function (n, p, img, mins) { return { name: n, price: p, img: img || "", cat: "", mins: mins || 0 }; }, all7 = [1, 2, 3, 4, 5, 6, 0];
+  var wk = function (a) { return a.reduce(function (o, x) { x[0].forEach(function (d) { o.push({ day: d, open: x[1], close: x[2] }); }); return o; }, []); }, it = function (n, p, img, mins, cat) { return { name: n, price: p, img: img || "", cat: cat || "", mins: mins || 0 }; }, all7 = [1, 2, 3, 4, 5, 6, 0];
+  // a big salon: more than 200 services in its own categories
+  var bigCats = ["Braids", "Twists", "Cornrows", "Ponytails", "Wigs", "Natural hair", "Kids", "Nails", "Hands and feet", "Lashes", "Brows", "Make-up"];
+  var bigList = function () {
+    var o = [], add = function (cat, n, p, mins, img) { o.push(it(n, p, img ? "tolu/" + img + ".jpg" : "", mins, cat)); };
+    [["Knotless braids", 15000, 240, "knotless"], ["Boho braids", 18000, 300, "boho"], ["Fulani braids", 12000, 180, "fulani"]].forEach(function (x) { add("Braids", x[0], x[1], x[2], x[3]); });
+    add("Ponytails", "Sleek ponytail", 6000, 60, "ponytail"); add("Nails", "Coffin nails", 5000, 90, "coffin"); add("Nails", "Stiletto nails", 5500, 90, "stiletto");
+    var size = [["Small", 4000, 60], ["Medium", 2000, 30], ["Large", 0, 0]];
+    [["shoulder length", 0, 0], ["mid-back length", 2500, 30], ["waist length", 5000, 60]].forEach(function (l) { size.forEach(function (z) {
+      [["knotless braids", 13000, 180, "knotless"], ["boho braids", 16000, 240, "boho"], ["box braids", 11000, 180], ["Fulani braids", 11000, 150, "fulani"], ["lemonade braids", 12000, 150]].forEach(function (x) { add("Braids", z[0] + " " + x[0] + ", " + l[0], x[1] + z[1] + l[1], x[2] + z[2] + l[2], x[3]); });
+    }); });
+    [["shoulder length", 0, 0], ["waist length", 4000, 60]].forEach(function (l) { size.forEach(function (z) { [["passion twists", 12000], ["Senegalese twists", 13000], ["spring twists", 11000], ["Marley twists", 11500]].forEach(function (x) { add("Twists", z[0] + " " + x[0] + ", " + l[0], x[1] + z[1] + l[1], 180 + z[2] + l[2]); }); }); });
+    ["Straight back cornrows", "Stitch cornrows", "Zigzag cornrows", "Feed-in cornrows"].forEach(function (n, i) { [4, 6, 8, 10].forEach(function (k) { add("Cornrows", n + ", " + k + " lines", 3000 + i * 1000 + k * 250, 45 + k * 6); }); });
+    [16, 20, 24, 28].forEach(function (k, i) { [["Sleek ponytail", 7000, "ponytail"], ["High ponytail", 7500], ["Low ponytail", 7000, "ponytail"], ["Curly ponytail", 8500]].forEach(function (x) { add("Ponytails", x[0] + ", " + k + " inches", x[1] + i * 1500, 60 + i * 15, x[2]); }); });
+    [["Wig install", 7000], ["Frontal install", 10000], ["Closure install", 8000], ["Wig wash and style", 5000], ["Wig colouring", 9000]].forEach(function (x) { add("Wigs", x[0] + ", short", x[1], 90); add("Wigs", x[0] + ", long", x[1] + 3000, 120); });
+    [["Wash and blow dry", 4000, 45], ["Silk press", 8000, 90], ["Deep conditioning", 5000, 60], ["Trim", 2000, 20], ["Hair colour", 12000, 120], ["Scalp treatment", 6000, 60], ["Bantu knots", 5000, 90], ["Finger coils", 7000, 120], ["Loc retwist", 7000, 120], ["Starter locs", 15000, 180]].forEach(function (x) { add("Natural hair", x[0], x[1], x[2]); });
+    [["Kids\u2019 cornrows", 2500, 60], ["Kids\u2019 box braids", 5000, 120], ["Kids\u2019 twists", 4500, 90], ["Kids\u2019 ponytail", 3000, 45], ["Kids\u2019 wash and dry", 2000, 30], ["School hair", 1500, 45]].forEach(function (x) { add("Kids", x[0], x[1], x[2]); });
+    [["plain colour", 0], ["French tip", 1500], ["nail art", 3000]].forEach(function (d) { [["Short", 0], ["Medium", 1000], ["Long", 2000]].forEach(function (z) { [["coffin nails", 4500, "coffin"], ["stiletto nails", 5000, "stiletto"], ["almond nails", 4500], ["square nails", 4000]].forEach(function (x) { add("Nails", z[0] + " " + x[0] + ", " + d[0], x[1] + z[1] + d[1], 60 + d[1] / 100, x[2]); }); }); });
+    [["Manicure", 3000, 40], ["Gel manicure", 5000, 60], ["Pedicure", 4000, 45], ["Spa pedicure", 7000, 75], ["Manicure and pedicure", 6500, 80], ["Gel polish on toes", 3500, 40], ["Nail repair", 800, 15], ["Acrylic removal", 2000, 30]].forEach(function (x) { add("Hands and feet", x[0], x[1], x[2]); });
+    [["Classic lashes", 7000], ["Hybrid lashes", 9000], ["Volume lashes", 11000], ["Wispy lashes", 10000]].forEach(function (x) { ["short", "medium", "long"].forEach(function (l, i) { add("Lashes", x[0] + ", " + l, x[1] + i * 1000, 90 + i * 15); }); });
+    [["Lash refill", 5000, 60], ["Lash removal", 2000, 30]].forEach(function (x) { add("Lashes", x[0], x[1], x[2]); });
+    [["Brow shaping", 1500, 15], ["Brow tint", 3000, 30], ["Brow lamination", 7000, 60], ["Microblading", 45000, 150], ["Brow threading", 2000, 20]].forEach(function (x) { add("Brows", x[0], x[1], x[2]); });
+    [["Birthday make-up", 12000, 90], ["Bridal make-up", 60000, 180], ["Graduation make-up", 12000, 90], ["Owambe make-up", 15000, 90], ["Photoshoot make-up", 18000, 120], ["Soft glam", 10000, 75], ["Full glam", 14000, 90], ["Make-up class, one day", 25000, 240]].forEach(function (x) { add("Make-up", x[0], x[1], x[2]); });
+    return o;
+  };
   var INFO = {
     seller1: { pin: "7.51960,4.52290", hours: wk([[all7, 540, 1260]]), delivery: { on: true, fee: 300, zones: [], pickup: true }, items: [it("Fried rice and turkey", 3000), it("Jollof rice and chicken", 2500), it("Bottled water", 200)] },
     mamatee: { pin: "7.51870,4.51630", hours: wk([[[1, 2, 3, 4, 5, 6], 540, 1200], [[0], 780, 1080]]), delivery: { on: true, fee: 300, zones: [500], pickup: true }, items: [it("Jollof rice and chicken", 2500, "food/jollof.jpg"), it("Suya and chips", 3500, "food/suya.jpg"), it("Ofada rice and ayamase", 3500), it("White rice and stew", 2000)] },
     prints: { pin: "7.51850,4.52100", hours: wk([[[1, 2, 3, 4, 5], 480, 1080]]), delivery: { on: false, fee: null, zones: [], pickup: true }, items: [it("Printing per page", 50), it("Binding", 1500)] },
     adire: { pin: "7.52180,4.51980", hours: null, delivery: { on: true, fee: 500, zones: [], pickup: true }, items: [it("Adire shirt", 8000), it("Tote bag", 5000)] },
     lash: { pin: "7.51960,4.52290", hours: wk([[[1, 2, 3, 4, 5, 6], 600, 1140]]), delivery: { on: true, fee: 1000, zones: [], pickup: false }, items: [it("Classic lash", 8000, "", 120), it("Gel nails", 5000, "", 60)] },
-    tolu: { pin: "7.51722,4.51464", hours: wk([[[1, 2, 3, 4, 5], 540, 1140], [[6], 600, 960]]), delivery: { on: true, fee: 1500, zones: [], pickup: false }, items: [it("Knotless braids", 15000, "tolu/knotless.jpg", 240), it("Boho braids", 18000, "tolu/boho.jpg", 300), it("Fulani braids", 12000, "tolu/fulani.jpg", 180), it("Sleek ponytail", 6000, "tolu/ponytail.jpg", 60), it("Coffin nails", 5000, "tolu/coffin.jpg", 90), it("Stiletto nails", 5500, "tolu/stiletto.jpg", 90)] },
+    tolu: { pin: "7.51722,4.51464", hours: wk([[[1, 2, 3, 4, 5], 540, 1140], [[6], 600, 960]]), delivery: { on: true, fee: 1500, zones: [], pickup: false }, cats: bigCats, items: bigList() },
     shawarma: { pin: "7.51990,4.52060", hours: wk([[all7, 720, 1320]]), delivery: { on: true, fee: 300, zones: [500], pickup: true }, items: [it("Chicken shawarma", 3000, "food/shawarma.jpg"), it("Beef shawarma", 3000), it("Shawarma with double sausage", 3800)] },
     sweet: { pin: "7.51790,4.52210", hours: null, delivery: { on: false, fee: null, zones: [], pickup: false }, items: [it("Meat pie", 700)] },
     gadgets: { pin: "7.52010,4.51790", hours: null, delivery: { on: false, fee: null, zones: [], pickup: true }, items: [it("Phone charger", 4500), it("Earpiece", 2500)] },
@@ -161,7 +185,7 @@
     if (p === "/api/admin/console") return { settings: settings, sellers: sellers };
     if (p === "/api/admin/orders") { var l = ordersOut(); return { orders: l, bookings: bookings, days: 30, summary: summary(l) }; }
     if (p === "/api/admin/buyers") { var j = joined(); return { total: j.length, buyers: j }; }
-    if (p.indexOf("/api/admin/shop/") === 0) { var id = decodeURIComponent(p.slice(16)), q = INFO[id], h = SH[id]; return q && h ? { sid: id, about: h.tagline || "", area: h.area, spot: h.spot, pin: q.pin, pickAt: "", hours: q.hours, open: h.status !== "paused", delivery: q.delivery, count: q.items.length, items: q.items } : null; }
+    if (p.indexOf("/api/admin/shop/") === 0) { var id = decodeURIComponent(p.slice(16)), q = INFO[id], h = SH[id]; return q && h ? { sid: id, about: h.tagline || "", area: h.area, spot: h.spot, pin: q.pin, pickAt: "", hours: q.hours, open: h.status !== "paused", delivery: q.delivery, count: q.items.length, cats: q.cats || [], items: q.items } : null; }
     if (p === "/api/admin/problems") return { problems: problems() };
     if (p === "/api/admin/me") return me;
     if (p === "/api/admin/team") return team;

@@ -557,7 +557,7 @@
       api("/api/admin/shop/" + encodeURIComponent(id)).then(function (d) {
         d.items = d.items || []; d.count = d.count || d.items.length; d.hours = d.hours || []; d.delivery = d.delivery || {}; d.delivery.zones = d.delivery.zones || []; x.d = d;
       }, function () { if (!x.d) x.d = { bad: 1 }; }).then(function () {
-        x.t = Date.now(); x.w = 0; if (L.sub !== "shop/" + id) return;
+        x.t = Date.now(); x.w = 0; if (L.sub === "items/" + id) subItems($("#sub .pg"), id); if (L.sub !== "shop/" + id) return;
         var s = by(id), a = $("#shv"), b = $("#shp"); if (!s || !a) return;
         var h = shopItems(s, x.d), k = shopFacts(s, x.d); if (a._h !== h) { a.innerHTML = h; a._h = h; } if (b && b._h !== k) { b.innerHTML = k; b._h = k; }
       });
@@ -569,11 +569,52 @@
     if (!d) return sh(t) + '<div class="itg wt"><div><span class="im"></span></div><div><span class="im"></span></div></div>';
     if (d.bad) return "";
     if (!d.items.length) return s.status === "review" ? sh(t) + emp(bk ? "calendar" : "package", "Nothing added yet", "") : "";
-    var all = A.shAll === s.sellerId, two = matchMedia("(min-width: 900px)").matches ? 6 : 4, l = all ? d.items : d.items.slice(0, two); // two full rows
-    return sh(t, d.items.length > two ? '<button type="button" class="all" data-shall="' + esc(s.sellerId) + '">' + (all ? "Show less" : "See all " + d.count.toLocaleString("en-US")) + "</button>" : "") +
-      '<div class="itg">' + l.map(function (x, i) {
-        return (x.img ? '<button type="button" data-itm="' + i + '">' : "<div>") + '<span class="im">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : kindIcon(s)) + "</span><b>" + esc(x.name) + '</b><small class="num">' + money(x.price) + (x.mins ? " \u00B7 " + minsText(x.mins) : "") + "</small>" + (x.img ? "</button>" : "</div>");
-      }).join("") + "</div>";
+    var two = matchMedia("(min-width: 900px)").matches ? 6 : 4; // two full rows
+    return sh(t) + '<div class="itg">' + d.items.slice(0, two).map(function (x, i) { return itemTile(s, x, i); }).join("") + "</div>" +
+      (d.items.length > two ? '<button type="button" class="btn sall" data-go="items/' + esc(s.sellerId) + '">See all ' + d.count.toLocaleString("en-US") + " " + t.toLowerCase() + ic("sChev") + "</button>" : "");
+  }
+  function itemTile(s, x, i, row) {
+    return (x.img ? '<button type="button" data-itm="' + i + '">' : "<div>") + (row ? "" : '<span class="im">' + (x.img ? '<img src="' + esc(small(x.img)) + '" data-full="' + esc(x.img) + '" alt="" loading="lazy">' : kindIcon(s)) + "</span>") + "<b>" + esc(x.name) + '</b><small class="num">' + money(x.price) + (x.mins ? " \u00B7 " + minsText(x.mins) : "") + "</small>" + (x.img ? "</button>" : "</div>");
+  }
+  // The small copy of a photo, the same one Search shows. When it does not come, the photo itself is asked for
+  function small(u) { return /^https:\/\/kp-assistant\.onrender\.com\//.test(u) ? "https://res.cloudinary.com/hoqerwou/image/fetch/f_auto,q_auto,c_limit,w_600,dpr_2.0/" + u : u; }
+  document.addEventListener("error", function (e) { var t = e.target, f = t && t.tagName === "IMG" && t.getAttribute("data-full"); if (f) { t.removeAttribute("data-full"); if (t.getAttribute("src") !== f) t.src = f; } }, true);
+  // ---- All the items of one shop, made for shops with hundreds: the shop's own categories, a search, every photo
+  function subItems(el, id) {
+    var s = by(id), d = s && shopData(id), t = s && s.businessType === "bookable" ? "services" : "items";
+    if (!s) { el.innerHTML = subHead("All items") + emp("sShop", "Shop not found", "It may have been deleted."); return; }
+    var top = subHead("All " + t, logo(s, "hd")) + '<p class="hsub">' + esc(s.businessName || "Unnamed") + (d && d.count ? " \u00B7 " + plural(d.count, t.slice(0, -1)) : "") + "</p>";
+    var pics = !d || !!(d.items && d.items.some(function (x) { return x.img; })); // no photos at all: a plain list, name and price
+    el.classList.toggle("wide", pics); // photos use the whole width of a computer
+    if (!d) { el.innerHTML = top + '<div class="itg al wt">' + "<div><span class=\"im\"></span></div>".repeat(6) + "</div>"; return; }
+    if (d.bad || !d.items.length) { el.innerHTML = top + (d.bad ? emp("package", "Couldn\u2019t load them", "", '<button type="button" class="btn" data-itry="' + esc(id) + '">Try again</button>') : emp(t === "services" ? "calendar" : "package", "Nothing added yet", "")); return; }
+    var cs = (d.cats || []).filter(function (c) { return d.items.some(function (x) { return inCat(x, c); }); }), k = top + JSON.stringify([d.items, cs]);
+    if ($("#ilist", el) && A.it && A.it.k === k) return; // it stands there already
+    if (cs.indexOf(A.icat) < 0) A.icat = "";
+    el.innerHTML = top +
+      (d.items.length > 6 ? '<label class="find it">' + ic("search") + '<input type="search" id="iq" placeholder="Search ' + t + '" value="' + esc(A.iq || "") + '" autocomplete="off"></label>' : "") +
+      (cs.length > 1 ? '<div class="ibar"><div class="chips">' + [""].concat(cs).map(function (c) { return '<button class="mc t' + (A.icat === c ? " on" : "") + '" type="button" data-icat="' + esc(c) + '">' + (esc(c) || "All") + "</button>"; }).join("") + "</div></div>" : "") +
+      '<div id="ilist"></div>';
+    var hold = document.createElement("div"); hold.innerHTML = d.items.map(function (x, i) { return itemTile(s, x, i, !pics); }).join("");
+    A.it = { k: k, d: d, cs: cs, rows: !pics, el: [].slice.call(hold.children), was: null };
+    drawItems();
+  }
+  function inCat(x, c) { return String(x.cat || "").toLowerCase().split(", ").indexOf(c.toLowerCase()) > -1; }
+  // The tiles are made once and only move, so no photo is loaded again while you type or change the category
+  function drawItems() {
+    var box = $("#ilist"), I = A.it, c = A.icat || "", w = String(A.iq || "").toLowerCase().split(/\s+/).filter(Boolean); if (!box || !I) return;
+    var l = I.d.items.map(function (x, i) { return i; }).filter(function (i) { var x = I.d.items[i], n = (x.name + " " + x.cat).toLowerCase(); return (!c || inCat(x, c)) && w.every(function (y) { return n.indexOf(y) > -1; }); });
+    // without a chosen category every category has its own heading, once there is something to sort
+    var g = c || I.cs.length < 2 || I.d.items.length < I.cs.length * 2 ? [{ l: l }] : I.cs.concat("").map(function (n) { return { n: n, l: l.filter(function (i) { return n ? first(I.d.items[i]) === n : !first(I.d.items[i]); }) }; });
+    function first(x) { return I.cs.filter(function (n) { return inCat(x, n); })[0] || ""; }
+    var key = JSON.stringify(g); if (I.was === key) return; I.was = key;
+    box.innerHTML = l.length ? "" : emp("search", "Nothing found", "");
+    g.forEach(function (x) {
+      if (!x.l.length) return;
+      var r = document.createElement("div"); r.className = I.rows ? "card itr" : "itg al"; x.l.forEach(function (i) { r.appendChild(I.el[i]); });
+      if (x.n != null) box.insertAdjacentHTML("beforeend", sh(esc(x.n) || "Other"));
+      box.appendChild(r);
+    });
   }
   function minsText(m) { return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); }
   // ---- Details: every line says what it is, then the fact (one or more lines) under it, as in Settings
@@ -618,7 +659,7 @@
   function waFact(s) {
     if (!s.whatsapp) return fact("message-circle", "WhatsApp", "Not connected");
     var m = s.waMonth || {}, days = s.waExpiresAt ? Math.ceil((ms(s.waExpiresAt) - Date.now()) / 86400000) : 99;
-    return fact("message-circle", "WhatsApp", ["Connected" + (s.waNumber ? ", " + esc(s.waNumber) : ""), m.replies ? Number(m.replies).toLocaleString("en-US") + " of " + Number(m.free).toLocaleString("en-US") + " messages this month" : "",
+    return fact("message-circle", "WhatsApp", ["Connected" + (s.waNumber ? ", " + esc(s.waNumber) : ""), m.replies ? Number(m.replies).toLocaleString("en-US") + (m.free ? " of " + Number(m.free).toLocaleString("en-US") : "") + " messages this month" : "",
       s.orders30 ? cash(s.sales30) + " from " + plural(s.orders30, "order") + " in 30 days" : "", s.waExpiresAt && days > 10 ? "Renews " + when(s.waExpiresAt) : ""], days <= 0 ? badge("red", "Ran out") : days <= 10 ? badge("amb", plural(days, "day") + " left") : "");
   }
   function subShop(el, id) {
@@ -975,7 +1016,7 @@
   // ------------------------------------------------------------ layers and Back
   // Every layer (inner page, menu, sheet) adds one history step, so the phone's
   // Back closes the top one. Pages read the address: #orders, #order/SW-..., #team
-  var SUBS = { order: subOrder, booking: subBooking, problem: subProblem, problems: subProblems, shop: subShop, buyer: subBuyer, analytics: subAnalytics, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
+  var SUBS = { order: subOrder, booking: subBooking, problem: subProblem, problems: subProblems, shop: subShop, items: subItems, buyer: subBuyer, analytics: subAnalytics, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
   var L = { pos: {}, sub: "", drw: false, sht: null, waits: [] };
   function subHead(t, right) { return '<div class="m-h c"><button class="circ" type="button" data-back aria-label="Back">' + ic("sBack") + "</button><h1>" + t + "</h1>" + (right || "<span></span>") + "</div>"; }
   function parseHash() {
@@ -990,7 +1031,7 @@
   function showSub(h, cameBack) {
     var el = $("#sub"), first = !el.classList.contains("in");
     if (L.sub) L.pos[L.sub] = el.scrollTop;
-    L.sub = h; if (!cameBack) A.boN = 10; renderSub();
+    L.sub = h; if (!cameBack) { A.boN = 10; A.iq = A.icat = ""; } renderSub();
     if (first) { el.scrollTop = 0; requestAnimationFrame(function () { el.classList.add("in"); }); document.body.classList.add("subon"); }
     else el.scrollTop = cameBack ? L.pos[h] || 0 : 0; // Back lands where you left the page
   }
@@ -999,6 +1040,7 @@
     if (!L.sub) return;
     var p = parseHash(), box = $("#sub .pg"), k = L.sub.split("/")[0], arg = L.sub.slice(k.length + 1);
     if (p.sub !== L.sub) { /* address moved on */ }
+    box.classList.remove("wide");
     (SUBS[k] || subTeam)(box, arg); fitSwitches(box);
   }
   function back() {
@@ -1019,7 +1061,7 @@
   }
   function syncFromHash() {
     var p = parseHash();
-    if (p.sub) { if (L.sub !== p.sub) showSub(p.sub, true); }
+    if (p.sub) { if (L.sub !== p.sub) { if (L.after) L.sub = p.sub; else showSub(p.sub, true); } } // on the way to a tab the pages in between are not shown
     else { if (L.sub) hideSub(); if (p.tab !== A.tab) { A.tab = p.tab; setTab(p.tab); renderTab(); } }
   }
   window.addEventListener("popstate", function () {
@@ -1127,8 +1169,9 @@
     if (has("data-approve")) { var s1 = by(g("data-approve")) || {}; confirmIt("Approve " + (s1.businessName || "this shop") + "?", s1.fromSearch ? "Buyers see it on Stafly right away." : "They go live on Stafly" + (s1.whatsapp ? "." : ". Connect their WhatsApp next."), "Approve").then(function (ok) { if (ok) decide(s1.sellerId, "approve"); }); return; }
     if (has("data-decline")) { askFix(g("data-decline"), "decline"); return; }
     if (has("data-unapprove")) { askFix(g("data-unapprove"), "reset"); return; }
-    if (has("data-shall")) { var sa = g("data-shall"); A.shAll = A.shAll === sa ? "" : sa; var sv = $("#shv"), sh1 = shopItems(by(sa), A.sd[sa] && A.sd[sa].d); sv.innerHTML = sh1; sv._h = sh1; return; }
-    if (has("data-itm")) { openItem(L.sub.slice(5), +g("data-itm")); return; }
+    if (has("data-icat")) { A.icat = g("data-icat"); $$("[data-icat]").forEach(function (b) { b.classList.toggle("on", b === t); }); inView(t); drawItems(); var su = $("#sub"), up = $("#ilist").offsetTop - $(".ibar").offsetHeight; if (su.scrollTop > up) su.scrollTop = up; return; } // the list starts under the categories
+    if (has("data-itry")) { delete A.sd[g("data-itry")]; renderSub(); return; }
+    if (has("data-itm")) { openItem(L.sub.slice(L.sub.indexOf("/") + 1), +g("data-itm")); return; }
     if (has("data-viewas")) { e.preventDefault(); var href = t.href; confirmIt("Open their dashboard?", OWNER ? "It opens as them. What you change there changes their real shop." : "You can look but not change anything.", "Open").then(function (ok) { if (ok) window.open(href, "_blank", "noopener"); }); return; }
     if (has("data-savenote")) { var id = g("data-savenote"), v = $("#snote").value; post("/api/admin/note", { sellerId: id, note: v }).then(function () { var s = by(id); if (s) s.note = v; toast("Note saved"); }).catch(function (x) { toast(x.message); }); return; }
     if (has("data-wa")) { waSheet(g("data-wa")); return; }
@@ -1157,7 +1200,9 @@
     if (e.target.id === "oq") { A.q = e.target.value; drawOrders(); }
     if (e.target.id === "sq") { A.sq = e.target.value; drawShops(); }
     if (e.target.id === "bq") { A.bq = e.target.value; drawBuyers(); }
+    if (e.target.id === "iq") { A.iq = e.target.value; if (A.icat) { A.icat = ""; $$("[data-icat]").forEach(function (b, i) { b.classList.toggle("on", !i); }); $(".ibar .chips").scrollTo({ left: 0, behavior: "smooth" }); } drawItems(); } // a search looks through all of them
   });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest && e.target.closest(".find")) e.target.blur(); }); // the keyboard goes away, the answers stay
   window.addEventListener("resize", function () { moveThumb(true); fitSwitches(document); });
 
   // ------------------------------------------------------------ keep fresh
@@ -1177,7 +1222,7 @@
 
   // ------------------------------------------------------------ start
   var p0 = parseHash();
-  A.tab = p0.tab || (p0.k === "order" || p0.k === "booking" ? "orders" : p0.k === "shop" ? "shops" : p0.k === "buyer" ? "buyers" : "today");
+  A.tab = p0.tab || (p0.k === "order" || p0.k === "booking" ? "orders" : p0.k === "shop" || p0.k === "items" ? "shops" : p0.k === "buyer" ? "buyers" : "today");
   $("#pg").innerHTML = '<div class="load"><span class="spin"></span></div>';
   drawTabs();
   load().then(function () {
