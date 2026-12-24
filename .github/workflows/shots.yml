@@ -18,7 +18,7 @@ jobs:
           node-version: 20
       - name: Shoot
         run: |
-          mkdir -p shots /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          mkdir -p shots /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium ${{ inputs.page == 'engines' && 'webkit firefox' || '' }} >/dev/null
           cd $GITHUB_WORKSPACE && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2
           NODE_PATH=/tmp/pw/node_modules PAGE="${{ inputs.page }}" node .github/shots/shot.js
       - name: Save to shots-out branch
