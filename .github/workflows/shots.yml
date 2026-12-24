@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   shots:
-    if: inputs.page != 'iphone'
+    if: ${{ !startsWith(inputs.page, 'iphone') }}
     runs-on: ${{ inputs.page == 'engines' && 'ubuntu-24.04' || 'ubuntu-latest' }} # this Playwright's WebKit does not run on a newer Ubuntu
     steps:
       - uses: actions/checkout@v4
@@ -26,31 +26,32 @@ jobs:
         run: |
           cd shots && git init -q -b shots-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "map shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
-  # the real Safari of an iPhone, with its keyboard: only a Mac has it
+  # the real Safari of an iPhone, with its keyboard: only a Mac has it. page=iphone: both systems, iphone18 or iphone26: only that one
   iphone:
-    if: inputs.page == 'iphone'
+    if: startsWith(inputs.page, 'iphone')
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: ios18, ios: '18.5', xcode: '16.4', phones: 'iPhone SE (3rd generation),iPhone 16' }
-          - { name: ios26, ios: '26.2', xcode: '26.3', phones: 'iPhone 17' }
+        name: ${{ fromJSON(inputs.page == 'iphone18' && '["ios18"]' || inputs.page == 'iphone26' && '["ios26"]' || '["ios18","ios26"]') }}
     runs-on: macos-15
     timeout-minutes: 45
+    env: # which system, which of the Mac's Xcodes has it, which phones
+      IOS: ${{ matrix.name == 'ios18' && '18.5' || '26.2' }}
+      XCODE: ${{ matrix.name == 'ios18' && '16.4' || '26.3' }}
+      PHONES: ${{ matrix.name == 'ios18' && 'iPhone SE (3rd generation),iPhone 16' || 'iPhone 17' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4 # the program that taps, built once
         with:
           path: /tmp/wda
-          key: wda-13.13.1-xcode${{ matrix.xcode }}
+          key: wda-13.13.1-xcode${{ env.XCODE }}
       - name: Walk
         env:
           NAME: ${{ matrix.name }}
-          IOS: ${{ matrix.ios }}
-          PHONES: ${{ matrix.phones }}
         run: |
-          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          sudo xcode-select -s /Applications/Xcode_$XCODE.app
           npm i -g appium@4.1.0 >/dev/null && appium driver install --source=npm appium-xcuitest-driver@13.13.1 >/dev/null
+          (python3 -m http.server 8000 >/dev/null 2>&1 &) # for a page that is not published yet: http://localhost:8000/v12/seller/ in variants.json
           node .github/shots/iphone.js
       - name: Save to its own branch
         if: always()
