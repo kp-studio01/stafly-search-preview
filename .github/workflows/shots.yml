@@ -34,7 +34,7 @@ jobs:
       matrix:
         name: ${{ fromJSON(startsWith(inputs.page, 'iphone18') && '["ios18"]' || startsWith(inputs.page, 'iphone26') && '["ios26"]' || '["ios18","ios26"]') }}
     runs-on: ${{ format('{0}{1}', matrix.name == 'ios18' && 'macos-15' || 'macos-26', endsWith(inputs.page, '-intel') && '-intel' || '') }}
-    timeout-minutes: 45
+    timeout-minutes: 100 # an Intel Mac needs half an hour before iOS 26 is awake
     env: # which system, which of the Mac's Xcodes has it, which phones
       IOS: ${{ matrix.name == 'ios18' && '18.5' || '26.5' }}
       XCODE: ${{ matrix.name == 'ios18' && '16.4' || '26.6' }}
