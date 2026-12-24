@@ -57,6 +57,7 @@ jobs:
         if: always()
         run: |
           cd shots && git init -q -b shots-${{ matrix.name }} && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -name '*.mp4' -size +45M -print -delete # GitHub takes no file over 100 MB, and one refused film lost every other answer
           git add -A && git commit -qm "iphone shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-${{ matrix.name }}
   # page=iphonelook: only looking, in a few minutes: a plain page, the main page and the test page side by side on two kinds of Macs. Says whether a blank picture is the Mac's fault or the page's.
   iphone-look:
