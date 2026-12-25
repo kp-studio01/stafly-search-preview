@@ -32,6 +32,7 @@ const WALKS = {
     const L = await p.evaluate(() => { window.__on = false; return window.__log; }); fs.writeFileSync(`shots/android-${name}-join.json`, JSON.stringify(L)); L.filter((x) => x[0] !== 'f').forEach((x) => say('  ' + x.join(' '))); } };
 (async () => { fs.mkdirSync('shots', { recursive: true });
   adb('shell settings put secure show_ime_with_hard_keyboard 1'); adb('shell settings put system screen_off_timeout 1800000');
+  try { adb('shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS'); } catch (_) {}   /* or Chrome asks for it over the page */
   say(adb('shell getprop ro.build.version.release').trim() + ' chrome ' + (adb('shell dumpsys package com.android.chrome | grep versionName').trim().split('\n')[0] || '') + ' keyboard ' + adb('shell settings get secure default_input_method').trim());
   const [dev] = await _android.devices(); dev.setDefaultTimeout(90000);
   for (const [name, url] of V.pages) for (const w of V.walks) { say(`== ${name} ${w}`); try {
