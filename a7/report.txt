@@ -1,0 +1,112 @@
+Android 7.0 (API 24), Android SDK built for x86, page engine unknown: 
+screen Physical size: 1080x2400; Physical density: 420; way of going back: three buttons (old Android); keyboard com.android.inputmethod.latin/.LatinIME; browser there: package:com.android.webview package:org.chromium.webview_shell
+test build put on the phone: Success
+Android 7.0 (API 24), Android SDK built for x86, page engine unknown: 
+screen Physical size: 1080x2400; Physical density: 420; way of going back: three buttons (old Android); keyboard com.android.inputmethod.latin/.LatinIME; browser there: package:com.android.webview package:org.chromium.webview_shell
+  test computer: 2855 of 15983 MB in use; the test phone's program: 1344 MB, running for 20 s
+== the icon
+-- the icon among the apps
+    (the home screen did not open its list of apps: a short rest, then once more)
+  BAD stopped: no Stafly among the apps: TextView "Welcome" [0,95,560,214] ; TextView "Wallpapers, widgets, & settings" [0,235,930,306] ; TextView "Touch & hold background to customize" [0,320,912,377] ; Button#cling_dismiss_longpress_info "GOT IT" * [809,448,1048,590] ; TextView "Email" (Email) * [13,1634,224,1982] ; TextView "Gallery" (Gallery) * [224,1634,435,1982] ; AppWidgetHostView#qsb_widget (Search) [11,63,1069,242] ; ImageView#search_icon * [36,89,162,215] ; TextView#search_widget_text * [162,104,1032,201] ; LinearLayout#page_indicator (Home screen 1 of 1, Settings) [524,2006,556,2038] ; TextView "Phone" (Phone) * [27,2054,210,2258] ; TextView "Messaging" (Messaging) * [238,2054,421,2258] ; TextView (Apps) * [449,2054,632,2258] ; TextView "WebView Browser Tester" (WebView Browser Tester) * [660,2054,843,2258] ; TextView "Camera" (Camera) * [871,2054,1054,2258]
+  in front: com.android.launcher3/.Launcher
+  (the part "icon" took 52 s; test computer: 2823 of 15983 MB in use; the test phone's program: 1378 MB, running for 72 s)
+== the app as it comes
+-- the real page, as the phone comes
+  real, picture 1 of the opening (1383 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f3b2d2, bottom #f5f5f6
+  real, picture 2 of the opening (2944 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  real, picture 3 of the opening (4826 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  BAD real: the page did not open: could not reach the page: the page engine has no door yet
+  real: after the app's first note (ms): page asked -, its opening screen there -, its first picture -, ready -, standing still -, the page asked to show its own mark -, it does -, letting go -, gone -
+  real: no note about the page engine; first opening note: none
+  real: all in all about 155380 ms
+  (this step took 157 s)
+  (the part "first" took 158 s; test computer: 2498 of 15983 MB in use; the test phone's program: 1440 MB, running for 230 s)
+== the app around a plain test page
+-- start
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- keyboard
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+-- keyboard, the page left to itself
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- keyboard, the app makes room
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- the page reaches under the home line
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- the app keeps the bottom strip
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- light page, dark veil
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- share, copy, screen on, buzz
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- links to other apps
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- a card payment page
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- Back
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- photos: the sheet
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- photos: choose one
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- photos: choose again after saying no
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- photos: choose several
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- photos: the camera
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 152 s)
+-- photos: a field that asks for the camera only
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- any file
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- the place
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- the place, refused
+  the phone before: nothing written down
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- the phone turns light or dark
+  (this Android has no light and dark of its own)
+-- the phone on its side
+  BAD stopped: could not reach the page: the page engine has no door yet
+  in front: com.stafly.app/.MainActivity
+  (this step took 153 s)
+-- the phone closes the app in the background
+BAD: the walk ran out of time after 55 min, in the step "the phone closes the app in the background"; in front: com.stafly.app/.MainActivity
