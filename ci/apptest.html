@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121215">
+<title>App test</title>
+<style>
+html,body{margin:0;height:100%;background:#121215;color:#F4F3F7;font:15px/1.4 sans-serif}
+body.l{background:#F5F5F6;color:#121215}
+#top{position:fixed;left:0;right:0;top:0;height:44px;box-sizing:content-box;padding:0 12px;padding:env(safe-area-inset-top) 12px 0;background:#1d1d22;display:flex;align-items:center;font-size:12px}
+body.l #top{background:#fff}
+#bot{position:fixed;left:0;right:0;bottom:0;padding:8px 12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#2a1d55;display:flex}
+body.l #bot{background:#F5F5F6}
+#bot input{flex:1;min-width:0;font-size:16px;padding:10px;border-radius:10px;border:0;margin-right:8px}
+#mid{position:absolute;left:0;right:0;top:44px;top:calc(44px + env(safe-area-inset-top));bottom:60px;bottom:calc(60px + env(safe-area-inset-bottom));overflow:auto;padding:8px}
+#mid:after{content:"";display:block;clear:both}
+button,a.b,label.b{float:left;box-sizing:border-box;width:31.3%;margin:1%;height:44px;padding:0 2px;line-height:44px;overflow:hidden;white-space:nowrap;border-radius:10px;background:#2b2b31;color:inherit;border:0;font:13px/44px sans-serif;text-align:center;text-decoration:none}
+body.l button,body.l a.b,body.l label.b{background:#fff}
+#bot button{float:none;width:auto;margin:0;padding:0 14px}
+#log{clear:both;white-space:pre-wrap;word-break:break-all;font:11px/1.35 monospace;color:#b9b7c2;min-height:60px;padding-top:6px}
+#scrim{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:none;z-index:5}
+#pic{clear:both;display:block;max-height:70px}
+#probe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+</style></head><body>
+<div id="top"><span id="state">…</span></div>
+<div id="mid">
+ <button id="share">share words</button><button id="sharef">share picture</button><button id="copy">copy</button>
+ <button id="wake">screen on</button><button id="unwake">screen free</button><button id="geo">place</button>
+ <label class="b" id="l1">photo<input id="f1" type="file" accept="image/*"></label>
+ <label class="b" id="l2">photos<input id="f2" type="file" accept="image/*" multiple></label>
+ <label class="b" id="l3">camera<input id="f3" type="file" accept="image/*" capture="environment"></label>
+ <label class="b" id="l4">any file<input id="f4" type="file"></label>
+ <a class="b" id="wa1" href="intent://send/?phone=2348000000000&amp;text=Hi#Intent;scheme=whatsapp;S.browser_fallback_url=https%3A%2F%2Fwa.me%2F2348000000000%3Ftext%3DHi;end">wa intent</a>
+ <a class="b" id="wa2" href="https://wa.me/2348000000000?text=Hi" target="_blank" rel="noopener">wa blank</a>
+ <button id="wa3">wa open()</button>
+ <a class="b" id="wa4" href="whatsapp://send?phone=2348000000000&amp;text=Hi">wa plain</a>
+ <a class="b" id="map" href="https://www.google.com/maps/dir/?api=1&amp;destination=7.5185,4.5205" target="_blank" rel="noopener">map</a>
+ <a class="b" id="tel" href="tel:+2348000000000">call</a>
+ <a class="b" id="ext" href="https://example.com/">other site</a>
+ <a class="b" id="pay" href="https://paystack.com/">pay page</a>
+ <button id="layer">layer</button><button id="veil">veil</button><button id="fits">chat mode</button>
+ <button id="light">light</button><button id="buzz">buzz</button><button id="again">again</button>
+ <img id="pic" alt="">
+ <div id="log"></div>
+</div>
+<div id="scrim"></div>
+<div id="probe"></div>
+<div id="bot"><input id="t" placeholder="type here"><button id="send">send</button></div>
+<script>
+var T = window.T = { log: [], layers: 0 }, $ = function (s) { return document.getElementById(s); };
+function say(k, v) { T[k] = v; T.log.push(k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v))); $('log').textContent = T.log.slice(-8).join('\n'); try { console.log('T ' + k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v))); } catch (_) {} }
+function pad(side) { return parseFloat(getComputedStyle($('probe'))['padding' + side]) || 0; }
+function r1(n) { return Math.round(n * 10) / 10; }
+function state() { var v = window.visualViewport, b = $('bot').getBoundingClientRect(), a = document.activeElement, dark = null;
+  try { dark = matchMedia('(prefers-color-scheme: dark)').matches; } catch (_) {}
+  T.state = { ih: innerHeight, iw: innerWidth, vh: v ? r1(v.height) : -1, vo: v ? r1(v.offsetTop) : 0, sat: pad('Top'), sab: pad('Bottom'), botTop: r1(b.top), botBottom: r1(b.bottom), dpr: devicePixelRatio, sw: screen.width, sh: screen.height, focus: a && a.id || '', layers: T.layers, dark: dark, vp: document.querySelector('meta[name=viewport]').content };
+  var s = 'ih ' + innerHeight + ' vv ' + T.state.vh + '+' + T.state.vo + ' sat ' + T.state.sat + ' sab ' + T.state.sab + ' L' + T.layers;
+  if ($('state').textContent !== s) { $('state').textContent = s; try { console.log('T state: ' + JSON.stringify(T.state)); } catch (_) {} } }
+addEventListener('resize', function () { T.resizes = (T.resizes || 0) + 1; state(); });
+if (window.visualViewport) visualViewport.addEventListener('resize', function () { T.vresizes = (T.vresizes || 0) + 1; state(); });
+setInterval(state, 300); state();
+function picture() { var c = document.createElement('canvas'); c.width = 320; c.height = 200; var x = c.getContext('2d'); x.fillStyle = '#5B2FD4'; x.fillRect(0, 0, 320, 200); x.fillStyle = '#fff'; x.font = '28px sans-serif'; x.fillText('Stafly test', 60, 110);
+  return new Promise(function (ok) { c.toBlob(function (b) { ok(new File([b], 'stafly test.png', { type: 'image/png' })); }, 'image/png'); }); }
+$('share').onclick = function () { say('share', 'has ' + (typeof navigator.share)); try { navigator.share({ title: 'Stafly order', text: 'Hello from the test', url: 'https://example.com/x' }).then(function () { say('share', 'done'); }, function (e) { say('share', 'refused ' + e.name); }); } catch (e) { say('share', 'threw ' + e.message); } };
+$('sharef').onclick = function () { picture().then(function (f) { say('sharef', 'can ' + (navigator.canShare && navigator.canShare({ files: [f] }))); return navigator.share({ files: [f], title: 'A shop', text: 'A shop on Stafly https://example.com/s' }); }).then(function () { say('sharef', 'done'); }, function (e) { say('sharef', 'refused ' + (e.name || e.message)); }); };
+$('copy').onclick = function () { try { navigator.clipboard.writeText('copied by the test').then(function () { say('copy', 'done'); }, function (e) { say('copy', 'refused ' + e.name); }); } catch (e) { say('copy', 'threw ' + e.message); } };
+var held = null;
+$('wake').onclick = function () { try { navigator.wakeLock.request('screen').then(function (w) { held = w; w.addEventListener('release', function () { say('wake', 'released'); }); say('wake', 'held'); }, function (e) { say('wake', 'refused ' + e.name); }); } catch (e) { say('wake', 'threw ' + e.message); } };
+$('unwake').onclick = function () { if (held) held.release(); };
+$('geo').onclick = function () { say('geo', 'asked'); navigator.geolocation.getCurrentPosition(function (p) { say('geo', 'at ' + p.coords.latitude.toFixed(4) + ',' + p.coords.longitude.toFixed(4) + ' ±' + Math.round(p.coords.accuracy)); }, function (e) { say('geo', 'error ' + e.code + ' ' + e.message); }, { enableHighAccuracy: true, timeout: 25000 }); };
+['f1', 'f2', 'f3', 'f4'].forEach(function (id) { $(id).onchange = function () { var fs = [].slice.call(this.files); if (!fs.length) return say(id, 'none'); var f = fs[0]; say(id, fs.length + ' file(s): ' + f.name + ' ' + f.type + ' ' + f.size);
+  if (/^image\//.test(f.type) && window.createImageBitmap) createImageBitmap(f).then(function (b) { say(id + 'pic', b.width + 'x' + b.height); $('pic').src = URL.createObjectURL(f); }, function (e) { say(id + 'pic', 'not read: ' + e.message); }); this.value = ''; };
+  $(id).addEventListener('cancel', function () { say(id, 'cancelled'); }); });
+$('wa3').onclick = function () { var w = window.open('https://wa.me/2348000000000?text=Hi', '_blank', 'noopener'); say('wa3', 'open gave ' + w); };
+$('layer').onclick = function () { T.layers++; history.pushState({ l: T.layers }, '', '#l' + T.layers); state(); };
+addEventListener('popstate', function () { T.layers = Math.max(0, T.layers - 1); T.pops = (T.pops || 0) + 1; state(); });
+$('veil').onclick = function () { $('scrim').style.display = 'block'; setTimeout(function () { $('scrim').style.display = 'none'; }, 5000); };
+$('fits').onclick = function () { var m = document.querySelector('meta[name=viewport]'), on = /interactive-widget/.test(m.content); m.setAttribute('content', on ? m.content.replace(/,interactive-widget=resizes-content/, '') : m.content + ',interactive-widget=resizes-content'); say('fits', !on); };
+$('light').onclick = function () { var l = document.body.classList.toggle('l'); document.querySelector('meta[name=theme-color]').setAttribute('content', l ? '#F8F8F7' : '#121215'); document.documentElement.style.background = l ? '#F5F5F6' : '#121215'; say('light', l); };
+$('buzz').onclick = function () { say('buzz', navigator.vibrate ? String(navigator.vibrate(30)) : 'no vibrate'); };
+$('again').onclick = function () { location.reload(); };
+$('send').onclick = function () { say('sent', $('t').value); };
+say('app', 'StaflyApp ' + (typeof window.StaflyApp) + ', share ' + (typeof navigator.share) + ', wakeLock ' + (typeof navigator.wakeLock) + ', ua ' + navigator.userAgent);
+</script></body></html>

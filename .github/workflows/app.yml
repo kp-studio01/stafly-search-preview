@@ -1,0 +1,73 @@
+# The Stafly app on real Androids (emulators): one job for each Android version in run.json.
+# Each job opens the app, taps through it and puts its report and pictures in its own folder of the branch shots-app.
+# Starts when something is pushed to the branch try-app. It touches nothing else: not main, not the pages.
+name: App on Android
+on:
+  push:
+    branches: [try-app]
+permissions:
+  contents: write
+concurrency:
+  group: app-on-android
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      devices: ${{ steps.p.outputs.devices }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "devices=$(node -e "process.stdout.write(JSON.stringify(require('./run.json').devices))")" >> "$GITHUB_OUTPUT"
+      - name: An empty place for the results
+        run: |
+          mkdir "$RUNNER_TEMP/fresh" && cd "$RUNNER_TEMP/fresh" && git init -q -b shots-app
+          echo "run ${{ github.run_number }} (${{ github.run_id }}) of ${{ github.sha }}" > run.txt
+          git add . && git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "App on Android, run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-app
+  phone:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        d: ${{ fromJson(needs.plan.outputs.devices) }}
+    name: ${{ matrix.d.name }}
+    env:
+      # how the test phone is started. walk.js starts it the same way again, should the emulator itself fall over.
+      # -show-kernel: the phone's own kernel writes into this log, so that its last words can be read after such a fall
+      PHONE_OPTS: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated -show-kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --no-save ws@8 pngjs@7 jpeg-js@0.4
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 70
+        with:
+          api-level: ${{ matrix.d.api }}
+          target: ${{ matrix.d.target || 'google_apis' }}
+          arch: ${{ matrix.d.arch || 'x86_64' }}
+          profile: ${{ matrix.d.profile || 'pixel_7' }}
+          cores: 3
+          ram-size: 4096M
+          disk-size: 6000M
+          disable-animations: false
+          emulator-boot-timeout: 900
+          emulator-options: ${{ env.PHONE_OPTS }}
+          script: node ci/walk.js ${{ matrix.d.name }}
+      - name: Keep the results
+        if: always()
+        run: |
+          [ -d "out/${{ matrix.d.name }}" ] || { mkdir -p "out/${{ matrix.d.name }}"; echo "nothing came out" > "out/${{ matrix.d.name }}/report.txt"; }
+          cd "$RUNNER_TEMP" && git clone -q --depth 1 -b shots-app "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" res && cd res
+          mkdir -p "${{ matrix.d.name }}" && cp -r "$GITHUB_WORKSPACE/out/${{ matrix.d.name }}/." "${{ matrix.d.name }}/"
+          git add -A && git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "${{ matrix.d.name }}"
+          for i in 1 2 3 4 5 6 7 8; do git push -q origin shots-app && break; sleep $((RANDOM % 6 + 2)); git -c user.name=shots -c user.email=shots@users.noreply.github.com pull -q --rebase origin shots-app; done
