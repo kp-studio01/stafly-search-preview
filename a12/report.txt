@@ -1,0 +1,165 @@
+Android 12 (API 31), sdk_gphone64_x86_64, page engine com.google.android.webview 91.0.4472.114
+screen Physical size: 1080x2400; Physical density: 420; way of going back: three buttons; keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME; browser there: package:com.google.android.overlay.googlewebview package:com.google.android.webview package:com.android.chrome
+test build put on the phone: Success
+Android 12 (API 31), sdk_gphone64_x86_64, page engine com.google.android.webview 91.0.4472.114
+screen Physical size: 1080x2400; Physical density: 420; way of going back: three buttons; keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME; browser there: package:com.google.android.overlay.googlewebview package:com.google.android.webview package:com.android.chrome
+  test computer: 6274 of 15982 MB in use; the test phone's program: 4858 MB, running for 113 s
+== the icon
+-- the icon among the apps
+  found at 540,1281,781,1617 (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+  icon, picture 1 of the opening (1556 ms after the start): middle #f0f0f3, ground #f0f0f3, top #f0f0f3, bottom #f6f6f8
+  icon, picture 2 of the opening (3294 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  icon, picture 3 of the opening (5143 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  ok  a tap on the icon opens the app (com.stafly.app/.MainActivity)
+  icon: after the app's first note (ms): page asked -, its opening screen there -, its first picture -, ready -, standing still -, the page asked to show its own mark -, it does -, letting go -, gone -
+  icon: no note about the page engine; first opening note: none
+  the opening screen was over 7 s after the tap; the app says: notice update
+  (the part "icon" took 19 s; test computer: 6521 of 15982 MB in use; the test phone's program: 5017 MB, running for 132 s)
+== the app as it comes
+-- an old page engine
+  ok  the page engine of this phone is too old for the page (91): the app says what to update (notice update; buttons: Update); started in 1337 ms
+  "Update" opened com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity
+  (the part "first" took 12 s; test computer: 6568 of 15982 MB in use; the test phone's program: 5072 MB, running for 144 s)
+== the app around a plain test page
+-- start
+  started in 1620 ms; engine 91 from com.google.android.webview, bridged false
+  in front, by the phone's list of pages: com.stafly.app/.MainActivity; by its windows: com.stafly.app/.MainActivity
+  the page: {"ih":843,"iw":412,"vh":843,"vo":0,"sat":0,"sab":0,"botTop":783,"botBottom":843,"dpr":2.625,"sw":412,"sh":915,"focus":"","layers":0,"dark":false,"vp":"width=device-width,initial-scale=1,viewport-fit=cover"}
+  app: StaflyApp undefined, share undefined, wakeLock object, ua Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36 StaflyApp/1.0
+  one page unit is 2.625 x 2.625 screen dots; the page starts at 0,63
+  start: top of the screen #f8f8f7, bottom #f5f5f6; the page says nothing; edges top 63 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 63/126
+  the page's bottom bar is on rows 2119..2273 of 2400
+  ok  start: the bottom bar of the page, or its colour, reaches the bottom of the screen
+  ok  start: the page is told nothing about the clock's strip, the app keeps it free itself (0)
+-- keyboard
+  as it comes: keyboard up; page 843 -> 557 high, seen part 843+0 -> 557.3+0, the page's bar at 497.3..557.3; on the screen it is on rows 1369..1522, the keyboard starts at row 1523; edges top 63 bottom 126 keys 877 buttons true -> page reaches down false, keyboard by app true, kept 63/877
+  ok  as it comes: the page's bottom bar sits right on the keyboard
+  ok  as it comes: typing reaches the field ("hello")
+  as it comes, as in a chat: page 557 high, seen 557.3+0, bar 497.3..557.3; rows 1369..1522; edges top 63 bottom 126 keys 877 buttons true -> page reaches down false, keyboard by app true, kept 63/877
+  ok  as it comes, as in a chat: the page itself is shorter and its bar sits on the keyboard
+  ok  as it comes: keyboard away, the page is as before (843 high, seen 843+0)
+-- keyboard, the page left to itself
+  left to the page: keyboard up; page 843 -> 843 high, seen part 843+0 -> 843+0, the page's bar at 783..843; on the screen it is on rows nowhere, the keyboard starts at row 1523; edges top 63 bottom 126 keys 877 buttons true -> page reaches down false, keyboard by app false, kept 63/126
+  so  left to the page: the page's bottom bar sits right on the keyboard (forced for this test: this page engine does not tell the page about the keyboard, which is why the app itself makes the room on such phones)
+  ok  left to the page: typing reaches the field ("hello")
+  left to the page, as in a chat: page 843 high, seen 843+0, bar 783..843; rows nowhere; edges top 63 bottom 126 keys 877 buttons true -> page reaches down false, keyboard by app false, kept 63/126
+  so  left to the page, as in a chat: the page itself is shorter and its bar sits on the keyboard (forced for this test: a chat asks to be made shorter, which only the app can do, and here it is told to leave the page alone)
+  ok  left to the page: keyboard away, the page is as before (843 high, seen 843+0)
+-- keyboard, the app makes room
+  room by the app: keyboard up; page 843 -> 557 high, seen part 843+0 -> 557.3+0, the page's bar at 497.3..557.3; on the screen it is on rows 1369..1522, the keyboard starts at row 1523; edges top 63 bottom 126 keys 877 buttons true -> page reaches down false, keyboard by app true, kept 63/877
+  ok  room by the app: the page's bottom bar sits right on the keyboard
+  ok  room by the app: typing reaches the field ("hello")
+  room by the app, as in a chat: page 557 high, seen 557.3+0, bar 497.3..557.3; rows 1369..1522; edges top 63 bottom 126 keys 877 buttons true -> page reaches down false, keyboard by app true, kept 63/877
+  ok  room by the app, as in a chat: the page itself is shorter and its bar sits on the keyboard
+  ok  room by the app: keyboard away, the page is as before (843 high, seen 843+0)
+-- the page reaches under the home line
+  told to reach down: the page sees 0 of bottom space, is 891 high; bar on rows 2245..2399 of 2400; edges top 63 bottom 126 keys 0 buttons true -> page reaches down true, keyboard by app true, kept 63/0
+  after a moment: edges top 63 bottom 126 keys 0 buttons true -> page reaches down true, keyboard by app true, kept 63/0
+  reaching down: top of the screen #f8f8f7, bottom #271b50; the page says nothing; edges top 63 bottom 126 keys 0 buttons true -> page reaches down true, keyboard by app true, kept 63/0
+  so  reaching down: the page engine tells the page how much the home line needs (0 page units for 126 dots) (forced for this test: this page engine cannot tell the page about the home line, which is why the app itself keeps the strip on such phones)
+  reaching down: keyboard NOT UP; page 891 -> 891 high, seen part 891+0 -> 891+0, the page's bar at 831..891; on the screen it is on rows nowhere, the keyboard starts at row 2400; edges top 63 bottom 126 keys 0 buttons true -> page reaches down true, keyboard by app true, kept 63/0
+  so  reaching down: the page's bottom bar sits right on the keyboard (forced for this test: this page engine cannot tell the page about the home line, which is why the app itself keeps the strip on such phones)
+  so  reaching down: typing reaches the field ("") (forced for this test: this page engine cannot tell the page about the home line, which is why the app itself keeps the strip on such phones)
+  reaching down, as in a chat: page 891 high, seen 891+0, bar 831..891; rows nowhere; edges top 63 bottom 126 keys 0 buttons true -> page reaches down true, keyboard by app true, kept 63/0
+  so  reaching down, as in a chat: the page itself is shorter and its bar sits on the keyboard (forced for this test: this page engine cannot tell the page about the home line, which is why the app itself keeps the strip on such phones)
+  ok  reaching down: keyboard away, the page is as before (891 high, seen 891+0)
+-- the app keeps the bottom strip
+  told to keep the strip: the page sees 0 of bottom space, is 843 high; bar on rows 2119..2273; edges top 63 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 63/126
+  strip kept: top of the screen #f8f8f7, bottom #f5f5f6; the page says nothing; edges top 63 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 63/126
+  ok  strip kept: the page is told of no bottom space
+-- light page, dark veil
+  (this old page engine cannot let the page speak to the app: the strips keep their first colour)
+-- share, copy, screen on, buzz
+  (this old page engine cannot let the page speak to the app)
+-- links to other apps
+  ok  link "wa1": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "wa2": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "wa3": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "wa4": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "map": opens outside the app (com.google.android.apps.maps/com.google.android.maps.MapsActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "tel": opens outside the app (com.android.dialer/.main.impl.MainActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "ext": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  links, the app noted: start http://localhost:8000/ci/apptest.html
+-- a card payment page
+  ok  payment: its page opens inside the app under the small bar (the bar says: Close); edges top 63 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 189/126
+  payment: top of the screen #f5f5f6, the bar #f5f5f6, bottom #f5f5f6
+  ok  payment: "Close" goes back to our page (http://localhost:8000/ci/apptest.html#l1)
+  ok  payment: after that, Back leaves the app, the payment pages are not behind it (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity)
+  ok  payment: Back on the payment page also goes back to our page
+-- Back
+  ok  Back closes what the page opened, one at a time (2, 0), and stays in the app
+  ok  Back on the first page leaves the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity)
+  opened again after Back had left it: 1 notes, http://localhost:8000/ci/apptest.html; com.stafly.app/.MainActivity (since Android 12 the phone keeps an app that was left with Back)
+-- photos: the sheet
+  ok  photo: the app's own sheet comes up (Take a photo, Choose a photo); in front: com.stafly.app/.MainActivity
+  ok  photo: Back closes the sheet
+  the page: null
+-- photos: choose one
+    the phone opened com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+    (0) on it: CompoundButton "Large files" * [64,189,368,315] ; CompoundButton "This week" * [390,189,690,315] ; TextView#header_title "Recent images" [63,315,890,473] ; TextView#sub_menu_list (List view) * [890,331,1017,457] ; ImageButton (Show roots) * [0,63,147,189] ; TextView "Recent" [189,90,354,161] ; TextView#option_menu_search (Search) * [827,63,954,189] ; ImageView (More options) * [954,63,1080,189] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [64,484,366,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [240,484,366,610] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [388,484,691,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [565,484,691,610] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [713,484,1016,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [890,484,1016,610] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [64,809,366,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [240,809,366,935] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [388,809,691,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [565,809,691,935] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [713,809,1016,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [890,809,1016,935] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [64,1134,366,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [240,1134,366,1260] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [388,1134,691,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [565,1134,691,1260] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [713,1134,1016,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [890,1134,1016,1260]
+  ok  photo chosen: the page gets it and can read it (1 file(s): stafly-pic-3.jpg image/jpeg 55114, 1200x900; the app: photo copied, 55114 bytes, try 1)
+-- photos: choose again after saying no
+    the phone opened com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+  ok  photo: after leaving the chooser without a picture, the sheet opens again (the page: null)
+-- photos: choose several
+    the phone opened com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+    (0) on it: CompoundButton "Large files" * [64,189,368,315] ; CompoundButton "This week" * [390,189,690,315] ; TextView#header_title "Recent images" [63,315,890,473] ; TextView#sub_menu_list (List view) * [890,331,1017,457] ; ImageButton (Show roots) * [0,63,147,189] ; TextView "Recent" [189,90,354,161] ; TextView#option_menu_search (Search) * [827,63,954,189] ; ImageView (More options) * [954,63,1080,189] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [64,484,366,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [240,484,366,610] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [388,484,691,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [565,484,691,610] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [713,484,1016,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [890,484,1016,610] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [64,809,366,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [240,809,366,935] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [388,809,691,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [565,809,691,935] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [713,809,1016,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [890,809,1016,935] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [64,1134,366,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [240,1134,366,1260] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [388,1134,691,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [565,1134,691,1260] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [713,1134,1016,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [890,1134,1016,1260]
+    (1) on it: CompoundButton "Large files" * [64,189,368,315] ; CompoundButton "This week" * [390,189,690,315] ; TextView#header_title "Recent images" [63,315,890,473] ; TextView#sub_menu_list (List view) * [890,331,1017,457] ; ImageButton (Show roots) * [0,63,147,189] ; TextView "Recent" [189,90,354,161] ; TextView#option_menu_search (Search) * [827,63,954,189] ; ImageView (More options) * [954,63,1080,189] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [chosen] [64,484,366,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [chosen] [240,484,366,610] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [chosen] [388,484,691,787] ; FrameLayout#preview_icon (Preview the file stafly
+  ok  several photos chosen: the page gets them (2 file(s): stafly-pic-3.jpg image/jpeg 55114, 1200x900; the app: photo copied, 55114 bytes, try 1 | photo copied, 55114 bytes, try 1)
+-- photos: the camera
+    the phone opened com.android.camera2/com.android.camera.CaptureActivity
+    (0) on it: LinearLayout#mode_options_toggle (Options) * [921,1799,1048,1927] ; ImageView#three_dots (Options) [953,1831,1016,1894] ; ImageView#shutter_button (Shutter) * [0,1959,1080,2274]
+    (2) on it: ImageButton#retake_button (Retake) * [0,2011,210,2221] ; ImageButton#done_button (Done) * [429,2006,650,2227] ; ImageButton#cancel_button (Cancel) * [870,2011,1080,2221]
+  ok  photo taken: the page gets it and can read it (1 file(s): photo-1798184070156.jpg image/jpeg 72363, 1392x1856; the app's notes: none)
+  kept by the app: total 76 / -rwx------ 1 u0_a145 u0_a145_cache 72363 2026-12-25 07:34 photo-1798184070156.jpg
+-- photos: a field that asks for the camera only
+    the phone opened com.android.camera2/com.android.camera.CaptureActivity
+  ok  camera-only field: the camera opens at once
+    the phone opened com.android.camera2/com.android.camera.CaptureActivity
+    (0) on it: LinearLayout#mode_options_toggle (Options) * [921,1799,1048,1927] ; ImageView#three_dots (Options) [953,1831,1016,1894] ; ImageView#shutter_button (Shutter) * [0,1959,1080,2274]
+    (2) on it: ImageButton#retake_button (Retake) * [0,2011,210,2221] ; ImageButton#done_button (Done) * [429,2006,650,2227] ; ImageButton#cancel_button (Cancel) * [870,2011,1080,2221]
+  the page: 1 file(s): photo-1798184110619.jpg image/jpeg 75545, 1392x1856; the camera gave a photo back by itself: true; the phone kept the app meanwhile: true; the app's notes: none
+-- any file
+  ok  a field for any file: the phone's own files open (com.google.android.documentsui/com.android.documentsui.picker.PickActivity)
+    the phone opened com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+    (0) on it: CompoundButton "Images" * [64,189,319,315] ; CompoundButton "Audio" * [341,189,571,315] ; CompoundButton "Videos" * [593,189,840,315] ; CompoundButton "Documents" * [862,189,1080,315] ; TextView "BROWSE FILES IN OTHER APPS" [0,315,487,441] ; TextView#title "Drive" (Drive) [233,567,306,610] ; TextView#title "Photos" (Photos) [759,567,860,610] ; TextView#header_title "Recent files" [63,626,890,784] ; TextView#sub_menu_grid (Grid view) * [890,642,1017,768] ; ImageButton (Show roots) * [0,63,147,189] ; TextView "Recent" [189,90,354,161] ; TextView#option_menu_search (Search) * [827,63,954,189] ; ImageView (More options) * [954,63,1080,189] ; LinearLayout#item_root * [0,784,1080,976] ; TextView#title "stafly-pic-3.jpg" [189,823,465,880] ; TextView#metadata "7:29 AM, 55.11 kB, JPG image" [189,891,616,934] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [891,784,1080,973] ; LinearLayout#item_root * [0,976,1080,1168] ; TextView#title "stafly-pic-3.jpg" [189,1015,465,1072] ; TextView#metadata "7:29 AM, 55.11 kB, JPG image" [189,1083,616,1126] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [891,976,1080,1165] ; LinearLayout#item_root * [0,1168,1080,1360] ; TextView#title "stafly-pic-3.jpg" [189,1207,465,1264] ; TextView#metadata "7:29 AM, 55.11 kB, JPG image" [189,1275,616,1318] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [891,1168,1080,1357] ; LinearLayout#item_root * [0,1360,1080,1552] ; TextView#title "stafly-pic-2.jpg" [189,1399,465,1456] ; TextView#metadata "7:29 AM, 53.88 kB, JPG image" [189,1467,616,1510] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [891,1360,1080,1549] ; LinearLayout#item_root * [0,1552,1080,1744] ; TextView#title "stafly-pic-2.jpg" [189,1591,465,1648] ; TextView#metadata "7:29 AM, 53.88 kB, JPG image" [189,1659,616,1702] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [891,1552,1080,1741] ; LinearLayout#item_root * [0,1744,1080,1936] ; TextView#title "stafly-pic-2.jpg" [189,1783,465,1840] ; TextView#metadata "7:29 AM, 53.88 kB, JPG image" [189,1851,616,1894] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [891,1744,1080,1933] ; LinearLayout#item_root * [0,1936,1080,2128] ; TextView#title "stafly-pic-1.jpg" [189,1975,465,2032] ; TextView#metadata "7:28 AM, 51.78 kB, JPG image" [189,2043,616,2086] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [891,1936,1080,2125] ; LinearLayout#item_root * [0,2128,1080,2274] ; TextView#title "stafly-pic-1.jpg" [189,2167,465,2224] ; TextView#metadata "7:28 AM, 51.78 kB, JPG image" 
+  the page: 1 file(s): stafly-pic-3.jpg image/jpeg 55114; back in the app: true
+-- the place
+  the phone asks (com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity): TextView#permission_message "Allow Stafly to access this device’s loc" [133,645,947,778] ; RadioButton#permission_location_accuracy_radio_fine "Precise" * [chosen] [157,907,498,1320] ; RadioButton#permission_location_accuracy_radio_coarse "Approximate" * [582,907,923,1320] ; Button#permission_allow_foreground_only_button "While using the app" * [70,1386,1010,1533] ; Button#permission_allow_one_time_button "Only this time" * [70,1536,1010,1683] ; Button#permission_deny_button "Don’t allow" * [70,1686,1010,1833]
+  the app noted: the page asks for the place: allowed already false, the phone is being asked false
+  ok  place: the phone itself asks whether Stafly may know the place
+  ok  place: after "allow" the page gets the place (at 7.5185,4.5205 ±5)
+  ok  place: the second time there is no question (at 7.5185,4.5205 ±5)
+  ok  place, with the phone's own switch off: the app says so (Location is off on this phone / Not now / Turn on)
+  "Turn on" opened com.android.settings/.Settings$LocationSettingsActivity
+-- the place, refused
+  the phone before: android.permission.ACCESS_FINE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] ; android.permission.ACCESS_COARSE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+  ok  place refused: the page is told so (error 1 User denied Geolocation; the app noted: the page asks for the place: allowed already false, the phone is being asked false | the phone's answer about the place: {android.permission.ACCESS_FINE_LOCATION=false, android.permission.ACCESS_COARSE_LOCATION=false})
+-- the phone turns light or dark
+  so  the page is told when the phone turns light or dark, and is not started again (dark: false -> false -> false; the phone said "Night mode: no"; the app: the phone is now dark | the phone is now light) (a page engine this old does not pass it on to a page; on such a phone people only see the "update" page, never the real one)
+-- the phone on its side
+  ok  the app stays upright (412 x 843)
+-- the phone closes the app in the background
+  ok  closed by the phone in the background (13385 -> gone) and opened again: the page is where it was (#l2; the app: opened again where it was)
+  ok  and Back still goes one step back (#l1)
+-- the phone closes the app while a photo is chosen
+    the phone opened com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+    (0) on it: CompoundButton "Large files" * [64,189,368,315] ; CompoundButton "This week" * [390,189,690,315] ; TextView#header_title "Recent images" [63,315,890,473] ; TextView#sub_menu_list (List view) * [890,331,1017,457] ; ImageButton (Show roots) * [0,63,147,189] ; TextView "Recent" [189,90,354,161] ; TextView#option_menu_search (Search) * [827,63,954,189] ; ImageView (More options) * [954,63,1080,189] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [64,484,366,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [240,484,366,610] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [388,484,691,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [565,484,691,610] ; LinearLayout (stafly-pic-3.jpg, 55.11 kB, 7:29 AM) [713,484,1016,787] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [890,484,1016,610] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [64,809,366,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [240,809,366,935] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [388,809,691,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [565,809,691,935] ; LinearLayout (stafly-pic-2.jpg, 53.88 kB, 7:29 AM) [713,809,1016,1112] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [890,809,1016,935] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [64,1134,366,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [240,1134,366,1260] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [388,1134,691,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [565,1134,691,1260] ; LinearLayout (stafly-pic-1.jpg, 51.78 kB, 7:28 AM) [713,1134,1016,1437] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [890,1134,1016,1260]
+  ok  thrown out while choosing: the app comes back without falling over; the page is there again (1 file(s): stafly-pic-3.jpg image/jpeg 55114)
+-- a page that does not come
+  ok  a page that fails: the app says so (its notes, in order: answer 404  | notice broken | start  | finished  | shown )
+  ok  "Try again" opens it
+  (the part "shell" took 484 s; test computer: 7372 of 15982 MB in use; the test phone's program: 6251 MB, running for 628 s)
+== other phones
+  (the real page needs a newer page engine than this phone has)
+  (the part "sizes" took 0 s; test computer: 7373 of 15982 MB in use; the test phone's program: 6251 MB, running for 628 s)
+== no internet
+  (the real page needs a newer page engine than this phone has)
+  (the part "offline" took 0 s; test computer: 7374 of 15982 MB in use; the test phone's program: 6251 MB, running for 628 s)
+== the app file as people get it
+-- opening
+  put on the phone: Success
+  started: TotalTime: 1276
+  ok  old page engine: the "update" page (Update Android System WebView / Update)
+  (the part "release" took 9 s; test computer: 7396 of 15982 MB in use; the test phone's program: 6251 MB, running for 637 s)
+done in 10 min
