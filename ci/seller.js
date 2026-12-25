@@ -78,6 +78,6 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   server.kill();
   /* the app file as people get it (it talks to Stafly's real server): the card comes, and the real server answers an email nobody has */
   { const put2 = soft('install -r apk/seller-real.apk'); shell(`pm clear ${PKG}`); const up2 = /Success/.test(put2) && await open('card'); check(up2, 'the app as people get it: goes on and shows the card (' + put2.split('\n').pop() + ')');
-    if (up2) { await settled(null, { ms: 6000 }); type('nobody.at.all@example.com'); await wait(900); shell('input keyevent 66'); let w = null; for (let i = 0; i < 25 && !w; i++) { await wait(1500); w = node(/No Stafly account|No connection|Too many|went wrong|couldn't/); }
+    if (up2) { await settled(null, { ms: 6000 }); type('nobody.' + d.NAME + '.' + (Date.now() % 100000) + '@example.com'); await wait(900); shell('input keyevent 66'); let w = null; for (let i = 0; i < 25 && !w; i++) { await wait(1500); w = node(/No Stafly account|No connection|Too many|went wrong|couldn't/); }
       check(!!w && /No Stafly account/.test(w.desc), 'Stafly\'s real server answers the app: ' + (w ? w.desc : 'no words came in 37 s')); keep(grab(), 'real-server', { full: true }); } }
 })().catch((e) => { say('BAD stopped: ' + String(e && e.stack || e).slice(0, 600)); }).finally(() => { process.exit(0); });
