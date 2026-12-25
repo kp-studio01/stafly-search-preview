@@ -1,5 +1,8 @@
 <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>the same field tapped again</title>
-<style>body{margin:0;font:16px sans-serif}input{display:block;box-sizing:border-box;width:80%;height:52px;margin:14px;font-size:18px}</style>
-<!-- A plain page, nothing of Stafly: a field has the cursor, the keyboard is put away with Back, the same field is tapped again. Does the keyboard come? ?over=1 asks for a keyboard that lies over the page -->
-<input id="text" placeholder="text"><input id="numeric" inputmode="numeric" placeholder="numeric"><input id="tel" type="tel" placeholder="tel"><input id="decimal" inputmode="decimal" placeholder="decimal"><textarea id="area" style="margin:14px;width:80%;height:60px"></textarea>
-<script>if(/over=1/.test(location.search)&&navigator.virtualKeyboard)navigator.virtualKeyboard.overlaysContent=true;</script>
+<style>body{margin:0;font:16px sans-serif}input{display:block;box-sizing:border-box;width:80%;height:52px;margin:14px;font-size:18px}#b.box{position:fixed;left:0;right:0;bottom:0;height:300px;background:#eee;transition:transform .28s;transform:translateY(calc(0px - var(--k,0px)))}</style>
+<!-- A plain page, nothing of Stafly: a field has the cursor, the keyboard is put away with Back, the same field is tapped again. Does the keyboard come? ?over=1 asks for a keyboard that lies over the page, ?box=1 the fields
+     stand in a box at the bottom that goes up with the keyboard, ?cure=1 a field that has the cursor already loses it and gets it back with the tap -->
+<div id="b"><input id="text" placeholder="text"><input id="numeric" inputmode="numeric" maxlength="11" autocomplete="off" enterkeyhint="send" placeholder="numeric"><input id="street" type="text" maxlength="80" autocomplete="street-address" enterkeyhint="next" placeholder="street"><textarea id="area" style="margin:14px;width:80%;height:60px"></textarea></div>
+<script>const Q=s=>location.search.includes(s),V=navigator.virtualKeyboard,B=document.getElementById('b');if(Q('over=1')&&V)V.overlaysContent=true;
+if(Q('box=1')){B.className='box';if(V)V.addEventListener('geometrychange',()=>B.style.setProperty('--k',V.boundingRect.height+'px'));}
+if(Q('cure=1')){let had=null;addEventListener('pointerdown',e=>{had=document.activeElement===e.target&&!(V&&V.boundingRect.height>80)?e.target:null;},true);addEventListener('click',e=>{if(had&&had===e.target&&/INPUT|TEXTAREA/.test(had.tagName)){had.blur();had.focus({preventScroll:true});}had=null;},true);}</script>
