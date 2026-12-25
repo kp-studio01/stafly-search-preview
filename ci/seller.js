@@ -48,6 +48,11 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   check((await mock()).asked.includes('POST /api/search/email/start'), 'Continue asks the server; an email nobody has: ' + ((node(/No Stafly account/) || {}).desc || 'no words found'));
   wipe(22); await wait(600); type('tee@example.com'); await wait(900); keep(grab(), 'card-typed', { full: true }); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 });
   check(!!node('Check your email'), 'the right email: "Check your email"'); keep(grab(), 'code', { full: true });
+  /* as a person does it: out to the email app for the code and back, and the keyboard put away and a tap on the boxes */
+  { shell('input keyevent 3'); await wait(2500); soft(`shell am start -n ${ACT}`); await wait(3500); check(inFront() && !!(await keysShown()), 'code: back from another app, the keyboard is there again'); keep(grab(), 'code-back', { full: true });
+    if (await keysShown()) { shell('input keyevent 4'); await wait(1800); } const gone = !(await keysShown()); const b = node('Check your email');
+    if (inFront() && b) { const g2 = grab(); tapXY(g2.width * 0.3, b.b[3] + (g2.width / 412) * 80); await wait(2500); check(!!(await keysShown()), `code: the keyboard put away (${gone ? 'gone' : 'it stayed'}), a tap on the boxes brings it`); keep(grab(), 'code-tapped', { full: true }); }
+    else check(false, 'code: the card was not there after the keyboard was put away (in front: ' + inFront() + ')'); }
   type('111111'); await wait(2500); await settled(null, { ms: 5000 }); keep(grab(), 'code-wrong', { full: true }); check(!!node(/isn't right/), 'a wrong code: ' + ((node(/isn't right/) || {}).desc || 'no words found'));
   type('123456'); let inn = false; for (let i = 0; i < 20 && !inn; i++) { await wait(1000); inn = !!pill(grab()) && !node('Check your email'); }
   check(inn && (await mock()).in, 'the right code: signed in, the shop\'s pages open'); if (!inn) { keep(grab(), 'not-in', { full: true }); return; }
