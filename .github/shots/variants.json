@@ -244,9 +244,7 @@
   "test": "http://localhost:8000/v12/seller/?t=1",
   "blank": "http://localhost:8000/v12/seller/manifest.webmanifest",
   "phones": "iPhone 16",
-  "walks": [
-   "ask"
-  ]
+  "walks": ["ask", "pull"]
  },
  "cost": {
   "slow": 4,
