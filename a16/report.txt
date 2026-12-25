@@ -1,0 +1,555 @@
+Android 16 (API 36), sdk_gphone64_x86_64, page engine com.google.android.webview 133.0.6943.137
+screen Physical size: 1080x2400; Physical density: 420; way of going back: swipes; keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME; browser there: package:com.google.android.overlay.googlewebview package:com.google.android.webview package:com.android.chrome
+test build put on the phone: Success
+Android 16 (API 36), sdk_gphone64_x86_64, page engine com.google.android.webview 133.0.6943.137
+screen Physical size: 1080x2400; Physical density: 420; way of going back: swipes; keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME; browser there: package:com.google.android.overlay.googlewebview package:com.google.android.webview package:com.android.chrome
+  test computer: 6295 of 15983 MB in use; the test phone's program: 4917 MB, running for 99 s
+== the icon
+-- the icon among the apps
+  found at 824,1873,997,2068 (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+  icon, picture 1 of the opening (3944 ms after the start): middle #0f0e19, ground #ffffff, top #e5e7f1, bottom #0f0f18
+  icon, picture 2 of the opening (6942 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  icon, picture 3 of the opening (8030 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  ok  a tap on the icon opens the app (com.stafly.app/.MainActivity)
+  icon: after the app's first note (ms): page asked 2536, its opening screen there 9599, its first picture 3801, ready 12092, standing still 9599, the page asked to show its own mark 10041, it does 12413, letting go 12421, gone 13589
+  icon: engine 133 from com.google.android.webview, bridged true; first opening note: opening in calm RectF(170.0952, 333.619, 242.0952, 405.619) RectF(150.0952, 502.6131, 262.0952, 505.6131)
+  the opening screen was over 18 s after the tap
+  (the part "icon" took 34 s; test computer: 6676 of 15983 MB in use; the test phone's program: 5213 MB, running for 133 s)
+== the app as it comes
+-- the real page, as the phone comes
+  real, picture 1 of the opening (1394 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  real, picture 2 of the opening (3812 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  real, picture 3 of the opening (5541 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  real: after the app's first note (ms): page asked 1761, its opening screen there 2748, its first picture 2444, ready 7738, standing still 4925, the page asked to show its own mark 6087, it does 7721, letting go 8653, gone 12336
+  real: engine 133 from com.google.android.webview, bridged true; first opening note: opening in RectF(170.0, 334.0, 242.0, 406.0) RectF(150.0, 503.0, 262.0, 506.0)
+  real: all in all about 13671 ms
+  ok  real: the page's opening screen has its own mark before it lets go, so the page alone moves it (asked for at 6087, its own from 7721; let go at 8653)
+-- real: the welcome page
+  real: the welcome page says "Find what you need around OAU Join Stafly Look around" (light look); its card 10,576,402,829, "Join Stafly" 26,691,386,747, "Look around" 26,757,386,813, page 412 x 839
+  real, welcome: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, welcome: the strip under the clock has the page's colour
+  ok  real, welcome: the strip at the bottom has the page's colour
+  ok  real: the welcome card stands clear of the phone's own buttons or home line (130 dots free below "Look around"; the phone keeps 63)
+  real: the phone itself reads on this page: nothing
+  ok  real: a tap on "Look around" closes the welcome page (79 % of the screen changed; the page keeps "1" for it)
+  real: {"iw":412,"ih":839,"dpr":2.625,"seen":[412,839,1],"tabs":[14,761,398,825],"tabsBottom":"14px","vp":"width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1","theme":null,"phoneDark":false,"light":true,"screen":[412,915],"hash":"","ua":"Android 16 Chrome/133.0.6943.137 StaflyApp/1.0"}
+  real: one page unit is 2.625 screen dots; the page starts at 0,136
+  real, Explore: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, Explore: the strip under the clock has the page's colour
+  ok  real, Explore: the strip at the bottom has the page's colour
+  ok  real: the page's menu at the bottom stands clear of the phone's own buttons or home line (98 dots free below it; the phone keeps 63)
+-- real: the five pages
+  ok  real: a tap on "places" opens it (the page says "places"; 81 % of the screen changed, still after 822 ms)
+  real, places: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, places: the strip under the clock has the page's colour
+  ok  real, places: the strip at the bottom has the page's colour
+  ok  real: a tap on "live" opens it (the page says "live"; 46 % of the screen changed, one picture after 3500 ms)
+  ok  real: a tap on "groups" opens it (the page says "groups"; 56 % of the screen changed, still after 2395 ms)
+  ok  real: a tap on "you" opens it (the page says "you"; 50 % of the screen changed, still after 805 ms)
+  real, you: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, you: the strip under the clock has the page's colour
+  ok  real, you: the strip at the bottom has the page's colour
+  ok  real: a tap on "explore" opens it (the page says "explore"; 79 % of the screen changed, still after 4804 ms)
+-- real: a shop and Back
+  ok  real: a tap on a shop opens it (#shop/mamatee; 50 % of the screen changed)
+  real, shop: top of the screen #f8f8f7, bottom #f8f8f7; the page says top #f8f8f7, bottom #f8f8f7, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, shop: the strip under the clock has the page's colour
+  ok  real, shop: the strip at the bottom has the page's colour
+  ok  real: Back leaves the shop and stays in the app (#places, com.stafly.app/.MainActivity)
+-- real: joining, with the keyboard
+  real: the joining card was opened by a tap on the page's own button "Sign in or sign up"; the keyboard came up by itself (the card puts the cursor in its field)
+  ok  real: the field (email, "Email address") has the keyboard (keyboard up, cursor in the field)
+  ok  real: the field stands over the keyboard (on the screen the field ends at row 1273, the keyboard starts at row 1517; field 375..433, seen part 0..527; page 839 -> 527 high, seen 839 -> 527); edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  real: typing reaches the field ("ada")
+  ok  real: Back puts the keyboard away and the page is as high as before the card (839 high, seen 839, moved 0; before 839, 839)
+  ok  real: Back closes the card and stays in the app (com.stafly.app/.MainActivity, #you, the card is gone)
+-- real: the other look
+  real: the dark look chosen by the page itself (it was light)
+  real, dark: top of the screen #121215, bottom #111114; the page says top #121215, bottom #111114, ground #121214, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, dark: the strip under the clock has the page's colour
+  ok  real, dark: the strip at the bottom has the page's colour
+  ok  real, dark: the app heard the new colours (#121215 #111114 #121214)
+-- real, dark: the five pages
+  ok  real-dark: a tap on "places" opens it (the page says "places"; 32 % of the screen changed, still after 989 ms)
+  real-dark, places: top of the screen #121215, bottom #111114; the page says top #121215, bottom #111114, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real-dark, places: the strip under the clock has the page's colour
+  ok  real-dark, places: the strip at the bottom has the page's colour
+  !! the test phone itself no longer answers (no picture of the screen came)
+  so  real-dark, live: the test phone is gone  [the test phone itself had fallen over by then]
+  so  stopped: the test phone is gone  [the test phone itself had fallen over by then]
+  (this step took 207 s)
+  so  the test phone itself fell over in "real, dark: the five pages", at the Live page (no picture of the screen came). That is the pretend phone on the test computer, not the app. test computer: 1252 of 15983 MB in use; the test phone's program: not running
+  the test computer about it: its kernel noted nothing about it; fresh crash notes of the emulator: emu-crash-37.3.10.db/settings.dat
+  its memory in the last two minutes (time, MB in use / MB held by the test phone): 07:31:37 6655/5526, 07:31:45 6661/5527, 07:31:53 6695/5546, 07:32:01 6803/5665, 07:32:09 6804/5661, 07:32:18 6796/5677, 07:32:26 6801/5709, 07:32:34 6870/5776, 07:32:42 6863/5776, 07:32:50 6882/5778, 07:32:58 6906/5778, 07:33:06 6864/5778, 07:33:14 6870/5778, 07:33:22 6872/5778, 07:33:30 6880/5778, 07:33:38 6875/5778, 07:33:44 1269/0
+  from here on the Live page is not opened on this test phone any more
+  the test phone was started again (45 s) and is set up as at the beginning. test computer: 4654 of 15983 MB in use; the test phone's program: 3598 MB, running for 44 s
+  test build put on the phone: Success
+-- the real page, as the phone comes (once more from its start: the test phone had fallen over)
+  real, picture 1 of the opening (2167 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  real, picture 2 of the opening (4818 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  real, picture 3 of the opening (6364 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  real: after the app's first note (ms): page asked 2308, its opening screen there 7528, its first picture 3605, ready 9387, standing still 7528, the page asked to show its own mark 7852, it does 9633, letting go 10518, gone 16020
+  real: engine 133 from com.google.android.webview, bridged true; first opening note: opening in calm RectF(170.0952, 333.619, 242.0952, 405.619) RectF(150.0952, 502.6131, 262.0952, 505.6131)
+  real: all in all about 19237 ms
+  ok  real: the page's opening screen has its own mark before it lets go, so the page alone moves it (asked for at 7852, its own from 9633; let go at 10518)
+-- real: the welcome page
+  real: the welcome page says "Find what you need around OAU Join Stafly Look around" (light look); its card 10,576,402,829, "Join Stafly" 26,691,386,747, "Look around" 26,757,386,813, page 412 x 839
+  real, welcome: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, welcome: the strip under the clock has the page's colour
+  ok  real, welcome: the strip at the bottom has the page's colour
+  ok  real: the welcome card stands clear of the phone's own buttons or home line (130 dots free below "Look around"; the phone keeps 63)
+  real: the phone itself reads on this page: nothing
+  ok  real: a tap on "Look around" closes the welcome page (79 % of the screen changed; the page keeps "1" for it)
+  real: {"iw":412,"ih":839,"dpr":2.625,"seen":[412,839,1],"tabs":[14,761,398,825],"tabsBottom":"14px","vp":"width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1","theme":null,"phoneDark":false,"light":true,"screen":[412,915],"hash":"","ua":"Android 16 Chrome/133.0.6943.137 StaflyApp/1.0"}
+  real: one page unit is 2.625 screen dots; the page starts at 0,136
+  real, Explore: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, Explore: the strip under the clock has the page's colour
+  ok  real, Explore: the strip at the bottom has the page's colour
+  ok  real: the page's menu at the bottom stands clear of the phone's own buttons or home line (98 dots free below it; the phone keeps 63)
+-- real: the five pages
+  ok  real: a tap on "places" opens it (the page says "places"; 81 % of the screen changed, still after 818 ms)
+  real, places: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, places: the strip under the clock has the page's colour
+  ok  real, places: the strip at the bottom has the page's colour
+  so  real: "live" is not opened: this test phone itself fell over when it was opened before
+  ok  real: a tap on "groups" opens it (the page says "groups"; 50 % of the screen changed, still after 3821 ms)
+  ok  real: a tap on "you" opens it (the page says "you"; 50 % of the screen changed, still after 802 ms)
+  real, you: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, you: the strip under the clock has the page's colour
+  ok  real, you: the strip at the bottom has the page's colour
+  ok  real: a tap on "explore" opens it (the page says "explore"; 79 % of the screen changed, still after 4653 ms)
+-- real: a shop and Back
+  ok  real: a tap on a shop opens it (#shop/mamatee; 50 % of the screen changed)
+  real, shop: top of the screen #f8f8f7, bottom #f8f8f7; the page says top #f8f8f7, bottom #f8f8f7, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, shop: the strip under the clock has the page's colour
+  ok  real, shop: the strip at the bottom has the page's colour
+  ok  real: Back leaves the shop and stays in the app (#places, com.stafly.app/.MainActivity)
+-- real: joining, with the keyboard
+  real: the joining card was opened by a tap on the page's own button "Sign in or sign up"; the keyboard came up by itself (the card puts the cursor in its field)
+  ok  real: the field (email, "Email address") has the keyboard (keyboard up, cursor in the field)
+  ok  real: the field stands over the keyboard (on the screen the field ends at row 1273, the keyboard starts at row 1517; field 375..433, seen part 0..527; page 839 -> 527 high, seen 839 -> 527); edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  real: typing reaches the field ("ada")
+  ok  real: Back puts the keyboard away and the page is as high as before the card (839 high, seen 839, moved 0; before 839, 839)
+  ok  real: Back closes the card and stays in the app (com.stafly.app/.MainActivity, #you, the card is gone)
+-- real: the other look
+  real: the dark look chosen by the page itself (it was light)
+  real, dark: top of the screen #121215, bottom #111114; the page says top #121215, bottom #111114, ground #121214, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, dark: the strip under the clock has the page's colour
+  ok  real, dark: the strip at the bottom has the page's colour
+  ok  real, dark: the app heard the new colours (#121215 #111114 #121214)
+-- real, dark: the five pages
+  ok  real-dark: a tap on "places" opens it (the page says "places"; 32 % of the screen changed, still after 879 ms)
+  real-dark, places: top of the screen #121215, bottom #111114; the page says top #121215, bottom #111114, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real-dark, places: the strip under the clock has the page's colour
+  ok  real-dark, places: the strip at the bottom has the page's colour
+  so  real-dark: "live" is not opened: this test phone itself fell over when it was opened before
+  ok  real-dark: a tap on "groups" opens it (the page says "groups"; 43 % of the screen changed, still after 2570 ms)
+  ok  real-dark: a tap on "you" opens it (the page says "you"; 41 % of the screen changed, still after 937 ms)
+  real-dark, you: top of the screen #121215, bottom #111114; the page says top #121215, bottom #111114, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real-dark, you: the strip under the clock has the page's colour
+  ok  real-dark, you: the strip at the bottom has the page's colour
+  ok  real-dark: a tap on "explore" opens it (the page says "explore"; 53 % of the screen changed, still after 3552 ms)
+-- real, dark: a shop and Back
+  ok  real-dark: a tap on a shop opens it (#shop/mamatee; 62 % of the screen changed)
+  real-dark, shop: top of the screen #121215, bottom #0b0b0e; the page says top #121215, bottom #0b0b0e, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real-dark, shop: the strip under the clock has the page's colour
+  ok  real-dark, shop: the strip at the bottom has the page's colour
+  ok  real-dark: Back leaves the shop and stays in the app (#places, com.stafly.app/.MainActivity)
+-- real, dark: joining, with the keyboard
+  real-dark: the joining card was opened by a tap on the page's own button "Sign in or sign up"; the keyboard came up by itself (the card puts the cursor in its field)
+  ok  real-dark: the field (email, "Email address") has the keyboard (keyboard up, cursor in the field)
+  ok  real-dark: the field stands over the keyboard (on the screen the field ends at row 1273, the keyboard starts at row 1517; field 375..433, seen part 0..527; page 839 -> 527 high, seen 839 -> 527); edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  real-dark: typing reaches the field ("ada")
+  ok  real-dark: Back puts the keyboard away and the page is as high as before the card (839 high, seen 839, moved 0; before 839, 839)
+  ok  real-dark: Back closes the card and stays in the app (com.stafly.app/.MainActivity, #you, the card is gone)
+  ok  real, dark, picture 1 of the opening (1042 ms after the start): the ground is dark (#121214, top #121214, bottom #121214)
+  ok  real, dark, picture 2 of the opening (3440 ms after the start): the ground is dark (#121214, top #121214, bottom #121214)
+  ok  real, dark, picture 3 of the opening (5127 ms after the start): the ground is dark (#121214, top #121214, bottom #121214)
+  real, dark: after the app's first note (ms): page asked 1429, its opening screen there 4665, its first picture 2164, ready 10014, standing still 4665, the page asked to show its own mark 6384, it does 10014, letting go 11972, gone 11976
+  real, dark: engine 133 from com.google.android.webview, bridged true; first opening note: opening in calm RectF(170.0952, 333.619, 242.0952, 405.619) RectF(150.0952, 502.6131, 262.0952, 505.6131)
+  real, dark, opened again: top of the screen #121215, bottom #16161a; the page says top #121215, bottom #16161a, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  real, dark, opened again: the strip under the clock has the page's colour
+  ok  real, dark, opened again: the strip at the bottom has the page's colour
+  ok  real, dark: opened again, the page still has the dark look and no welcome page (dark)
+  (this step took 199 s)
+  (the part "first" took 483 s; test computer: 6659 of 15983 MB in use; the test phone's program: 5544 MB, running for 269 s)
+== the app around a plain test page
+-- start
+  started in 2036 ms; engine 133 from com.google.android.webview, bridged true
+  in front, by the phone's list of pages: com.stafly.app/.MainActivity; by its windows: com.stafly.app/.MainActivity
+  the page: {"ih":839,"iw":412,"vh":839.2,"vo":0,"sat":0,"sab":0,"botTop":779.2,"botBottom":839.2,"dpr":2.625,"sw":412,"sh":915,"focus":"","layers":0,"dark":false,"vp":"width=device-width,initial-scale=1,viewport-fit=cover"}
+  app: StaflyApp object, share function, wakeLock object, ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36 StaflyApp/1.0
+  one page unit is 2.625 x 2.625 screen dots; the page starts at 0,136
+  start: top of the screen #121215, bottom #2a1d55; the page says top #121215, bottom #2a1d55, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  start: the strip under the clock has the page's colour
+  ok  start: the strip at the bottom has the page's colour
+  the page's bottom bar is on rows 2182..2399 of 2400
+  ok  start: the bottom bar of the page, or its colour, reaches the bottom of the screen
+  ok  start: the page is told nothing about the clock's strip, the app keeps it free itself (0)
+-- keyboard
+  as it comes: keyboard up; page 839 -> 527 high, seen part 839.2+0 -> 527.2+0, the page's bar at 467.2..527.2; on the screen it is on rows 1363..1516, the keyboard starts at row 1517; edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  as it comes: the page's bottom bar sits right on the keyboard
+  ok  as it comes: typing reaches the field ("hello")
+  as it comes, as in a chat: page 527 high, seen 527.2+0, bar 467.2..527.2; rows 1363..1516; edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  as it comes, as in a chat: the page itself is shorter and its bar sits on the keyboard
+  ok  as it comes: keyboard away, the page is as before (839 high, seen 839.2+0)
+-- keyboard, the page left to itself
+  left to the page: keyboard up; page 839 -> 839 high, seen part 839.2+0 -> 839.2+0, the page's bar at 779.2..839.2; on the screen it is on rows nowhere, the keyboard starts at row 1517; edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app false, kept 136/63
+  so  left to the page: the page's bottom bar sits right on the keyboard (forced for this test: this page engine does not tell the page about the keyboard, which is why the app itself makes the room on such phones)
+  ok  left to the page: typing reaches the field ("hello")
+  left to the page, as in a chat: page 839 high, seen 839.2+0, bar 779.2..839.2; rows nowhere; edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app false, kept 136/63
+  so  left to the page, as in a chat: the page itself is shorter and its bar sits on the keyboard (forced for this test: a chat asks to be made shorter, which only the app can do, and here it is told to leave the page alone)
+  ok  left to the page: keyboard away, the page is as before (839 high, seen 839.2+0)
+-- keyboard, the app makes room
+  room by the app: keyboard up; page 839 -> 527 high, seen part 839.2+0 -> 527.2+0, the page's bar at 467.2..527.2; on the screen it is on rows 1363..1516, the keyboard starts at row 1517; edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  room by the app: the page's bottom bar sits right on the keyboard
+  ok  room by the app: typing reaches the field ("hello")
+  room by the app, as in a chat: page 527 high, seen 527.2+0, bar 467.2..527.2; rows 1363..1516; edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  room by the app, as in a chat: the page itself is shorter and its bar sits on the keyboard
+  ok  room by the app: keyboard away, the page is as before (839 high, seen 839.2+0)
+-- the page reaches under the home line
+  told to reach down: the page sees 0 of bottom space, is 863 high; bar on rows 2245..2399 of 2400; edges top 136 bottom 63 keys 0 buttons false -> page reaches down true, keyboard by app true, kept 136/0
+  after a moment: edges top 136 bottom 63 keys 0 buttons false -> page reaches down true, keyboard by app true, kept 136/0
+  reaching down: top of the screen #121215, bottom #2a1d55; the page says top #121215, bottom #2a1d55, ground #121215, own bottom space 0, high 863, seen 863.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down true, keyboard by app true, kept 136/0
+  ok  reaching down: the strip under the clock has the page's colour
+  so  reaching down: the page engine tells the page how much the home line needs (0 page units for 63 dots) (forced for this test: this page engine cannot tell the page about the home line, which is why the app itself keeps the strip on such phones)
+  reaching down: keyboard up; page 863 -> 527 high, seen part 863.2+0 -> 527.2+0, the page's bar at 467.2..527.2; on the screen it is on rows 1363..1516, the keyboard starts at row 1517; edges top 136 bottom 63 keys 883 buttons false -> page reaches down true, keyboard by app true, kept 136/883
+  ok  reaching down: the page's bottom bar sits right on the keyboard
+  ok  reaching down: typing reaches the field ("hello")
+  reaching down, as in a chat: page 527 high, seen 527.2+0, bar 467.2..527.2; rows 1363..1516; edges top 136 bottom 63 keys 883 buttons false -> page reaches down true, keyboard by app true, kept 136/883
+  ok  reaching down, as in a chat: the page itself is shorter and its bar sits on the keyboard
+  ok  reaching down: keyboard away, the page is as before (863 high, seen 863.2+0)
+-- the app keeps the bottom strip
+  told to keep the strip: the page sees 0 of bottom space, is 839 high; bar on rows 2182..2399; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  strip kept: top of the screen #121215, bottom #2a1d55; the page says top #121215, bottom #2a1d55, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  strip kept: the strip under the clock has the page's colour
+  ok  strip kept: the strip at the bottom has the page's colour
+  ok  strip kept: the page is told of no bottom space
+-- light page, dark veil
+  ok  a dark veil over the page also lies over the app's strips (top #0a0a0c, bottom #17102f; wanted #0a0a0c and #17102f)
+  light page: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  light page: the strip under the clock has the page's colour
+  ok  light page: the strip at the bottom has the page's colour
+  ok  light page: the app heard the new colours (#f8f8f7 #f5f5f6)
+-- share, copy, screen on, buzz
+  ok  share: the phone's own share sheet opens (com.android.intentresolver/.ChooserActivityLauncher)
+  ok  share: it carries the words and the link (Hello from the test https://example.com/x)
+  ok  share: the page is told it went (done)
+  ok  share a picture: handed over as a file (-rw------- 1 u0_a217 u0_a217_cache 5119 2026-12-25 07:40 stafly test.png); in front: com.android.intentresolver/.ChooserActivityLauncher
+  the page: done
+  ok  copy: the page is told it worked, and the phone has the words (the page: done; the phone: copied "copied by the test")
+  ok  screen on: the app keeps it on while the page asks and lets go after (the app, meanwhile: screen kept on true; the page, at the end: released; the app: screen kept on true, screen kept on false)
+  the phone, on who keeps the screen on: before mHoldScreenWindow=Window{385adca u0 com.stafly.app/com.stafly.app.MainActivity} (1), while mHoldScreenWindow=Window{385adca u0 com.stafly.app/com.stafly.app.MainActivity} (1), after mHoldScreenWindow=null (0)
+  BAD screen on: the phone names Stafly as the one keeping it on, and only meanwhile
+  buzz: the page got true
+-- links to other apps
+  ok  link "wa1": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "wa2": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "wa3": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "wa4": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "map": opens outside the app (com.google.android.apps.maps/com.google.android.maps.MapsActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "tel": opens outside the app (com.google.android.dialer/com.android.dialer.main.impl.MainActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  ok  link "ext": opens outside the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity); our page stays as it was (http://localhost:8000/ci/apptest.html alive)
+  links, the app noted: start http://localhost:8000/ci/apptest.html
+-- a card payment page
+  ok  payment: its page opens inside the app under the small bar (the bar says: Close); edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 262/63
+  payment: top of the screen #121214, the bar #121214, bottom #111114
+  ok  payment: "Close" goes back to our page (http://localhost:8000/ci/apptest.html#l1)
+  ok  payment: after that, Back leaves the app, the payment pages are not behind it (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity)
+  ok  payment: Back on the payment page also goes back to our page
+-- Back
+  ok  Back closes what the page opened, one at a time (2, 0), and stays in the app
+  ok  Back on the first page leaves the app (com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity)
+  opened again after Back had left it: 1 notes, http://localhost:8000/ci/apptest.html; com.stafly.app/.MainActivity (since Android 12 the phone keeps an app that was left with Back)
+-- photos: the sheet
+  ok  photo: the app's own sheet comes up (Take a photo, Choose a photo); in front: com.stafly.app/.MainActivity
+  ok  photo: Back closes the sheet
+  the page: cancelled
+-- photos: choose one
+    the phone opened com.google.android.photopicker/com.android.photopicker.MainActivity
+    (0) on it: View (Drag handle) [498,596,582,607] ; TextView "Photos" [379,723,493,776] ; TextView "Albums" [578,723,701,776] ; View (More) [975,718,1038,781] ; TextView "Stafly will only have access to the phot" [210,917,996,1013] ; TextView "Dismiss" [855,1050,985,1103] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1226,358,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1226,719,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1226,1080,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1587,358,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1587,719,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1587,1080,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1948,358,2306] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1948,719,2306] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1948,1080,2306]
+  ok  photo chosen: the page gets it and can read it (1 file(s): 23.jpg image/jpeg 55114, 1200x900; the app: photo copied, 55114 bytes, try 1)
+-- photos: choose again after saying no
+    the phone opened com.google.android.photopicker/com.android.photopicker.MainActivity
+  ok  photo: after leaving the chooser without a picture, the sheet opens again (the page: cancelled)
+-- photos: choose several
+    the phone opened com.google.android.photopicker/com.android.photopicker.MainActivity
+    (0) on it: View (Drag handle) [498,596,582,607] ; TextView "Photos" [379,723,493,776] ; TextView "Albums" [578,723,701,776] ; View (More) [975,718,1038,781] ; TextView "Stafly will only have access to the phot" [210,917,996,1013] ; TextView "Dismiss" [855,1050,985,1103] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1226,358,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1226,719,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1226,1080,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1587,358,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1587,719,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1587,1080,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1948,358,2306] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1948,719,2306] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1948,1080,2306]
+    (1) on it: View (Drag handle) [498,596,582,607] ; TextView "Photos" [379,723,493,776] ; TextView "Albums" [578,723,701,776] ; View (More) [975,718,1038,781] ; TextView "Stafly will only have access to the phot" [210,917,996,1013] ; TextView "Dismiss" [855,1050,985,1103] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1226,358,1584] ; View (Selected) [11,1237,74,1300] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1226,719,1584] ; View (Selected) [372,1237,435,1300] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1226,1080,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1587,358,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1587,719,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM)
+  ok  several photos chosen: the page gets them (2 file(s): 23.jpg image/jpeg 55114, 1200x900; the app: photo copied, 55114 bytes, try 1 | photo copied, 55114 bytes, try 1)
+-- photos: the camera
+    the phone opened com.android.camera2/com.android.camera.CaptureActivity
+    (0) on it: LinearLayout#mode_options_toggle (Options) * [921,1925,1048,2053] ; ImageView#three_dots (Options) [953,1957,1016,2020] ; ImageView#shutter_button (Shutter) * [0,2085,1080,2400]
+    (2) on it: ImageButton#retake_button (Retake) * [0,2137,210,2347] ; ImageButton#done_button (Done) * [429,2132,650,2353] ; ImageButton#cancel_button (Cancel) * [870,2137,1080,2347]
+  ok  photo taken: the page gets it and can read it (1 file(s): photo-1798184578217.jpg image/jpeg 71533, 1392x1856; the app's notes: none)
+  kept by the app: total 76 / -rwx------ 1 u0_a217 u0_a217_cache 71533 2026-12-25 07:43 photo-1798184578217.jpg
+-- photos: a field that asks for the camera only
+    the phone opened com.android.camera2/com.android.camera.CaptureActivity
+  ok  camera-only field: the camera opens at once
+    the phone opened com.android.camera2/com.android.camera.CaptureActivity
+    (0) on it: LinearLayout#mode_options_toggle (Options) * [921,1925,1048,2053] ; ImageView#three_dots (Options) [953,1957,1016,2020] ; ImageView#shutter_button (Shutter) * [0,2085,1080,2400]
+    (2) on it: ImageButton#retake_button (Retake) * [0,2137,210,2347] ; ImageButton#done_button (Done) * [429,2132,650,2353] ; ImageButton#cancel_button (Cancel) * [870,2137,1080,2347]
+  the page: 1 file(s): photo-1798184616637.jpg image/jpeg 75855, 1392x1856; the camera gave a photo back by itself: true; the phone kept the app meanwhile: true; the app's notes: none
+-- any file
+  ok  a field for any file: the phone's own files open (com.google.android.documentsui/com.android.documentsui.picker.PickActivity)
+    the phone opened com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+    (0) on it: Button "Images" * [64,262,319,388] ; Button "Audio" * [341,262,571,388] ; Button "Videos" * [593,262,840,388] ; Button "Documents" * [862,262,1080,388] ; TextView "BROWSE FILES IN OTHER APPS" [0,388,487,514] ; TextView#title "Drive" (Drive) [233,640,306,683] ; TextView#title "Photos" (Photos) [759,640,860,683] ; TextView#header_title "Recent files" [63,699,890,857] ; Button#sub_menu_grid (Grid view) * [890,715,1017,841] ; ImageButton (Show roots) * [0,136,147,262] ; TextView "Recent" [189,163,354,234] ; Button#option_menu_search (Search) * [827,136,954,262] ; ImageView (More options) * [954,136,1080,262] ; LinearLayout#item_root * [0,857,1080,1049] ; TextView#title "stafly-pic-3.jpg" [189,896,465,953] ; TextView#metadata "7:34 AM, 55.11 kB, JPG image" [189,964,616,1007] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [891,857,1080,1046] ; LinearLayout#item_root * [0,1049,1080,1241] ; TextView#title "stafly-pic-3.jpg" [189,1088,465,1145] ; TextView#metadata "7:34 AM, 55.11 kB, JPG image" [189,1156,616,1199] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [891,1049,1080,1238] ; LinearLayout#item_root * [0,1241,1080,1433] ; TextView#title "stafly-pic-3.jpg" [189,1280,465,1337] ; TextView#metadata "7:34 AM, 55.11 kB, JPG image" [189,1348,616,1391] ; FrameLayout#preview_icon (Preview the file stafly-pic-3.jpg) * [891,1241,1080,1430] ; LinearLayout#item_root * [0,1433,1080,1625] ; TextView#title "stafly-pic-2.jpg" [189,1472,465,1529] ; TextView#metadata "7:34 AM, 53.88 kB, JPG image" [189,1540,616,1583] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [891,1433,1080,1622] ; LinearLayout#item_root * [0,1625,1080,1817] ; TextView#title "stafly-pic-2.jpg" [189,1664,465,1721] ; TextView#metadata "7:34 AM, 53.88 kB, JPG image" [189,1732,616,1775] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [891,1625,1080,1814] ; LinearLayout#item_root * [0,1817,1080,2009] ; TextView#title "stafly-pic-2.jpg" [189,1856,465,1913] ; TextView#metadata "7:34 AM, 53.88 kB, JPG image" [189,1924,616,1967] ; FrameLayout#preview_icon (Preview the file stafly-pic-2.jpg) * [891,1817,1080,2006] ; LinearLayout#item_root * [0,2009,1080,2201] ; TextView#title "stafly-pic-1.jpg" [189,2048,465,2105] ; TextView#metadata "7:34 AM, 51.78 kB, JPG image" [189,2116,616,2159] ; FrameLayout#preview_icon (Preview the file stafly-pic-1.jpg) * [891,2009,1080,2198] ; LinearLayout#item_root * [0,2201,1080,2393] ; TextView#title "stafly-pic-1.jpg" [189,2240,465,2297] ; TextView#metadata "7:34 AM, 51.78 kB, JPG image" [189,2308,616,2351] ; Frame
+  the page: 1 file(s): stafly-pic-3.jpg image/jpeg 55114; back in the app: true
+-- the place
+  the phone asks (com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity): TextView#permission_message "Allow Stafly to access this device’s loc" [133,725,947,858] ; RadioButton#permission_location_accuracy_radio_fine "Precise" * [chosen] [157,921,498,1334] ; RadioButton#permission_location_accuracy_radio_coarse "Approximate" * [582,921,923,1334] ; Button#permission_allow_foreground_only_button "While using the app" * [133,1402,947,1549] ; Button#permission_allow_one_time_button "Only this time" * [133,1559,947,1706] ; Button#permission_deny_button "Don’t allow" * [133,1716,947,1863]
+  the app noted: the page asks for the place: allowed already false, the phone is being asked false
+  ok  place: the phone itself asks whether Stafly may know the place
+  ok  place: after "allow" the page gets the place (at 7.5185,4.5205 ±5)
+  ok  place: the second time there is no question (at 7.5185,4.5205 ±5)
+  ok  place, with the phone's own switch off: the app says so (Location is off on this phone / Not now / Turn on)
+  "Turn on" opened com.android.settings/.Settings$LocationSettingsActivity
+-- the place, refused
+  the phone before: android.permission.ACCESS_FINE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] ; android.permission.ACCESS_COARSE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+  ok  place refused: the page is told so (error 1 User denied Geolocation; the app noted: the page asks for the place: allowed already false, the phone is being asked false | the phone's answer about the place: {android.permission.ACCESS_FINE_LOCATION=false, android.permission.ACCESS_COARSE_LOCATION=false})
+-- the phone turns light or dark
+  ok  the page is told when the phone turns light or dark, and is not started again (dark: false -> true -> false; the phone said "Night mode: no"; the app: the phone is now dark | the phone is now light)
+-- the phone on its side
+  ok  the app stays upright (412 x 839)
+-- the phone closes the app in the background
+  ok  closed by the phone in the background (11868 -> gone) and opened again: the page is where it was (#l2; the app: opened again where it was)
+  ok  and Back still goes one step back (#l1)
+-- the phone closes the app while a photo is chosen
+    the phone opened com.google.android.photopicker/com.android.photopicker.MainActivity
+    (0) on it: View (Drag handle) [498,596,582,607] ; TextView "Photos" [379,723,493,776] ; TextView "Albums" [578,723,701,776] ; View (More) [975,718,1038,781] ; TextView "Stafly will only have access to the phot" [210,917,996,1013] ; TextView "Dismiss" [855,1050,985,1103] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1226,358,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1226,719,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1226,1080,1584] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1587,358,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1587,719,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1587,1080,1945] ; View (Photo taken on Dec 25, 2026 7:34 AM) [0,1948,358,2306] ; View (Photo taken on Dec 25, 2026 7:34 AM) [361,1948,719,2306] ; View (Photo taken on Dec 25, 2026 7:34 AM) [722,1948,1080,2306]
+  ok  thrown out while choosing: the app comes back without falling over; the page is there again (1 file(s): 23.jpg image/jpeg 55114)
+-- a page that does not come
+  ok  a page that fails: the app says so (its notes, in order: answer 404  | notice broken | start  | finished  | shown )
+  ok  "Try again" opens it
+-- the opening screen: the mark changes hands while nothing moves
+  the app draws the mark and the bar (the page has its own mark hidden, bar hidden): mark 447,1016 to 635,1204 (189 x 189), all purple things 447,1016 to 635,1204 (189 x 189) / 394,1451 to 634,1458 (241 x 8)
+  the app's note about the places: opening in calm (170.0952, 335.2619, 242.0952, 407.2619) (150.0952, 500.9762, 262.0952, 503.9762)
+  asked to show its own mark, the page did (its mark is now visible, bar hidden): mark 447,1016 to 635,1204 (189 x 189); notes: mark asked | opening handed null null
+  the app's mark, edges: top 0.00 0.00 1.00 1.00 1.00 | left 0.00 0.00 1.00 1.00 1.00 | right 1.00 1.00 1.00 0.00 0.00 | bottom 1.00 1.00 1.00 0.00 0.00
+  the page's mark, edges: top 0.00 0.00 1.00 1.00 1.00 | left 0.00 0.00 1.00 1.00 1.00 | right 1.00 1.00 1.00 0.00 0.00 | bottom 1.00 1.00 1.00 0.00 0.00
+  laid over each other (40401 dots round the mark): 257 differ a little, 172 clearly, 32 strongly; at most 153 of 255, on average 0.21; they fit best as they are
+  ok  the mark changes hands: first the app's (the page's own hidden, bar hidden), then the page's own (visible, bar hidden)
+  ok  and nobody can see it: the two marks stand on the same dots (32 of 40401 dots differ strongly, on average 0.21 of 255)
+  ok  then the page lets its opening screen fade: nothing of it is left on the screen (purple things left: none; notes: opening go (170.0952, | opening gone null)
+-- the opening screen: the page lets go before the mark has changed hands
+  ok  everything fades, the app's mark and bar with the page's words: nothing is left (purple things left: none; the page's mark was never shown: true)
+-- the opening screen: the mark flies before it has changed hands (a quick first visit)
+  before: 447,1016 to 635,1204 (189 x 189) / 394,1451 to 634,1458 (241 x 8); after the page let its mark go its own way: 447,701 to 635,889 (189 x 189); notes: opening go fly | opening handed null
+  ok  one mark only, and it is the page's own, where the page moved it (315 dots higher); the app's mark and the bar are gone
+  (the part "shell" took 524 s; test computer: 7039 of 15983 MB in use; the test phone's program: 5921 MB, running for 793 s)
+== other phones
+-- a phone set to dark
+  the phone itself set to dark: Night mode: yes
+  dark, picture 1 of the opening (1185 ms after the start): middle #5b2fd4, ground #121214, top #121214, bottom #121214
+  dark, picture 2 of the opening (3506 ms after the start): middle #5b2fd4, ground #121214, top #121214, bottom #121214
+  dark, picture 3 of the opening (5100 ms after the start): middle #5b2fd4, ground #121214, top #121214, bottom #121214
+  dark: after the app's first note (ms): page asked 1652, its opening screen there 6202, its first picture 2672, ready 8423, standing still 6202, the page asked to show its own mark 6430, it does 8425, letting go 8756, gone 9180
+  dark: engine 133 from com.google.android.webview, bridged true; first opening note: opening in calm RectF(170.0952, 333.619, 242.0952, 405.619) RectF(150.0952, 502.6131, 262.0952, 505.6131)
+  dark: all in all about 14920 ms
+  ok  dark: the page's opening screen has its own mark before it lets go, so the page alone moves it (asked for at 6430, its own from 8425; let go at 8756)
+-- dark: the welcome page
+  dark: the welcome page says "Find what you need around OAU Join Stafly Look around" (dark look); its card 10,576,402,829, "Join Stafly" 26,691,386,747, "Look around" 26,757,386,813, page 412 x 839
+  dark, welcome: top of the screen #121215, bottom #16161a; the page says top #121215, bottom #16161a, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  dark, welcome: the strip under the clock has the page's colour
+  ok  dark, welcome: the strip at the bottom has the page's colour
+  ok  dark: the welcome card stands clear of the phone's own buttons or home line (130 dots free below "Look around"; the phone keeps 63)
+  ok  dark: a tap on "Look around" closes the welcome page (70 % of the screen changed; the page keeps "1" for it)
+  dark: {"iw":412,"ih":839,"dpr":2.625,"seen":[412,839,1],"tabs":[14,761,398,825],"tabsBottom":"14px","vp":"width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1","theme":null,"phoneDark":true,"light":false,"screen":[412,915],"hash":"","ua":"Android 16 Chrome/133.0.6943.137 StaflyApp/1.0"}
+  dark: one page unit is 2.625 screen dots; the page starts at 0,136
+  dark, Explore: top of the screen #121215, bottom #16161a; the page says top #121215, bottom #16161a, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  dark, Explore: the strip under the clock has the page's colour
+  ok  dark, Explore: the strip at the bottom has the page's colour
+  ok  dark: the page's menu at the bottom stands clear of the phone's own buttons or home line (98 dots free below it; the phone keeps 63)
+-- dark: the five pages
+  ok  dark: a tap on "places" opens it (the page says "places"; 57 % of the screen changed, still after 3052 ms)
+  dark, places: top of the screen #121215, bottom #111114; the page says top #121215, bottom #111114, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  dark, places: the strip under the clock has the page's colour
+  ok  dark, places: the strip at the bottom has the page's colour
+  so  dark: "live" is not opened: this test phone itself fell over when it was opened before
+  ok  dark: a tap on "groups" opens it (the page says "groups"; 43 % of the screen changed, still after 2398 ms)
+  ok  dark: a tap on "you" opens it (the page says "you"; 41 % of the screen changed, still after 917 ms)
+  dark, you: top of the screen #121215, bottom #111114; the page says top #121215, bottom #111114, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  dark, you: the strip under the clock has the page's colour
+  ok  dark, you: the strip at the bottom has the page's colour
+  ok  dark: a tap on "explore" opens it (the page says "explore"; 53 % of the screen changed, still after 3422 ms)
+-- dark: a shop and Back
+  ok  dark: a tap on a shop opens it (#shop/mamatee; 62 % of the screen changed)
+  dark, shop: top of the screen #121215, bottom #0b0b0e; the page says top #121215, bottom #0b0b0e, ground #121215, own bottom space 0, high 839, seen 839.24; edges top 136 bottom 63 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 136/63
+  ok  dark, shop: the strip under the clock has the page's colour
+  ok  dark, shop: the strip at the bottom has the page's colour
+  ok  dark: Back leaves the shop and stays in the app (#places, com.stafly.app/.MainActivity)
+-- dark: joining, with the keyboard
+  dark: the joining card was opened by a tap on the page's own button "Sign in or sign up"; the keyboard came up by itself (the card puts the cursor in its field)
+  ok  dark: the field (email, "Email address") has the keyboard (keyboard up, cursor in the field)
+  ok  dark: the field stands over the keyboard (on the screen the field ends at row 1273, the keyboard starts at row 1517; field 375..433, seen part 0..527; page 839 -> 527 high, seen 839 -> 527); edges top 136 bottom 63 keys 883 buttons false -> page reaches down false, keyboard by app true, kept 136/883
+  ok  dark: typing reaches the field ("ada")
+  ok  dark: Back puts the keyboard away and the page is as high as before the card (839 high, seen 839, moved 0; before 839, 839)
+  ok  dark: Back closes the card and stays in the app (com.stafly.app/.MainActivity, #you, the card is gone)
+  the phone itself back to light: Night mode: no
+-- with buttons
+  way of going back set to buttons: now swipes
+  buttons, picture 1 of the opening (1207 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  buttons, picture 2 of the opening (3536 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  buttons, picture 3 of the opening (5236 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  buttons: after the app's first note (ms): page asked 1597, its opening screen there 4607, its first picture 2158, ready 7544, standing still 4607, the page asked to show its own mark 5701, it does 7164, letting go 8082, gone 11873
+  buttons: engine 133 from com.google.android.webview, bridged true; first opening note: opening in calm RectF(170.0952, 321.619, 242.0952, 393.619) RectF(150.0952, 490.6131, 262.0952, 493.6131)
+  buttons: all in all about 13300 ms
+  ok  buttons: the page's opening screen has its own mark before it lets go, so the page alone moves it (asked for at 5701, its own from 7164; let go at 8082)
+-- buttons: the welcome page
+  buttons: the welcome page says "Find what you need around OAU Join Stafly Look around" (light look); its card 10,552,402,805, "Join Stafly" 26,667,386,723, "Look around" 26,733,386,789, page 412 x 815
+  buttons, welcome: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 815, seen 815.24; edges top 136 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 136/126
+  ok  buttons, welcome: the strip under the clock has the page's colour
+  ok  buttons, welcome: the strip at the bottom has the page's colour
+  ok  buttons: the welcome card stands clear of the phone's own buttons or home line (193 dots free below "Look around"; the phone keeps 126)
+  ok  buttons: a tap on "Look around" closes the welcome page (74 % of the screen changed; the page keeps "1" for it)
+  buttons: {"iw":412,"ih":815,"dpr":2.625,"seen":[412,815,1],"tabs":[14,737,398,801],"tabsBottom":"14px","vp":"width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1","theme":null,"phoneDark":false,"light":true,"screen":[412,915],"hash":"","ua":"Android 16 Chrome/133.0.6943.137 StaflyApp/1.0"}
+  buttons: one page unit is 2.625 screen dots; the page starts at 0,136
+  buttons, Explore: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 815, seen 815.24; edges top 136 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 136/126
+  ok  buttons, Explore: the strip under the clock has the page's colour
+  ok  buttons, Explore: the strip at the bottom has the page's colour
+  ok  buttons: the page's menu at the bottom stands clear of the phone's own buttons or home line (161 dots free below it; the phone keeps 126)
+-- buttons: the five pages
+  ok  buttons: a tap on "places" opens it (the page says "places"; 80 % of the screen changed, still after 814 ms)
+  buttons, places: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 815, seen 815.24; edges top 136 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 136/126
+  ok  buttons, places: the strip under the clock has the page's colour
+  ok  buttons, places: the strip at the bottom has the page's colour
+  so  buttons: "live" is not opened: this test phone itself fell over when it was opened before
+  ok  buttons: a tap on "groups" opens it (the page says "groups"; 38 % of the screen changed, still after 1147 ms)
+  ok  buttons: a tap on "you" opens it (the page says "you"; 34 % of the screen changed, still after 804 ms)
+  buttons, you: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 815, seen 815.24; edges top 136 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 136/126
+  ok  buttons, you: the strip under the clock has the page's colour
+  ok  buttons, you: the strip at the bottom has the page's colour
+  ok  buttons: a tap on "explore" opens it (the page says "explore"; 78 % of the screen changed, still after 4564 ms)
+-- buttons: a shop and Back
+  ok  buttons: a tap on a shop opens it (#shop/mamatee; 49 % of the screen changed)
+  buttons, shop: top of the screen #f8f8f7, bottom #f8f8f7; the page says top #f8f8f7, bottom #f8f8f7, ground #f5f5f6, own bottom space 0, high 815, seen 815.24; edges top 136 bottom 126 keys 0 buttons true -> page reaches down false, keyboard by app true, kept 136/126
+  ok  buttons, shop: the strip under the clock has the page's colour
+  ok  buttons, shop: the strip at the bottom has the page's colour
+  ok  buttons: Back leaves the shop and stays in the app (#places, com.stafly.app/.MainActivity)
+-- buttons: joining, with the keyboard
+  buttons: the joining card was opened by a tap on the page's own button "Sign in or sign up"; the keyboard came up by itself (the card puts the cursor in its field)
+  ok  buttons: the field (email, "Email address") has the keyboard (keyboard up, cursor in the field)
+  ok  buttons: the field stands over the keyboard (on the screen the field ends at row 1273, the keyboard starts at row 1517; field 375..433, seen part 0..527; page 815 -> 527 high, seen 815 -> 527); edges top 136 bottom 126 keys 883 buttons true -> page reaches down false, keyboard by app true, kept 136/883
+  ok  buttons: typing reaches the field ("ada")
+  ok  buttons: Back puts the keyboard away and the page is as high as before the card (815 high, seen 815, moved 0; before 815, 815)
+  ok  buttons: Back closes the card and stays in the app (com.stafly.app/.MainActivity, #you, the card is gone)
+  back to swipes: now three buttons
+-- a narrow phone
+  screen now Physical size: 1080x2400, Override size: 720x1600; Physical density: 420, Override density: 320
+  narrow, picture 1 of the opening (1082 ms after the start): middle #6238d6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  narrow, picture 2 of the opening (3024 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  narrow, picture 3 of the opening (4775 ms after the start): middle #5b2fd4, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  narrow: after the app's first note (ms): page asked 1401, its opening screen there 4417, its first picture 2247, ready 7502, standing still 4417, the page asked to show its own mark 5364, it does 6841, letting go 7897, gone 8522
+  narrow: engine 133 from com.google.android.webview, bridged true; first opening note: opening in calm RectF(164.2422, 320.25, 236.2422, 392.25) RectF(144.2422, 489.2422, 256.2422, 492.2422)
+  narrow: all in all about 9643 ms
+  ok  narrow: the page's opening screen has its own mark before it lets go, so the page alone moves it (asked for at 5364, its own from 6841; let go at 7897)
+-- narrow: the welcome page
+  narrow: the welcome page says "Find what you need around OAU Join Stafly Look around" (light look); its card 10,549,391,803, "Join Stafly" 26,665,375,721, "Look around" 26,731,375,787, page 400 x 812
+  narrow, welcome: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 812, seen 812.22; edges top 91 bottom 48 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 91/48
+  ok  narrow, welcome: the strip under the clock has the page's colour
+  ok  narrow, welcome: the strip at the bottom has the page's colour
+  ok  narrow: the welcome card stands clear of the phone's own buttons or home line (92 dots free below "Look around"; the phone keeps 48)
+  ok  narrow: a tap on "Look around" closes the welcome page (81 % of the screen changed; the page keeps "1" for it)
+  narrow: {"iw":400,"ih":812,"dpr":2,"seen":[400,812,0.8999999761581421],"tabs":[14,735,387,799],"tabsBottom":"14px","vp":"width=400,viewport-fit=cover,minimum-scale=0.9","theme":null,"phoneDark":false,"light":true,"screen":[360,800],"hash":"","ua":"Android 16 Chrome/133.0.6943.137 StaflyApp/1.0"}
+  narrow: one page unit is 1.800 screen dots; the page starts at 0,91
+  narrow, Explore: top of the screen #f8f8f7, bottom #eeedea; the page says top #f8f8f7, bottom #eeedea, ground #f5f5f6, own bottom space 0, high 812, seen 812.22; edges top 91 bottom 48 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 91/48
+  ok  narrow, Explore: the strip under the clock has the page's colour
+  ok  narrow, Explore: the strip at the bottom has the page's colour
+  ok  narrow: the page's menu at the bottom stands clear of the phone's own buttons or home line (71 dots free below it; the phone keeps 48)
+-- narrow: the five pages
+  ok  narrow: a tap on "places" opens it (the page says "places"; 80 % of the screen changed, still after 699 ms)
+  narrow, places: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 812, seen 812.22; edges top 91 bottom 48 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 91/48
+  ok  narrow, places: the strip under the clock has the page's colour
+  ok  narrow, places: the strip at the bottom has the page's colour
+  so  narrow: "live" is not opened: this test phone itself fell over when it was opened before
+  ok  narrow: a tap on "groups" opens it (the page says "groups"; 46 % of the screen changed, still after 2088 ms)
+  ok  narrow: a tap on "you" opens it (the page says "you"; 48 % of the screen changed, still after 683 ms)
+  narrow, you: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 812, seen 812.22; edges top 91 bottom 48 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 91/48
+  ok  narrow, you: the strip under the clock has the page's colour
+  ok  narrow, you: the strip at the bottom has the page's colour
+  ok  narrow: a tap on "explore" opens it (the page says "explore"; 80 % of the screen changed, still after 2435 ms)
+-- narrow: a shop and Back
+  ok  narrow: a tap on a shop opens it (#shop/mamatee; 60 % of the screen changed)
+  narrow, shop: top of the screen #f8f8f7, bottom #f8f8f7; the page says top #f8f8f7, bottom #f8f8f7, ground #f5f5f6, own bottom space 0, high 812, seen 812.22; edges top 91 bottom 48 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 91/48
+  ok  narrow, shop: the strip under the clock has the page's colour
+  ok  narrow, shop: the strip at the bottom has the page's colour
+  ok  narrow: Back leaves the shop and stays in the app (#places, com.stafly.app/.MainActivity)
+-- narrow: joining, with the keyboard
+  narrow: the joining card was opened by a tap on the page's own button "Sign in or sign up"; the keyboard came up by itself (the card puts the cursor in its field)
+  ok  narrow: the field (email, "Email address") has the keyboard (keyboard up, cursor in the field)
+  ok  narrow: the field stands over the keyboard (on the screen the field ends at row 834, the keyboard starts at row 1002; field 355..413, seen part 0..507; page 812 -> 507 high, seen 812 -> 507); edges top 91 bottom 48 keys 598 buttons false -> page reaches down false, keyboard by app true, kept 91/598
+  ok  narrow: typing reaches the field ("ada")
+  ok  narrow: Back puts the keyboard away and the page is as high as before the card (812 high, seen 812, moved 0; before 812, 812)
+  ok  narrow: Back closes the card and stays in the app (com.stafly.app/.MainActivity, #you, the card is gone)
+-- a small phone
+  screen now Physical size: 1080x2400, Override size: 480x854; Physical density: 420, Override density: 240
+  small, picture 1 of the opening (1008 ms after the start): middle #6942d7, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  small, picture 2 of the opening (2756 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  small, picture 3 of the opening (4654 ms after the start): middle #f5f5f6, ground #f5f5f6, top #f5f5f6, bottom #f5f5f6
+  small: after the app's first note (ms): page asked 1266, its opening screen there 3766, its first picture 1767, ready 9294, standing still 4978, the page asked to show its own mark 4979, it does 5624, letting go 9296, gone 9390
+  small: engine 133 from com.google.android.webview, bridged true; first opening note: opening in RectF(164.0, 235.0, 236.0, 307.0) RectF(144.0, 404.0, 256.0, 407.0)
+  small: all in all about 11890 ms
+  ok  small: the page's opening screen has its own mark before it lets go, so the page alone moves it (asked for at 4979, its own from 5624; let go at 9296)
+-- small: the welcome page
+  small: the welcome page says "Find what you need around OAU Join Stafly Look around" (light look); its card 10,380,390,633, "Join Stafly" 26,495,374,551, "Look around" 26,561,374,617, page 400 x 643
+  small, welcome: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 643, seen 642.5; edges top 48 bottom 36 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 48/36
+  ok  small, welcome: the strip under the clock has the page's colour
+  ok  small, welcome: the strip at the bottom has the page's colour
+  ok  small: the welcome card stands clear of the phone's own buttons or home line (66 dots free below "Look around"; the phone keeps 36)
+  ok  small: a tap on "Look around" closes the welcome page (80 % of the screen changed; the page keeps "1" for it)
+  small: {"iw":400,"ih":643,"dpr":1.5,"seen":[400,643,0.800000011920929],"tabs":[14,565,386,629],"tabsBottom":"14px","vp":"width=400,viewport-fit=cover,minimum-scale=0.8","theme":null,"phoneDark":false,"light":true,"screen":[320,570],"hash":"","ua":"Android 16 Chrome/133.0.6943.137 StaflyApp/1.0"}
+  small: one page unit is 1.200 screen dots; the page starts at 0,48
+  small, Explore: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 643, seen 642.5; edges top 48 bottom 36 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 48/36
+  ok  small, Explore: the strip under the clock has the page's colour
+  ok  small, Explore: the strip at the bottom has the page's colour
+  ok  small: the page's menu at the bottom stands clear of the phone's own buttons or home line (51 dots free below it; the phone keeps 36)
+-- small: the five pages
+  ok  small: a tap on "places" opens it (the page says "places"; 74 % of the screen changed, still after 643 ms)
+  small, places: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 643, seen 642.5; edges top 48 bottom 36 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 48/36
+  ok  small, places: the strip under the clock has the page's colour
+  ok  small, places: the strip at the bottom has the page's colour
+  so  small: "live" is not opened: this test phone itself fell over when it was opened before
+  ok  small: a tap on "groups" opens it (the page says "groups"; 44 % of the screen changed, still after 1671 ms)
+  ok  small: a tap on "you" opens it (the page says "you"; 49 % of the screen changed, still after 647 ms)
+  small, you: top of the screen #f8f8f7, bottom #f5f5f6; the page says top #f8f8f7, bottom #f5f5f6, ground #f5f5f6, own bottom space 0, high 643, seen 642.5; edges top 48 bottom 36 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 48/36
+  ok  small, you: the strip under the clock has the page's colour
+  ok  small, you: the strip at the bottom has the page's colour
+  ok  small: a tap on "explore" opens it (the page says "explore"; 72 % of the screen changed, still after 1353 ms)
+-- small: a shop and Back
+  ok  small: a tap on a shop opens it (#shop/mamatee; 63 % of the screen changed)
+  small, shop: top of the screen #f8f8f7, bottom #f8f8f7; the page says top #f8f8f7, bottom #f8f8f7, ground #f5f5f6, own bottom space 0, high 643, seen 642.5; edges top 48 bottom 36 keys 0 buttons false -> page reaches down false, keyboard by app true, kept 48/36
+  ok  small, shop: the strip under the clock has the page's colour
+  ok  small, shop: the strip at the bottom has the page's colour
+  ok  small: Back leaves the shop and stays in the app (#places, com.stafly.app/.MainActivity)
+-- small: joining, with the keyboard
+  small: the joining card was opened by a tap on the page's own button "Sign in or sign up"; the keyboard came up by itself (the card puts the cursor in its field)
+  ok  small: the field (email, "Email address") has the keyboard (keyboard up, cursor in the field)
+  ok  small: the field stands over the keyboard (on the screen the field ends at row 326, the keyboard starts at row 429; field 178..232, seen part 0..318; page 643 -> 318 high, seen 643 -> 318); edges top 48 bottom 36 keys 425 buttons false -> page reaches down false, keyboard by app true, kept 48/425
+  ok  small: typing reaches the field ("ada")
+  ok  small: Back puts the keyboard away and the page is as high as before the card (643 high, seen 643, moved 0; before 643, 643)
+  ok  small: Back closes the card and stays in the app (com.stafly.app/.MainActivity, #you, the card is gone)
+  (the part "sizes" took 349 s; test computer: 7551 of 15983 MB in use; the test phone's program: 6415 MB, running for 1142 s)
+== no internet
+-- opened without internet, never opened before
+  ok  no internet: the app says so on its own page (notice offline; failed -2 net::ERR_INTERNET_DISCONNECTED https://kp-studio01.github.io/stafly-search-preview/v12/next/; its notes: start the page | failed -2 net::ERR_INTERNET_DISCONNECTED the | notice offline | shown the page)
+  ok  no internet: "Try again" tries, and says it again (said 1 time(s) before, 2 after)
+  ok  no internet: when it is back the page opens by itself (after 2 s)
+-- opened without internet, opened before
+  without internet, on a phone that had the page open before: the page opens from what the phone has saved of it; in front: com.stafly.app/.MainActivity; the app's notes: start the page | shown the page | opening in calm RectF(170.0952, 333.619, 242 | opening ok calm RectF(170.0952, 333.619, 242 | opening handed null null | opening go RectF(170.0952, 333.619, 242.0952 | opening gone null null
+  the page: opening screen gone, on "explore"
+  (the part "offline" took 77 s; test computer: 7750 of 15983 MB in use; the test phone's program: 6619 MB, running for 1220 s)
+== the app file as people get it
+-- opening
+  put on the phone: Success
+  started: TotalTime: 1642
+  ok  in front: com.stafly.app/.MainActivity
+  top of the screen #f8f8f7, bottom #eeedea
+  the phone itself reads on the screen: Stafly Search · OAU / Map / Map marker / Map marker / Map marker / Map marker / Map marker / Map marker / Map marker / Map marker / Map marker / Map marker
+  "Look around" found on the screen and tapped
+  ok  a first start shows the welcome page, and "Look around" goes on to the map (79 % of the screen changed)
+  ok  a tap on "places" (found on the screen) opens it (81 % of the screen changed)
+  ok  a tap on "you" (found on the screen) opens it (28 % of the screen changed)
+  ok  the keyboard comes up on the joining card (the card opened by "Sign in or sign up" on the screen)
+  ok  still in the app after the card is closed (com.stafly.app/.MainActivity)
+  ok  nothing fell over
+  (the part "release" took 69 s; test computer: 7867 of 15983 MB in use; the test phone's program: 6697 MB, running for 1289 s)
+done in 27 min; the test phone itself fell over 1 time(s) and was started again
