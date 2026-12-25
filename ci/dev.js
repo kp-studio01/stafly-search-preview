@@ -180,5 +180,9 @@ async function tapSel(sel) { const r = await E(function (s) { var all = [].slice
     var e = all.filter(seen)[0]; if (e) return box(e).concat(1);
     e = all[0]; var b = e.getBoundingClientRect(); if (b.bottom > top + high || b.top < top) e.scrollIntoView(false); return box(e).concat(seen(e) ? 1 : 0); }, sel);
   if (!r) throw new Error('not on the page: ' + sel); if (!(r[2] > 0 && r[3] > 0)) throw new Error('on the page but not to be seen: ' + sel); if (!r[4]) say(`    (something lies over ${sel}: tapping there all the same)`); await wait(120); return tapPage(r[0], r[1]); }
+/* where a thing of the page is on the screen, without touching it */
+async function spotSel(sel) { const r = await E(function (s) { var e = document.querySelector(s); if (!e) return null; var b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); if (!r) throw new Error('not on the page: ' + sel); return toScreen(r[0], r[1]); }
+/* let go of the page: the test's own line into the page engine keeps the screen on by itself for as long as it is open */
+function detach() { if (CDP) { try { CDP.ws.terminate(); } catch (_) {} CDP = null; } }
 
-module.exports = { NAME, OUT, PKG, ACT, say, check, wait, adb, soft, shell, logs, logWords, lastLog, logTime, crashes, fate, size, hex, grab, at, near, rgb, rows, shot, keep, differs, settled, crop, film, ui, uiWords, tapXY, tapNode, key, BACK, HOME, front, fronts, keysShown, ownTaps, ownSays, tapOwn, attach, E, until, calibrate, where, toScreen, tapPage, tapSel, pid, cdp: () => CDP, gone, host, hostNotes, phoneAgain };
+module.exports = { NAME, OUT, PKG, ACT, say, check, wait, adb, soft, shell, logs, logWords, lastLog, logTime, crashes, fate, size, hex, grab, at, near, rgb, rows, shot, keep, differs, settled, crop, film, ui, uiWords, tapXY, tapNode, key, BACK, HOME, front, fronts, keysShown, ownTaps, ownSays, tapOwn, attach, E, until, calibrate, where, toScreen, tapPage, tapSel, spotSel, detach, pid, cdp: () => CDP, gone, host, hostNotes, phoneAgain };
