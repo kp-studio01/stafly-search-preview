@@ -18,7 +18,12 @@ async function place(p) { DPR = await p.evaluate(() => devicePixelRatio); const 
   await p.evaluate(() => { window.__hit = null; const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:2147483647'; d.addEventListener('touchstart', (e) => { window.__hit = [e.touches[0].clientX, e.touches[0].clientY]; setTimeout(() => d.remove(), 900); }, { passive: true }); document.body.appendChild(d); });
   adb(`shell input tap ${X} ${Y}`); await p.waitForFunction(() => window.__hit, null, { timeout: 20000 }); const h = await p.evaluate(() => window.__hit); TOP = Math.round(Y - h[1] * DPR); return h; }
 async function film(name, f) { const c = spawn('adb', ['shell', 'screenrecord', '--bugreport', '--bit-rate', '16000000', '--time-limit', '60', '/sdcard/' + name + '.mp4']); await wait(1500); let r; try { r = await f(); } finally { await wait(1200); adb('shell pkill -INT screenrecord || true'); await wait(1500); try { adb(`pull /sdcard/${name}.mp4 shots/${name}.mp4`); } catch (_) {} c.kill(); } return r; }
+const slow = (n) => adb('shell settings put global animator_duration_scale ' + n);
 const WALKS = {
+  /* a plain page (keys.html): when does the browser say what about the keyboard? Once at the usual speed, once with all movements of Android ten times slower (then "at the end of the movement" and "at its start" are far apart) */
+  async keys(p, name) { for (const m of ['plain', 'overlay', 'content']) { await p.goto('http://localhost:8000/.github/shots/keys.html?m=' + m); await wait(1500); await place(p); await wait(1200);
+      for (const n of [1, 1, 10]) { slow(n); const w = n === 1 ? 2500 : 6500; await p.evaluate(() => { window.__log.length = 0; }); const go = async () => { await tap(p, '#t'); await wait(w); adb('shell input keyevent 4'); await wait(w); await tap(p, '#t'); await wait(w); await p.evaluate(() => { window.__log.push(['our blur', Math.round(performance.now())]); document.activeElement.blur(); }); await wait(w); };
+        if (n === 10) await film(`android-keys-${m}`, go); else await go(); const L = await p.evaluate(() => window.__log); let t = 0; say(`  ${m}, movements x${n}: ` + L.map((x) => { if (x[0] === 'touchstart' || x[0] === 'our blur') t = x[1]; return (x[0] === 'touchstart' ? '| tap' : x[0] === 'our blur' ? '| blur' : x[0]) + ' +' + (x[1] - t) + (x.length > 2 ? ' (' + x.slice(2).join(',') + ')' : ''); }).join(' ')); } slow(1); } },
   /* the bubble on Live, the card of Ask shops, and its field for the words with the keyboard; the keyboard away again; closed */
   async ask(p, name) { await p.evaluate(() => m2Nav({ t: 'live' })); await wait(6000); await p.evaluate(() => { window.__card = '#askP .ask-c'; });
     await place(p); await wait(1500); await p.screenshot({ path: `shots/android-${name}-live.jpg`, type: 'jpeg', quality: 80 }).catch(() => {});
@@ -28,11 +33,12 @@ const WALKS = {
     L.filter((x) => x[0] !== 'f').forEach((x) => say('  ' + x.join(' '))); },
   /* joining: the first field and the keyboard, which come up together */
   async join(p, name) { await p.evaluate(() => { window.__card = '.jo-card,.jo-c,.jo-box'; authOpen(); }); await wait(4000); await place(p); await p.evaluate(watch);
-    await film(`android-${name}-join`, async () => { const s = await p.evaluate(() => { const f = [...document.querySelectorAll('input')].find((i) => i.offsetParent && i.getBoundingClientRect().width > 80); if (!f) return null; f.id = f.id || 'tf'; return '#' + f.id; }); if (!s) throw new Error('no field'); await tap(p, s); await wait(4000); adb(`exec-out screencap -p > shots/android-${name}-join.png`); adb('shell input keyevent 4'); await wait(3000); });
+    await film(`android-${name}-join`, async () => { const s = await p.evaluate(() => { const f = [...document.querySelectorAll('input')].find((i) => i.offsetParent && i.getBoundingClientRect().width > 80); if (!f) return null; f.setAttribute('data-tf', '1'); return '[data-tf]'; }); if (!s) throw new Error('no field'); await tap(p, s); await wait(4000); adb(`exec-out screencap -p > shots/android-${name}-join.png`); adb('shell input keyevent 4'); await wait(3000); });
     const L = await p.evaluate(() => { window.__on = false; return window.__log; }); fs.writeFileSync(`shots/android-${name}-join.json`, JSON.stringify(L)); L.filter((x) => x[0] !== 'f').forEach((x) => say('  ' + x.join(' '))); } };
 (async () => { fs.mkdirSync('shots', { recursive: true });
   adb('shell settings put secure show_ime_with_hard_keyboard 1'); adb('shell settings put system screen_off_timeout 1800000');
   try { adb('shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS'); } catch (_) {}   /* or Chrome asks for it over the page */
+  if (V.size) { adb('shell wm size ' + V.size[0]); adb('shell wm density ' + V.size[1]); }   /* a smaller screen with the same page: drawn faster, so the film has more pictures */
   say(adb('shell getprop ro.build.version.release').trim() + ' chrome ' + (adb('shell dumpsys package com.android.chrome | grep versionName').trim().split('\n')[0] || '') + ' keyboard ' + adb('shell settings get secure default_input_method').trim());
   const [dev] = await _android.devices(); dev.setDefaultTimeout(90000);
   for (const [name, url] of V.pages) for (const w of V.walks) { say(`== ${name} ${w}`); try {
