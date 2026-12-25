@@ -3,6 +3,8 @@
 const pw=require('playwright');const fs=require('fs');const E=JSON.parse(fs.readFileSync(__dirname+'/variants.json','utf8')).engines;
 const LOOK={iphone:['webkit',{...pw.devices['iPhone 13']}],small:['webkit',{...pw.devices['iPhone SE']}],safari:['webkit',{viewport:{width:1280,height:800}}],firefox:['firefox',{viewport:{width:1280,height:800}}],foxphone:['firefox',{viewport:{width:411,height:740},hasTouch:true}],chrome:['chromium',{viewport:{width:411,height:740},isMobile:true,hasTouch:true}]};
 const out=[];const say=s=>{console.log(s);out.push(s);};
+// a page that never answers again must not hold up all the others
+const limit=(f,ms,what)=>{let t;return Promise.race([f,new Promise((_,no)=>{t=setTimeout(()=>no(new Error(what)),ms);})]).finally(()=>clearTimeout(t));};
 const WALKS={
  // somebody who only looks around, on the real page
  look:{url:E.live,ls:{stafly_hi:'1'},async go({tap,shot,back,type,p}){await shot('explore');await tap('[data-mtab=places]');await shot('places');await tap('#mPage [data-mshop=mamatee]');await shot('shop');await tap('#mSub [data-madd]');await tap('#mSub [data-mbask]');await shot('checkout');
@@ -47,7 +49,7 @@ async function walk(look,th,what){const[engine,dev]=LOOK[look],W=WALKS[what],nm=
  const x={p,tap:async s=>{await(await at(s)).click();await p.waitForTimeout(350);await still();},type:async(s,t)=>{const it=await at(s);await it.click();await it.fill(t);await p.waitForTimeout(250);},back:async()=>{await p.goBack();await p.waitForTimeout(500);await still();},code:async()=>{await p.waitForSelector('#tryN.on');await p.waitForTimeout(600);await p.click('#tryN');await p.waitForTimeout(900);await still();},
   shot:async a=>{n++;await p.waitForTimeout(500);const wide=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(wide>1)line('wider than the screen at '+a,wide+' px');await p.screenshot({path:'shots/eng-'+nm+'-'+String(n).padStart(2,'0')+'-'+a+'.jpg',type:'jpeg',quality:80});}};
  const t0=Date.now();
- try{await p.goto(W.url+(W.url.includes('?')?'&':'?')+'x='+Date.now(),{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:20000});line('open after',(Date.now()-t0)/1000+' s, '+await p.evaluate(()=>navigator.userAgent.slice(-60)+(document.documentElement.classList.contains('no-map')?', no map':'')));await W.go(x);line('walked',n+' pictures');}
- catch(e){line('STOPPED after picture '+n,e.message.replace(/\s+/g,' ').slice(0,300));await p.screenshot({path:'shots/eng-'+nm+'-99-stopped.jpg',type:'jpeg',quality:80}).catch(()=>{});}
- line('errors',[...err]);line('refused',[...bad]);line('writes that were stopped',[...stop]);await b.close();}
-(async()=>{fs.mkdirSync('shots',{recursive:true});const L=[...E.runs];await Promise.all([0,1,2].map(async()=>{while(L.length)await walk(...L.shift());}));fs.writeFileSync('shots/engines.txt',out.sort().join('\n')+'\n');})();
+ try{await p.goto(W.url+(W.url.includes('?')?'&':'?')+'x='+Date.now(),{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:20000});line('open after',(Date.now()-t0)/1000+' s, '+await p.evaluate(()=>navigator.userAgent.slice(-60)+(document.documentElement.classList.contains('no-map')?', no map':'')));await limit(W.go(x),240000,'the page does not answer any more');line('walked',n+' pictures');}
+ catch(e){line('STOPPED after picture '+n,e.message.replace(/\s+/g,' ').slice(0,300));await p.screenshot({path:'shots/eng-'+nm+'-99-stopped.jpg',type:'jpeg',quality:80,timeout:8000}).catch(()=>{});}
+ line('errors',[...err]);line('refused',[...bad]);line('writes that were stopped',[...stop]);await limit(b.close(),15000,'').catch(()=>{});}
+(async()=>{fs.mkdirSync('shots',{recursive:true});const L=[...E.runs];await Promise.all([0,1,2].map(async()=>{while(L.length)await walk(...L.shift());}));fs.writeFileSync('shots/engines.txt',out.sort().join('\n')+'\n');process.exit(0);})();
