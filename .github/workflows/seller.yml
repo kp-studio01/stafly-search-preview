@@ -1,14 +1,14 @@
-# The Stafly app on real Androids (emulators): one job for each Android version in run.json.
-# Each job opens the app, taps through it and puts its report and pictures in its own folder of the branch shots-app.
-# Starts when something is pushed to the branch try-app. It touches nothing else: not main, not the pages.
-name: App on Android
+# The seller pages written for the phone itself, on real Androids (emulators): one job for each Android in seller.json.
+# Each job opens the app, goes through its pages and puts its report and pictures in its own folder of the branch shots-seller.
+# Starts when something is pushed to the branch try-seller. It touches nothing else: not main, not the pages.
+name: Seller pages on Android
 on:
   push:
-    branches: [try-app]
+    branches: [try-seller]
 permissions:
   contents: write
 concurrency:
-  group: app-on-android
+  group: seller-on-android
   cancel-in-progress: true
 jobs:
   plan:
@@ -18,24 +18,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: echo "devices=$(node -e "process.stdout.write(JSON.stringify(require('./run.json').devices))")" >> "$GITHUB_OUTPUT"
+        run: echo "devices=$(node -e "process.stdout.write(JSON.stringify(require('./seller.json').devices))")" >> "$GITHUB_OUTPUT"
       - name: An empty place for the results
         run: |
-          mkdir "$RUNNER_TEMP/fresh" && cd "$RUNNER_TEMP/fresh" && git init -q -b shots-app
+          mkdir "$RUNNER_TEMP/fresh" && cd "$RUNNER_TEMP/fresh" && git init -q -b shots-seller
           echo "run ${{ github.run_number }} (${{ github.run_id }}) of ${{ github.sha }}" > run.txt
-          git add . && git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "App on Android, run ${{ github.run_number }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-app
+          git add . && git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "Seller pages on Android, run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-seller
   phone:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         d: ${{ fromJson(needs.plan.outputs.devices) }}
     name: ${{ matrix.d.name }}
     env:
-      # how the test phone is started. walk.js starts it the same way again, should the emulator itself fall over.
+      # how the test phone is started. 
       # -show-kernel: the phone's own kernel writes into this log, so that its last words can be read after such a fall
       PHONE_OPTS: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated -show-kernel
     steps:
@@ -50,7 +50,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        timeout-minutes: 70
+        timeout-minutes: 30
         with:
           api-level: ${{ matrix.d.api }}
           target: ${{ matrix.d.target || 'google_apis' }}
@@ -62,12 +62,12 @@ jobs:
           disable-animations: false
           emulator-boot-timeout: 900
           emulator-options: ${{ env.PHONE_OPTS }}
-          script: node ci/walk.js ${{ matrix.d.name }}
+          script: node ci/seller.js ${{ matrix.d.name }}
       - name: Keep the results
         if: always()
         run: |
           [ -d "out/${{ matrix.d.name }}" ] || { mkdir -p "out/${{ matrix.d.name }}"; echo "nothing came out" > "out/${{ matrix.d.name }}/report.txt"; }
-          cd "$RUNNER_TEMP" && git clone -q --depth 1 -b shots-app "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" res && cd res
+          cd "$RUNNER_TEMP" && git clone -q --depth 1 -b shots-seller "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" res && cd res
           mkdir -p "${{ matrix.d.name }}" && cp -r "$GITHUB_WORKSPACE/out/${{ matrix.d.name }}/." "${{ matrix.d.name }}/"
           git add -A && git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "${{ matrix.d.name }}"
-          for i in 1 2 3 4 5 6 7 8; do git push -q origin shots-app && break; sleep $((RANDOM % 6 + 2)); git -c user.name=shots -c user.email=shots@users.noreply.github.com pull -q --rebase origin shots-app; done
+          for i in 1 2 3 4 5 6 7 8; do git push -q origin shots-seller && break; sleep $((RANDOM % 6 + 2)); git -c user.name=shots -c user.email=shots@users.noreply.github.com pull -q --rebase origin shots-seller; done
