@@ -112,6 +112,8 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   { const m = menuBtn(); if (m) { tapN(m); await wait(1800); await settled(null, { ms: 5000 }); const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000);
       const b = node('Switch to buying'); if (b) { tapN(b); await wait(7000); const front = shell('dumpsys activity activities | grep -E "ResumedActivity[=:]|mFocusedActivity[=:]"');
         check(!front.includes(PKG), `menu: "Switch to buying" hands over to the phone's browser (in front now: ${front.trim().split('\n')[0].replace(/\s+/g, ' ').slice(0, 110)})`); try { keep(grab(), 'buying', { full: true }); } catch (_) {}
+        /* the browser's welcome page, or the phone's own "Open with" card, must not stay in front of what comes next */
+        shell('input keyevent 4'); await wait(1500); shell('am force-stop com.android.chrome'); await wait(1000);
         soft(`shell am start -n ${ACT}`); await wait(3500); check(inFront(), 'and the app comes back when it is opened again'); if (node('Switch to buying')) { shell('input keyevent 4'); await wait(1800); } }
       else check(false, 'menu: "Switch to buying" was not found'); }
     else check(false, 'the menu button was not found for "Switch to buying"'); }
