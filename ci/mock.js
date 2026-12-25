@@ -18,6 +18,7 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   if (p.endsWith('/desk')) return say(200, { shop: { sid: 'g1', name: 'Mama Tee Foods', tagline: '' }, open: S.open, hours: { open: 540, close: 1260, days: [0, 1, 2, 3, 4, 5, 6] }, items: items(), rating: { n: 0, avg: 0 } });
   if (p.endsWith('/money')) return say(200, { days: { 1: { total: 0, orders: 0 } } });
   if (p.endsWith('/orders')) return say(200, { orders: [] });
+  if (p.endsWith('/chats')) return say(200, { customers: [] });
   if (p.endsWith('/open')) { S.open = !!d.open; return say(200, { ok: true, open: S.open }); }
   if (p.endsWith('/items/sold-out')) { S.out[d.key] = !!d.soldOut; return say(200, { ok: true }); }
   say(404, { error: 'Not found.' }); }); }).listen(3120, '0.0.0.0', () => console.log('mock server on 3120'));
