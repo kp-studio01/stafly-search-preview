@@ -15,7 +15,7 @@ function pill(img) { const from = Math.round(img.height * 0.74), rows = [];
   for (let y = y0; y <= y1; y += 2) for (let x = 0; x < img.width; x += 2) if (purple(at(img, x, y))) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
   return y1 - y0 > 20 ? { x0, x1, y0, y1, mid: (x0 + x1) / 2, row: (y0 + y1) / 2 } : null; }
 const inFront = () => shell('dumpsys activity activities | grep -E "ResumedActivity[=:]|mFocusedActivity[=:]"').includes(PKG);
-async function open(want) { soft(`shell am start -n ${ACT}`); for (let i = 0; i < 40; i++) { await wait(1000); if (inFront()) { const img = grab(); if (want === 'card' ? !!node('Continue') : !!pill(img)) return true; } } return false; }
+async function open(want) { soft(`shell am start -n ${ACT}`); for (let i = 0; i < 40; i++) { await wait(1000); if (i % 5 === 4) { const w = ui().find((x) => x.pkg === 'android' && x.text === 'Wait'); if (w) { say('  (the test phone says one of its own apps is not answering: Wait)'); tapXY((w.b[0] + w.b[2]) / 2, (w.b[1] + w.b[3]) / 2); } } if (inFront()) { const img = grab(); if (want === 'card' ? !!node('Continue') : !!pill(img)) return true; } } return false; }
 const node = (re) => ui().find((x) => x.pkg === PKG && (typeof re === 'string' ? x.desc === re || x.desc.startsWith(re + '\n') : re.test(x.desc)));
 const tapN = (n) => tapXY((n.b[0] + n.b[2]) / 2, (n.b[1] + n.b[3]) / 2);
 const mock = async () => { try { return await (await fetch('http://127.0.0.1:3120/state')).json(); } catch (e) { return { err: String(e.message) }; } };
@@ -76,4 +76,8 @@ async function pages(tag) { let last = grab(); const first = pill(last);
     else check(false, 'the menu button was not found'); }
   const falls = String(shell('logcat -d -b crash').split('\n').filter((l) => l.includes(PKG)).length); check(falls === '0', `the phone's list of fallen apps does not name it (${falls})`); if (falls !== '0') say(shell('logcat -d -b crash').slice(-3000));
   server.kill();
+  /* the app file as people get it (it talks to Stafly's real server): the card comes, and the real server answers an email nobody has */
+  { const put2 = soft('install -r apk/seller-real.apk'); shell(`pm clear ${PKG}`); const up2 = /Success/.test(put2) && await open('card'); check(up2, 'the app as people get it: goes on and shows the card (' + put2.split('\n').pop() + ')');
+    if (up2) { await settled(null, { ms: 6000 }); type('nobody.at.all@example.com'); await wait(900); shell('input keyevent 66'); let w = null; for (let i = 0; i < 25 && !w; i++) { await wait(1500); w = node(/No Stafly account|No connection|Too many|went wrong|couldn't/); }
+      check(!!w && /No Stafly account/.test(w.desc), 'Stafly\'s real server answers the app: ' + (w ? w.desc : 'no words came in 37 s')); keep(grab(), 'real-server', { full: true }); } }
 })().catch((e) => { say('BAD stopped: ' + String(e && e.stack || e).slice(0, 600)); }).finally(() => { process.exit(0); });
