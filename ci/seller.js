@@ -78,7 +78,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
       await go(3); await wait(1500); const b3 = grab(); shell(`input swipe ${Math.round(b3.width / 2)} ${Math.round(b3.height * 0.7)} ${Math.round(b3.width / 2)} ${Math.round(b3.height * 0.25)} 400`); await wait(2500); check(!!node(/Puffpuff/), 'add item: the new item stands on the Shop page'); keep(grab(), 'item-on-shop', { full: true }); }
     else check(false, 'Today: the "Add item" button was not found');
     for (const [row, want, name] of [['Settings', 'Edit shop', 'settings'], ['Teach Amara', 'Try Amara', 'amara'], ['Insights', 'Customers', 'insights'], ['Payments', 'Your bank', 'payments']]) {
-      const m = node('Menu'); if (!m) { check(false, 'the menu button was not found for ' + row); continue; } tapN(m); await wait(1800); const r = node(row); if (r) tapN(r); await wait(2500); await settled(null, { ms: 5000 });
+      const m = node(/^Menu$/); if (!m) { check(false, 'the menu button was not found for ' + row); continue; } tapN(m); await wait(1800); const r = node(row); if (r) tapN(r); await wait(2500); await settled(null, { ms: 5000 });
       check(!!node(want), `menu: "${row}" opens its page`); keep(grab(), 'page-' + name, { full: true });
       if (name === 'settings') { const h = node(/^Opening hours/); if (h) { tapN(h); await wait(2200); keep(grab(), 'page-hours', { full: true }); const su = node(/^Sunday$/); if (su) { tapN(su); await wait(3000); } const w = (await mock()).week;
           check(Array.isArray(w) && w.length === 6 && !w.some((x) => x.day === 0), 'hours: Sunday switched off reaches the server (' + JSON.stringify(w || null).slice(0, 80) + ')'); shell('input keyevent 4'); await wait(1800); check(!!node('Edit shop') && !node('Monday'), "hours: the phone's Back goes one page back, to Settings"); }
@@ -95,7 +95,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   /* closed and opened again: still signed in */
   shell(`am force-stop ${PKG}`); await wait(1500); const t1 = Date.now(), again = await open(); check(again, `closed and opened again: still signed in, the pages come straight away (${Math.round((Date.now() - t1) / 1000)} s)`);
   /* the way out */
-  { const m = node('Menu'); if (m) { tapN(m); await wait(1500); await settled(null, { ms: 5000 }); keep(grab(), 'menu', { full: true }); const o = node('Sign out'); if (o) { tapN(o); await wait(3000); await settled(null, { ms: 6000 }); } check(!!node('Continue') && !(await mock()).in, 'Sign out: the card is back and the server has let go'); keep(grab(), 'card-again', { full: true });
+  { const m = node(/^Menu$/); if (m) { tapN(m); await wait(1500); await settled(null, { ms: 5000 }); keep(grab(), 'menu', { full: true }); const o = node('Sign out'); if (o) { tapN(o); await wait(3000); await settled(null, { ms: 6000 }); } check(!!node('Continue') && !(await mock()).in, 'Sign out: the card is back and the server has let go'); keep(grab(), 'card-again', { full: true });
       if (sdk >= 29) { shell('cmd uimode night yes'); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'card-dark', { full: true }); shell('cmd uimode night no'); await wait(1000); }
       shell('wm size 720x1600'); shell('wm density 320'); await wait(4000); await settled(null, { ms: 6000 }); keep(grab(), 'card-narrow', { full: true }); shell('wm size reset'); shell('wm density reset'); await wait(1500); }
     else check(false, 'the menu button was not found'); }
