@@ -1,6 +1,6 @@
 {
- "name": "Stafly Live sample",
- "short_name": "Stafly Live sample",
+ "name": "Stafly test",
+ "short_name": "Stafly test",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
