@@ -28,7 +28,7 @@ jobs:
           git add -A && git commit -qm "map shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
   # page=android: a real Android with its own Chrome and keyboard (an emulator), filmed while it taps through the walks of variants.json; answer on branch shots-android
   android:
-    if: startsWith(inputs.page, 'android')
+    if: startsWith(inputs.page, 'android') && inputs.page != 'android17'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -42,7 +42,7 @@ jobs:
           mkdir -p shots /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null
           cd $GITHUB_WORKSPACE && (python3 -m http.server 8000 >/dev/null 2>&1 &)
           Z=$(node -p "JSON.parse(require('fs').readFileSync('.github/shots/variants.json')).android.chromium || ''")
-          if [ -n "$Z" ]; then curl -sSfo /tmp/cr.zip "https://storage.googleapis.com/chromium-browser-snapshots/$Z" && unzip -qjo /tmp/cr.zip '*/ChromePublic.apk' -d /tmp/cr && rm /tmp/cr.zip && cd /tmp/pw && npm i playwright@latest >/dev/null; fi
+          if [ -n "$Z" ] && [ '${{ inputs.page }}' = android ]; then curl -sSfo /tmp/cr.zip "https://storage.googleapis.com/chromium-browser-snapshots/$Z" && unzip -qjo /tmp/cr.zip '*/ChromePublic.apk' -d /tmp/cr && rm /tmp/cr.zip && cd /tmp/pw && npm i playwright@latest >/dev/null; fi
       - name: Walk
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -52,13 +52,47 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: adb reverse tcp:8000 tcp:8000 && NODE_PATH=/tmp/pw/node_modules timeout 1500 node .github/shots/android.js
+          script: adb reverse tcp:8000 tcp:8000 && KIND=${{ inputs.page }} NODE_PATH=/tmp/pw/node_modules timeout 1500 node .github/shots/android.js
       - name: Save to its own branch
         if: always()
         run: |
           B=shots-android; if [ -f /tmp/cr/ChromePublic.apk ]; then B=shots-android-new; fi # with the newest Chromium: a branch of its own
           cd shots && git init -q -b $B && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "android shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
+  # page=android17: Android 17 with the Chrome that is in it (a phone's own, edge to edge at the bottom); answer on branch shots-android-17
+  android17:
+    if: inputs.page == 'android17'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1
+          mkdir -p shots /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@latest >/dev/null
+          cd $GITHUB_WORKSPACE && (python3 -m http.server 8000 >/dev/null 2>&1 &)
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-37.2;google_apis;x86_64"
+          (yes | $S/sdkmanager --licenses >/dev/null) || true
+          $S/sdkmanager --install 'cmdline-tools;latest' >/dev/null 2>&1 || true; if [ -d $ANDROID_HOME/cmdline-tools/latest-2 ]; then S=$ANDROID_HOME/cmdline-tools/latest-2/bin; fi # an older one does not know Android 17
+          $S/sdkmanager --install emulator platform-tools "$I" 2>&1 | grep -v '^\[' | tail -5
+          echo no | $S/avdmanager create avd -n p -k "$I" -d pixel_7 2>&1 | tail -2
+          printf 'hw.ramSize=4096\nhw.cpu.ncore=4\nhw.keyboard=no\n' >> ~/.android/avd/p.avd/config.ini
+      - name: Walk
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          (nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot > shots/emulator.log 2>&1 &)
+          timeout 300 adb wait-for-device; for i in $(seq 1 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell input keyevent 82 || true; sleep 15
+          adb reverse tcp:8000 tcp:8000 && KIND=android17 NODE_PATH=/tmp/pw/node_modules timeout 1500 node .github/shots/android.js
+      - name: Save to its own branch
+        if: always()
+        run: |
+          cd shots && tail -c 4000 emulator.log > e.txt; mv e.txt emulator.log; git init -q -b shots-android-17 && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "android shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-android-17
   # the real Safari of an iPhone, with its keyboard: only a Mac has it. page=iphone: both systems, iphone18 or iphone26: only that one; with -intel behind it on GitHub's older Macs, which are often free sooner
   iphone:
     if: startsWith(inputs.page, 'iphone') && inputs.page != 'iphonelook'
