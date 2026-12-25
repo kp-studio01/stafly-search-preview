@@ -10,7 +10,8 @@ const purple = (c) => c[2] > 170 && c[0] > 60 && c[0] < 130 && c[1] > 25 && c[1]
 /* where the purple pill of the menu stands: looked for in the lower third of the picture */
 function pill(img) { const from = Math.round(img.height * 0.74), rows = [];
   for (let y = img.height - 1; y >= from; y -= 2) { let n = 0; for (let x = 0; x < img.width; x += 2) if (purple(at(img, x, y))) n++; rows.push([y, n]); }
-  let i = rows.findIndex((r) => r[1] > 10); if (i < 0) return null; let j = i; while (j + 1 < rows.length && rows[j + 1][1] > 10) j++;
+  /* wide enough for the pill: a switch of a list that shows under or over the bar is purple too, but half as wide */
+  const wide = Math.max(10, img.width * 0.085); let i = rows.findIndex((r) => r[1] > wide); if (i < 0) return null; let j = i; while (j + 1 < rows.length && rows[j + 1][1] > wide) j++;
   const y1 = rows[i][0], y0 = rows[j][0]; let x0 = 1e9, x1 = -1;
   for (let y = y0; y <= y1; y += 2) for (let x = 0; x < img.width; x += 2) if (purple(at(img, x, y))) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
   return y1 - y0 > 20 ? { x0, x1, y0, y1, mid: (x0 + x1) / 2, row: (y0 + y1) / 2 } : null; }
@@ -19,6 +20,8 @@ function ring(img) { let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, n = 0; for (let y
 const inFront = () => shell('dumpsys activity activities | grep -E "ResumedActivity[=:]|mFocusedActivity[=:]"').includes(PKG);
 async function open(want) { soft(`shell am start -n ${ACT}`); for (let i = 0; i < 40; i++) { await wait(1000); if (i % 5 === 4) { const w = ui().find((x) => x.pkg === 'android' && x.text === 'Wait'); if (w) { say('  (the test phone says one of its own apps is not answering: Wait)'); tapXY((w.b[0] + w.b[2]) / 2, (w.b[1] + w.b[3]) / 2); } } if (inFront()) { const img = grab(); if (want === 'card' ? !!node('Continue') : !!pill(img)) return true; } } return false; }
 const node = (re) => ui().find((x) => x.pkg === PKG && (typeof re === 'string' ? x.desc === re || x.desc.startsWith(re + '\n') : re.test(x.desc)));
+/* the menu button at the foot: the lowest thing called "Menu" (the Shop page has a heading "Menu" too) */
+const menuBtn = () => ui().filter((x) => x.pkg === PKG && x.desc === 'Menu').sort((p, q) => q.b[1] - p.b[1])[0];
 const tapN = (n) => tapXY((n.b[0] + n.b[2]) / 2, (n.b[1] + n.b[3]) / 2);
 const mock = async () => { try { return await (await fetch('http://127.0.0.1:3120/state')).json(); } catch (e) { return { err: String(e.message) }; } };
 const type = (t) => shell('input text ' + t);
@@ -82,11 +85,12 @@ async function pages(tag) { let last = grab(); const first = pill(last);
       check(!!f, 'shop: with nine items the search box and the filter button are there');
       if (f) { const g = grab(), k = g.width / 412; tapXY(f.b[0] - 150 * k, (f.b[1] + f.b[3]) / 2); await wait(2800); check(await keysShown(), 'shop search: a tap on the box brings the keyboard'); type('suya'); await wait(2200);
         check(!!node(/^Suya\n/) && !node(/^Zobo\n/), 'shop search: typing "suya" leaves Suya and takes Zobo away'); keep(grab(), 'shop-search', { full: true }); wipe(4); await wait(1500); await hide(); await wait(1200);
-        check(!!node(/^Zobo\n/) || !!node(/^See all/), 'shop search: emptied, the whole list is back');
+        check(!!node(/^Moi moi\n/), 'shop search: emptied, the other items are back');
         const f2 = node(/^Filter/); if (f2) { tapN(f2); await wait(2500); check(!!node('A to Z'), 'shop: the filter card opens'); keep(grab(), 'shop-filter', { full: true }); shell('input keyevent 4'); await wait(2000); check(inFront() && !node('A to Z'), "shop: the phone's Back closes the filter card"); if (!inFront()) await open(); } } }
     await go(0); await wait(1200);
     for (const [row, want, name] of [['Settings', 'Edit shop', 'settings'], ['Teach Amara', 'Try Amara', 'amara'], ['Insights', 'Sales this week', 'insights'], ['Reviews', 'No reply', 'reviews'], ['Payments', 'Your bank', 'payments']]) {
-      const m = node(/^Menu$/); if (!m) { check(false, 'the menu button was not found for ' + row); continue; } tapN(m); await wait(1800); const r = node(row); if (r) tapN(r); await wait(2500); await settled(null, { ms: 5000 });
+      const m = menuBtn(); if (!m) { check(false, 'the menu button was not found for ' + row); continue; } tapN(m); await wait(1800); const r = node(row); if (r) tapN(r); await wait(2500); await settled(null, { ms: 5000 });
+      for (let k = 0; k < 4 && !node(want); k++) await wait(2000);
       check(!!node(want), `menu: "${row}" opens its page`); keep(grab(), 'page-' + name, { full: true });
       if (name === 'insights') { const t = node('30 days'); if (t) { tapN(t); await wait(2800); check(!!node('Sales this month'), 'insights: a tap on "30 days" shows the month'); keep(grab(), 'page-insights-30', { full: true }); const w7 = node('7 days'); if (w7) { tapN(w7); await wait(2200); } } else check(false, 'insights: "30 days" was not found'); }
       if (name === 'reviews') { const sh = node('Show on shop'); if (sh) { tapN(sh); await wait(2800); check(((await mock()).told || {}).review === 'r2 show', 'reviews: "Show on shop" reaches the server (' + JSON.stringify(((await mock()).told || {}).review || null) + ')'); keep(grab(), 'page-reviews-shown', { full: true }); } else check(false, 'reviews: "Show on shop" was not found'); }
@@ -104,8 +108,15 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   shell('wm size reset'); shell('wm density reset'); await wait(2000);
   /* closed and opened again: still signed in */
   shell(`am force-stop ${PKG}`); await wait(1500); const t1 = Date.now(), again = await open(); check(again, `closed and opened again: still signed in, the pages come straight away (${Math.round((Date.now() - t1) / 1000)} s)`);
+  /* "Switch to buying": the buying side is the link, it opens in the phone's own browser */
+  { const m = menuBtn(); if (m) { tapN(m); await wait(1800); await settled(null, { ms: 5000 }); const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000);
+      const b = node('Switch to buying'); if (b) { tapN(b); await wait(7000); const front = shell('dumpsys activity activities | grep -E "ResumedActivity[=:]|mFocusedActivity[=:]"');
+        check(!front.includes(PKG), `menu: "Switch to buying" hands over to the phone's browser (in front now: ${front.trim().split('\n')[0].replace(/\s+/g, ' ').slice(0, 110)})`); try { keep(grab(), 'buying', { full: true }); } catch (_) {}
+        soft(`shell am start -n ${ACT}`); await wait(3500); check(inFront(), 'and the app comes back when it is opened again'); if (node('Switch to buying')) { shell('input keyevent 4'); await wait(1800); } }
+      else check(false, 'menu: "Switch to buying" was not found'); }
+    else check(false, 'the menu button was not found for "Switch to buying"'); }
   /* the way out */
-  { const m = node(/^Menu$/); if (m) { tapN(m); await wait(1500); await settled(null, { ms: 5000 }); keep(grab(), 'menu', { full: true }); { const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000); keep(grab(), 'menu-end', { full: true }); } const o = node('Sign out'); if (o) { tapN(o); await wait(3000); await settled(null, { ms: 6000 }); } check(!!node('Continue') && !(await mock()).in, 'Sign out: the card is back and the server has let go'); keep(grab(), 'card-again', { full: true });
+  { const m = menuBtn(); if (m) { tapN(m); await wait(1500); await settled(null, { ms: 5000 }); keep(grab(), 'menu', { full: true }); { const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000); keep(grab(), 'menu-end', { full: true }); } const o = node('Sign out'); if (o) { tapN(o); await wait(3000); await settled(null, { ms: 6000 }); } check(!!node('Continue') && !(await mock()).in, 'Sign out: the card is back and the server has let go'); keep(grab(), 'card-again', { full: true });
       if (sdk >= 29) { shell('cmd uimode night yes'); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'card-dark', { full: true }); shell('cmd uimode night no'); await wait(1000); }
       shell('wm size 720x1600'); shell('wm density 320'); await wait(4000); await settled(null, { ms: 6000 }); keep(grab(), 'card-narrow', { full: true }); shell('wm size reset'); shell('wm density reset'); await wait(1500); }
     else check(false, 'the menu button was not found'); }
