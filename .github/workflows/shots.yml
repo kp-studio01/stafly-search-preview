@@ -41,6 +41,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           mkdir -p shots /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null
           cd $GITHUB_WORKSPACE && (python3 -m http.server 8000 >/dev/null 2>&1 &)
+          Z=$(node -p "JSON.parse(require('fs').readFileSync('.github/shots/variants.json')).android.chromium || ''")
+          if [ -n "$Z" ]; then curl -sSfo /tmp/cr.zip "https://storage.googleapis.com/chromium-browser-snapshots/$Z" && unzip -qjo /tmp/cr.zip '*/ChromePublic.apk' -d /tmp/cr && rm /tmp/cr.zip && cd /tmp/pw && npm i playwright@latest >/dev/null; fi
       - name: Walk
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -54,8 +56,9 @@ jobs:
       - name: Save to its own branch
         if: always()
         run: |
-          cd shots && git init -q -b shots-android && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "android shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-android
+          B=shots-android; if [ -f /tmp/cr/ChromePublic.apk ]; then B=shots-android-new; fi # with the newest Chromium: a branch of its own
+          cd shots && git init -q -b $B && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "android shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
   # the real Safari of an iPhone, with its keyboard: only a Mac has it. page=iphone: both systems, iphone18 or iphone26: only that one; with -intel behind it on GitHub's older Macs, which are often free sooner
   iphone:
     if: startsWith(inputs.page, 'iphone') && inputs.page != 'iphonelook'

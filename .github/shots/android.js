@@ -1,9 +1,10 @@
 // android.js: a real Android with its own Chrome and its own keyboard (an emulator). It taps like a finger (adb), films the screen, and writes down in the page, picture by picture, where things are.
-// Settings in variants.json, "android": pages [[name, url]], walks ["ask"]. Output: shots/android.txt, android-<page>-<walk>.mp4 and .json
+// Settings in variants.json, "android": pages [[name, url]], walks ["ask"], chromium = a newer browser than the one in the emulator (a file of Google's store of Chromium builds, e.g. AndroidDesktop_x64/1782187/chrome-android-desktop.zip). Output: shots/android.txt, android-<page>-<walk>.mp4 and .json
 const { _android } = require('playwright'), { execSync, spawn } = require('child_process'), fs = require('fs');
 const V = JSON.parse(fs.readFileSync('.github/shots/variants.json', 'utf8')).android, OUT = [];
 const say = (s) => { OUT.push(s); console.log(s); fs.writeFileSync('shots/android.txt', OUT.join('\n') + '\n'); };
 const adb = (c) => execSync('adb ' + c, { encoding: 'utf8', maxBuffer: 1 << 26 }), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const PKG = V.chromium ? 'org.chromium.chrome' : 'com.android.chrome';
 let DPR = 2.625, TOP = 0;
 /* in the page: every picture, where the card, the field and the seen part of the page are */
 const watch = () => { window.__log = []; const t0 = performance.now(); window.__t0 = t0; const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; };
@@ -44,12 +45,13 @@ const WALKS = {
     const L = await p.evaluate(() => { window.__on = false; return window.__log; }); fs.writeFileSync(`shots/android-${name}-join.json`, JSON.stringify(L)); L.filter((x) => x[0] !== 'f').forEach((x) => say('  ' + x.join(' '))); } };
 (async () => { fs.mkdirSync('shots', { recursive: true });
   adb('shell settings put secure show_ime_with_hard_keyboard 1'); adb('shell settings put system screen_off_timeout 1800000');
-  try { adb('shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS'); } catch (_) {}   /* or Chrome asks for it over the page */
+  if (V.chromium) say('newer browser: ' + adb('install -r -g /tmp/cr/ChromePublic.apk').trim().split('\n').pop());
+  try { adb(`shell pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); } catch (_) {}   /* or Chrome asks for it over the page */
   if (V.size) { adb('shell wm size ' + V.size[0]); adb('shell wm density ' + V.size[1]); }   /* a smaller screen with the same page: drawn faster, so the film has more pictures */
-  say(adb('shell getprop ro.build.version.release').trim() + ' chrome ' + (adb('shell dumpsys package com.android.chrome | grep versionName').trim().split('\n')[0] || '') + ' keyboard ' + adb('shell settings get secure default_input_method').trim());
+  say(adb('shell getprop ro.build.version.release').trim() + ' chrome ' + (adb(`shell dumpsys package ${PKG} | grep versionName`).trim().split('\n')[0] || '') + ' keyboard ' + adb('shell settings get secure default_input_method').trim());
   const [dev] = await _android.devices(); dev.setDefaultTimeout(90000);
   for (const [name, url] of V.pages) for (const w of V.walks) { say(`== ${name} ${w}`); try {
-    await dev.shell('am force-stop com.android.chrome'); const c = await dev.launchBrowser(); await c.route(/arcgis|openfreemap|maptiler/, (r) => r.abort());
+    await dev.shell('am force-stop ' + PKG); const c = await dev.launchBrowser({ pkg: PKG }); await c.route(/arcgis|openfreemap|maptiler/, (r) => r.abort());
     await c.addInitScript(() => { try { localStorage.setItem('stafly_hi', '1'); localStorage.setItem('stafly_theme', 'dark'); } catch (_) {} }); const p = await c.newPage(); p.setDefaultTimeout(90000); p.on('pageerror', (e) => say('  page error ' + e.message));
     await p.goto(url, { timeout: 120000 }); await p.waitForFunction(() => !document.getElementById('boot') && !!window.m2Nav, null, { timeout: 120000 }); await wait(5000); say('  inner ' + await p.evaluate(() => innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' screen ' + screen.width + 'x' + screen.height));
     await WALKS[w](p, name); await c.close(); } catch (e) { say('  STOPPED ' + String(e.message).split('\n')[0]); try { adb(`exec-out screencap -p > shots/android-${name}-${w}-stopped.png`); } catch (_) {} } }
