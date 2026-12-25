@@ -50,5 +50,5 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   shell('wm size reset'); shell('wm density reset'); await wait(2000);
   /* closed and opened again; nothing fell */
   shell(`am force-stop ${PKG}`); await wait(1500); const t1 = Date.now(), again = await open(); check(again, `closed and opened again (${Math.round((Date.now() - t1) / 1000)} s)`);
-  const falls = shell(`logcat -d -b crash | grep -c ${PKG}`); check(/^0$/.test(falls.trim()), `the phone's list of fallen apps does not name it (${falls.trim()})`); if (!/^0$/.test(falls.trim())) say(shell('logcat -d -b crash').slice(-3000));
+  const falls = String(shell('logcat -d -b crash').split('\n').filter((l) => l.includes(PKG)).length); check(/^0$/.test(falls.trim()), `the phone's list of fallen apps does not name it (${falls.trim()})`); if (!/^0$/.test(falls.trim())) say(shell('logcat -d -b crash').slice(-3000));
 })().catch((e) => { say('BAD stopped: ' + String(e && e.stack || e).slice(0, 600)); }).finally(() => { process.exit(0); });
