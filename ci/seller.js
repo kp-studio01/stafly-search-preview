@@ -68,6 +68,23 @@ async function pages(tag) { let last = grab(); const first = pill(last);
         const sw2 = node(/^(Open|Closed)/); if (sw2) tapN(sw2); await wait(2500); check((await mock()).open === true, 'shop: and a second tap opens it again'); } else check(false, 'shop: the Open switch was not found');
       const b2 = grab(); shell(`input swipe ${Math.round(W / 2)} ${Math.round(before.height * 0.6)} ${Math.round(W / 2)} ${Math.round(before.height * 0.3)} 400`); const s = await settled(b2, { change: true, by: 0.004, ms: 8000 });
       check(s.changed > 0.004, `shop: the page moves under a finger (${(s.changed * 100).toFixed(1)} % of the screen changed)`); keep(s.img, 'shop-moved', { full: true }); } }
+  /* the pages behind the buttons: an item added, the settings, hours kept, the phone's Back */
+  { await go(0); await wait(1200); const hide = async () => { if (await keysShown()) { shell('input keyevent 4'); await wait(1500); } };
+    const add = node('Add item'); if (add) { tapN(add); await wait(2500); await settled(null, { ms: 5000 }); check(!!node('Add an item'), 'Today: "Add item" opens the page to add one'); keep(grab(), 'item-new', { full: true });
+      const nm = node(/^e\.g\. /); if (nm) { tapN(nm); await wait(1800); check(!!(await keysShown()), 'add item: a tap on Name brings the keyboard'); type('Puffpuff'); await wait(900); await hide(); }
+      const pr = node('2,500'); if (pr) { tapN(pr); await wait(1800); type('500'); await wait(900); await hide(); } keep(grab(), 'item-filled', { full: true });
+      const ok = node('Add to menu'); if (ok) { tapN(ok); await wait(4000); } const st = await mock(); check((st.more || []).some((x) => x[1] === 'Puffpuff' && x[2] === 500), 'add item: the server got the new item with its price (' + JSON.stringify(st.more) + ')');
+      await settled(null, { ms: 5000 }); check(!node('Add an item'), 'add item: the page closes by itself when it is saved'); if (node('Add an item')) { shell('input keyevent 4'); await wait(1500); }
+      await go(3); await wait(1500); const b3 = grab(); shell(`input swipe ${Math.round(b3.width / 2)} ${Math.round(b3.height * 0.7)} ${Math.round(b3.width / 2)} ${Math.round(b3.height * 0.25)} 400`); await wait(2500); check(!!node(/Puffpuff/), 'add item: the new item stands on the Shop page'); keep(grab(), 'item-on-shop', { full: true }); }
+    else check(false, 'Today: the "Add item" button was not found');
+    for (const [row, want, name] of [['Settings', 'Edit shop', 'settings'], ['Teach Amara', 'Try Amara', 'amara'], ['Insights', 'Customers', 'insights'], ['Payments', 'Your bank', 'payments']]) {
+      const m = node('Menu'); if (!m) { check(false, 'the menu button was not found for ' + row); continue; } tapN(m); await wait(1800); const r = node(row); if (r) tapN(r); await wait(2500); await settled(null, { ms: 5000 });
+      check(!!node(want), `menu: "${row}" opens its page`); keep(grab(), 'page-' + name, { full: true });
+      if (name === 'settings') { const h = node(/^Opening hours/); if (h) { tapN(h); await wait(2200); keep(grab(), 'page-hours', { full: true }); const su = node(/^Sunday$/); if (su) { tapN(su); await wait(3000); } const w = (await mock()).week;
+          check(Array.isArray(w) && w.length === 6 && !w.some((x) => x.day === 0), 'hours: Sunday switched off reaches the server (' + JSON.stringify(w || null).slice(0, 80) + ')'); shell('input keyevent 4'); await wait(1800); check(!!node('Edit shop') && !node('Monday'), "hours: the phone's Back goes one page back, to Settings"); }
+        else check(false, 'settings: "Opening hours" was not found');
+        const e = node(/^Edit shop/); if (e) { tapN(e); await wait(2200); keep(grab(), 'page-details', { full: true }); const ph = node(/cover photo$/); if (ph) { tapN(ph); await wait(4000); check(!inFront() || !node(/cover photo$/), "edit shop: a tap on the cover opens the phone's own photo chooser"); keep(grab(), 'photo-chooser', { full: true }); for (let i = 0; i < 3 && !(inFront() && node(/cover photo$/)); i++) { shell('input keyevent 4'); await wait(2000); } check(inFront(), 'edit shop: back from the photo chooser, the app is still there'); } shell('input keyevent 4'); await wait(1800); } }
+      shell('input keyevent 4'); await wait(1800); check(inFront() && !node(want), `menu: Back closes "${row}"`); if (!inFront()) await open(); } }
   /* the phone's other look */
   if (sdk >= 29) { const was = shell('cmd uimode night').includes('yes'); shell('cmd uimode night ' + (was ? 'no' : 'yes')); await wait(2500); await settled(null, { ms: 6000 });
     check(inFront(), 'the app stays open when the phone changes its look'); await pages(was ? 'light' : 'dark'); shell('cmd uimode night ' + (was ? 'yes' : 'no')); await wait(1500); }
