@@ -1,0 +1,5 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>the same field tapped again</title>
+<style>body{margin:0;font:16px sans-serif}input{display:block;box-sizing:border-box;width:80%;height:52px;margin:14px;font-size:18px}</style>
+<!-- A plain page, nothing of Stafly: a field has the cursor, the keyboard is put away with Back, the same field is tapped again. Does the keyboard come? ?over=1 asks for a keyboard that lies over the page -->
+<input id="text" placeholder="text"><input id="numeric" inputmode="numeric" placeholder="numeric"><input id="tel" type="tel" placeholder="tel"><input id="decimal" inputmode="decimal" placeholder="decimal"><textarea id="area" style="margin:14px;width:80%;height:60px"></textarea>
+<script>if(/over=1/.test(location.search)&&navigator.virtualKeyboard)navigator.virtualKeyboard.overlaysContent=true;</script>
