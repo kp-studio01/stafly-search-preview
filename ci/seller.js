@@ -104,9 +104,63 @@ async function pages(tag) { let last = grab(); const first = pill(last);
         else check(false, 'settings: "Opening hours" was not found');
         const e = node(/^Edit shop/); if (e) { tapN(e); await wait(2200); keep(grab(), 'page-details', { full: true }); const ph = node(/cover photo$/); if (ph) { tapN(ph); await wait(4000); check(!inFront() || !node(/cover photo$/), "edit shop: a tap on the cover opens the phone's own photo chooser"); keep(grab(), 'photo-chooser', { full: true }); for (let i = 0; i < 3 && !(inFront() && node(/cover photo$/)); i++) { shell('input keyevent 4'); await wait(2000); } check(inFront(), 'edit shop: back from the photo chooser, the app is still there'); } shell('input keyevent 4'); await wait(1800); } }
       if (inFront() && node(want)) { shell('input keyevent 4'); await wait(1800); } check(inFront() && !node(want), `menu: Back closes "${row}"`); if (!inFront()) await open(); } }
+  /* what came with the main link of 26 Dec: posts, their hearts and comments, Undo, the chat about a post, the Post button.
+     Each step is checked three ways where it can be: what the phone tells, what the stand-in server was told, and the picture. */
+  { const until = async (f, n = 5, ms = 1500) => { for (let i = 0; i < n; i++) { const x = f(); if (x) return x; await wait(ms); } return f(); };
+    const hide = async () => { if (await keysShown()) { shell('input keyevent 4'); await wait(1500); } };
+    const told = async () => (await mock()).told || {};
+    const under = (re, name) => { const a = node(re); return a ? ui().filter((x) => x.pkg === PKG && x.desc === name && x.b[1] >= a.b[1] - 4).sort((p, q) => p.b[1] - q.b[1])[0] : null; };
+    await go(0); await wait(1500);
+    /* Today: the question that waits, and the Live post */
+    const qn = await until(() => node(/Do you deliver to Awo Hall/));
+    check(!!qn, 'today: the question under the Live post waits for the seller'); check(!!node(/Shawarma is hot now/), 'today: the Live post stands under "On Live"'); check(!!node('Post'), 'today: the button "Post" is there'); keep(grab(), 'today-posts', { full: true });
+    if (qn) { const before = grab(); tapN(qn); await wait(2500); const box = await until(() => node('Add a comment'));
+      check(!!box, 'today: a tap on the question opens the Comments card'); check(!!node(/^Replying to/), 'comments: it is ready to answer ("Replying to")'); check(!!(await keysShown()), 'comments: the keyboard is up for the answer'); keep(grab(), 'say-open', { full: true });
+      type('Yes%swe%sdo'); await wait(1500); const sd = node('Send'); check(!!sd, 'comments: Send comes once something is written'); if (sd) { tapN(sd); await wait(3000); }
+      check((await told()).say === 'cmt0000003 Yes we do', 'comments: the answer reaches the server under the question (' + JSON.stringify((await told()).say || null) + ')'); await hide(); await wait(1000);
+      check(!!node(/Yes we do/), 'comments: the answer stands in the card'); { const g = grab(); check(d.differs(g, before) > 0.03, `comments: the card is seen on the screen (${(d.differs(g, before) * 100).toFixed(0)} % another picture)`); keep(g, 'say', { full: true }); }
+      { const h = node('Like this comment'); if (h) { tapN(h); await wait(2500); const k = (await told()).like || ''; check(/^live000001~\w+ on$/.test(k), 'comments: a heart on a comment reaches the server (' + JSON.stringify(k) + ')'); } else check(false, 'comments: no heart was found on a comment'); }
+      /* the three dots show "Delete" for a moment; a second tap on it deletes */
+      { const m = under(/Looks good/, 'More'); if (m) { tapN(m); await wait(700); keep(grab(), 'say-delete', { full: true }); await wait(4500); tapN(m); await wait(700); tapN(m); await wait(3000);
+          check((await told()).unsay === 'cmt0000002', 'comments: Delete takes "Looks good" off the server (' + JSON.stringify((await told()).unsay || null) + ')'); check(!node(/Looks good/), 'comments: and out of the card'); keep(grab(), 'say-deleted', { full: true }); }
+        else check(false, 'comments: the three dots of "Looks good" were not found'); }
+      shell('input keyevent 4'); await wait(2200); check(inFront() && !node('Add a comment'), "comments: the phone's Back closes the card"); if (!inFront()) await open();
+      await wait(1500); check(!node(/Do you deliver to Awo Hall/), 'today: the answered question no longer waits'); keep(grab(), 'today-answered', { full: true }); }
+    /* the page Live behind Today's row */
+    { const lv = node(/Shawarma is hot now/); if (lv) { const before = grab(); tapN(lv); await wait(2800); const c = await until(() => node('Comments'));
+        check(!!c && !!node('Like') && !!node('Share'), 'live: the page shows the post with heart, comment and share'); { const g = grab(); check(d.differs(g, before) > 0.03, 'live: the page is seen on the screen'); keep(g, 'live-page', { full: true }); }
+        { const h = node('Like'); if (h) { tapN(h); await wait(2500); check((await told()).like === 'live000001 on', 'live: a heart on the post reaches the server (' + JSON.stringify((await told()).like || null) + ')'); keep(grab(), 'live-liked', { full: true }); tapN(h); await wait(2500); check((await told()).like === 'live000001 off', 'live: and a second tap takes it back'); } }
+        shell('input keyevent 4'); await wait(2000); check(inFront() && !!node(/Shawarma is hot now/), "live: the phone's Back leads to Today"); if (!inFront()) await open(); } }
+    /* Shop: Menu | Posts, a post opened big, taken down and brought back */
+    await go(3); await wait(1800); { const p = await until(() => node('Posts')); check(!!p, 'shop: the switch Menu | Posts is there'); if (p) { tapN(p); await wait(2500); } }
+    { const t1 = await until(() => node(/^Post 1: New: chilli chicken/)); check(!!t1 && !!node(/^Post 2: Chips and chicken/), 'shop: Posts shows the two posts'); keep(grab(), 'shop-posts', { full: true });
+      if (t1) { const before = grab(); tapN(t1); await wait(2800); const td = await until(() => node('Take down')); check(!!td && !!node('Comments'), 'post: a tap opens it big, with "Take down"'); { const g = grab(); check(d.differs(g, before) > 0.03, 'post: it is seen on the screen'); keep(g, 'post-big', { full: true }); }
+        { const c = node('Comments'); if (c) { tapN(c); await wait(2500); check(!!(await until(() => node('Add a comment'))), 'post: the comment sign opens the Comments card'); keep(grab(), 'post-say', { full: true }); await hide(); if (node('Add a comment')) { shell('input keyevent 4'); await wait(2000); } check(inFront() && !node('Add a comment') && !!node('Take down'), 'post: Back closes the card, the post stays open'); } }
+        /* the line with Undo stays five seconds: it is looked for and tapped at once, its picture is taken the second time */
+        const td2 = node('Take down'); if (td2) { tapN(td2); await wait(900); const un = node('Undo'); check(!!un, 'post: "Take down" shows the line with Undo');
+          if (un) { tapN(un); await wait(2200); check(!!node(/^Post 1: New: chilli chicken/), 'undo: the post is back'); await wait(6500); const st = await mock(); check((st.posts || []).includes('post000002') && !(st.told || {}).down, 'undo: the server was never told to take it down'); }
+          const t2 = node(/^Post 1: New: chilli chicken/); if (t2) { tapN(t2); await wait(2800); const td3 = await until(() => node('Take down')); if (td3) { tapN(td3); await wait(1100); keep(grab(), 'undo', { full: true }); await wait(8000); const st = await mock();
+              check(!(st.posts || []).includes('post000002') && (st.told || {}).down === 'post000002', 'post: taken down and left alone, it is down on the server (' + JSON.stringify((st.told || {}).down || null) + ')'); check(!!node(/^Post 1: Chips and chicken/), 'post: and the other post is the first now'); keep(grab(), 'shop-posts-one', { full: true }); } } }
+        else check(false, 'post: "Take down" was not found'); } }
+    /* a chat about a post */
+    await go(2); await wait(1800); { const c = await until(() => node(/^0905 ••• 01/)); check(!!c, 'chats: the customer who wrote about the post is in the list'); keep(grab(), 'chats-list', { full: true });
+      if (c) { tapN(c); await wait(3000); const qd = await until(() => node(/You · Live post/)); check(!!qd, 'chat: the message shows the post it is about ("You · Live post")'); keep(grab(), 'chat-quote', { full: true }); shell('input keyevent 4'); await wait(2000); check(inFront() && !node(/You · Live post/), 'chat: Back closes it'); if (!inFront()) await open(); } }
+    /* the Post button: a line on Live */
+    await go(0); await wait(1500); { const b = node('Post'); if (b) { tapN(b); await wait(2500); const box = await until(() => node('What do you want to say?')); check(!!box && !!node('New post'), 'post button: the page "New post" opens'); keep(grab(), 'new-post', { full: true });
+        if (box) { tapN(box); await wait(2200); check(!!(await keysShown()), 'new post: a tap on the box brings the keyboard'); type('Fresh%szobo%stoday'); await wait(1500); keep(grab(), 'new-post-typed', { full: true }); await hide(); await wait(800);
+          const bt = ui().filter((x) => x.pkg === PKG && x.desc === 'Post').sort((p, q) => q.b[1] - p.b[1])[0]; if (bt) { tapN(bt); await wait(4000); } const st = await mock();
+          check((st.told || {}).post === 'live Fresh zobo today', 'new post: "Post" sends the line to the server (' + JSON.stringify((st.told || {}).post || null) + ')'); check(!!(await until(() => node(/Fresh zobo today/), 4)), 'new post: and Today shows it under "On Live"'); keep(grab(), 'posted', { full: true }); }
+        if (node('What do you want to say?')) { shell('input keyevent 4'); await wait(1800); } }
+      else check(false, 'today: the button "Post" was not found'); } }
   /* the phone's other look */
   if (sdk >= 29) { const was = shell('cmd uimode night').includes('yes'); shell('cmd uimode night ' + (was ? 'no' : 'yes')); await wait(2500); await settled(null, { ms: 6000 });
-    check(inFront(), 'the app stays open when the phone changes its look'); await pages(was ? 'light' : 'dark'); shell('cmd uimode night ' + (was ? 'yes' : 'no')); await wait(1500); }
+    check(inFront(), 'the app stays open when the phone changes its look'); await pages(was ? 'light' : 'dark');
+    /* the new pages in the other look: the page Live, its Comments card, the Posts of the shop, the chat about a post */
+    { const tag = was ? 'light' : 'dark'; const lv = node(/Fresh zobo today|Shawarma is hot now/); if (lv) { tapN(lv); await wait(3000); keep(grab(), tag + '-live-page', { full: true }); const c = node('Comments'); if (c) { tapN(c); await wait(3000); if (await keysShown()) { shell('input keyevent 4'); await wait(1500); } keep(grab(), tag + '-say', { full: true }); shell('input keyevent 4'); await wait(2000); } shell('input keyevent 4'); await wait(2000); }
+      await go(3); await wait(1800); { const p = node('Posts'); if (p) { tapN(p); await wait(2500); keep(grab(), tag + '-shop-posts', { full: true }); const t = node(/^Post 1/); if (t) { tapN(t); await wait(3000); keep(grab(), tag + '-post-big', { full: true }); shell('input keyevent 4'); await wait(2000); } const mn = ui().filter((x) => x.pkg === PKG && x.desc === 'Menu').sort((p2, q2) => p2.b[1] - q2.b[1])[0]; if (mn) { tapN(mn); await wait(1500); } } }
+      await go(2); await wait(1800); { const c = node(/^0905 ••• 01/); if (c) { tapN(c); await wait(3000); keep(grab(), tag + '-chat-quote', { full: true }); shell('input keyevent 4'); await wait(2000); } }
+      check(inFront(), 'the new pages open in the other look too'); if (!inFront()) await open(); await go(0); await wait(1200); }
+    shell('cmd uimode night ' + (was ? 'yes' : 'no')); await wait(1500); }
   else say('so no other look: this Android has no dark look of its own');
   /* a narrow and a small screen */
   for (const [w, h, dpi, name] of [[720, 1600, 320, 'narrow'], [480, 854, 240, 'small']]) { shell(`wm size ${w}x${h}`); shell(`wm density ${dpi}`); await wait(4000); if (!inFront()) await open(); await settled(null, { ms: 8000 }); await pages(name); }
