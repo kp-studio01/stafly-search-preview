@@ -1,0 +1,9 @@
+ios26-iPhone 17: started after 120 s
+ios26-iPhone 17: iOS 26.5, ready after 467 s
+ios26-iPhone-17 | the page starts at 0 62
+ios26-iPhone-17 | say-typing | inner 402x714 | doc 714 | page 714 | seen 402x404 | off 0 0 | of 0 0 | scroll 0 0 | field TEXTAREA 78 360 331 382 letters 16px | sub 458 0 884 714 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios26-iPhone-17 | say-typing | 0 finger up 714/714/0/0; 101 mousedown TEXTAREA 714/714/0/0; 227 focusin TEXTAREA 714/714/0/0; 364 click TEXTAREA 714/714/0/0; 3092 seen 714/404/0/0
+ios26-iPhone-17 | WRONG | the comments: the box over the keyboard | {"q":[[298,406],[360,382]],"h":404,"inner":714,"off":0,"scroll":0,"at":"TEXTAREA"}
+ios26-iPhone-17 | WRONG | sent: the box stays over the keyboard | {"q":[[1238,1346]],"h":404,"inner":714,"off":0,"scroll":0,"at":"INPUT"}
+ios26-iPhone-17 | WRONG | my comment stands there | 
+ios26-iPhone-17 | STOPPED in sheets: waited in vain: #lvC .lc-i[data-lcid=""] [data-lcmore]
