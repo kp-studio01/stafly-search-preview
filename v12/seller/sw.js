@@ -53,9 +53,13 @@ async function font(e, fresh) {
 /* A photo of a shop gets a new address when it is changed, so the saved one is always right. The pictures that lie beside the page keep their address:
    they are looked at again after a day. MOST photos are kept, the oldest go first. */
 let puts = 0;
+const COMING = new Map();   /* address -> what stops it: on a slow network the page gives a photo up that left the screen */
 async function bring(e, cache, url, how) {
-  const res = await fetch(url, { mode: 'cors', credentials: 'omit', ...how });
-  if (res.ok) e.waitUntil(cache.put(url, res.clone()).then(async () => {
+  const stop = new AbortController(), over = () => { if (COMING.get(url) === stop) COMING.delete(url); };
+  COMING.set(url, stop);
+  const res = await fetch(url, { mode: 'cors', credentials: 'omit', signal: stop.signal, ...how }).catch((x) => { over(); throw x; });
+  if (!res.ok) over();
+  else e.waitUntil(cache.put(url, res.clone()).finally(over).then(async () => {
     if (++puts % 20 !== 1) return;
     const all = await cache.keys();
     for (const old of all.slice(0, Math.max(0, all.length - MOST))) await cache.delete(old);
@@ -71,10 +75,11 @@ async function photo(e) {
     if (url.startsWith(SCOPE) && Date.now() - Date.parse(hit.headers.get('date')) > DAY) e.waitUntil(bring(e, cache, url, { cache: 'no-cache' }).catch(() => {}));
     return hit;
   }
-  try { return await bring(e, cache, url); } catch (_) { return (await cache.match(other(url))) || fetch(e.request); }
+  try { return await bring(e, cache, url); } catch (x) { return x.name === 'AbortError' ? Response.error() : (await cache.match(other(url))) || fetch(e.request); }
 }
-/* the page tells what was there before this file began to work (app/photos.js) */
+/* the page tells which photo it gives up, and what was there before this file began to work (app/photos.js) */
 self.addEventListener('message', (e) => {
+  if (e.data && e.data.leave) return void (COMING.get(e.data.leave) || { abort() {} }).abort();
   const here = ((e.data && e.data.here) || []).filter((u) => /^https?:/.test(u)).map((u) => new URL(u));
   e.waitUntil((async () => {
     const lists = await caches.open(LISTS), photos = await caches.open(PHOTOS);
