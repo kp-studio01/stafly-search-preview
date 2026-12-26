@@ -1,4 +1,4 @@
-/* Stafly admin, Search look (ADM2). Same parts as Stafly Search seller mode:
+/* Stafly admin, Search look. Same parts as Stafly Search seller mode:
    big page title, round buttons, white list cards, chips, two-part switch,
    floating bottom bar with the purple pill, menu drawer, bottom sheets. */
 @font-face { font-family: "DM Sans"; src: url("vendor/fonts/dm-sans.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
@@ -277,7 +277,7 @@ html:not(.dk) .thm button.on { background: var(--bg); color: var(--ink); box-sha
 .sht.in { transform: none; }
 .sht .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 14px; background: rgba(128,128,140,.35); }
 .sht h3 { font-size: 20px; font-weight: 700; letter-spacing: -.4px; margin: 0 0 4px; }
-.sht .sp { color: var(--mut); font-size: 14px; margin: 0 0 16px; }
+.sht .sp { color: var(--mut); font-size: 14px; line-height: 20px; margin: 0 0 16px; white-space: pre-line; overflow-wrap: anywhere; }
 .sht .acts { display: flex; gap: 10px; margin-top: 18px; }
 .sht .acts .btn { flex: 1; }
 .sht .opts { padding: 0; margin: 0 0 12px; background: var(--field); border-radius: 18px; }
@@ -340,9 +340,10 @@ html.dk .tab.on b { box-shadow: none; }
 .drw > * { flex: none; }
 .drw .dfoot { flex: 1 0 auto; display: flex; align-items: flex-end; }
 
-/* ---------- ADM3: Search shop logos, shop profile, order ticket */
+/* ---------- Search shop logos, shop profile, order ticket */
 .logo { border-radius: 50% !important; background: var(--lg, var(--tile)) !important; color: #121215 !important; font-weight: 650; overflow: hidden; box-shadow: none !important; }
-.logo.ph { background: var(--tile) !important; }
+.logo.ph { background: var(--tile) !important; position: relative; }
+html:not(.dk) .logo.ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(18,18,21,.05); } /* a photo on white keeps its edge */
 .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vtick { display: inline-block; width: .78em; height: .78em; margin-left: .28em; vertical-align: -.06em; flex: none; filter: drop-shadow(0 1px 1px rgba(0,40,120,.25)); }
 
@@ -418,7 +419,7 @@ html:not(.dk) .tk-pill.ok { color: #1F8A4C; }
 .tk-stub b .nm { letter-spacing: -.3px; font-weight: 600; }
 @media (min-width: 900px) { .cov { margin: 0; border-radius: 28px; } .sph { margin-left: 16px; } }
 
-/* ---------- ADM4: calm pass (Peter 21 Dec: too many coloured icons and labels, scroll bar, background) */
+/* ---------- Calm: no coloured icons and labels, no scroll bar, one background */
 /* no scroll bars anywhere, like Search */
 html, body, .sub, .drw, .sht, .chips { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -450,7 +451,7 @@ html:not(.dk) .splg em { background: #121215; color: #fff; }
 .sub:not(.in), .drw:not(.in), .sht:not(.in) { visibility: hidden; transition-property: transform, visibility; transition-delay: 0s, .45s; }
 .sub.in, .drw.in, .sht.in { visibility: visible; transition-property: transform, visibility; transition-delay: 0s, 0s; }
 
-/* ---------- ADM5: organised pass (Peter 21 Dec 19:02) */
+/* ---------- Every kind of thing has its own page */
 /* the main page scrolls in its own box, so Android draws no white scroll bar */
 html, body { height: 100%; overflow: hidden; }
 html, body, * { scrollbar-width: none !important; }
@@ -470,12 +471,12 @@ html.dk .li em, html.dk .mc em, html.dk .cn { background: rgba(91,47,212,.22); c
 .row.ck { padding: 14px 0; }
 .row.ck .ti { width: 40px; height: 40px; }
 .row.ck .tx > b { margin: 0; }
-/* ADM6: Chrome on Android can still draw its thin scroll line on a scrolling box.
+/* Chrome on Android can still draw its thin scroll line on a scrolling box.
    The scrolling boxes now reach 40 px past the right edge of the screen (content padded back),
    so the line, if Chrome draws it, sits off screen. Same trick as the Search map card. */
 #main { right: -40px; padding-right: 40px; }
 .sub { right: -40px; padding-right: 40px; }
-/* ADM6: buyer profile head, Today strips are buttons */
+/* buyer profile head, Today strips are buttons */
 .pf { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 4px 0 16px; }
 .pf .fc.xl { width: 88px; height: 88px; margin-bottom: 12px; }
 .pf h2 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.6px; line-height: 30px; }
@@ -483,8 +484,7 @@ html.dk .li em, html.dk .mc em, html.dk .cn { background: rgba(91,47,212,.22); c
 .strip > button:active { background: var(--soft); }
 .pf .fc.xl { border-radius: 50% !important; overflow: hidden; }
 
-/* ------------------------------------------------------------------ ADM8
-   Sales chart (Search's Insights card), Analytics page, Sellers as shop
+/* ------------------------------------------------------------------ Sales chart (Search's Insights card), Analytics page, Sellers as shop
    fronts, Buyers with a top row of faces. */
 .ins { border-radius: 26px; padding: 18px 20px 18px; margin: 0 0 12px; background: var(--purg); box-shadow: var(--pursh); color: #fff; }
 .ins .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -614,11 +614,12 @@ html.dk .hrs i { background: rgba(255,255,255,.07); }
   .shc .ft b { font-size: 14px; } .shc .ft small { font-size: 11.5px; }
 }
 
-/* ------------------------------------------------------------------ ADM9
-   Buttons and shop pictures measured from Search (light and dark). */
-.btn { box-shadow: inset 0 0 0 1px rgba(18,18,21,.067); }
-html.dk .btn { background: #232326 linear-gradient(rgba(255,255,255,.043), rgba(255,255,255,0) 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.075); }
-.btn.pr, html.dk .btn.pr { background: linear-gradient(#6339DB, #572ED0); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px -4px rgba(65,30,183,.4); }
+/* ------------------------------------------------------------------ Buttons and shop pictures measured from Search (light and dark). */
+.btn { background: var(--float); box-shadow: var(--floatring); } /* a filled shape, never only a line: white on the page, light grey inside white */
+:is(.card, .lst, .sht, .drw) .btn { background: var(--qk); box-shadow: none; }
+html.dk .btn, html.dk :is(.card, .lst, .sht, .drw) .btn { background: #232326 linear-gradient(rgba(255,255,255,.043), rgba(255,255,255,0) 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.075); }
+.btn.pr.pr, html.dk .btn.pr.pr { background: linear-gradient(#6339DB, #572ED0); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px -4px rgba(65,30,183,.4); }
+.btn.sure.sure, html.dk .btn.sure.sure { color: #fff; background: linear-gradient(#EA5459, #DC3E44); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); } /* the last tap before something is gone, as in Search */
 .pill { flex: none; height: 38px; border-radius: 19px; padding: 0 16px; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: var(--soft); box-shadow: var(--softring); }
 html.dk .pill { background: #232326 linear-gradient(rgba(255,255,255,.043), rgba(255,255,255,0) 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.075); }
 .logo { width: 56px; height: 56px; border-radius: 16px !important; background: #F1F1F3 !important; color: #121215 !important; }
@@ -637,8 +638,7 @@ html.dk .logo { background: #1E1E21 !important; color: #fff !important; }
 }
 html:not(.dk) .splg .logo.big:not(.ph) { background: #fff !important; box-shadow: inset 0 0 0 1px rgba(18,18,21,.06) !important; }
 
-/* ------------------------------------------------------------------ ADM10
-   A shop as buyers see it (its items with photos, place, hours), a look before the yes. */
+/* ------------------------------------------------------------------ A shop as buyers see it (its items with photos, place, hours), a look before the yes. */
 .itg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 0 0 6px; align-items: start; }
 .itg > * { min-width: 0; text-align: left; }
 .itg .im { display: grid; place-items: center; aspect-ratio: 1 / .92; border-radius: 22px; background: var(--card) center / cover no-repeat; box-shadow: var(--ring); color: var(--mut2); overflow: hidden; }
@@ -671,7 +671,7 @@ html:not(.dk) .splg .logo.big:not(.ph) { background: #fff !important; box-shadow
 .cardf .fld:has(#snote) { margin: 0; } .cardf [data-savenote] { margin-top: 12px; }
 .inp.bad { box-shadow: inset 0 0 0 1.5px var(--red); }
 .sht .bigim { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; margin: 0 auto; border-radius: 20px; }
-/* ---------- ADM11 (23 Dec): the chosen chip like Search, and two buttons that fit a narrow phone */
+/* ---------- The chosen chip like Search, and two buttons that fit a narrow phone */
 html:not(.dk) .mc.on { background: linear-gradient(#6339DB, #572ED0); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px -2px rgba(65,30,183,.4); }
 @media (max-width: 380px) { .foot .btn { padding: 0 8px; min-width: 0; font-size: 14px; } }
 
@@ -696,3 +696,45 @@ html:not(.dk) .mc.on { background: linear-gradient(#6339DB, #572ED0); color: #ff
 .itr small { flex: none; font-size: 14px; color: var(--mut); }
 @media (min-width: 600px) { .itg.al { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px 14px; } }
 @media (min-width: 900px) { .sub .pg.wide { max-width: 1060px; } }
+
+/* ---------- posts: the list, one post, its comments, the rules */
+.itg .im { position: relative; }
+.itg .im.wd { place-items: start stretch; padding: 14px; color: var(--ink2); }
+.im.wd q { quotes: none; font-size: 14px; line-height: 20px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; }
+.im em, .pos em { position: absolute; left: 9px; top: 9px; height: 24px; padding: 0 10px; border-radius: 12px; font-style: normal; font-size: 12px; font-weight: 600; line-height: 24px; background: rgba(16,16,20,.62); color: #fff; }
+.im.wd em { position: static; order: 2; align-self: end; justify-self: start; background: var(--badge); color: var(--badgeink); }
+.itg.pog b { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.itg.po3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.po3 .im { aspect-ratio: 1; border-radius: 18px; }
+.po3 .im.wd { padding: 11px; } .po3 .im.wd q { font-size: 12px; line-height: 16px; -webkit-line-clamp: 4; }
+.po3 .im em { left: 7px; top: 7px; height: 21px; line-height: 21px; padding: 0 8px; font-size: 11px; }
+.pos { position: relative; margin: 0 0 12px; }
+.pos > div { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 24px; background: #0C0C0F; }
+.pos button { position: relative; flex: 0 0 100%; aspect-ratio: 4 / 3; overflow: hidden; scroll-snap-align: start; }
+.pos img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.pos img:first-child { inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(18px) brightness(.62); } /* the same photo out of focus fills the space beside it */
+.pos em { left: 12px; top: 12px; } .pos > div[data-pos] + em { left: auto; right: 12px; }
+.opt.pw { display: block; padding: 13px 12px 14px; font-size: 15.5px; line-height: 23px; color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
+.pos + .card, .wait + .card { margin-top: 12px; } .pos + .wait { margin-top: 0; }
+.row.cm { align-items: flex-start; padding: 13px 0; }
+.row.cm.to { padding-left: 40px; }
+.row.cm .tx > b { font-size: 15px; margin: 0 0 1px; } .row.cm .tx > b small { margin-left: 4px; font-size: 12.5px; font-weight: 400; color: var(--mut); }
+.row.cm .tx > span { display: block; font-size: 14.5px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
+.row.cm .tx > .os { display: inline-block; margin-top: 7px; font-size: 11.5px; line-height: 16px; color: var(--badgeink); }
+.sht .opt .logo { width: 44px; height: 44px; border-radius: 12px !important; }
+/* the rules: less, the number, more. The number keeps its width, so the button stays under the finger */
+.opt.rl { padding: 9px 8px 9px 12px; min-height: 60px; }
+.stp { flex: none; display: flex; align-items: center; gap: 2px; }
+.stp b { min-width: 105px; padding: 0 5px; font-size: 14.5px; font-weight: 600; text-align: center; white-space: nowrap; }
+.stp button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--qk); transition: transform .12s; }
+.stp button:active { transform: scale(.92); }
+.stp button[disabled] { opacity: .35; pointer-events: none; }
+.stp svg.i { width: 18px; height: 18px; }
+@media (max-width: 380px) { .opt.rl { gap: 6px; padding: 9px 6px 9px 10px; } .stp { gap: 0; } .stp b { min-width: 97px; padding: 0 3px; font-size: 14px; } .stp button { width: 36px; height: 36px; } }
+.stp > b:only-child { min-width: 0; color: var(--mut); font-weight: 500; }
+.cardf .qk button { display: inline-flex; align-items: center; gap: 6px; padding-right: 10px; } .cardf .qk svg.i { width: 14px; height: 14px; opacity: .6; }
+.cardf .qk span { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13.5px; font-weight: 500; background: var(--qk); }
+.cardf .qk:last-child { margin: 0; }
+.wdf { display: flex; gap: 8px; } .wdf .inp { flex: 1; min-width: 0; } .wdf .btn { height: 50px; border-radius: 25px; padding: 0 20px; }
+.foot.hide { display: none; }
+@media (min-width: 900px) { .itg.pog { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pos > div[data-pos] { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; overflow: hidden; } .pos > div[data-pos] + em { display: none; } }
