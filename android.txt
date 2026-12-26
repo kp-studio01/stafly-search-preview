@@ -1,0 +1,52 @@
+newer browser: Success
+16 chrome versionName=162.0.8238.0 keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+== his-new fields30
+  inner 400x759 dpr 1.40625 screen 384x832
+  the page: 1.351 px of the screen for one of its own, it starts at 145
+  right | the comments open | Comments 3
+  Android about its keyboard: InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM boundingRects=null // InsetsSourceControl: {3 mType=ime mSurfacePosition=Point(0, 66) mInsetsHint=Insets{left=0, top=0, right=0, bottom=421}} // mSource=InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM boundingRects=null // mControl=InsetsSourceControl mId=3 mType=ime mLeash=Surface(name=Surface(name=cb11126 InputMethod)/@0x2d8fb14 - animation-leash of insets_animation)/@0x441155e mInitially
+  WRONG | the box of the comments tapped | foot 759 to 508, beyond its place 0, under it to the keyboard or the end -61 (the browser says -60), pushed 0, panel moved 0, window 759 to 734, keyboard there, pictures 65 | 0:759 4571:759|-228 4923:508|23 5814:508|-60 | the browser: 4420 geo 510 219 759 0 / 4591 geo 510 219 759 0 / 4923 size 510 219 734 0 / 5747 geo 430 274 734 0 / 5747 geo 430 274 734 0 / 5747 geo 430 274 734 0 / 5747 geo 430 274 734 0
+  WRONG | sent: the box stays on the keyboard | foot 451 to 451, beyond its place 0, under it to the keyboard or the end -4 (the browser says -3), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 18 | 0:451|-3 | the browser: 58 geo 430 274 734 0 / 179 geo 430 274 734 0
+  right | my comment stands there | Tolu now Is it still hot Reply
+  WRONG | its dots: the keyboard goes, the sheet comes | foot 0 to 760, beyond its place 220, under it to the keyboard or the end -1, pushed 0, panel moved 0, window 734 to 759, keyboard away, pictures 42 | 0:0|448 264:980|-532 558:455|-7 1100:760 2081:760 | the browser: 362 geo 430 274 734 0 / 368 geo 430 274 734 0 / 681 geo 0 0 734 25 / 688 geo 0 0 734 25 / 1066 size 0 0 759 25
+  right | its rows in sight | the sheet 490,760, [data-pm=copy] 581,647, [data-pm=del] 647,714, the keyboard or the end from 759
+  right | it asks first | Delete this comment? “Is it still hot” Its reply is deleted too. Cancel Delete
+  right | both buttons in sight | the sheet 532,760, .cm-no 664,714, [data-svyes] 664,714, the keyboard or the end from 759
+  right | Cancel: the sheet goes, the comment stays, the comments stay open | 
+  right | Back closes the sheet, not the comments | 
+  right | Delete: it is gone, the comments stay open | Joy Akpan 6m Is there anything in size 16? Reply
+  WRONG | Reply: the box goes up with the keyboard | foot 759 to 451, beyond its place 0, under it to the keyboard or the end -4 (the browser says 21), pushed 0, panel moved 0, window 759 to 759, keyboard there, pictures 207 | 0:759 33:759 625:759|-287 653:723|-251 675:649|-177 842:456|16 854:454|18 955:451|21 | the browser: 454 geo 510 219 759 0 / 454 geo 510 219 759 0 / 460 geo 454 274 759 0 / 460 geo 454 274 759 0 / 460 geo 454 274 759 0 / 460 geo 454 274 759 0
+  right | Back: the keyboard goes, the comments stay | foot 451 to 759, beyond its place 0, under it to the keyboard or the end 0, pushed 0, panel moved 0, window 759 to 759, keyboard away, pictures 133 | 0:451|21 36:451 321:759 768:759 | the browser: 35 geo 0 0 759 25 / 36 geo 0 0 759 25
+  right | Back again: the comments close | 
+  right | the menu of a post | Wura Closet 40 new pieces just went up on the rail. First come, first served. Hide this post Hide posts from Wura Closet
+  right | What is wrong: the sheet goes up with the keyboard | foot 760 to 450, beyond its place 0, under it to the keyboard or the end -3 (the browser says 22), pushed 0, panel moved 0, window 759 to 759, keyboard there, pictures 284 | 0:760 24:760 41:760 87:760 704:760|-288 922:723|-251 1128:450|22 1134:450|22 | the browser: 378 geo 510 219 759 0 / 683 geo 510 219 759 0 / 686 geo 454 274 759 0 / 686 geo 454 274 759 0 / 687 geo 454 274 759 0 / 687 geo 454 274 759 0
+  right | What is wrong: field and button in sight | the sheet 208,450, textarea 277,361, [data-pm=send] 379,429, the keyboard or the end from 447
+  right | What is wrong: the words are in the field | "The photo is not theirs"
+  right | What is wrong: in sight while one types | the sheet 208,450, textarea 277,361, [data-pm=send] 379,429, the keyboard or the end from 447
+  WRONG | What is wrong: Back puts the keyboard away, the sheet stays | foot 450 to 760, beyond its place 0, under it to the keyboard or the end -1, pushed 0, panel moved 0, window 759 to 759, keyboard away, pictures 129 | 0:450|22 101:450 258:455 586:760 607:760 | the browser: 51 geo 0 0 759 25 / 53 geo 0 0 759 25
+  right | What is wrong: the words stay | "The photo is not theirs"
+  right | What is wrong: the field tapped again | foot 760 to 450, beyond its place 0, under it to the keyboard or the end -3 (the browser says 22), pushed 0, panel moved 0, window 759 to 759, keyboard there, pictures 180 | 0:760 583:760|-229 662:450|22 | the browser: 237 geo 510 219 759 0 / 613 geo 510 219 759 0 / 613 geo 454 274 759 0 / 613 geo 454 274 759 0 / 630 geo 454 274 759 0 / 631 geo 454 274 759 0
+  WRONG | Send: thanks, and the sheet is gone | 
+  right | What is wrong: the keyboard is away afterwards | 
+  right | Report a problem: the sheet goes up with the keyboard | foot 760 to 450, beyond its place 0, under it to the keyboard or the end -3 (the browser says 22), pushed 0, panel moved 0, window 759 to 759, keyboard there, pictures 103 | 0:760 825:760|-288 1028:512|-40 1042:497|-25 1219:450|22 | the browser: 605 geo 510 219 759 0 / 638 geo 510 219 759 0 / 643 geo 454 274 759 0 / 643 geo 454 274 759 0 / 646 geo 454 274 759 0 / 646 geo 454 274 759 0
+  WRONG | Report a problem: field and button in sight | the sheet 9,450, textarea 446,530, [data-cma=send] 548,598, the keyboard or the end from 447
+  right | Report a problem: the words are in the field | "It came cold"
+  WRONG | Report a problem: in sight while one types | the sheet 9,450, textarea 416,500, [data-cma=send] 518,568, the keyboard or the end from 447
+  WRONG | Report a problem: Back puts the keyboard away, the sheet stays | foot 450 to 760, beyond its place 0, under it to the keyboard or the end -1, pushed 0, panel moved 0, window 759 to 759, keyboard away, pictures 41 | 0:450|22 128:450 327:455 387:621 654:760 888:760 | the browser: 126 geo 0 0 759 25 / 131 geo 0 0 759 25
+  right | Report a problem: the words stay | "It came cold"
+  right | Report a problem: the field tapped again | foot 760 to 450, beyond its place 0, under it to the keyboard or the end -3 (the browser says 22), pushed 0, panel moved 0, window 759 to 759, keyboard there, pictures 64 | 0:760 796:760|-288 962:593|-121 1170:451|21 1194:450|22 1270:450|22 | the browser: 684 geo 510 219 759 0 / 709 geo 510 219 759 0 / 711 geo 454 274 759 0 / 711 geo 454 274 759 0 / 713 geo 454 274 759 0 / 713 geo 454 274 759 0
+  WRONG | Send: thanks | What went wrong? With Whisked by Tomi. Pick one. Never delivered Wrong or bad item Price w
+  WRONG | Report a problem: the keyboard is away afterwards | 
+  WRONG | Done closes it | 
+  right | Add a comment: the sheet goes up with the keyboard | foot 760 to 450, beyond its place 0, under it to the keyboard or the end -3 (the browser says -2), pushed 0, panel moved 0, window 759 to 734, keyboard there, pictures 266 | 0:760 587:760|-229 820:450|-2 | the browser: 29 geo 0 0 759 25 / 29 geo 0 0 759 25 / 491 geo 510 219 759 0 / 646 geo 510 219 759 0 / 680 geo 430 274 734 0 / 685 geo 430 274 734 0 / 685 geo 430 274 734 0 / 685 geo 430 274 734 0 / 811 size 430 274 734 0
+  WRONG | Add a comment: field and button in sight | the sheet 9,450, #svRvx 439,495, [data-rvgo] 509,555, the keyboard or the end from 447
+  right | Add a comment: the words are in the field | "The rice was cold"
+  WRONG | Add a comment: in sight while one types | the sheet 9,450, #svRvx 411,467, [data-rvgo] 481,527, the keyboard or the end from 447
+  WRONG | Add a comment: Back puts the keyboard away, the sheet stays | foot 450 to 760, beyond its place 0, under it to the keyboard or the end -1, pushed 0, panel moved 0, window 734 to 759, keyboard away, pictures 107 | 0:450|-2 47:450 538:712 556:729 950:760 | the browser: 22 geo 0 0 734 25 / 25 geo 0 0 734 25 / 47 size 0 0 759 25
+  right | Add a comment: the words stay | "The rice was cold"
+  right | Add a comment: the field tapped again | foot 760 to 450, beyond its place 0, under it to the keyboard or the end -3 (the browser says 22), pushed 0, panel moved 0, window 759 to 759, keyboard there, pictures 163 | 0:760 358:760|-288 808:459|13 817:455|17 1032:450|22 | the browser: 272 geo 510 219 759 0 / 275 geo 510 219 759 0 / 275 geo 454 274 759 0 / 278 geo 454 274 759 0 / 278 geo 454 274 759 0 / 278 geo 454 274 759 0
+  WRONG | Send: thanks for the review | How was your food? Chop Yard 1× Jollof rice What went wrong? Cold Small portion Late Wrong
+  WRONG | Add a comment: the keyboard is away afterwards | 
+  STOPPED nothing there: #svCm [data-rvok]
+17 WRONG
+done
