@@ -216,10 +216,10 @@
   function tabCount(id) { return id === "orders" ? oCount("attn") : id === "shops" ? count("review") : id === "menu" ? probOpen().length + poCheck().length + (OWNER ? pendingN() : 0) : 0; }
   function drawTabs() {
     var bar = $("#tabs");
-    bar.innerHTML = '<span class="thumb"></span>' + TABS.map(function (t) {
+    put(bar, '<span class="thumb"></span>' + TABS.map(function (t) {
       var n = tabCount(t[0]);
       return '<button type="button" class="tab' + (A.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '" aria-label="' + t[2] + '">' + ic(t[1]) + "<span>" + t[2] + "</span>" + (n ? '<i class="dot"></i>' : "") + "</button>";
-    }).join("");
+    }).join(""));
     moveThumb(true);
   }
   function moveThumb(now) {
@@ -247,7 +247,7 @@
   // The sales chart from Search's Insights page: round bars with a dot, the picked one striped
   function bars(list, on, attr, grow, thin) {
     var mx = 1; list.forEach(function (d) { if (d.sum > mx) mx = d.sum; });
-    return '<div class="ich' + (thin ? " thin" : "") + (grow ? " grow" : "") + '">' + list.map(function (d, i) {
+    return '<div class="ich' + (thin ? " thin" : "") + (grow ? " grow" : "") + '" data-g="' + (A.grow || 0) + '">' + list.map(function (d, i) {
       return '<button type="button" class="' + (i === on ? "on" : "") + (d.sum ? "" : " nil") + '" ' + attr + '="' + i + '" aria-label="' + esc(d.label) + " " + cash(d.sum) + '"><u style="height:' + Math.round(d.sum / mx * 100) + "%" + (grow ? ";animation-delay:" + i * (thin ? 12 : 40) + "ms" : "") + '"></u></button>';
     }).join("") + "</div>";
   }
@@ -266,15 +266,14 @@
     var w = week(), on = A.tday == null ? 6 : A.tday, t = dayText(w[on]), B = buyers(), wk = Date.now() - 7 * 86400000;
     var fresh = B.filter(function (b) { return b.first >= wk; }).length, any = w.some(function (d) { return d.list.length; });
     var live = A.list.filter(function (s) { return s.status === "live"; }).sort(bySales), wait = waiting(), chk = poCheck();
-    el.innerHTML =
-      '<div class="m-h"><h1>Today</h1><button class="circ" type="button" data-eye aria-label="' + (A.hide ? "Show amounts" : "Hide amounts") + '">' + ic(A.hide ? "eye-off" : "sEye") + "</button></div>" +
+    put(el, '<div class="m-h"><h1>Today</h1><button class="circ" type="button" data-eye aria-label="' + (A.hide ? "Show amounts" : "Hide amounts") + '">' + ic(A.hide ? "eye-off" : "sEye") + "</button></div>" +
       '<div class="ins" id="sold"><div class="top"><small>' + t[0] + '</small><button type="button" class="go" data-an>' + ic("sArrow") + 'Analytics</button></div><b class="n num">' + t[1] + '</b><span class="u">' + t[2] + "</span>" +
         (any ? bars(w, on, "data-tbar", !A.seen) + labels(w, on) : "") + "</div>" +
       '<div class="duo">' +
         '<button type="button" data-tab="shops"><span class="dt">Sellers' + ic("sChev") + '</span>' + dn(A.list.length) + "<small>" + (live.length ? live.length + " live" : "&nbsp;") + "</small>" + stack(live.map(function (s) { return logo(s, "xs"); }), "sq") + "</button>" +
         '<button type="button" data-tab="buyers"><span class="dt">Buyers' + ic("sChev") + '</span>' + dn(B.length) + "<small>" + (fresh ? fresh + " new this week" : "&nbsp;") + "</small>" + stack(B.map(function (b) { return face(b.name + b.phone, "xs"); })) + "</button></div>" +
       (wait.length ? sh("Waiting to go live", wait.length > 3 ? '<button type="button" class="all" data-shops="wait">See all</button>' : "") + waitList(wait.slice(0, 3)) : "") +
-      (chk.length ? sh("Posts to check", chk.length > 3 ? '<button type="button" class="all" data-dgo="posts">See all</button>' : "") + '<div class="lst">' + chk.slice(0, 3).map(poRow).join("") + "</div>" : "");
+      (chk.length ? sh("Posts to check", chk.length > 3 ? '<button type="button" class="all" data-dgo="posts">See all</button>' : "") + '<div class="lst">' + chk.slice(0, 3).map(poRow).join("") + "</div>" : ""));
     A.seen = true;
   }
 
@@ -350,7 +349,7 @@
           var n = c[0] === "attn" ? oCount("attn") : c[0] === "unpaid" ? oCount("unpaid") : c[0] === "book" ? bkO : 0;
           return '<button class="mc' + (A.ochip === c[0] ? " on" : "") + '" type="button" data-ochip="' + c[0] + '">' + ic(c[2]) + c[1] + (n && c[0] === "attn" ? "<em>" + n + "</em>" : n ? " " + n : "") + "</button>";
         }).join("") + "</div>" : "") +
-      '<div id="olist"></div>');
+      '<div id="olist" data-own></div>');
     drawOrders();
   }
   function more(list, n, k) { return list.length > n ? '<button type="button" class="btn" data-more="' + k + '" style="width:100%;margin-top:10px">Show more</button>' : ""; }
@@ -372,12 +371,12 @@
     var late = function (o) { return !o.what && /late|refund/.test(oKind(o)) ? 0 : 1; };
     if (A.ochip === "book") list.sort(function (a, b) { return ms(a.at) - ms(b.at); }); // the next one first
     else list.sort(function (a, b) { return (A.otab === "todo" ? late(a) - late(b) : 0) || ms(b.createdAt) - ms(a.createdAt); });
-    box.innerHTML = list.length ? '<div class="lst">' + list.slice(0, A.oN).map(function (o) { return o.what ? kRow(o) : oRow(o); }).join("") + "</div>" + more(list, A.oN, "o")
+    put(box, list.length ? '<div class="lst">' + list.slice(0, A.oN).map(function (o) { return o.what ? kRow(o) : oRow(o); }).join("") + "</div>" + more(list, A.oN, "o")
       : q ? emp("search", "Nothing found", "")
       : A.otab === "done" ? emp("sOrders", "No finished orders yet", "")
       : A.ochip === "attn" ? emp("sCheck", "Nothing late", "")
       : A.ochip === "unpaid" ? emp("banknote", "No unpaid checkouts", "")
-      : emp("sCheck", "Nothing to do", "");
+      : emp("sCheck", "Nothing to do", ""));
   }
   function orderStatus(o) {
     var k = oKind(o);
@@ -393,11 +392,11 @@
   var TLW = { placed: "Order placed", paid: "Paid", accepted: "Shop accepted", ready: "Ready", on_the_way: "On the way", delivered: "Delivered", declined: "Shop declined", picked: "Picked up", cancelled: "Cancelled" };
   function subOrder(el, ref) {
     var o = orders().filter(function (x) { return x.ref === ref; })[0];
-    if (!o) { el.innerHTML = subHead("Order") + emp("sOrders", "Order not found", "It may be older than 30 days."); return; }
+    if (!o) { put(el, subHead("Order") + emp("sOrders", "Order not found", "It may be older than 30 days.")); return; }
     var st = orderStatus(o), np = noteParts(o.note), s = by(o.sid) || { businessName: o.shop, sellerId: o.sid };
     var pr = probs().filter(function (p) { return p.id === "o:" + o.ref; })[0];
     var subtotal = 0; (o.items || []).forEach(function (i) { subtotal += (Number(i.price) || 0) * (Number(i.qty) || 1); });
-    el.innerHTML = subHead("Order") +
+    put(el, subHead("Order") +
       ticket({ kind: kindOf(s), who: face(o.buyer + o.phone, "sm"), small: esc(o.shop || "Order"), name: esc(o.buyer || "Buyer"), h: st[1], hcls: st[0], sub: st[2], seg: st[0] === "red" || st[1] === "Not paid" ? null : st[3],
         stubT: "Order code", stubB: code(o.ref), stubR: '<button type="button" class="tk-btn" data-copy="' + esc(code(o.ref)) + '">' + ic("copy") + "Copy</button>" }) +
       (o.handled && o.handled.note ? sh("How it was handled") + '<div class="card note"><p style="color:var(--ink)">' + esc(o.handled.note) + "</p><p>" + esc(o.handled.by || "") + " \u00B7 " + agoLong(o.handled.at) + "</p></div>" : "") +
@@ -423,14 +422,14 @@
       '<div class="grow1"></div>' +
       '<div class="foot">' + (o.phone ? '<a class="btn grow" href="' + waLink(o.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message buyer</a>" : "") +
         (pr && pr.state === "open" && can("note") ? '<button type="button" class="btn pr grow" data-pclose="' + esc(pr.id) + '">Mark handled</button>'
-          : s.ownerPhone ? '<a class="btn grow" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("sShop") + "Message shop</a>" : "") + "</div>";
+          : s.ownerPhone ? '<a class="btn grow" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("sShop") + "Message shop</a>" : "") + "</div>");
   }
 
   function subBooking(el, id) {
     var b = books().filter(function (x) { return x.id === id; })[0];
-    if (!b) { el.innerHTML = subHead("Booking") + emp("calendar", "Booking not found", "It may be older than 30 days."); return; }
+    if (!b) { put(el, subHead("Booking") + emp("calendar", "Booking not found", "It may be older than 30 days.")); return; }
     var s = by(b.sid) || { businessName: b.shop, sellerId: b.sid };
-    el.innerHTML = subHead("Booking") +
+    put(el, subHead("Booking") +
       ticket({ kind: kindOf(s), who: face(b.buyer + b.phone, "sm"), small: esc(b.shop), name: esc(b.buyer || "Buyer"), h: BST[b.stage] || BST.booked, sub: bkWhen(b),
         stubT: "Booking code", stubB: esc(b.ref), stubR: '<button type="button" class="tk-btn" data-copy="' + esc(b.ref) + '">' + ic("copy") + "Copy</button>" }) +
       sh("What they booked") +
@@ -445,7 +444,7 @@
       "</div>" +
       '<div class="grow1"></div>' +
       '<div class="foot">' + (b.phone ? '<a class="btn grow" href="' + waLink(b.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message buyer</a>" : "") +
-        (s.ownerPhone ? '<a class="btn grow" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("sShop") + "Message shop</a>" : "") + "</div>";
+        (s.ownerPhone ? '<a class="btn grow" href="' + waLink(s.ownerPhone) + '" target="_blank" rel="noopener">' + ic("sShop") + "Message shop</a>" : "") + "</div>");
   }
 
   // ------------------------------------------------------------ PROBLEMS
@@ -460,9 +459,9 @@
   }
   function subProblem(el, id) {
     var p = probs().filter(function (x) { return x.id === id; })[0];
-    if (!p) { el.innerHTML = subHead("Problem") + emp("sCheck", "Problem not found", "It may have been cleared."); return; }
+    if (!p) { put(el, subHead("Problem") + emp("sCheck", "Problem not found", "It may have been cleared.")); return; }
     var k = PKIND[p.kind] || PKIND.report, open = p.state === "open", s = by(p.sid) || { businessName: p.shop, sellerId: p.sid };
-    el.innerHTML = subHead("Problem") +
+    put(el, subHead("Problem") +
       ticket({ glyph: IC[k[0]], kind: kindOf(s), who: '<span class="tk-ic">' + ic(k[0]) + "</span>", small: k[2], name: esc(p.shop || ""),
         h: esc(pTitle(p)), sub: open ? (p.kind === "order" ? esc(shortStuck({ stuck: p.title }).replace(/^.*? after /, "After ")) : "") : "Closed " + agoLong(p.closedAt) + (p.by ? " by " + esc(p.by) : ""),
         stubT: p.ref ? "Order code" : "From", stubB: p.ref ? code(p.ref) : '<span class="nm">' + esc(p.buyer || "A buyer") + "</span>",
@@ -476,7 +475,7 @@
         (p.ref ? '<button type="button" class="opt" data-go="order/' + esc(p.ref) + '"><span class="ti">' + ic("sOrders") + '</span><span class="tx"><b>See the order</b><span>' + esc(p.ref) + '</span></span><span class="end">' + ic("sChev") + "</span></button>" : "") +
       "</div>" +
       '<div class="grow1"></div>' +
-      (can("note") ? '<div class="foot">' + (open ? '<button type="button" class="btn pr grow" data-pclose="' + esc(p.id) + '">' + ic("check") + "Close it</button>" : '<button type="button" class="btn grow" data-popen="' + esc(p.id) + '">Open it again</button>') + "</div>" : "");
+      (can("note") ? '<div class="foot">' + (open ? '<button type="button" class="btn pr grow" data-pclose="' + esc(p.id) + '">' + ic("check") + "Close it</button>" : '<button type="button" class="btn grow" data-popen="' + esc(p.id) + '">Open it again</button>') + "</div>" : ""));
   }
   function closeProblem(id) {
     var p = probs().filter(function (x) { return x.id === id; })[0] || {};
@@ -524,7 +523,7 @@
       (A.stab === "live" && Object.keys(kinds).length > 1 ? '<div class="chips">' + [""].concat(Object.keys(KIND).filter(function (k) { return kinds[k]; })).map(function (k) {
         return '<button class="mc' + ((A.skind || "") === k ? " on" : "") + '" type="button" data-skind="' + k + '">' + (k ? '<svg class="i cat" viewBox="0 0 24 24">' + ((window.ADM_CAT || {})[k] || "") + "</svg>" + KIND[k] : "All") + "</button>";
       }).join("") + "</div>" : "") +
-      '<div id="slist"></div>');
+      '<div id="slist" data-own></div>');
     drawShops();
   }
   function emptyWait() {
@@ -537,19 +536,19 @@
     var hit = function (s) { return [s.businessName, s.email, s.contactName, s.sellerId].join(" ").toLowerCase().indexOf(q) > -1; };
     if (q) { // searching looks through every shop, whatever the tab
       var f = A.list.filter(hit);
-      box.innerHTML = f.length ? '<div class="lst">' + f.map(function (s) { return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb([kindName(s), esc(near(s))]), '<span class="rt">' + sBadge(s.status) + "</span>"); }).join("") + "</div>" : emp("search", "Nothing found", "");
+      put(box, f.length ? '<div class="lst">' + f.map(function (s) { return row('data-go="shop/' + esc(s.sellerId) + '"', logo(s), esc(s.businessName || "Unnamed"), sb([kindName(s), esc(near(s))]), '<span class="rt">' + sBadge(s.status) + "</span>"); }).join("") + "</div>" : emp("search", "Nothing found", ""));
       return;
     }
     if (A.stab === "wait") {
-      var w = waiting(); box.innerHTML = w.length ? waitList(w) : emp("sCheck", "Nobody is waiting", emptyWait()); return;
+      var w = waiting(); put(box, w.length ? waitList(w) : emp("sCheck", "Nobody is waiting", emptyWait())); return;
     }
     if (A.stab === "off") {
       var off = A.list.filter(function (s) { return sGroup(s) === "off"; }), su = off.filter(function (s) { return s.status === "setup"; }).sort(function (a, b) { return ms(b.createdAt) - ms(a.createdAt); }), ot = off.filter(function (s) { return s.status !== "setup"; });
-      box.innerHTML = off.length ? (su.length ? sh("Setting up") + '<div class="lst">' + su.slice(0, A.sN).map(offRow).join("") + "</div>" + more(su, A.sN, "s") : "") + (ot.length ? sh("Off") + '<div class="lst">' + ot.map(offRow).join("") + "</div>" : "") : emp("sShop", "Every shop is live", "");
+      put(box, off.length ? (su.length ? sh("Setting up") + '<div class="lst">' + su.slice(0, A.sN).map(offRow).join("") + "</div>" + more(su, A.sN, "s") : "") + (ot.length ? sh("Off") + '<div class="lst">' + ot.map(offRow).join("") + "</div>" : "") : emp("sShop", "Every shop is live", ""));
       return;
     }
     var live = A.list.filter(function (s) { return sGroup(s) === "live" && (!A.skind || kindOf(s) === A.skind); }).sort(bySales);
-    box.innerHTML = live.length ? sh("Sold on Search", '<span class="all" style="padding:0">last 30 days</span>') + '<div class="sgr">' + live.slice(0, A.sN).map(shopCard).join("") + "</div>" + more(live, A.sN, "s") : emp("sShop", "No live shops yet", "");
+    put(box, live.length ? sh("Sold on Search", '<span class="all" style="padding:0">last 30 days</span>') + '<div class="sgr">' + live.slice(0, A.sN).map(shopCard).join("") + "</div>" + more(live, A.sN, "s") : emp("sShop", "No live shops yet", ""));
   }
   // What buyers see of a shop (or will see): asked for when its page opens, kept a minute
   function shopData(id) {
@@ -561,7 +560,7 @@
       }, function () { if (!x.d) x.d = { bad: 1 }; }).then(function () {
         x.t = Date.now(); x.w = 0; if (L.sub === "items/" + id) subItems($("#sub .pg"), id); if (L.sub !== "shop/" + id) return;
         var s = by(id), a = $("#shv"), b = $("#shp"); if (!s || !a) return;
-        var h = shopItems(s, x.d), k = shopFacts(s, x.d); if (a._h !== h) { a.innerHTML = h; a._h = h; } if (b && b._h !== k) { b.innerHTML = k; b._h = k; }
+        var h = shopItems(s, x.d), k = shopFacts(s, x.d); put(a, h); if (b) put(b, k);
       });
     }
     return x.d;
@@ -579,24 +578,25 @@
     return (x.img ? '<button type="button" data-itm="' + i + '">' : "<div>") + (row ? "" : '<span class="im">' + (x.img ? '<img src="' + esc(small(x.img)) + '" data-full="' + esc(x.img) + '" alt="" loading="lazy">' : kindIcon(s)) + "</span>") + "<b>" + esc(x.name) + '</b><small class="num">' + money(x.price) + (x.mins ? " \u00B7 " + minsText(x.mins) : "") + "</small>" + (x.img ? "</button>" : "</div>");
   }
   // The small copy of a photo, the same one Search shows. When it does not come, the photo itself is asked for
-  function small(u) { return /^https:\/\/kp-assistant\.onrender\.com\//.test(u) ? "https://res.cloudinary.com/hoqerwou/image/fetch/f_auto,q_auto,c_limit,w_600,dpr_2.0/" + u.replace(/[?&#%]/g, encodeURIComponent) : u; } // "?v=" written as %3F: the photo service reads a link only up to a plain "?"
-  document.addEventListener("error", function (e) { var t = e.target, f = t && t.tagName === "IMG" && t.getAttribute("data-full"); if (f) { t.removeAttribute("data-full"); if (t.getAttribute("src") !== f) t.src = f; } }, true);
+  var NOSMALL = {};
+  function small(u) { return !NOSMALL[u] && /^https:\/\/kp-assistant\.onrender\.com\//.test(u) ? "https://res.cloudinary.com/hoqerwou/image/fetch/f_auto,q_auto,c_limit,w_600,dpr_2.0/" + u.replace(/[?&#%]/g, encodeURIComponent) : u; } // "?v=" written as %3F: the photo service reads a link only up to a plain "?"
+  document.addEventListener("error", function (e) { var t = e.target, f = t && t.tagName === "IMG" && t.getAttribute("data-full"); if (f && t.getAttribute("src") !== f) { NOSMALL[f] = 1; t.src = f; } }, true);
   // ---- All the items of one shop, made for shops with hundreds: the shop's own categories, a search, every photo
   function subItems(el, id) {
     var s = by(id), d = s && shopData(id), t = s && s.businessType === "bookable" ? "services" : "items";
-    if (!s) { el.innerHTML = subHead("All items") + emp("sShop", "Shop not found", "It may have been deleted."); return; }
+    if (!s) { put(el, subHead("All items") + emp("sShop", "Shop not found", "It may have been deleted.")); return; }
     var top = subHead("All " + t, logo(s, "hd")) + '<p class="hsub">' + esc(s.businessName || "Unnamed") + (d && d.count ? " \u00B7 " + plural(d.count, t.slice(0, -1)) : "") + "</p>";
     var pics = !d || !!(d.items && d.items.some(function (x) { return x.img; })); // no photos at all: a plain list, name and price
     el.classList.toggle("wide", pics); // photos use the whole width of a computer
-    if (!d) { el.innerHTML = top + '<div class="itg al wt">' + "<div><span class=\"im\"></span></div>".repeat(6) + "</div>"; return; }
-    if (d.bad || !d.items.length) { el.innerHTML = top + (d.bad ? emp("package", "Couldn\u2019t load them", "", '<button type="button" class="btn" data-itry="' + esc(id) + '">Try again</button>') : emp(t === "services" ? "calendar" : "package", "Nothing added yet", "")); return; }
+    if (!d) { put(el, top + '<div class="itg al wt">' + "<div><span class=\"im\"></span></div>".repeat(6) + "</div>"); return; }
+    if (d.bad || !d.items.length) { put(el, top + (d.bad ? emp("package", "Couldn\u2019t load them", "", '<button type="button" class="btn" data-itry="' + esc(id) + '">Try again</button>') : emp(t === "services" ? "calendar" : "package", "Nothing added yet", ""))); return; }
     var cs = (d.cats || []).filter(function (c) { return d.items.some(function (x) { return inCat(x, c); }); }), k = top + JSON.stringify([d.items, cs]);
     if ($("#ilist", el) && A.it && A.it.k === k) return; // it stands there already
     if (cs.indexOf(A.icat) < 0) A.icat = "";
-    el.innerHTML = top +
+    put(el, top +
       (d.items.length > 6 ? '<label class="find it">' + ic("search") + '<input type="search" id="iq" placeholder="Search ' + t + '" value="' + esc(A.iq || "") + '" autocomplete="off"></label>' : "") +
       (cs.length > 1 ? '<div class="ibar"><div class="chips">' + [""].concat(cs).map(function (c) { return '<button class="mc t' + (A.icat === c ? " on" : "") + '" type="button" data-icat="' + esc(c) + '">' + (esc(c) || "All") + "</button>"; }).join("") + "</div></div>" : "") +
-      '<div id="ilist"></div>';
+      '<div id="ilist" data-own></div>');
     var hold = document.createElement("div"); hold.innerHTML = d.items.map(function (x, i) { return itemTile(s, x, i, !pics); }).join("");
     A.it = { k: k, d: d, cs: cs, rows: !pics, el: [].slice.call(hold.children), was: null };
     drawItems();
@@ -666,12 +666,11 @@
   }
   function subShop(el, id) {
     var s = by(id);
-    if (!s) { el.innerHTML = subHead("Shop") + emp("sShop", "Shop not found", "It may have been deleted."); return; }
+    if (!s) { put(el, subHead("Shop") + emp("sShop", "Shop not found", "It may have been deleted.")); return; }
     var a = s.approval, steps = (s.setup && s.setup.steps) || [], d = shopData(id), asks = s.status === "review", so = sold30(s), bks = booked30(s).length, jo = joinOf(s);
     var st = STATUS[s.status] || STATUS.setup, live = s.status === "live" || s.status === "approved", rt0 = s.rating || {}, stop = poStop(id);
     var cells = [[s.replies30, (s.replies30 || 0).toLocaleString("en-US"), "Chats"], [bks, bks, bks === 1 ? "Booking" : "Bookings"], [so.n, so.n.toLocaleString("en-US"), so.n === 1 ? "Order" : "Orders"], [so.n, cash(so.sum), "Sales"]].filter(function (x) { return x[0]; });
-    el.innerHTML =
-      '<div class="cov' + (s.cover ? " ph" : "") + '" style="' + (s.cover ? "background-image:url(&quot;" + esc(s.cover) + "&quot;)" : "") + '"><div class="cbar"><button class="circ gl" type="button" data-back aria-label="Back">' + ic("sBack") + "</button></div></div>" +
+    put(el, '<div class="cov' + (s.cover ? " ph" : "") + '" style="' + (s.cover ? "background-image:url(&quot;" + esc(s.cover) + "&quot;)" : "") + '"><div class="cbar"><button class="circ gl" type="button" data-back aria-label="Back">' + ic("sBack") + "</button></div></div>" +
       '<div class="sph"><span class="splg">' + logo(s, "big") + '<em class="' + (st[0] || "set") + '">' + st[1] + "</em></span></div>" +
       '<div class="spid"><h2>' + esc(s.businessName || "Unnamed") + (live ? tick() : "") + "</h2>" +
         '<div class="spm">' + (rt0.count ? ic("star") + "<b>" + Number(rt0.avg).toFixed(1) + "</b> (" + rt0.count + ")<i></i>" : "") + (s.own ? "<span>Your shop</span><i></i>" : "") + "<span>" + esc([kindName(s), near(s)].filter(Boolean).join(" \u00B7 ") || "New shop") + "</span></div>" +
@@ -702,7 +701,7 @@
           (!s.own && (OWNER || can("request")) ? '<button type="button" class="opt" data-del="' + esc(id) + '" style="color:var(--red)"><span class="ti red">' + ic("trash-2") + '</span><span class="tx"><b>' + (OWNER ? "Delete account" : "Ask to delete") + "</b></span></button>" : "") +
         "</div>" : "") +
       '<div class="grow1"></div>' +
-      (!s.own && can("approve") && a !== "approved" ? '<div class="foot">' + (asks ? '<button type="button" class="btn grow" data-decline="' + esc(id) + '">Decline</button>' : "") + '<button type="button" class="btn pr grow" data-approve="' + esc(id) + '">' + ic("check") + "Approve</button></div>" : "");
+      (!s.own && can("approve") && a !== "approved" ? '<div class="foot">' + (asks ? '<button type="button" class="btn grow" data-decline="' + esc(id) + '">Decline</button>' : "") + '<button type="button" class="btn pr grow" data-approve="' + esc(id) + '">' + ic("check") + "Approve</button></div>" : ""));
     var A1 = $("#shv", el), B1 = $("#shp", el); A1._h = shopItems(s, d); B1._h = shopFacts(s, d);
   }
   // an item's photo, big
@@ -757,7 +756,7 @@
       '<label class="find' + (A.bq ? "" : " hide") + '" id="bfind">' + ic("search") + '<input type="search" id="bq" placeholder="Name or phone" value="' + esc(A.bq || "") + '"></label>' +
       (top.length > 3 ? sh("Top buyers", '<span class="all" style="padding:0">last 30 days</span>') + '<div class="rail">' + top.map(function (b) { return '<button type="button" data-go="buyer/' + esc(b.key) + '">' + face(b.name + b.phone, "lg") + "<b>" + esc(/^[\d+]/.test(b.name) ? "\u2026" + String(b.name).replace(/\D/g, "").slice(-4) : String(b.name).split(" ")[0]) + '</b><small class="num">' + cash(b.spent) + "</small></button>"; }).join("") + "</div>" : "") +
       swHtml("data-bchip", A.bchip || "all", [["all", "All", all.length || ""], ["new", "New", fresh || ""], ["report", "Reported", rep || ""]]) +
-      '<div id="blist"></div>');
+      '<div id="blist" data-own></div>');
     drawBuyers();
   }
   function drawBuyers() {
@@ -767,13 +766,13 @@
       if (q) return b.name.toLowerCase().indexOf(q) > -1 || (qd.length > 2 && String(b.phone).replace(/\D/g, "").indexOf(qd) > -1);
       return ch === "new" ? b.first >= wk : ch === "report" ? bRep(b) : true;
     });
-    box.innerHTML = list.length ? '<div class="lst">' + list.slice(0, A.bN).map(bRow).join("") + "</div>" + more(list, A.bN, "b") : emp(q ? "search" : "sUsers", q ? "Nothing found" : ch === "report" ? "No open reports" : ch === "new" ? "No new buyers this week" : "No buyers yet", "");
+    put(box, list.length ? '<div class="lst">' + list.slice(0, A.bN).map(bRow).join("") + "</div>" + more(list, A.bN, "b") : emp(q ? "search" : "sUsers", q ? "Nothing found" : ch === "report" ? "No open reports" : ch === "new" ? "No new buyers this week" : "No buyers yet", ""));
   }
   function subBuyer(el, k) {
     var b = buyerBy(k);
-    if (!b) { el.innerHTML = subHead("Buyer") + emp("sUsers", "Buyer not found", ""); return; }
+    if (!b) { put(el, subHead("Buyer") + emp("sUsers", "Buyer not found", "")); return; }
     var openR = b.reports.filter(function (p) { return p.state === "open"; }), own = b.sid && by(b.sid), nx = b.books.filter(function (x) { return x.stage === "booked"; }).length;
-    el.innerHTML = subHead("Buyer") +
+    put(el, subHead("Buyer") +
       '<div class="pf">' + face(b.name + b.phone, "xl") + "<h2>" + esc(b.name) + "</h2><p>" + [b.phone ? phoneShow(b.phone) : "", esc(lastPlace(b))].filter(Boolean).join(" \u00B7 ") + "</p>" + (b.joined ? "<p>Joined " + when(b.joined) + "</p>" : "") + "</div>" +
       (b.phone ? '<div class="chips spc" style="justify-content:center"><a class="mc" href="' + waLink(b.phone) + '" target="_blank" rel="noopener">' + ic("message-circle") + "Message</a></div>" : "") +
       (own ? sh("Their shop") + '<div class="lst">' + row('data-go="shop/' + esc(own.sellerId) + '"', logo(own), esc(own.businessName || "Unnamed"), sb([kindName(own), esc(near(own))]), '<span class="rt">' + sBadge(own.status) + "</span>") + "</div>" : "") +
@@ -785,13 +784,13 @@
       (b.orders.length ? sh("Orders") + '<div class="lst">' + b.orders.slice(0, A.boN).map(function (o) {
         return row('data-go="order/' + esc(o.ref) + '"', logo(by(o.sid) || { businessName: o.shop, sellerId: o.sid }), esc(o.shop), sb([day(o.paidAt || o.createdAt), itemsN(o)]), '<span class="rt"><b>' + cash(o.total) + "</b><small>" + oBadge(o) + "</small></span>");
       }).join("") + "</div>" + more(b.orders, A.boN, "bo") : "") +
-      (b.reports.length > openR.length ? sh("Closed problems") + '<div class="lst">' + b.reports.filter(function (p) { return p.state !== "open"; }).map(pRow).join("") + "</div>" : "");
+      (b.reports.length > openR.length ? sh("Closed problems") + '<div class="lst">' + b.reports.filter(function (p) { return p.state !== "open"; }).map(pRow).join("") + "</div>" : ""));
   }
 
   // ------------------------------------------------------------ POSTS
   // Every post of every shop with how it does, what people reported, what was taken down, and the rules (server/admin/posts.js).
   // A post is named "<shop>/<post>", a comment under it "<shop>/<post>/<comment>". check = somebody has to look at it
-  function loadPosts() { return api("/api/admin/posts").then(function (d) { A.posts = d; A.poT = Date.now(); A.pd = {}; }); }
+  function loadPosts() { return api("/api/admin/posts").then(function (d) { A.posts = d; A.poT = Date.now(); for (var k in A.pd) A.pd[k].t = 0; }); }
   function poList(also) { var d = A.posts || {}; return (d.posts || []).concat((also && d.comments) || []); }
   function poKey(x) { return x.sid + "/" + x.id + (x.c ? "/" + x.c : ""); }
   function poBy(k) { return poList(1).filter(function (x) { return poKey(x) === k; })[0] || null; }
@@ -820,7 +819,7 @@
       (bare ? "" : "<b>" + esc(x.shop) + '</b><small class="num">' + (n || agoLong(x.at)) + "</small>") + "</button>";
   }
   function subPosts(el) {
-    if (!A.posts) { el.innerHTML = subHead("Posts") + emp("image", "Couldn\u2019t load the posts", ""); return; }
+    if (!A.posts) { put(el, subHead("Posts") + emp("image", "Couldn\u2019t load the posts", "")); return; }
     var chk = poCheck(), down = poList().filter(function (x) { return x.st === "down"; }).sort(function (a, b) { return ms(b.when) - ms(a.when); }), up = poList().length - down.length, stops = A.posts.stops || [], t = A.pot || (A.pot = chk.length ? "check" : "all");
     put(el, subHead("Posts", '<button class="circ" type="button" data-go="postrules" aria-label="Rules">' + ic("sSettings") + "</button>") +
       swHtml("data-pot", t, [["check", "To check", chk.length || ""], ["all", "All", up || ""], ["down", "Taken down", down.length || ""]]) +
@@ -828,19 +827,13 @@
         : t === "down" ? (stops.length ? sh("Can\u2019t post now") + '<div class="lst">' + stops.map(function (s) { return row('data-go="shop/' + esc(s.sid) + '"', logo(poShop(s)), esc(s.shop), sb([esc(s.why)]), rt(until(s.till))); }).join("") + "</div>" + (down.length ? sh("Posts") : "") : "") +
           (down.length ? '<div class="lst">' + down.map(function (x) { return row('data-go="post/' + esc(poKey(x)) + '"', poPic(x), esc(x.shop), sb([esc(x.why)]), rt(ago(ms(x.when)))); }).join("") + "</div>" : stops.length ? "" : emp("image", "Nothing taken down", ""))
         : (up > 6 || A.pq ? '<label class="find">' + ic("search") + '<input type="search" id="pq" placeholder="Shop or words" value="' + esc(A.pq || "") + '" autocomplete="off"></label>' : "") +
-          '<div class="chips">' + [["", "All"], ["live", "Live"], ["post", "Posts"]].map(function (c) { return '<button class="mc t' + ((A.pok || "") === c[0] ? " on" : "") + '" type="button" data-pok="' + c[0] + '">' + c[1] + "</button>"; }).join("") + '</div><div id="plist"></div>'));
+          '<div class="chips">' + [["", "All"], ["live", "Live"], ["post", "Posts"]].map(function (c) { return '<button class="mc t' + ((A.pok || "") === c[0] ? " on" : "") + '" type="button" data-pok="' + c[0] + '">' + c[1] + "</button>"; }).join("") + '</div><div id="plist" data-own></div>'));
     drawPosts();
   }
-  // A tile that did not change stays the same one, so no photo is loaded again while you type
   function drawPosts() {
-    var box = $("#plist"), q = String(A.pq || "").trim().toLowerCase(), was = A.pt || {}, now = {}; if (!box) return;
+    var box = $("#plist"), q = String(A.pq || "").trim().toLowerCase(); if (!box) return;
     var l = poList().filter(function (x) { return x.st !== "down" && (!A.pok || x.kind === A.pok) && (!q || (x.shop + " " + x.text).toLowerCase().indexOf(q) > -1); });
-    box.innerHTML = l.length ? '<div class="itg pog"></div>' + more(l, A.pN, "p") : q ? emp("search", "Nothing found", "") : emp("image", A.pok === "live" ? "Nothing on Live now" : "No posts yet", "");
-    l.slice(0, A.pN).forEach(function (x) {
-      var k = poKey(x), h = poTile(x), t = was[k]; if (!t || t.h !== h) { t = document.createElement("div"); t.innerHTML = h; t = { h: h, el: t.firstChild }; }
-      now[k] = t; box.firstChild.appendChild(t.el);
-    });
-    A.pt = now;
+    put(box, l.length ? '<div class="itg pog">' + l.slice(0, A.pN).map(function (x) { return poTile(x); }).join("") + "</div>" + more(l, A.pN, "p") : q ? emp("search", "Nothing found", "") : emp("image", A.pok === "live" ? "Nothing on Live now" : "No posts yet", ""));
   }
   // ---- One post: its photos, the shop and the words, how it does, what people reported, the comments
   function postData(k) {
@@ -867,9 +860,9 @@
   }
   function subPost(el, k) {
     var x = poBy(k), d = x && postData(k), said = (d && d.comments) || [], n = x && x.photos.length;
-    if (!x) { el.innerHTML = subHead("Post") + emp("image", "This post is gone", ""); return; }
+    if (!x) { put(el, subHead("Post") + emp("image", "This post is gone", "")); return; }
     var again = poAgain(x), left = Math.max(0, x.till - Date.now()) / 3600000, cells = [["seen", "View"], ["likes", "Like"], ["asked", "Chat"], ["ordered", "Order"]].filter(function (c) { return x[c[0]]; });
-    keep(el, subHead("Post") +
+    put(el, subHead("Post") +
       (n ? '<div class="pos"><div' + (n > 1 ? " data-pos" : "") + ">" + x.photos.map(function (u) { return '<button type="button" data-big aria-label="See the whole photo">' + poImg(x, u) + poImg(x, u) + "</button>"; }).join("") + "</div>" + (n > 1 ? "<em>1 of " + n + "</em>" : "") + (x.st === "wait" ? "<em>Hidden</em>" : "") + "</div>" : "") +
       (x.st && (x.st !== "wait" || !n) ? '<div class="wait why">' + ic(x.st === "kept" ? "check" : "eye-off") + "<span>" + (x.st === "wait" ? "Hidden" : (x.st === "down" ? "Taken down" : "Kept") + poWho(x) + ", " + agoLong(x.when) + (x.why ? "<br>" + esc(x.why) : "")) + "</span></div>" : "") +
       '<div class="card opts"><button type="button" class="opt" data-go="shop/' + esc(x.sid) + '">' + logo(poShop(x), "sm") + '<span class="tx"><b>' + esc(x.shop) + "</b><span>" + (x.kind === "live" ? "Live" : "Post") + ", " + agoLong(x.at) + (x.st === "down" ? "" : " \u00B7 " + (left < 1 ? Math.ceil(left * 60) + " min" : left < 48 ? Math.round(left) + " h" : Math.round(left / 24) + " days") + " left") + '</span></span><span class="end">' + ic("sChev") + "</span></button>" +
@@ -882,10 +875,10 @@
       '<div class="grow1"></div>' +
       (!can("approve") ? "" : '<div class="foot">' + (x.st === "down" ? (again ? '<button type="button" class="btn grow" data-poset="no">Stays down</button>' : "") + '<button type="button" class="btn grow' + (again ? " pr" : "") + '" data-poset="keep">Put it back</button>'
         : '<button type="button" class="btn grow dn" data-podown>Take down</button>' + (x.check ? '<button type="button" class="btn pr grow" data-poset="keep">' + ic("check") + "Keep it</button>" : "")) + "</div>"));
+    $$("[data-pos]", el).forEach(posSay);
   }
-  // The same page once more: what did not change stays where it is, so no photo is loaded again
-  function keep(el, html) { var box = document.createElement("div"); box.innerHTML = html; swap(el, el.firstChild, null, box.firstChild, null); }
-  document.addEventListener("scroll", function (e) { var b = e.target; if (b.hasAttribute && b.hasAttribute("data-pos")) $("em", b.parentNode).textContent = Math.round(b.scrollLeft / b.clientWidth) + 1 + " of " + b.children.length; }, { capture: true, passive: true });
+  function posSay(b) { $("em", b.parentNode).textContent = Math.round(b.scrollLeft / b.clientWidth) + 1 + " of " + b.children.length; }
+  document.addEventListener("scroll", function (e) { var b = e.target; if (b.hasAttribute && b.hasAttribute("data-pos")) posSay(b); }, { capture: true, passive: true });
   // what: "keep" = it stays or comes back, "down" = nobody sees it any more, "no" = the second look changed nothing
   function poSet(x, what, why, said) {
     return post("/api/admin/posts/decide", { sid: x.sid, id: x.id, c: x.c || "", do: what, why: why || "" }).catch(function (e) { said = e.message; if (e.status !== 404) { toast(said); throw e; } })
@@ -959,7 +952,7 @@
   function subPostRules(el) {
     if (!A.posts) { subPosts(el); return; }
     var R = rulesNow(), other = RULES.some(function (g) { return g[1].some(function (r) { return R[r[0]] !== A.posts.limits[r[0]][0]; }); });
-    keep(el, subHead("Rules for posts") + RULES.map(function (g) { return sh(g[0]) + '<div class="card opts">' + g[1].map(function (r) { return '<div class="opt rl"><span class="tx"><b>' + r[1] + '</b></span><span class="stp" data-stp="' + r[0] + '">' + ruleEnd(r) + "</span></div>"; }).join("") + "</div>"; }).join("") +
+    put(el, subHead("Rules for posts") + RULES.map(function (g) { return sh(g[0]) + '<div class="card opts">' + g[1].map(function (r) { return '<div class="opt rl"><span class="tx"><b>' + r[1] + '</b></span><span class="stp" data-stp="' + r[0] + '">' + ruleEnd(r) + "</span></div>"; }).join("") + "</div>"; }).join("") +
       (OWNER || R.words.length ? wordCard("words", "Words never allowed") : "") + (OWNER || R.wordsOk.length ? wordCard("wordsOk", "Words always allowed") : "") +
       (OWNER && other ? '<button type="button" class="btn sall" data-rlusual>Back to the usual numbers</button>' : "") +
       '<div class="grow1"></div><div class="foot' + (Object.keys(rulesDiff()).length ? "" : " hide") + '" id="rlf"><button type="button" class="btn grow" data-rlno>Cancel</button><button type="button" class="btn pr grow" data-rlok>Save</button></div>');
@@ -981,7 +974,7 @@
   function subTeam(el) {
     var T = A.team || { members: [] }, ready = !OWNER || (T.ownerTwoStep && T.ownerEmail), me = A.me || {};
     var reqs = (A.reqs || []).slice(0, 8);
-    el.innerHTML = subHead("Team", LEAD ? '<button class="circ" type="button" data-addmember aria-label="Add">' + ic("sPlus") + "</button>" : "") +
+    put(el, subHead("Team", LEAD ? '<button class="circ" type="button" data-addmember aria-label="Add">' + ic("sPlus") + "</button>" : "") +
       (ready ? "" : '<div class="card opts" style="margin-bottom:14px"><button type="button" class="opt" data-go="settings"><span class="ti amb">' + ic("shield-check") + '</span><span class="tx"><b>Secure your account first</b></span><span class="end">' + ic("sChev") + "</span></button></div>") +
       (reqs.length ? sh("Requests") + '<div class="lst">' + reqs.map(function (r) {
         var t = RQ[r.status] || RQ.pending, mine = r.byId === me.id;
@@ -997,7 +990,7 @@
           return row('data-member="' + esc(m.id) + '"', m.photo ? '<span class="fc"><img src="' + esc(m.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover"></span>' : face(m.id + m.name), esc(m.name),
             sb([ROLE_LABEL[m.role], m.lastLoginAt ? "seen " + agoLong(m.lastLoginAt) : "not signed in yet"]), m.status === "active" && !m.locked ? "" : '<span class="rt">' + badge(st[0], st[1]) + "</span>");
         }).join("") + "</div>" +
-      ((T.members || []).length ? "" : '<p class="hint" style="margin:8px 6px 0">No team yet</p>');
+      ((T.members || []).length ? "" : '<p class="hint" style="margin:8px 6px 0">No team yet</p>'));
   }
   function roleOpts(cur) {
     function o(v, t, d) { return '<button type="button" class="opt' + (cur === v ? " on" : "") + '" data-role="' + v + '"><span class="tx"><b>' + t + "</b><span>" + d + '</span></span><span class="end"><i class="radio"></i></span></button>'; }
@@ -1066,8 +1059,8 @@
     var auto = A.settings.approvalMode === "auto", m = A.media || { media: [], max: 6 }, sec = A.sec || {}, T = A.team || {};
     function radio(v, t, d, on) { return '<button type="button" class="opt' + (on ? " on" : "") + '" data-mode="' + v + '"><span class="tx"><b>' + t + "</b>" + (d ? "<span>" + d + "</span>" : "") + '</span><span class="end"><i class="radio"></i></span></button>'; }
     function line(icn, t, d, btn, cls) { return '<div class="opt"><span class="ti ' + (cls || "") + '">' + ic(icn) + '</span><span class="tx"><b>' + t + "</b>" + (d ? "<span>" + d + "</span>" : "") + '</span><span class="end">' + (btn || "") + "</span></div>"; }
-    if (!LEAD) { el.innerHTML = subHead("Settings") + '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b></span><span class="end">' + ic("sChev") + "</span></button></div>"; return; }
-    el.innerHTML = subHead("Settings") +
+    if (!LEAD) { put(el, subHead("Settings") + '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b></span><span class="end">' + ic("sChev") + "</span></button></div>"); return; }
+    put(el, subHead("Settings") +
       sh("Going live") +
       '<div class="card opts">' + radio("manual", "Check each shop first", "", !auto) + radio("auto", "Go live straight away", "", auto) + "</div>" +
       (PARTNER ? '<p class="hint" style="margin:0 6px 6px">Changes here go to the founder to approve.</p>' : "") +
@@ -1087,10 +1080,10 @@
         "</div>" : "") +
       sh("More") +
       '<div class="card opts"><button type="button" class="opt" data-go="account"><span class="ti">' + ic("user-round") + '</span><span class="tx"><b>Your account</b></span><span class="end">' + ic("sChev") + "</span></button>" +
-        (A.sec && A.sec.log ? '<button type="button" class="opt" data-go="activity"><span class="ti">' + ic("history") + '</span><span class="tx"><b>Activity</b></span><span class="end">' + ic("sChev") + "</span></button>" : "") + "</div>";
+        (A.sec && A.sec.log ? '<button type="button" class="opt" data-go="activity"><span class="ti">' + ic("history") + '</span><span class="tx"><b>Activity</b></span><span class="end">' + ic("sChev") + "</span></button>" : "") + "</div>");
     var mf = $("#mfile", el);
     if (mf) mf.onchange = function () {
-      var f = this.files && this.files[0]; if (!f) return; var fd = new FormData(); fd.append("image", f);
+      var f = this.files && this.files[0]; if (!f) return; var fd = new FormData(); fd.append("image", f); this.value = "";
       call("/api/admin/login-media", { method: "POST", body: fd }).then(function (r) { A.media.media = r.media || A.media.media; renderSub(); toast("Photo added"); }).catch(function (e) { toast(e.message); });
     };
   }
@@ -1108,17 +1101,17 @@
         sb([x.by === "Owner" && OWNER ? "You" : esc(x.by || ""), esc(x.device || "")]) + "</span>" + rt("", clock(x.at)) + "</div>";
     });
     if (last) out += "</div>";
-    el.innerHTML = subHead("Activity") +
+    put(el, subHead("Activity") +
       (Object.keys(LOGK).filter(function (k) { return k !== "all" && log.some(LOGK[k][1]); }).length > 1 ? '<div class="chips">' + Object.keys(LOGK).map(function (k) { var n = log.filter(LOGK[k][1]).length; return !n ? "" : '<button class="mc' + (A.logTab === k ? " on" : "") + '" type="button" data-logtab="' + k + '">' + LOGK[k][0] + (k === "all" ? "" : " " + n) + "</button>"; }).join("") + "</div>" : "") +
       (all.length ? out : emp("history", "Nothing here yet", "")) +
-      (all.length > list.length ? '<button type="button" class="btn grow" data-logmore style="width:100%;margin-top:14px">Show more</button>' : "");
+      (all.length > list.length ? '<button type="button" class="btn grow" data-logmore style="width:100%;margin-top:14px">Show more</button>' : ""));
   }
 
   // ------------------------------------------------------------ YOUR ACCOUNT
   function subAccount(el) {
     var me = A.me || {}, S0 = A.sess || { sessions: [] };
     var pic = me.photo ? '<img src="' + esc(me.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : (FACES.length ? face("owner" + (me.name || ""), "").replace(/^<span class="fc">|<\/span>$/g, "") : "");
-    el.innerHTML = subHead("Your account") +
+    put(el, subHead("Your account") +
       '<div class="shh"><label class="fc" style="width:64px;height:64px;cursor:pointer;position:relative">' + pic + '<input type="file" accept="image/*" id="mephoto" hidden></label><div><h2>' + esc(me.name || (OWNER ? "Add your name" : B.name || "You")) + "</h2><p>" + badge("pur", ROLE_LABEL[ROLE]) + (me.email ? "<span>" + esc(me.email) + "</span>" : "") + "</p></div></div>" +
       '<div class="chips"><button class="mc" type="button" data-editname>' + ic("user-round") + "Edit name</button>" + '<button class="mc" type="button" data-pickphoto>' + ic("image-plus") + "Change photo</button>" + (me.photo ? '<button class="mc" type="button" data-nophoto>' + ic("x") + "Remove photo</button>" : "") + "</div>" +
       sh("Sign-in") +
@@ -1133,10 +1126,10 @@
         return '<div class="row"><span class="ti">' + ic(phone ? "smartphone" : "laptop") + '</span><span class="tx"><b>' + (x.mine ? "" : esc(x.name || "Someone") + " \u00B7 ") + esc(x.device || "Unknown device") + "</b>" + sb([x.current ? "Active now" : "Active " + agoLong(x.lastSeen), x.ip ? esc(x.ip) : ""]) + "</span>" +
           (x.current ? '<span class="rt">' + badge("pur", "This one") + "</span>" : '<button type="button" class="btn sm" data-sess-end="' + esc(x.id) + '">Sign out</button>') + "</div>";
       }).join("") + "</div>" : emp("laptop", "Only this device", "")) +
-      "";
+      "");
     var f = $("#mephoto", el);
     if (f) f.onchange = function () {
-      var file = this.files && this.files[0]; if (!file) return;
+      var file = this.files && this.files[0]; if (!file) return; this.value = "";
       shrink(file).then(function (data) { return post("/api/admin/me", { photo: data }); }).then(function (me2) { A.me = me2; renderAll(); toast("Photo updated"); }).catch(function () { toast("Couldn\u2019t use that picture. Try another."); });
     };
   }
@@ -1185,15 +1178,14 @@
     var me = A.me || {}, p = pendingN();
     var mk = me.photo ? '<span class="mk"><img src="' + esc(me.photo) + '" alt=""></span>' : '<span class="mk"><img src="adm-mark.svg" alt="" style="width:28px;height:28px;object-fit:contain"></span>';
     function li(a, icn, t, n, cls) { return '<button class="li' + (cls ? " " + cls : "") + '" type="button" ' + a + ">" + ic(icn) + "<span>" + t + "</span>" + (n ? "<em>" + n + "</em>" : "") + '<svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></button>"; }
-    $("#drw").innerHTML =
-      '<div class="dh">' + mk + "<div><b>Stafly admin</b><span>" + (me.name ? esc(me.name) + " \u00B7 " : "") + ROLE_LABEL[ROLE] + "</span></div></div>" +
+    put($("#drw"), '<div class="dh">' + mk + "<div><b>Stafly admin</b><span>" + (me.name ? esc(me.name) + " \u00B7 " : "") + ROLE_LABEL[ROLE] + "</span></div></div>" +
       '<div class="dg">' + li('data-dtab="today"', "sHome", "Today") + li('data-dtab="orders"', "sOrders", "Orders", oCount("attn")) + li('data-dtab="shops"', "sShop", "Sellers", count("review")) + li('data-dtab="buyers"', "sUsers", "Buyers") + li("data-an", "bars", "Analytics") + "</div>" +
       '<div class="dlb">Run Stafly</div>' +
       '<div class="dg">' + li('data-dgo="problems"', "flag", "Problems", probOpen().length) + (A.posts ? li('data-dgo="posts"', "image", "Posts", poCheck().length) : "") + (LEAD ? li('data-dgo="team"', "users", "Team", OWNER ? p : 0) : "") + li('data-dgo="settings"', "sSettings", "Settings") + (A.sec && A.sec.log ? li('data-dgo="activity"', "history", "Activity") : "") + li('data-dgo="account"', "user-round", "Your account") + "</div>" +
       '<div class="dlb">Appearance</div>' +
       '<div class="thm"><button type="button" data-theme="dark"' + (isDark() ? ' class="on"' : "") + ">" + ic("sDark") + 'Dark</button><button type="button" data-theme="light"' + (isDark() ? "" : ' class="on"') + ">" + ic("sLight") + "Light</button></div>" +
       '<div class="dg"><a class="li" href="../seller/">' + ic("sShop") + '<span>Open my shop</span><svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></a>" + li("data-signout-me", "log-out", "Sign out", 0, "dn") + "</div>" +
-      "";
+      "");
   }
   function isDark() { return document.documentElement.classList.contains("dk"); }
   function setTheme(t) {
@@ -1231,7 +1223,7 @@
     if (!L.sub) return;
     var p = parseHash(), box = $("#sub .pg"), k = L.sub.split("/")[0], arg = L.sub.slice(k.length + 1);
     if (p.sub !== L.sub) { /* address moved on */ }
-    box.classList.remove("wide");
+    isPage(box, L.sub); box.classList.remove("wide");
     (SUBS[k] || subTeam)(box, arg); fitSwitches(box);
   }
   function back() {
@@ -1296,7 +1288,8 @@
   function toast(t) { var el = $("#toast"); el.textContent = t; el.classList.add("in"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("in"); }, 2600); }
 
   // ------------------------------------------------------------ render
-  function renderTab() { var el = $("#pg"); ({ today: pageToday, orders: pageOrders, shops: pageShops, buyers: pageBuyers }[A.tab] || pageToday)(el); fitSwitches(el); }
+  function renderTab() { var el = $("#pg"); isPage(el, A.tab); ({ today: pageToday, orders: pageOrders, shops: pageShops, buyers: pageBuyers }[A.tab] || pageToday)(el); fitSwitches(el); }
+  function isPage(el, p) { if (el._p !== p) { el.textContent = ""; el._p = p; } } // another page starts with nothing from the one before
   function renderAll() { drawTabs(); renderTab(); if (L.sub) { renderSub(); fitSwitches($("#sub")); } if (L.drw) drawMenu(); }
   // The pill of a new switch stands in its place at once. Only a tap makes it slide
   function fitSwitches(root) {
@@ -1306,18 +1299,31 @@
       i.style.transition = "none"; i.style.width = w; i.style.transform = x; void i.offsetWidth; i.style.transition = "";
     });
   }
-  // The page again, but its switch stays the same one, because the pill may still be sliding. Every other part that did not change stays too
-  function put(el, html) {
-    var box = document.createElement("div"), a = $("[data-sw]", el), b; box.innerHTML = html; b = $("[data-sw]", box);
-    var x = a ? $$("button", a) : [], y = b ? $$("button", b) : [];
-    if (!a || !b || a.parentNode !== el || b.parentNode !== box || x.length !== y.length || x.some(function (n, i) { return n.attributes[1].name !== y[i].attributes[1].name; })) { el.innerHTML = html; return; }
-    y.forEach(function (n, i) { if (x[i].innerHTML !== n.innerHTML) x[i].innerHTML = n.innerHTML; x[i].classList.toggle("on", n.classList.contains("on")); });
-    swap(el, el.firstChild, a, box.firstChild, b); swap(el, a.nextSibling, null, b.nextSibling, null);
+  // The one way to write a page, a list or a bar. What is the same stays the same element: its photo is not loaded again, a tap on it is not lost,
+  // a strip stays where it was scrolled to, the pill of a switch may still be sliding. What stands in a box marked data-own is written by a function of its own
+  function put(el, html) { var b = document.createElement("div"); b.innerHTML = html; change(el, b); }
+  function change(el, b) {
+    var old = kids(el), now = kids(b), is = [], of = {}, at;
+    now.forEach(function (n, i) { if (old[i] && old[i].isEqualNode(n)) { is[i] = old[i]; old[i] = null; } });
+    now.forEach(function (n, i) { for (var k = 0; !is[i] && k < old.length; k++) if (old[k] && old[k].isEqualNode(n)) { is[i] = old[k]; old[k] = null; } });
+    old.forEach(function (o, i) { if (o) { var w = what(o); (of[w] = of[w] || []).push(i); } });
+    now.forEach(function (n, i) { var l = is[i] ? null : of[what(n)], k; if (l && l.length) { k = l.shift(); is[i] = old[k]; old[k] = null; become(is[i], n); } });
+    old.forEach(function (o) { if (o) el.removeChild(o); });
+    at = el.firstChild;
+    now.forEach(function (n, i) { var e = is[i] || n; if (e === at) at = at.nextSibling; else el.insertBefore(e, at); });
   }
-  function swap(el, o, oEnd, n, nEnd) {
-    var x;
-    while (n !== nEnd) { x = n.nextSibling; if (o !== oEnd && o.isEqualNode(n)) o = o.nextSibling; else { el.insertBefore(n, o); if (o !== oEnd) { var z = o; o = o.nextSibling; el.removeChild(z); } } n = x; }
-    while (o !== oEnd) { x = o.nextSibling; el.removeChild(o); o = x; }
+  function kids(e) { return [].slice.call(e.childNodes); }
+  // Two elements are the same thing when only their state differs: how they look and what is in them
+  function what(e) {
+    if (e.nodeType !== 1) return "";
+    return e.tagName + " " + (e.getAttribute("class") || "").replace(/\b(on|nil|hide)\b/g, "").trim().split(/\s+/)[0] + marks(e);
+  }
+  function marks(e) { return [].map.call(e.attributes, function (a) { return /^(class|style|aria-.*)$/.test(a.name) ? "" : " " + a.name + "=" + a.value; }).join(""); }
+  function become(o, n) {
+    if (o.nodeType !== 1) { o.data = n.data; return; }
+    [].forEach.call(n.attributes, function (a) { if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); });
+    [].slice.call(o.attributes).forEach(function (a) { if (a.name !== "style" && !n.hasAttribute(a.name)) o.removeAttribute(a.name); }); // a style that is not written comes from a function: the pill's place
+    if (!n.hasAttribute("data-own")) change(o, n);
   }
   function slideSwitch(btn) {
     var sw = btn.parentNode, i = $("i", sw);

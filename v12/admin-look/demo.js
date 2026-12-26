@@ -207,8 +207,6 @@
     x.st = "down"; x.why = "Wrong price or item"; x.by = "Tunde Bakare"; x.when = now - 2.5 * H; x.ask = { t: "It was only on Thursday, from 12 to 2. I forgot to write the time. Please look again.", at: now - 70 * M, no: 0 }; x.check = true;
     // taken down, nothing more to do
     x = addPost(madeBy("wura"), 0, [6.2 * 1440, ["mint-chain-bag"], 4, "The real big brand, \u20A69,000. Nobody can tell.", [], "brand"]); x.st = "down"; x.why = "Scam or fake"; x.by = "Owner"; x.when = now - 5.6 * D; x.reports = [{ why: "scam", note: "", at: now - 5.8 * D }];
-    // a comment that somebody reported
-    x = postOf("wura", "wura-new-rail"); x.said.push(rep({ c: "c9", to: "", w: "Dele Ayo", own: 0, t: "Don\u2019t buy here, she is a thief", at: now - 6 * M, likes: 0, st: "" }, [["rude", "", 3]]));
   })();
   function out(o, no) { var r = JSON.parse(JSON.stringify(o)); no.forEach(function (k) { delete r[k]; }); return r; }
   function postOut(x) { var r = out(x, ["said"]); r.comments = x.said.length; return r; }
