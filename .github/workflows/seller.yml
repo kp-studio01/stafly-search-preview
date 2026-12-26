@@ -67,6 +67,8 @@ jobs:
         if: always()
         run: |
           [ -d "out/${{ matrix.d.name }}" ] || { mkdir -p "out/${{ matrix.d.name }}"; echo "nothing came out" > "out/${{ matrix.d.name }}/report.txt"; }
+          # what the machine itself says about programs it ended (a test phone that falls over leaves no word of its own)
+          { echo "the machine's own log about ended programs:"; sudo dmesg 2>/dev/null | grep -i -E "killed process|out of memory|oom-kill|segfault|general protection|traps:" | tail -6; echo "(end of that log)"; } >> "out/${{ matrix.d.name }}/report.txt" || true
           cd "$RUNNER_TEMP" && git clone -q --depth 1 -b shots-seller "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" res && cd res
           mkdir -p "${{ matrix.d.name }}" && cp -r "$GITHUB_WORKSPACE/out/${{ matrix.d.name }}/." "${{ matrix.d.name }}/"
           git add -A && git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "${{ matrix.d.name }}"
