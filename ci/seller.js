@@ -66,8 +66,11 @@ async function pages(tag) { let last = grab(); const first = pill(last);
       for (let k = 2; k <= 3; k++) { if (await keysShown()) { shell('input keyevent 4'); await wait(1800); } const away = !(await keysShown()); { const r = ring(grab()); if (r) tapXY((r[0] + r[2]) / 2 + 150, (r[1] + r[3]) / 2); else say('  no ring seen'); } await wait(2500); check(away && !!(await keysShown()), `code: put away once more (${away ? 'gone' : 'it stayed'}) and tapped, time ${k}: the keyboard comes`); } }
     else check(false, 'code: the card was not there after the keyboard was put away (in front: ' + inFront() + ')'); }
   type('111111'); await wait(2500); await settled(null, { ms: 5000 }); keep(grab(), 'code-wrong', { full: true }); check(!!node(/isn't right/), 'a wrong code: ' + ((node(/isn't right/) || {}).desc || 'no words found'));
-  type('123456'); let inn = false; for (let i = 0; i < 20 && !inn; i++) { await wait(1000); inn = !!pill(grab()) && !node('Check your email'); }
-  check(inn && (await mock()).in, 'the right code: signed in, the shop\'s pages open'); if (!inn) { keep(grab(), 'not-in', { full: true }); return; }
+  type('123456'); let inn = false, twice = '';
+  for (let t = 0; t < 2 && !inn; t++) { for (let i = 0; i < 20 && !inn; i++) { await wait(1000); inn = !!pill(grab()) && !node('Check your email'); }
+    /* the test phone's own network can drop one call: the app then says so and empties the boxes; a person types the code again */
+    if (!inn && t === 0 && node(/No connection/)) { twice = ' (the first time the app said "No connection. Try again."; the code was typed once more)'; keep(grab(), 'no-connection', { full: true }); type('123456'); } else break; }
+  check(inn && (await mock()).in, 'the right code: signed in, the shop\'s pages open' + twice); if (!inn) { keep(grab(), 'not-in', { full: true }); return; }
   await settled(null, { ms: 6000 }); keep(grab(), 'first', { full: true });
   await mem('the first page'); await pages('as-it-comes'); await mem('the four pages');
   /* the Shop page: the Open switch tells the server, the page moves under a finger */
@@ -154,7 +157,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
     await go(0); await wait(1500); { const b = node('Post'); if (b) { tapN(b); await wait(2500); const bx = await until(box); check(!!bx && !!node('New post'), 'post button: the page "New post" opens'); keep(grab(), 'new-post', { full: true });
         if (bx) { tapN(bx); await wait(2200); check(!!(await keysShown()), 'new post: a tap on the box brings the keyboard'); type('Fresh%szobo%stoday'); await wait(1500); keep(grab(), 'new-post-typed', { full: true }); await hide(); await wait(800);
           const bt = ui().filter((x) => x.pkg === PKG && x.desc === 'Post').sort((p, q) => q.b[1] - p.b[1])[0]; if (bt) { tapN(bt); await wait(4000); } const st = await mock();
-          check((st.told || {}).post === 'live Fresh zobo today', 'new post: "Post" sends the line to the server (' + JSON.stringify((st.told || {}).post || null) + ')'); check(!!(await until(() => node(/Fresh zobo today/), 4)), 'new post: and Today shows it under "On Live"'); keep(grab(), 'posted', { full: true }); }
+          check((st.told || {}).post === 'live Fresh zobo today', 'new post: "Post" sends the line to the server (' + JSON.stringify((st.told || {}).post || null) + ')'); /* two posts on Live now: the row counts them, as the link does */ check(!!(await until(() => node(/^2 posts on Live/), 4)), 'new post: and Today counts it under "On Live" ("2 posts on Live")'); keep(grab(), 'posted', { full: true }); }
         if (box()) { shell('input keyevent 4'); await wait(1800); } }
       else check(false, 'today: the button "Post" was not found'); } }
   await mem('after the new pages');
@@ -162,8 +165,8 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   if (sdk >= 29) { const was = shell('cmd uimode night').includes('yes'); shell('cmd uimode night ' + (was ? 'no' : 'yes')); await wait(2500); await settled(null, { ms: 6000 });
     check(inFront(), 'the app stays open when the phone changes its look'); await pages(was ? 'light' : 'dark');
     /* the new pages in the other look: the page Live, its Comments card, the Posts of the shop, the chat about a post */
-    { const tag = was ? 'light' : 'dark'; const lv = node(/Fresh zobo today|Shawarma is hot now/); if (lv) { tapN(lv); await wait(3000); keep(grab(), tag + '-live-page', { full: true }); const c = node('Comments'); if (c) { tapN(c); await wait(3000); if (await keysShown()) { shell('input keyevent 4'); await wait(1500); } keep(grab(), tag + '-say', { full: true }); shell('input keyevent 4'); await wait(2000); } shell('input keyevent 4'); await wait(2000); }
-      await go(3); await wait(1800); { const p = node('Posts'); if (p) { tapN(p); await wait(2500); keep(grab(), tag + '-shop-posts', { full: true }); const t = node(/^Post 1/); if (t) { tapN(t); await wait(3000); keep(grab(), tag + '-post-big', { full: true }); shell('input keyevent 4'); await wait(2000); } const mn = ui().filter((x) => x.pkg === PKG && x.desc === 'Menu').sort((p2, q2) => p2.b[1] - q2.b[1])[0]; if (mn) { tapN(mn); await wait(1500); } } }
+    { const tag = was ? 'light' : 'dark'; const lv = node(/posts on Live|Fresh zobo today|Shawarma is hot now/); if (lv) { tapN(lv); await wait(3000); keep(grab(), tag + '-live-page', { full: true }); const c = node('Comments'); if (c) { tapN(c); await wait(3000); if (await keysShown()) { shell('input keyevent 4'); await wait(1500); } keep(grab(), tag + '-say', { full: true }); shell('input keyevent 4'); await wait(2000); } shell('input keyevent 4'); await wait(2000); }
+      await go(3); await wait(1800); { const p = node('Posts'); if (p) { tapN(p); await wait(2500); keep(grab(), tag + '-shop-posts', { full: true }); const t = node(/^Post 1/); if (t) { tapN(t); await wait(3000); check(!!node('Take down'), tag + ': a tap on the one post left opens it big'); keep(grab(), tag + '-post-big', { full: true }); if (!node('Take down')) { /* nothing opened: no Back, it would leave the app */ } else { shell('input keyevent 4'); await wait(2000); } } const mn = ui().filter((x) => x.pkg === PKG && x.desc === 'Menu').sort((p2, q2) => p2.b[1] - q2.b[1])[0]; if (mn) { tapN(mn); await wait(1500); } } }
       await go(2); await wait(1800); { const c = node(/^0905 ••• 01/); if (c) { tapN(c); await wait(3000); keep(grab(), tag + '-chat-quote', { full: true }); shell('input keyevent 4'); await wait(2000); } }
       check(inFront(), 'the new pages open in the other look too'); if (!inFront()) await open(); await go(0); await wait(1200); }
     shell('cmd uimode night ' + (was ? 'yes' : 'no')); await wait(1500); }
