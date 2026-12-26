@@ -3,7 +3,10 @@
    and on narrow screens, the switches, signing out; a picture of each.
    usage: node ci/seller.js <name> */
 const d = require('./dev.js');
-const { say, check, wait, shell, soft, grab, keep, settled, ui, tapXY, at, keysShown } = d;
+const { say, wait, shell, soft, grab, keep, settled, ui, tapXY, at, keysShown } = d;
+/* a step that fails leaves a picture of the screen as it is then, and says how often the phone could not give its tree */
+let bads = 0, told = 0;
+const check = (ok, words) => { const r = d.check(ok, words); if (!ok) { try { keep(grab(), 'bad-' + (++bads)); say(`      picture bad-${bads}; the phone would not give its tree ${d.READS.length} times so far${d.READS.length > told ? ': ' + d.READS.slice(told).slice(-3).join(' | ') : ''}`); told = d.READS.length; } catch (_) {} } return r; };
 const PKG = 'com.stafly.app.next', ACT = PKG + '/com.stafly.stafly.MainActivity';
 const TABS = ['Today', 'Orders', 'Chats', 'Shop'];
 const purple = (c) => c[2] > 170 && c[0] > 60 && c[0] < 130 && c[1] > 25 && c[1] < 90;
@@ -128,4 +131,4 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   { const put2 = soft('install -r apk/seller-real.apk'); shell(`pm clear ${PKG}`); const up2 = /Success/.test(put2) && await open('card'); check(up2, 'the app as people get it: goes on and shows the card (' + put2.split('\n').pop() + ')');
     if (up2) { await settled(null, { ms: 6000 }); type('nobody.' + d.NAME + '.' + (Date.now() % 100000) + '@example.com'); await wait(900); shell('input keyevent 66'); let w = null; for (let i = 0; i < 25 && !w; i++) { await wait(1500); w = node(/No Stafly account|No connection|Too many|went wrong|couldn't/); }
       check(!!w && /No Stafly account/.test(w.desc), 'Stafly\'s real server answers the app: ' + (w ? w.desc : 'no words came in 37 s')); keep(grab(), 'real-server', { full: true }); } }
-})().catch((e) => { say('BAD stopped: ' + String(e && e.stack || e).slice(0, 600)); }).finally(() => { process.exit(0); });
+})().catch((e) => { say('BAD stopped: ' + String(e && e.stack || e).slice(0, 600)); }).finally(() => { say(`the phone would not give its tree ${d.READS.length} times in all${d.READS.length ? ', e.g. ' + [...new Set(d.READS)].slice(0, 3).join(' | ') : ''}`); process.exit(0); });

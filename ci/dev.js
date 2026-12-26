@@ -105,10 +105,12 @@ async function phoneAgain(log) { const sdk = process.env.ANDROID_HOME || process
 
 /* ---- what is on the screen outside the page: the phone's own windows (permission questions, the photo chooser, the camera) ---- */
 const un = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-function ui() { for (let i = 0; i < 3 && !LOST; i++) { const r = shell('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml'); if (r.includes('<node')) {
+/* the old file is taken away first: when the phone cannot give its tree (it says why), the tree of an earlier screen must never be read in its place */
+const READS = [];
+function ui() { for (let i = 0; i < 4 && !LOST; i++) { const r = shell('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml 2>&1 | head -c 200; echo; cat /sdcard/ui.xml 2>/dev/null'); if (r.includes('<node')) {
     return [...r.matchAll(/<node ([^>]*?)\/?>/g)].map((m) => { const a = {}; for (const k of m[1].matchAll(/([\w-]+)="([^"]*)"/g)) a[k[1]] = un(k[2]); const b = (a.bounds || '').match(/\d+/g) || [0, 0, 0, 0];
       return { text: a.text || '', desc: a['content-desc'] || '', id: (a['resource-id'] || '').replace(/^.*:id\//, ''), cls: (a.class || '').split('.').pop(), pkg: a.package || '', click: a.clickable === 'true', checked: a.checked === 'true', selected: a.selected === 'true', focused: a.focused === 'true', b: b.map(Number) }; }); }
-    execSync('sleep 1'); }
+    READS.push(r.trim().replace(/\s+/g, ' ').slice(0, 140)); execSync('sleep 1'); }
   return []; }
 const uiWords = (nodes) => nodes.filter((n) => n.text || n.desc || (n.click && n.id)).map((n) => `${n.cls}${n.id ? '#' + n.id : ''}${n.text ? ' "' + n.text.slice(0, 40) + '"' : ''}${n.desc ? ' (' + n.desc.slice(0, 40) + ')' : ''}${n.click ? ' *' : ''}${n.checked || n.selected ? ' [chosen]' : ''} [${n.b.join(',')}]`);
 const tapXY = (x, y) => soft(`shell input tap ${Math.round(x)} ${Math.round(y)}`);
@@ -185,4 +187,4 @@ async function spotSel(sel) { const r = await E(function (s) { var e = document.
 /* let go of the page: the test's own line into the page engine keeps the screen on by itself for as long as it is open */
 function detach() { if (CDP) { try { CDP.ws.terminate(); } catch (_) {} CDP = null; } }
 
-module.exports = { NAME, OUT, PKG, ACT, say, check, wait, adb, soft, shell, logs, logWords, lastLog, logTime, crashes, fate, size, hex, grab, at, near, rgb, rows, shot, keep, differs, settled, crop, film, ui, uiWords, tapXY, tapNode, key, BACK, HOME, front, fronts, keysShown, ownTaps, ownSays, tapOwn, attach, E, until, calibrate, where, toScreen, tapPage, tapSel, spotSel, detach, pid, cdp: () => CDP, gone, host, hostNotes, phoneAgain };
+module.exports = { NAME, OUT, PKG, ACT, say, check, wait, adb, soft, shell, logs, logWords, lastLog, logTime, crashes, fate, size, hex, grab, at, near, rgb, rows, shot, keep, differs, settled, crop, film, ui, READS, uiWords, tapXY, tapNode, key, BACK, HOME, front, fronts, keysShown, ownTaps, ownSays, tapOwn, attach, E, until, calibrate, where, toScreen, tapPage, tapSel, spotSel, detach, pid, cdp: () => CDP, gone, host, hostNotes, phoneAgain };
