@@ -49,13 +49,13 @@ async function chrome(name) {
   return x;
 }
 
-// ---- a network that can be bad: our own little server on this machine, for the walk "photos". N.mode: go, hold (photos are on their way for ever) or never (they break off); off() = nobody answers any more --------------------
+// ---- a network that can be bad: our own little server on this machine, for the walk "photos" (8100 is taken: Appium's own). N.mode: go, hold (photos are on their way for ever) or never (they break off); off() = nobody answers any more --------------------
 function net(port) {
   const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', json: 'application/json', webmanifest: 'application/manifest+json', woff2: 'font/woff2' }, N = { mode: 'go', held: [] }, socks = new Set(); let srv;
   const make = () => { srv = http.createServer((q, r) => { const p = decodeURIComponent(q.url.split('?')[0]).replace(/\.\./g, ''), f = (process.env.ROOT || process.cwd()) + (p.endsWith('/') ? p + 'index.html' : p), photo = /\/shops\/[a-z]+\/[^/]+\.webp$/.test(p);
     const send = () => fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(b); });
     if (photo && N.mode === 'never') return q.socket.destroy(); if (photo && N.mode === 'hold') return void N.held.push(send); send(); }); srv.on('connection', (s) => { socks.add(s); s.on('close', () => socks.delete(s)); }); };
-  N.on = () => { make(); return new Promise((ok) => srv.listen(port, ok)); }; N.off = () => new Promise((ok) => { srv.close(ok); socks.forEach((s) => s.destroy()); }); N.go = () => { N.mode = 'go'; N.held.splice(0).forEach((f) => f()); };
+  N.on = () => { make(); return new Promise((ok, no) => { srv.on('error', no); srv.listen(port, ok); }); }; N.off = () => new Promise((ok) => { srv.close(ok); socks.forEach((s) => s.destroy()); }); N.go = () => { N.mode = 'go'; N.held.splice(0).forEach((f) => f()); };
   return N;
 }
 
@@ -114,7 +114,7 @@ const WALKS = {
     await w.js(() => { m2Nav({ t: 'live' }); return 1; }); await sleep(1200); await w.js(() => { document.querySelector('#mPage [data-lvgo]').click(); return 1; }); await sleep(900); await w.pull('#lvSh', 'post a little', [[0, 60, 300], [0, 0, 250]], 1, 0, 260); await w.shot('post'); await w.pull('#lvSh', 'post far', [[0, 230, 400]], 0, 0, 260); await w.shot('post-closed'); },
   // photos on a bad network, and what the phone keeps when there is none
   async photos(w) {
-    const N = net(8100), url = 'http://localhost:8100/v12/seller/?t=1', is = (a, ok, v) => say(NAME + w.name + ' | photos | ' + a + ': ' + (ok ? 'right' : 'WRONG, ' + JSON.stringify(v))), go = async (o, ms = 1800) => { await w.js((o) => { m2Nav(o); return 1; }, o); await sleep(ms); };
+    const N = net(8123), url = 'http://localhost:8123/v12/seller/?t=1', is = (a, ok, v) => say(NAME + w.name + ' | photos | ' + a + ': ' + (ok ? 'right' : 'WRONG, ' + JSON.stringify(v))), go = async (o, ms = 1800) => { await w.js((o) => { m2Nav(o); return 1; }, o); await sleep(ms); };
     const see = () => w.js(() => { const S = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && !e.closest('.sv-snap'); }, o = { wait: 0, none: 0, far: 0, broken: 0, there: 0 }; document.querySelectorAll('[photo]').forEach((e) => { const k = e.getAttribute('photo'); if (k in o && S(e)) o[k]++; }); [...document.images].forEach((i) => { if (!S(i) || !i.getAttribute('src')) return; if (i.naturalWidth) o.there++; else { const c = getComputedStyle(i); if (+c.opacity > 0 && c.visibility !== 'hidden') o.broken++; } }); return o; });
     const post = () => w.js(() => ({ on: document.body.classList.contains('lv-on'), waits: document.getElementById('lvView').classList.contains('wait'), at: LVI + ' ' + LVS, bar: Math.round((document.querySelector('#lvView .lv-bars .run b') || document.body).getBoundingClientRect().width) }));
     const back = () => w.js(() => { dispatchEvent(new Event('online')); return 1; }), calm = (o) => !o.wait && !o.none && !o.broken; let o, a;
