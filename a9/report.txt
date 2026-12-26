@@ -1,0 +1,134 @@
+Android 9 (API 28), x86_64, screen Physical size: 1080x2400, Physical density: 420; stand-in server: {"open":true,"out":{},"in":false,"asked":["GET /state"],"more":[],"week":null,"t
+seller pages put on the phone: Success
+  ok  the app file goes on this Android
+  ok  the app opens and shows the card to sign in (8 s)
+  ok  the keyboard comes by itself, the card stands above it
+  Continue stands at rows 1318..1465 of 2400
+  ok  Continue asks the server; an email nobody has: Sign in to your shop
+No Stafly account has this email yet.
+  ok  the right email: "Check your email"
+  ok  code: back from another app, the keyboard is there again
+  the box with the cursor (its purple ring) is seen at 64,1928,208,2094
+  ok  code: the keyboard put away (gone), a tap on the boxes brings it
+  ok  code: put away once more (gone) and tapped, time 2: the keyboard comes
+  ok  code: put away once more (gone) and tapped, time 3: the keyboard comes
+  ok  a wrong code: Check your email
+Sent to
+tee@example.com
+That code isn't right. Check your email and try again.
+  ok  the right code: signed in, the shop's pages open
+  memory at the first page: app ? MB (graphics 0, native 40, GL ?, EGL ?), the phone has 3020 MB left, the machine it runs on 10523 of 15982 MB; the server was asked 12 (most: 2 POST email/start, 2 POST email/verify, 2 GET seller/orders) times so far
+  ok  as-it-comes: the app shows its menu with the purple pill (dots 56..336, rows 2091..2215 of 2400)
+  ok  as-it-comes: a tap on Orders opens it (found by name; the pill went from 196 to 372; still after 1274 ms)
+  ok  as-it-comes: a tap on Chats opens it (found by name; the pill went from 372 to 539; still after 1219 ms)
+  ok  as-it-comes: a tap on Shop opens it (found by name; the pill went from 539 to 715; still after 1396 ms)
+  ok  as-it-comes: a tap on Today opens it (found by name; the pill went from 715 to 196; still after 1281 ms)
+  memory at the four pages: app ? MB (graphics 0, native 41, GL ?, EGL ?), the phone has 3035 MB left, the machine it runs on 10465 of 15982 MB; the server was asked 12 (most: 2 POST email/start, 2 POST email/verify, 2 GET seller/orders) times so far
+  the phone reads: See as a buyer | LIVE | Shop settings | 3 followers | Mama Tee Foods | New | Message us and our assistant replies right away. | Open | Edit shop | Share to | Menu | Posts | 9 items / Search your menu | Add item
+  ok  shop: a tap on "Open" closes the shop on the server (false)
+  ok  shop: and a second tap opens it again
+  ok  shop: the page moves under a finger (31.7 % of the screen changed)
+  ok  Today: "Add item" opens the page to add one
+  ok  add item: the Name box is there
+  ok  add item: moving the page with a finger on the Name box brings no keyboard
+  ok  add item: a tap on Name brings the keyboard
+  ok  add item: the server got the new item with its price ([["puffpuff-9299","Puffpuff",500,""]])
+  ok  add item: the page closes by itself when it is saved
+  ok  add item: the new item stands on the Shop page
+  ok  shop: with nine items the search box and the filter button are there
+  ok  shop search: a tap on the box brings the keyboard
+  ok  shop search: typing "suya" leaves Suya and takes Zobo away
+  ok  shop search: emptied, the other items are back
+  ok  shop: the filter card opens
+  ok  shop: the phone's Back closes the filter card
+  film move-menu: 189 KB
+  ok  menu: "Settings" opens its page
+  ok  menu: "Settings" is seen on the screen (34 % of it is another picture than before)
+  ok  hours: Sunday switched off reaches the server ([{"day":1,"open":540,"close":1260},{"day":2,"open":540,"close":1260},{"day":3,"o)
+  ok  hours: a tap on Monday opens the card with its times
+  ok  hours: the phone's Back closes the card and the page stays
+  ok  hours: the phone's Back goes one page back, to Settings
+  ok  edit shop: a tap on the cover opens the phone's own photo chooser
+  ok  edit shop: back from the photo chooser, the app is still there
+  ok  menu: Back closes "Settings"
+  memory at after Settings: app ? MB (graphics 0, native 44, GL ?, EGL ?), the phone has 2994 MB left, the machine it runs on 10366 of 15982 MB; the server was asked 76 (most: 20 GET seller/orders, 11 GET seller/desk, 11 GET seller/money) times so far
+  ok  menu: "Teach Amara" opens its page
+  ok  menu: "Teach Amara" is seen on the screen (45 % of it is another picture than before)
+  ok  menu: Back closes "Teach Amara"
+  memory at after Teach Amara: app ? MB (graphics 0, native 45, GL ?, EGL ?), the phone has 3031 MB left, the machine it runs on 10313 of 15982 MB; the server was asked 83 (most: 22 GET seller/orders, 12 GET seller/desk, 12 GET seller/money) times so far
+  ok  menu: "Insights" opens its page
+  ok  menu: "Insights" is seen on the screen (51 % of it is another picture than before)
+  ok  insights: a tap on "30 days" shows the month
+  ok  menu: Back closes "Insights"
+  memory at after Insights: app ? MB (graphics 0, native 46, GL ?, EGL ?), the phone has 3037 MB left, the machine it runs on 10325 of 15982 MB; the server was asked 83 (most: 22 GET seller/orders, 12 GET seller/desk, 12 GET seller/money) times so far
+  ok  menu: "Reviews" opens its page
+  ok  menu: "Reviews" is seen on the screen (28 % of it is another picture than before)
+  ok  reviews: "Show on shop" reaches the server ("r2 show")
+  ok  menu: Back closes "Reviews"
+  memory at after Reviews: app ? MB (graphics 0, native 46, GL ?, EGL ?), the phone has 3043 MB left, the machine it runs on 10313 of 15982 MB; the server was asked 90 (most: 24 GET seller/orders, 13 GET seller/desk, 13 GET seller/money) times so far
+  ok  menu: "Payments" opens its page
+  ok  menu: "Payments" is seen on the screen (15 % of it is another picture than before)
+  ok  menu: Back closes "Payments"
+  memory at after Payments: app ? MB (graphics 0, native 46, GL ?, EGL ?), the phone has 3041 MB left, the machine it runs on 10317 of 15982 MB; the server was asked 97 (most: 26 GET seller/orders, 14 GET seller/desk, 14 GET seller/money) times so far
+  memory at before the new pages: app ? MB (graphics 0, native 46, GL ?, EGL ?), the phone has 3048 MB left, the machine it runs on 10286 of 15982 MB; the server was asked 97 (most: 26 GET seller/orders, 14 GET seller/desk, 14 GET seller/money) times so far
+  ok  today: the question under the Live post waits for the seller
+  ok  today: the Live post stands under "On Live"
+  ok  today: the button "Post" is there
+  ok  today: a tap on the question opens the Comments card
+  ok  comments: it says whom the answer is for ("Replying to")
+  ok  comments: a tap on the box brings the keyboard
+  ok  comments: Send comes once something is written
+  ok  comments: the answer reaches the server under the question ("cmt0000003 Yes we do")
+  ok  comments: the answer stands in the card
+  ok  comments: the card is seen on the screen (36 % another picture)
+  ok  comments: a heart on a comment reaches the server ("live000001~cmt0000003 on")
+  ok  comments: Delete takes "Looks good" off the server ("cmt0000002")
+  ok  comments: and out of the card
+  ok  comments: the phone's Back closes the card
+  ok  today: the answered question no longer waits
+  ok  live: the page shows the post with heart, comment and share
+  ok  live: the page is seen on the screen
+  ok  live: a heart on the post reaches the server ("live000001 on")
+  ok  live: and a second tap takes it back
+  ok  live: the phone's Back leads to Today
+  ok  shop: the switch Menu | Posts is there
+  ok  shop: Posts shows the two posts
+  ok  post: a tap opens it big, with "Take down"
+  ok  post: it is seen on the screen
+  ok  post: the comment sign opens the Comments card
+  ok  post: Back closes the card, the post stays open
+  ok  post: "Take down" shows the line with Undo
+  ok  undo: the post is back
+  ok  undo: the server was never told to take it down
+  ok  post: taken down and left alone, it is down on the server ("post000002")
+  ok  post: and the other post is the first now
+  ok  chats: the customer who wrote about the post is in the list
+  ok  chat: the message shows the post it is about ("You · Live post")
+  ok  chat: Back closes it
+  ok  post button: the page "New post" opens
+  ok  new post: a tap on the box brings the keyboard
+  ok  new post: "Post" sends the line to the server ("live Fresh zobo today")
+  ok  new post: and Today counts it under "On Live" ("2 posts on Live")
+  memory at after the new pages: app ? MB (graphics 0, native 47, GL ?, EGL ?), the phone has 3054 MB left, the machine it runs on 10223 of 15982 MB; the server was asked 170 (most: 43 GET seller/orders, 23 GET seller/desk, 23 GET seller/money) times so far
+so no other look: this Android has no dark look of its own
+  ok  narrow: the app shows its menu with the purple pill (dots 58..346, rows 2131..2195 of 2400)
+  ok  narrow: a tap on Orders opens it (found by name; the pill went from 202 to 375; still after 1264 ms)
+  ok  narrow: a tap on Chats opens it (found by name; the pill went from 375 to 539; still after 1235 ms)
+  ok  narrow: a tap on Shop opens it (found by name; the pill went from 539 to 712; still after 1371 ms)
+  ok  narrow: a tap on Today opens it (found by name; the pill went from 712 to 202; still after 1299 ms)
+  ok  small: the app shows its menu with the purple pill (dots 60..344, rows 1883..1937 of 2400)
+  ok  small: a tap on Orders opens it (found by name; the pill went from 202 to 375; still after 1265 ms)
+  ok  small: a tap on Chats opens it (found by name; the pill went from 375 to 540; still after 1241 ms)
+  ok  small: a tap on Shop opens it (found by name; the pill went from 540 to 712; still after 1353 ms)
+  ok  small: a tap on Today opens it (found by name; the pill went from 712 to 202; still after 1290 ms)
+  ok  closed and opened again: still signed in, the pages come straight away (7 s)
+  ok  menu: "Switch to buying" hands over to the phone's browser (in front now: mResumedActivity: ActivityRecord{c6ca20f u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunAc)
+  ok  and the app comes back when it is opened again
+  ok  Sign out: the card is back and the server has let go
+  ok  the phone's list of fallen apps does not name it (0)
+  ok  the app as people get it: goes on and shows the card (Success)
+  ok  Stafly's real server answers the app: Sign in to your shop
+No Stafly account has this email yet.
+the phone would not give its tree 6 times in all, e.g. ERR Command failed: adb shell "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml 2>&1 | head -c 200; echo; cat /sdcard/ui.xml 2>/dev/nul
+the machine's own log about ended programs:
+(end of that log)
