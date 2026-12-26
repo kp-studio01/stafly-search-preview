@@ -1,0 +1,74 @@
+ios18-iPhone SE (3rd generation): started after 104 s
+ios18-iPhone SE (3rd generation): iOS 18.5, ready after 450 s
+ios18-iPhone-SE | the page starts at 0 21
+ios18-iPhone SE (3rd generation) | photos | that file is in charge after 0 s
+ios18-iPhone SE (3rd generation) | photos | the file for saved things works: right
+ios18-iPhone SE (3rd generation) | photos | on their way: calm places, nothing broken: right
+ios18-iPhone SE (3rd generation) | photos | all of them are there: right
+ios18-iPhone SE (3rd generation) | photos | an opened Live waits for its photo: right
+ios18-iPhone SE (3rd generation) | photos | its photo is there, its time runs: right
+ios18-iPhone SE (3rd generation) | photos | they can't come: the small sign, nothing broken: right
+ios18-iPhone SE (3rd generation) | photos | back online: they come by themselves: right
+ios18-iPhone SE (3rd generation) | photos | kept: {"sf1-page":1,"sf1-lib":3,"sf1-list":1,"sf1-photo":66}
+ios18-iPhone SE (3rd generation) | photos | it opens without a network: right
+ios18-iPhone SE (3rd generation) | photos | without a network, seen photos of places: right
+ios18-iPhone SE (3rd generation) | photos | without a network, seen photos of live: right
+ios18-iPhone SE (3rd generation) | photos | without a network, seen photos of shop: right
+ios18-iPhone SE (3rd generation) | photos | without a network, seen photos of all: right
+ios18-iPhone SE (3rd generation) | photos | a shop never seen: calm places with the sign: right
+ios18-iPhone SE (3rd generation) | photos | the network is back: they come by themselves: right
+ios18-iPhone-SE | the page starts at 0 21
+ios18-iPhone-SE | email-typing | inner 400x583 | doc 583 | page 583 | seen 400x388.8 | off 0 0 | of 0 0 | scroll 0 0 | field aEmail 24 249 256.2 303 letters 17px | sub 456 0 880 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | email-typing | 0 finger up 583/389/0/0; 23 mousedown aEmail 583/389/0/0; 33 click aEmail 583/389/0/0
+ios18-iPhone-SE | number-typing | inner 400x583 | doc 583 | page 583 | seen 400x388.8 | off 0 0 | of 0 0 | scroll 0 0 | field aPh 131.9 249 333 303 letters 17px | sub 456 0 880 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | number-typing | 0 finger up 583/389/0/0; 16 mousedown aPh 583/389/0/0; 18 click aPh 583/389/0/0
+ios18-iPhone-SE | code | inner 400x583 | doc 583 | page 583 | seen 400x388.8 | off 0 0 | of 0 0 | scroll 0 0 | field aCode 24 267 376 333 letters 16px | sub 456 0 880 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | name-typing | inner 400x583 | doc 583 | page 583 | seen 400x388.8 | off 0 0 | of 0 0 | scroll 0 0 | field aNm 24 249 376 303 letters 17px | sub 456 0 880 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | name-typing | 0 finger up 583/389/0/0; 25 mousedown aNm 583/389/0/0; 27 click aNm 583/389/0/0
+ios18-iPhone-SE | spot-typing | inner 400x583 | doc 583 | page 583 | seen 400x388.8 | off 0 0 | of 0 0 | scroll 0 0 | field aSp 24 241 376 295 letters 17px | sub 456 0 880 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | spot-typing | 0 finger up 583/583/0/0; 9 mousedown aSp 583/583/0/0; 58 focusin aSp 583/583/0/0; 93 click aSp 583/583/0/0; 369 seen 583/389/0/0
+ios18-iPhone-SE | joined | inner 400x583 | doc 583 | page 583 | seen 400x583 | off 0 0 | of 0 0 | scroll 0 0 | field none | sub 456 0 880 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | chat | inner 400x583 | doc 583 | page 583 | seen 400x583 | off 0 0 | of 0 0 | scroll 0 0 | field none | head 0 0 400 69 | bar 0 461 400 583 | sub 0 0 424 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | chat-typing | inner 400x583 | doc 583 | page 583 | seen 400x388.8 | off 0 0 | of 0 0 | scroll 0 0 | field mMsg 32 323 332 377 letters 15.5px | head 0 0 400 69 | bar 0 267 400 389 | sub 0 0 424 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | chat-typing | 1 finger up 583/583/0/0; 35 mousedown mMsg 583/583/0/0; 70 focusin mMsg 583/583/0/0; 78 click mMsg 583/583/0/0; 264 seen 583/389/0/0
+ios18-iPhone-SE | chat-sent | inner 400x583 | doc 583 | page 583 | seen 400x388.8 | off 0 0 | of 0 0 | scroll 0 0 | field mMsg 32 323 332 377 letters 15.5px | head 0 0 400 69 | bar 0 313 400 389 | sub 0 0 424 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | chat-closed | inner 400x583 | doc 583 | page 583 | seen 400x583 | off 0 0 | of 0 0 | scroll 0 0 | field none | head 0 0 400 69 | bar 0 506 400 582 | sub 0 0 424 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone-SE | chat-closed | 4183 focusout mMsg 583/389/0/0; 4951 seen 583/583/0/0
+ios18-iPhone-SE | shop-again | inner 400x583 | doc 583 | page 583 | seen 400x583 | off 0 0 | of 0 0 | scroll 0 0 | field none | sub 0 0 424 583 | viewport width=400,viewport-fit=cover,minimum-scale=0.9375,maximum-scale=0.9375
+ios18-iPhone 16: started after 227 s
+ios18-iPhone 16: iOS 18.5, ready after 356 s
+ios18-iPhone-16 | the page starts at 0 59
+ios18-iPhone 16 | photos | that file is in charge after 0 s
+ios18-iPhone 16 | photos | the file for saved things works: right
+ios18-iPhone 16 | photos | on their way: calm places, nothing broken: right
+ios18-iPhone 16 | photos | all of them are there: right
+ios18-iPhone 16 | photos | an opened Live waits for its photo: right
+ios18-iPhone 16 | photos | its photo is there, its time runs: right
+ios18-iPhone 16 | photos | they can't come: the small sign, nothing broken: right
+ios18-iPhone 16 | photos | back online: they come by themselves: right
+ios18-iPhone 16 | photos | kept: {"sf1-page":1,"sf1-lib":3,"sf1-list":1,"sf1-photo":70}
+ios18-iPhone 16 | photos | it opens without a network: right
+ios18-iPhone 16 | photos | without a network, seen photos of places: right
+ios18-iPhone 16 | photos | without a network, seen photos of live: right
+ios18-iPhone 16 | photos | without a network, seen photos of shop: right
+ios18-iPhone 16 | photos | without a network, seen photos of all: right
+ios18-iPhone 16 | photos | a shop never seen: calm places with the sign: right
+ios18-iPhone 16 | photos | the network is back: they come by themselves: right
+ios18-iPhone-16 | the page starts at 0 59
+ios18-iPhone-16 | email-typing | inner 393x659 | doc 659 | page 659 | seen 393x435.7 | off 0 0 | of 0 0 | scroll 0 0 | field aEmail 26 284 247.2 342 letters 17px | sub 449 0 866 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | email-typing | 0 finger up 659/436/0/0; 39 mousedown aEmail 659/436/0/0; 44 click aEmail 659/436/0/0
+ios18-iPhone-16 | number-typing | inner 393x659 | doc 659 | page 659 | seen 393x435.7 | off 0 0 | of 0 0 | scroll 0 0 | field aPh 133.9 284 324 342 letters 17px | sub 449 0 866 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | number-typing | 0 finger up 659/436/0/0; 38 mousedown aPh 659/436/0/0; 50 click aPh 659/436/0/0
+ios18-iPhone-16 | code | inner 393x659 | doc 659 | page 659 | seen 393x435.7 | off 0 0 | of 0 0 | scroll 0 0 | field aCode 26 300 367 372 letters 16px | sub 449 0 866 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | name-typing | inner 393x659 | doc 659 | page 659 | seen 393x435.7 | off 0 0 | of 0 0 | scroll 0 0 | field aNm 26 284 367 342 letters 17px | sub 449 0 866 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | name-typing | 0 finger up 659/436/0/0; 28 mousedown aNm 659/436/0/0; 33 click aNm 659/436/0/0
+ios18-iPhone-16 | spot-typing | inner 393x659 | doc 659 | page 659 | seen 393x435.7 | off 0 0 | of 0 0 | scroll 0 0 | field aSp 26 278 367 336 letters 17px | sub 449 0 866 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | spot-typing | 0 finger up 659/659/0/0; 23 mousedown aSp 659/659/0/0; 80 focusin aSp 659/659/0/0; 103 click aSp 659/659/0/0; 688 seen 659/436/0/0
+ios18-iPhone-16 | joined | inner 393x659 | doc 659 | page 659 | seen 393x659 | off 0 0 | of 0 0 | scroll 0 0 | field none | sub 449 0 866 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | chat | inner 393x659 | doc 659 | page 659 | seen 393x659 | off 0 0 | of 0 0 | scroll 0 0 | field none | head 0 0 393 69 | bar 0 537 393 659 | sub 0 0 417 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | chat-typing | inner 393x659 | doc 659 | page 659 | seen 393x435.7 | off 0 0 | of 0 0 | scroll 0 0 | field mMsg 32 370 325 424 letters 15.5px | head 0 0 393 69 | bar 0 314 393 436 | sub 0 0 417 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | chat-typing | 0 finger up 659/659/0/0; 33 mousedown mMsg 659/659/0/0; 91 focusin mMsg 659/659/0/0; 122 click mMsg 659/659/0/0; 809 seen 659/436/0/0
+ios18-iPhone-16 | chat-sent | inner 393x659 | doc 659 | page 659 | seen 393x435.7 | off 0 0 | of 0 0 | scroll 0 0 | field mMsg 32 370 325 424 letters 15.5px | head 0 0 393 69 | bar 0 360 393 436 | sub 0 0 417 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | chat-closed | inner 393x659 | doc 659 | page 659 | seen 393x659 | off 0 0 | of 0 0 | scroll 0 0 | field none | head 0 0 393 69 | bar 0 582 393 658 | sub 0 0 417 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1
+ios18-iPhone-16 | chat-closed | 6425 focusout mMsg 659/436/0/0; 7331 seen 659/659/0/0
+ios18-iPhone-16 | shop-again | inner 393x659 | doc 659 | page 659 | seen 393x659 | off 0 0 | of 0 0 | scroll 0 0 | field none | sub 0 0 417 659 | viewport width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1

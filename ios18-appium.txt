@@ -1,0 +1,2 @@
+[38;5;27m[abc3487c][0m[38;5;185m[XCUITestDriver@3474][0m Reset: failed to terminate Simulator application with id "com.apple.mobilesafari"
+[38;5;170m[c9431c5f][0m[38;5;84m[XCUITestDriver@db4e][0m Reset: failed to terminate Simulator application with id "com.apple.mobilesafari"
