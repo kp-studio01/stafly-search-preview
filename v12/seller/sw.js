@@ -7,7 +7,7 @@
 const SCOPE = self.registration.scope, TEST = self.location.search === '?test';
 const PAGES = 'sf1-page:' + SCOPE, LIBS = 'sf1-lib', FONTS = 'sf1-font', PHOTOS = 'sf1-photo', LISTS = 'sf1-list';
 const SLOW_MS = 5000, MOST = 240, DAY = 864e5;
-const isLib = (u) => u.origin === location.origin && /\/lib\/[^/]+\.[0-9a-f]{8}\.(js|css)$/.test(u.pathname);
+const isLib = (u) => u.origin === location.origin && /\/lib\/[^/]+\.[0-9a-f]{8}\.(js|css|woff2)$/.test(u.pathname);
 const isList = (u) => u.pathname === '/api/search/shops';
 const isPhoto = (u) => u.href.startsWith(SCOPE) || u.hostname === 'res.cloudinary.com' || u.hostname === 'kp-assistant.onrender.com';
 
@@ -16,7 +16,7 @@ async function savePage() {
   if (!res.ok) return;
   const text = await res.clone().text();
   await (await caches.open(PAGES)).put(SCOPE, res);
-  const want = [...text.matchAll(/(?:src|href)="(\.\.\/lib\/[^"]+\.[0-9a-f]{8}\.(?:js|css))"/g)].map((m) => new URL(m[1], SCOPE).href);
+  const want = [...text.matchAll(/(?:src|href)="(\.\.\/lib\/[^"]+\.[0-9a-f]{8}\.(?:js|css|woff2))"/g)].map((m) => new URL(m[1], SCOPE).href);
   const libs = await caches.open(LIBS);
   await Promise.all(want.map(async (u) => { if (!(await libs.match(u))) { const r = await fetch(u); if (r.ok) await libs.put(u, r); } }));
 }
