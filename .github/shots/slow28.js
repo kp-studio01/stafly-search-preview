@@ -1,0 +1,17 @@
+// slow28.js: the page on slow and broken networks. Five shops nobody has opened yet, each on another kind of line: when is the first photo in sight there, when all of them, and who used the line
+module.exports = async (p, line, say) => { const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const see = () => p.evaluate(() => { const S = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight - 50 && r.right > 0 && r.left < innerWidth && !e.closest('.sv-snap'); }, L = [...document.querySelectorAll('#mSub .al-ph')].filter(S), n = (k) => L.filter((e) => e.getAttribute('photo') === k).length, m = { loaded: 0, loading: 0, errored: 0 };
+    try { Object.values(map.style.sourceCaches[satId()]._tiles).forEach((t) => { m[t.state] = (m[t.state] || 0) + 1; }); } catch (_) {} return { all: L.length, there: L.filter((e) => !['wait', 'far', 'none'].includes(e.getAttribute('photo'))).length, wait: n('wait'), none: n('none'), map: m.loaded + '/' + (m.loaded + m.loading + m.errored) }; });
+  const small = () => p.evaluate(async () => { const t = performance.now(); try { const b = await (await fetch('manifest.webmanifest?x=' + Math.random(), { cache: 'no-store' })).arrayBuffer(); return Math.round(performance.now() - t) + ' ms for ' + b.byteLength + ' bytes'; } catch (e) { return 'failed after ' + Math.round(performance.now() - t) + ' ms'; } });
+  const home = async () => { await p.evaluate(() => { m2Nav({ t: 'places' }); }); await wait(1500); };
+  const one = async (a, id, set, most = 60000, during) => { await home(); line.fresh(); set(); const t0 = Date.now(), T = []; let first = 0, all = 0, was = ''; await p.evaluate((id) => { m2Nav({ t: 'places', s: 'all', id }); }, id); if (during) during();
+    while (Date.now() - t0 < most) { await wait(250); const o = await see(), ms = Date.now() - t0; if (!o.all) continue; if (!first && o.there) first = ms; const k = `${o.there} there, ${o.wait} on the way, ${o.none} given up, map ${o.map}`; if (k !== was) { T.push((ms / 1000).toFixed(1) + ' s: ' + k); was = k; } if (o.there === o.all && ms > 900) { all = ms; break; } }
+    say(`  ${a}: first photo ${first ? (first / 1000).toFixed(1) + ' s' : 'NOT within ' + most / 1000 + ' s'}, all in sight ${all ? (all / 1000).toFixed(1) + ' s' : 'NOT within ' + most / 1000 + ' s'}`); T.slice(0, 14).forEach((x) => say('      ' + x));
+    say('      over the line: ' + Object.entries(line.hosts()).sort((x, y) => y[1].down - x[1].down).slice(0, 6).map(([k, v]) => `${k} ${Math.round(v.down / 1024)} KB in, ${Math.round(v.up / 1024)} KB out, ${v.tunnels} new`).join('; ')); line.hold(false); };
+  await wait(6000); say('  a small file at full speed: ' + await small());
+  line.set(470, 250); say('  a small file at 470 kbit/s: ' + await small());
+  await one('470 kbit/s, 250 ms', 'tomi', () => line.set(470, 250));
+  await one('120 kbit/s, 500 ms', 'sole', () => line.set(120, 500), 90000); line.set(0, 0); await wait(8000);
+  await one('1600 kbit/s, 150 ms', 'irun', () => line.set(1600, 150)); await wait(3000);
+  await one('1600 kbit/s, and all open connections silent for ever', 'fullbar', () => { line.set(1600, 150); say('  (' + line.dead() + ' connections silent)'); }, 90000); await wait(3000);
+  await one('nothing moves for 15 s, then 1600 kbit/s', 'wura', () => { line.set(1600, 150); line.hold(true); }, 90000, () => setTimeout(() => line.hold(false), 15000)); line.set(0, 0); };
