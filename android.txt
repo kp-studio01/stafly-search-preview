@@ -1,0 +1,88 @@
+newer browser: Success
+17 chrome versionName=159.0.8154.0 keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+== his-bar fields31
+  inner 400x675 dpr 1.40625 screen 384x832
+  the page: 1.351 px of the screen for one of its own, it starts at 145
+  right | the comments open | Comments 3
+  Android about its keyboard: InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM // InsetsSourceControl: {3 mType=ime mSurfacePosition=Point(0, 66) mInsetsHint=Insets{left=0, top=0, right=0, bottom=421} mLeash=Surface(name=Surface(name=d7f8576 InputMetho // mSource=InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM // mControl=InsetsSourceControl mId=3 mType=ime mLeash=Surface(name=Surface(name=d7f8576 InputMethod#90)/@0x41ecfe4 - animation-leash of insets_animation#142)/@0xcb6cc78 mIn
+  right | the box of the comments tapped | foot 664 to 439, beyond its place 0, under it to the keyboard or the end 8 (the browser says 9), pushed 0, panel moved 0, window 675 to 734, keyboard there, pictures 77 | 0:664 33:663 1874:663 2696:663|-215 2941:439|9 3561:439|9 | the browser: 1872 size 0 0 759 0 / 2637 geo 454 274 759 0 / 2647 geo 454 274 759 0 / 2648 geo 510 219 759 0 / 2665 geo 510 219 759 0 / 2665 geo 430 274 759 0 / 2676 geo 430 274 759 0 / 2676 geo 430 274 759 0 / 2677 geo 430 274 759 0 / 2940 size 430 274 734 0
+  right | sent: the box stays on the keyboard | foot 439 to 439, beyond its place 0, under it to the keyboard or the end 8 (the browser says 9), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 22 | 0:439|9 | the browser: 22 geo 430 274 734 0 / 22 geo 430 274 734 0
+  right | my comment stands there | Tolu now Is it still hot Reply
+  right | its dots: the keyboard goes, the sheet comes | foot 0 to 0, beyond its place 0, under it to the keyboard or the end 675, pushed 0, panel moved 0, window 650 to 675, keyboard away, pictures 34 | 0:0 1158:0 | the browser: -406 geo 430 274 734 0 / -406 geo 430 274 734 0 / -159 geo 0 0 650 0 / -140 geo 0 0 650 0 / -6 size 0 0 650 0 / 1153 size 0 0 675 0
+  right | its dots: the keyboard goes, the sheet comes: the top edge goes one way | turned 0 times, at most 4 px a picture | 0:650 1159:652 2090:431
+  right | its rows in sight | the sheet 431,677, [data-pm=copy] 523,589, [data-pm=del] 589,656, the keyboard or the end from 675
+  right | it asks first | Delete this comment? “Is it still hot” Its reply is deleted too. Cancel Delete
+  right | both buttons in sight | the sheet 474,677, .cm-no 606,656, [data-svyes] 606,656, the keyboard or the end from 675
+  right | Cancel: the sheet goes, the comment stays, the comments stay open | 
+  right | Back closes the sheet, not the comments | 
+  right | Delete: it is gone, the comments stay open | Joy Akpan 5m Is there anything in size 16? Reply
+  right | Reply: the box goes up with the keyboard | foot 664 to 439, beyond its place 0, under it to the keyboard or the end 8 (the browser says -50), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 172 | 0:664 28:663 429:663|-132 1008:663|-274 1019:637|-248 1156:458|-69 1170:453|-64 1339:439|-50 | the browser: 387 geo 374 274 675 0 / 394 geo 374 274 675 0 / 422 geo 510 139 675 0 / 429 size 510 139 675 0 / 483 geo 510 139 675 0 / 568 geo 374 274 675 0 / 582 geo 374 274 675 0 / 582 geo 374 274 675 0 / 582 geo 374 274 675 0
+  right | Back: the keyboard goes, the comments stay | foot 439 to 664, beyond its place 0, under it to the keyboard or the end 11, pushed 0, panel moved 0, window 675 to 675, keyboard away, pictures 90 | 0:439|-50 79:439 98:458 120:526 963:664 | the browser: 75 geo 0 0 675 0 / 76 geo 0 0 675 0 / 79 size 0 0 675 0
+  right | Back again: the comments close | 
+  right | the menu of a post | Wura Closet 40 new pieces just went up on the rail. First come, first served. Hide this post Hide posts from Wura Closet
+  right | What is wrong: the sheet goes up with the keyboard | foot 0 to 435, beyond its place 36, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 252 | 0:0 37:471 963:471|-82 1153:467|-78 1190:458|-69 1340:437|-48 1351:436|-47 1500:435|-46 | the browser: 425 geo 374 274 675 0 / 428 geo 374 274 675 0 / 429 geo 510 139 675 0 / 443 geo 510 139 675 0 / 444 geo 374 274 675 0 / 458 geo 374 274 675 0 / 459 geo 374 274 675 0 / 459 geo 374 274 675 0 / 962 size 374 274 675 0
+  right | What is wrong: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 4 px a picture | 0:250 1153:246 1189:237 1340:216 1364:215 1500:214
+  right | What is wrong: field and button in sight | the sheet 214,676, textarea 283,367, [data-pm=send] 385,435, the keyboard or the end from 447
+  right | What is wrong: the words are in the field | "The photo is not theirs"
+  right | What is wrong: in sight while one types | the sheet 214,676, textarea 283,367, [data-pm=send] 385,435, the keyboard or the end from 447
+  right | What is wrong: Back puts the keyboard away, the sheet stays | foot 435 to 656, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 675 to 675, keyboard away, pictures 102 | 0:435|-46 99:435 853:436 1068:656 | the browser: 62 geo 0 0 675 0 / 99 geo 0 0 675 0 / 99 size 0 0 675 0
+  right | What is wrong: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 3 px a picture | 0:214 857:215 1067:435
+  right | What is wrong: the words stay | "The photo is not theirs"
+  right | What is wrong: the field tapped again | foot 656 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 140 | 0:656 50:655 371:655|-266 1023:629|-240 1156:441|-52 1212:439|-50 1365:435|-46 | the browser: 253 geo 374 274 675 0 / 255 geo 374 274 675 0 / 256 geo 510 139 675 0 / 258 geo 510 139 675 0 / 265 geo 374 274 675 0 / 283 geo 374 274 675 0 / 288 geo 374 274 675 0 / 295 geo 374 274 675 0 / 371 size 374 274 675 0
+  right | What is wrong: the field tapped again: the top edge goes one way | turned 0 times, at most 24 px a picture | 0:435 51:434 1034:408 1166:220 1213:218 1366:214
+  right | Send: thanks, and the sheet is gone | Thanks. We will look at it.
+  right | What is wrong: the keyboard is away afterwards | 
+  the menu of the chat came after tap 1
+  right | Report a problem: the sheet goes up with the keyboard | foot 656 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 67 | 0:656 161:655 1176:655|-266 1913:445|-56 1940:441|-52 2141:435|-46 | the browser: 518 geo 374 274 675 0 / 539 geo 374 274 675 0 / 553 geo 510 139 675 0 / 577 geo 510 139 675 0 / 582 geo 374 274 675 0 / 596 geo 374 274 675 0 / 597 geo 374 274 675 0 / 598 geo 374 274 675 0 / 1161 size 374 274 675 0
+  right | Report a problem: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 0 px a picture | 0:46 2058:11 2084:10 2286:9
+  right | Report a problem: field and button in sight | the sheet 9,676, textarea 287,371, [data-cma=send] 385,435, the keyboard or the end from 447
+  right | Report a problem: the words are in the field | "It came cold"
+  right | Report a problem: in sight while one types | the sheet 9,676, textarea 287,371, [data-cma=send] 385,435, the keyboard or the end from 447
+  right | Report a problem: Back puts the keyboard away, the sheet stays | foot 435 to 656, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 675 to 675, keyboard away, pictures 19 | 0:435|-46 385:435 1433:436 1525:606 2106:656 | the browser: 225 geo 0 0 675 0 / 259 geo 0 0 675 0 / 385 size 0 0 675 0
+  right | Report a problem: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 0 px a picture | 0:9 1439:10 1576:38 2105:46
+  right | Report a problem: the words stay | "It came cold"
+  right | Report a problem: the field tapped again | foot 656 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 34 | 0:656 229:655 1423:655|-266 2037:445|-56 2234:435|-46 | the browser: 616 geo 374 274 675 0 / 652 geo 374 274 675 0 / 659 geo 510 139 675 0 / 680 geo 510 139 675 0 / 681 geo 374 274 675 0 / 705 geo 374 274 675 0 / 712 geo 374 274 675 0 / 712 geo 374 274 675 0 / 1422 size 374 274 675 0
+  right | Report a problem: the field tapped again: the top edge goes one way | turned 0 times, at most 0 px a picture | 0:46 2036:11 2233:9
+  right | Send: thanks | Thanks for telling us We’ll look into it within 24 hours. The shop won’t see your name. Do
+  right | Report a problem: the keyboard is away afterwards | 
+  right | Done closes it | 
+  right | Add a comment: the sheet goes up with the keyboard | foot 656 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says 13), pushed 0, panel moved 0, window 675 to 734, keyboard there, pictures 205 | 0:656 33:655 852:655|-183 1037:655|-207 1128:629|-181 1759:435|13 | the browser: 426 geo 454 274 759 0 / 851 size 454 274 759 0 / 855 geo 454 274 759 0 / 855 geo 510 219 759 0 / 855 geo 510 219 759 0 / 855 geo 430 274 759 0 / 855 geo 430 274 759 0 / 855 geo 430 274 759 0 / 855 geo 430 274 759 0 / 1128 size 430 274 734 0
+  right | Add a comment: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 2 px a picture | 0:110 1139:98 1768:9
+  right | Add a comment: field and button in sight | the sheet 9,676, #svRvx 319,375, [data-rvgo] 389,435, the keyboard or the end from 447
+  right | Add a comment: the words are in the field | "The rice was cold"
+  right | Add a comment: in sight while one types | the sheet 9,676, #svRvx 319,375, [data-rvgo] 389,435, the keyboard or the end from 447
+  right | Add a comment: Back puts the keyboard away, the sheet stays | foot 435 to 656, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 734 to 675, keyboard away, pictures 42 | 0:435|13 215:435|13 1155:435 1496:435 1885:656 | the browser: 215 size 430 274 650 0 / 1043 geo 0 0 650 0 / 1044 geo 0 0 650 0 / 1479 size 0 0 675 0
+  right | Add a comment: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 1 px a picture | 0:9 1876:110
+  right | Add a comment: the words stay | "The rice was cold"
+  right | Add a comment: the field tapped again | foot 656 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 125 | 0:656 34:655 428:655|-266 995:629|-240 1272:435|-46 | the browser: 382 size 0 0 675 0 / 393 geo 374 274 675 0 / 394 geo 374 274 675 0 / 403 geo 510 139 675 0 / 403 geo 510 139 675 0 / 410 geo 374 274 675 0 / 411 geo 374 274 675 0 / 412 geo 374 274 675 0 / 412 geo 374 274 675 0
+  right | Add a comment: the field tapped again: the top edge goes one way | turned 0 times, at most 6 px a picture | 0:110 1011:98 1277:9
+  right | Another star: the top edge goes one way | turned 0 times, at most 1 px a picture | 0:9 1408:10 1655:110
+  right | Another star: the sheet and the words stay, no keyboard | ["The rice was cold","What went wrong?"]
+  right | Another star: both buttons in sight | the sheet 110,677, [data-rvno] 610,656, [data-rvgo] 610,656, the keyboard or the end from 675
+  right | Another star, then the field again | foot 656 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 95 | 0:656 33:655 392:655|-266 1290:629|-240 1484:441|-52 1542:439|-50 1800:435|-46 | the browser: 334 size 0 0 675 0 / 384 geo 374 274 675 0 / 394 geo 374 274 675 0 / 403 geo 510 139 675 0 / 415 geo 510 139 675 0 / 474 geo 374 274 675 0 / 475 geo 374 274 675 0 / 475 geo 374 274 675 0 / 476 geo 374 274 675 0
+  right | Another star, then the field again: the top edge goes one way | turned 0 times, at most 7 px a picture | 0:110 1290:98 1484:12 1542:11 1799:9
+  right | Send: thanks for the review | Thanks for your review It helps others choose. Done
+  right | Add a comment: the keyboard is away afterwards | 
+  right | Ask for a second look: the sheet goes up with the keyboard | foot 0 to 435, beyond its place 463, under it to the keyboard or the end 13 (the browser says 14), pushed 0, panel moved 0, window 675 to 734, keyboard there, pictures 245 | 0:0 52:897 69:873 133:770 220:678 539:657 753:657|-126 1154:657|-209 1888:448|0 1904:444|4 2045:435|13 | the browser: 433 size 0 0 675 0 / 672 geo 454 274 759 0 / 708 geo 454 274 759 0 / 709 geo 510 219 759 0 / 752 size 510 219 759 0 / 1146 geo 510 219 759 0 / 1146 geo 430 274 759 0 / 1147 geo 430 274 759 0 / 1147 geo 430 274 759 0 / 1147 geo 430 274 759 0 / 1154 size 430 274 734 0
+  right | Ask for a second look: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 27 px a picture | 0:675 16:652 80:549 163:457 486:437 1835:228 1851:224 1992:214
+  right | Ask for a second look: field and button in sight | the sheet 214,676, #svAgT 283,367, [data-svagok] 386,435, the keyboard or the end from 447
+  right | Ask for a second look: the words are in the field | "It was the right price"
+  right | Ask for a second look: in sight while one types | the sheet 214,676, #svAgT 283,367, [data-svagok] 386,435, the keyboard or the end from 447
+  right | Ask for a second look: Back puts the keyboard away, the sheet stays | foot 435 to 655, beyond its place 0, under it to the keyboard or the end 20, pushed 0, panel moved 0, window 734 to 675, keyboard away, pictures 98 | 0:435|13 63:435 497:621 1167:655 | the browser: 48 geo 0 0 650 0 / 62 geo 0 0 650 0 / 62 size 0 0 650 0 / 1167 size 0 0 675 0
+  right | Ask for a second look: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 6 px a picture | 0:214 513:401 1184:435
+  right | Ask for a second look: the words stay | "It was the right price"
+  right | Ask for a second look: the field tapped again | foot 655 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 158 | 0:655 59:655 304:655 411:655|-266 1229:629|-240 1261:511|-122 1274:493|-104 1347:460|-71 1358:454|-65 1476:435|-46 1553:435|-46 | the browser: 378 geo 374 274 675 0 / 406 geo 374 274 675 0 / 408 size 374 274 675 0 / 548 geo 510 139 675 0 / 580 geo 510 139 675 0 / 584 geo 374 274 675 0 / 595 geo 374 274 675 0 / 595 geo 374 274 675 0 / 595 geo 374 274 675 0
+  right | Ask for a second look: the field tapped again: the top edge goes one way | turned 0 times, at most 62 px a picture | 0:435 52:434 1229:408 1261:290 1271:272 1347:239 1359:233 1476:214
+  right | Send: we will look again | Thanks. We will look again.
+  right | Ask for a second look: the keyboard is away afterwards | 
+  right | the PIN: the sheet goes up with the numbers | foot 898 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 279 | 0:898 33:883 51:861 832:861|-472 1171:520|-131 1237:500|-111 1272:447|-58 1283:442|-53 1402:435|-46 | the browser: 332 geo 345 303 675 0 / 519 geo 345 303 675 0 / 539 geo 481 168 675 0 / 650 geo 481 168 675 0 / 722 geo 345 303 675 0 / 741 geo 345 303 675 0 / 742 geo 345 303 675 0 / 742 geo 345 303 675 0 / 742 geo 182 274 675 0 / 750 geo 182 274 675 0 / 750 geo 374 274 675 0 / 750 geo 374 274 675 0 / 750 geo 374 274 675 0 / 750 geo 374 274 675 0 / 831 size 374 274 675 0
+  right | the PIN: the sheet goes up with the numbers: the top edge goes one way | turned 0 times, at most 25 px a picture | 0:675 18:653 1139:313 1204:293 1239:240 1250:235 1356:228
+  right | PIN and Cancel in sight | the sheet 228,676, .sv-pins 323,367, .cm-no 385,435, the keyboard or the end from 447
+  right | the PIN: Back puts the numbers away | foot 435 to 656, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 675 to 675, keyboard away, pictures 129 | 0:435|-46 84:435 455:655 857:656 | the browser: 63 geo 0 0 675 0 / 80 geo 0 0 675 0 / 84 size 0 0 675 0
+  right | the PIN: Back puts the numbers away: the top edge goes one way | turned 0 times, at most 8 px a picture | 0:228 471:448 871:449
+  right | the circles tapped: the numbers again | foot 656 to 435, beyond its place 0, under it to the keyboard or the end 12 (the browser says -46), pushed 0, panel moved 0, window 675 to 675, keyboard there, pictures 174 | 0:656 42:655 577:655|-266 674:511|-122 976:435|-46 | the browser: 244 geo 374 274 675 0 / 258 geo 374 274 675 0 / 261 geo 510 139 675 0 / 319 geo 510 139 675 0 / 369 geo 374 274 675 0 / 390 geo 374 274 675 0 / 391 geo 374 274 675 0 / 391 geo 374 274 675 0 / 576 size 374 274 675 0
+  right | the circles tapped: the numbers again: the top edge goes one way | turned 0 times, at most 4 px a picture | 0:449 58:448 691:303 992:228
+  right | four numbers: it is sent | Success! ₦27,275 sent to GTBank •••• 4821 Name Chop Yard Fee ₦25 Ref STF661575 Time Today, 11:21pm Share receipt Done
+  right | no keyboard over it | 
+ALL RIGHT
+done
