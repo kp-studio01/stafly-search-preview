@@ -79,19 +79,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: ${{ fromJSON(startsWith(inputs.page, 'iphone18') && '["ios18"]' || startsWith(inputs.page, 'iphone26') && '["ios26"]' || '["ios18","ios26"]') }}
-    runs-on: ${{ format('{0}{1}', matrix.name == 'ios18' && 'macos-15' || 'macos-26', endsWith(inputs.page, '-intel') && '-intel' || '') }}
+        name: ${{ fromJSON(startsWith(inputs.page, 'iphone18') && '["ios18"]' || startsWith(inputs.page, 'iphone17') && '["ios17"]' || startsWith(inputs.page, 'iphone16') && '["ios16"]' || startsWith(inputs.page, 'iphone26') && '["ios26"]' || '["ios18","ios26"]') }}
+    runs-on: ${{ format('{0}{1}', matrix.name != 'ios26' && 'macos-15' || 'macos-26', endsWith(inputs.page, '-intel') && '-intel' || '') }}
     timeout-minutes: 100 # an Intel Mac needs half an hour before iOS 26 is awake
     env: # which system, which of the Mac's Xcodes has it, which phones
-      IOS: ${{ matrix.name == 'ios18' && '18.5' || '26.5' }}
-      XCODE: ${{ matrix.name == 'ios18' && '16.4' || '26.6' }}
-      PHONES: ${{ matrix.name == 'ios18' && 'iPhone SE (3rd generation),iPhone 16' || 'iPhone 17' }}
+      IOS: ${{ matrix.name == 'ios18' && '18.5' || matrix.name == 'ios17' && '17.5' || matrix.name == 'ios16' && '16.4' || '26.5' }}
+      XCODE: ${{ matrix.name != 'ios26' && '16.4' || '26.6' }}
+      PHONES: ${{ matrix.name == 'ios18' && 'iPhone SE (3rd generation),iPhone 16' || matrix.name == 'ios17' && 'iPhone SE (3rd generation),iPhone 13' || matrix.name == 'ios16' && 'iPhone 8,iPhone X' || 'iPhone 17' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4 # the program that taps, built once
         with:
           path: /tmp/wda
           key: wda-13.13.1-xcode${{ env.XCODE }}-${{ runner.arch }}
+      - name: An older iOS, the Mac fetches it from Apple first
+        if: matrix.name == 'ios17' || matrix.name == 'ios16'
+        run: |
+          sudo xcode-select -s /Applications/Xcode_$XCODE.app
+          df -h / | tail -1; xcrun simctl list runtimes
+          date -u +%T; xcodebuild -downloadPlatform iOS -buildVersion $IOS 2>&1 | tail -4; date -u +%T
+          xcrun simctl list runtimes; df -h / | tail -1
+          echo "$PHONES" | tr ',' '\n' | while read -r P; do xcrun simctl create "$P" "$P" com.apple.CoreSimulator.SimRuntime.iOS-${IOS/./-}; done
       - name: Walk
         env:
           NAME: ${{ matrix.name }}
