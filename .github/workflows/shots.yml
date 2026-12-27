@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   shots:
-    if: ${{ inputs.page != 'same' && !startsWith(inputs.page, 'iphone') && !startsWith(inputs.page, 'android') }}
+    if: ${{ inputs.page != 'same' && inputs.page != 'comeback' && !startsWith(inputs.page, 'iphone') && !startsWith(inputs.page, 'android') }}
     runs-on: ${{ inputs.page == 'engines' && 'ubuntu-24.04' || 'ubuntu-latest' }} # this Playwright's WebKit does not run on a newer Ubuntu
     timeout-minutes: 45
     steps:
@@ -27,6 +27,25 @@ jobs:
         run: |
           cd shots && git init -q -b shots-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "map shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
+  # page=comeback: how often does the page's helper answer somebody who comes back, in one version of Safari's engine after the other? The answers stand in the jobs' logs
+  comeback:
+    if: inputs.page == 'comeback'
+    strategy:
+      fail-fast: false
+      matrix:
+        pw: ['1.45.3', '1.46.1', '1.48.2', '1.49.1', '1.51.1', '1.53.2', '1.56.1', '1.63.0']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Come back
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@${{ matrix.pw }} >/dev/null && npx playwright install --with-deps webkit >/dev/null
+          cd $GITHUB_WORKSPACE && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2
+          NODE_PATH=/tmp/pw/node_modules node .github/shots/comeback.js
   # page=same: does the site serve exactly what stands here? A deploy sometimes carries the name of the commit before. The answer stands in the job's log
   same:
     if: inputs.page == 'same'
