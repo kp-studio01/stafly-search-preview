@@ -73,7 +73,8 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   check(inn && (await mock()).in, 'the right code: signed in, the shop\'s pages open' + twice); if (!inn) { keep(grab(), 'not-in', { full: true }); return; }
   await settled(null, { ms: 6000 }); keep(grab(), 'first', { full: true });
   /* WALK=buy: the quick walk, from signing in straight to the buying side */
-  const QUICK = process.env.WALK === 'buy';
+  /* buy-live: straight to Live, nothing else first.   buy-wait: the map and Places, then two and a half minutes on Places, never Live */
+  const WALK = process.env.WALK || 'all', QUICK = WALK.startsWith('buy');
   if (!QUICK) {
   await mem('the first page'); await pages('as-it-comes'); await mem('the four pages');
   /* the Shop page: the Open switch tells the server, the page moves under a finger */
@@ -187,16 +188,18 @@ async function pages(tag) { let last = grab(); const first = pill(last);
       const b = node('Switch to buying'); if (b) {
         const logFile = d.OUT + '/buy-log.txt', lg = require('child_process').spawn('adb', ['logcat', '-v', 'time', '-T', '1', '*:W', 'chromium:V', 'cr_:V', 'flutter:V', 'StaflyShell:V'], { stdio: ['ignore', require('fs').openSync(logFile, 'w'), 'ignore'] });
         const words = (at) => { try { const all = require('fs').readFileSync(logFile, 'utf8').split('\n'), mine = all.filter((l) => /chromium|CONSOLE|WebGL|webgl|[Ww]eb[Vv]iew|FATAL|Fatal|gfxstream|[Vv]ulkan|EGL|GL error|libc|DEBUG|tombstone|lowmemory|lmkd|has died|flutter/.test(l)); say(`  the phone's own words ${at}: ${all.length} lines, ${mine.length} about drawing, the map or a fall` + (mine.length ? ':\n      ' + mine.slice(-25).map((l) => l.slice(0, 260)).join('\n      ') : '')); } catch (e) { say('  the phone\'s own words ' + at + ': not read (' + String(e.message).slice(0, 80) + ')'); } };
+        say('  the phone\'s WebView (the map runs in it): ' + (shell('dumpsys webviewupdate 2>/dev/null | grep -i -m 2 -E "Current WebView package|versionName"') || shell('dumpsys package com.google.android.webview 2>/dev/null | grep -m 1 versionName') || '?').replace(/\s+/g, ' ').slice(0, 200));
         tapN(b); await see('buy-first', 7000);
         check(inFront() && !!low('Places'), 'menu: "Switch to buying" opens the buying side inside the app (its menu with Places is there)'); await mem('buying');
         /* the map: the first of the five pages. What the page in it says for itself is in the phone's own words */
-        { const n = low('Explore'); if (n) { tapN(n); await see('buy-explore', 9000); check(inFront(), 'buying: Explore (the map) opens'); const g = grab(); let dark = 0, all = 0; for (let y = Math.round(g.height * 0.3); y < g.height * 0.6; y += 8) for (let x = 8; x < g.width; x += 8) { const c = at(g, x, y); all++; if (c[0] + c[1] + c[2] < 24) dark++; }
+        if (WALK !== 'buy-live') { const n = low('Explore'); if (n) { tapN(n); await see('buy-explore', 9000); check(inFront(), 'buying: Explore (the map) opens'); const g = grab(); let dark = 0, all = 0; for (let y = Math.round(g.height * 0.3); y < g.height * 0.6; y += 8) for (let x = 8; x < g.width; x += 8) { const c = at(g, x, y); all++; if (Math.max(c[0], c[1], c[2]) < 40) dark++; }
             check(dark < all * 0.9, `buying, Explore: the map is drawn (${Math.round(dark / all * 100)} % of its middle is black)`); await wait(6000); await see('buy-explore-later', 1500); words('after the map'); await mem('buying, the map seen'); }
           else check(false, 'buying: "Explore" was not found in the menu at the foot'); }
-        { const n = low('Places'); if (n) { tapN(n); await see('buy-places'); const shop = node(/^Chop Yard/); check(!!shop, 'buying, Places: the list of shops is there (Chop Yard)');
+        if (WALK !== 'buy-live') { const n = low('Places'); if (n) { tapN(n); await see('buy-places'); const shop = node(/^Chop Yard/); check(!!shop, 'buying, Places: the list of shops is there (Chop Yard)');
             if (shop) { tapN(shop); await see('buy-shop', 3500); check(inFront() && !!node(/Chop Yard/), 'buying: a shop opens from the list'); shell('input keyevent 4'); await wait(2000); } await mem('buying, Places and a shop seen'); }
           else check(false, 'buying: "Places" was not found in the menu at the foot'); }
-        { const n = low('Live'); if (n) { tapN(n); await see('buy-live', 3500); await mem('buying, Live seen'); const say1 = ui().filter((x) => x.pkg === PKG && /^Comments/.test(x.desc)).sort((p, q) => p.b[1] - q.b[1])[0]; check(!!say1, 'buying, Live: posts are there, with their comments sign');
+        if (WALK === 'buy-wait') { for (let i = 1; i <= 5; i++) { await wait(30000); await mem(`buying, ${i * 30} s on Places with nothing touched`); } check(inFront() && !!low('Places'), 'buying: after two and a half minutes on Places the app and the phone still stand'); await see('buy-places-later', 500); }
+        if (WALK !== 'buy-wait') { const n = low('Live'); if (n) { tapN(n); await see('buy-live', 3500); await mem('buying, Live seen'); if (WALK === 'buy-live') { for (let i = 1; i <= 3; i++) { await wait(15000); await mem(`buying, ${i * 15} s on Live with nothing touched`); } await see('buy-live-later', 500); } const say1 = ui().filter((x) => x.pkg === PKG && /^Comments/.test(x.desc)).sort((p, q) => p.b[1] - q.b[1])[0]; check(!!say1, 'buying, Live: posts are there, with their comments sign');
             if (say1) { tapN(say1); await see('buy-comments', 3000); check(!!node('Like this comment') && !!node('Close'), 'buying: the comments of a post open (hearts and the X are there)');
               if (sdk >= 29) { shell('cmd uimode night yes'); await see('buy-comments-dark', 3000); shell('cmd uimode night no'); await wait(2500); }
               shell('input keyevent 4'); await wait(2000); check(!node('Like this comment'), 'and the phone\'s Back closes them'); }
