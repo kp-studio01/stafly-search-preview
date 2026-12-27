@@ -36,7 +36,7 @@
 
   // ------------------------------------------------------------ data
   var A = { list: [], settings: { approvalMode: "manual", alertPhone: "" }, media: { media: [], max: 6 }, sec: { log: [] }, team: null, me: {}, reqs: [], sess: null, ord: null, prob: null,
-    tab: "today", otab: "todo", ochip: "all", ptab: "open", stab: "live", skind: "", q: "", sq: "", logTab: "all", logN: 12, boN: 10, oN: 30, bN: 30, sN: 24, pN: 24, pcN: 30, prN: 5, hide: false };
+    tab: "today", otab: "todo", ochip: "all", ptab: "open", stab: "live", skind: "", q: "", sq: "", logTab: "all", logN: 12, boN: 10, oN: 30, bN: 30, sN: 24, pN: 24, pcN: 30, prN: 5, htab: "open", hN: 30, hp: {}, hide: false };
   try { A.hide = localStorage.getItem("stafly_adm_hide") === "1"; } catch (e) {}
   function load() {
     var none = function () { return null; };
@@ -46,12 +46,13 @@
       LEAD ? api("/api/admin/team").catch(none) : null, api("/api/admin/me").catch(none),
       LEAD ? api("/api/admin/requests").catch(none) : null, api("/api/admin/sessions").catch(none),
       api("/api/admin/orders").catch(none), api("/api/admin/problems").catch(none), api("/api/admin/buyers").catch(none),
-      !A.posts || /^(post|shop)/.test(L.sub) || Date.now() - A.poT > 60000 ? loadPosts().catch(none) : null]) // the posts of every shop: once a minute is enough while nobody looks at them
+      !A.posts || /^(post|shop)/.test(L.sub) || Date.now() - A.poT > 60000 ? loadPosts().catch(none) : null, // the posts of every shop: once a minute is enough while nobody looks at them
+      can("note") ? api("/api/admin/help").catch(none) : null])
       .then(function (r) {
         A.at = Date.now(); A.list = r[0].sellers || []; A.settings = r[0].settings || A.settings; A.media = r[1] || A.media;
         A.sec = r[2] || { log: [] }; A.team = r[3]; A.me = r[4] || A.me || {}; A.reqs = (r[5] && r[5].requests) || []; A.sess = r[6] || A.sess;
         A.ord = r[7] || A.ord || { orders: [], summary: {} }; A.prob = r[8] || A.prob || { problems: [] };
-        A.join = (r[9] && r[9].buyers) || A.join || [];
+        A.join = (r[9] && r[9].buyers) || A.join || []; A.help = r[11] || A.help;
       });
   }
 
@@ -227,7 +228,7 @@
 
   // ------------------------------------------------------------ the frame
   var TABS = [["today", "sHome", "Today"], ["orders", "sOrders", "Orders"], ["shops", "sShop", "Sellers"], ["buyers", "sUsers", "Buyers"], ["menu", "sMenu", "Menu"]];
-  function tabCount(id) { return id === "orders" ? oCount("attn") : id === "shops" ? count("review") : id === "menu" ? probOpen().length + poCheck().length + (OWNER ? pendingN() : 0) : 0; }
+  function tabCount(id) { return id === "orders" ? oCount("attn") : id === "shops" ? count("review") : id === "menu" ? toAnswer().length + probOpen().length + poCheck().length + (OWNER ? pendingN() : 0) : 0; }
   function drawTabs() {
     var bar = $("#tabs");
     put(bar, '<span class="thumb"></span>' + TABS.map(function (t) {
@@ -279,13 +280,14 @@
   function pageToday(el) {
     var w = week(), on = A.tday == null ? 6 : A.tday, t = dayText(w[on]), B = buyers(), wk = Date.now() - 7 * 86400000;
     var fresh = B.filter(function (b) { return b.first >= wk; }).length, any = w.some(function (d) { return d.list.length; });
-    var live = A.list.filter(function (s) { return s.status === "live"; }).sort(bySales), wait = waiting(), chk = poCheck();
+    var live = A.list.filter(function (s) { return s.status === "live"; }).sort(bySales), wait = waiting(), chk = poCheck(), ask = toAnswer();
     put(el, '<div class="m-h"><h1>Today</h1><button class="circ" type="button" data-eye aria-label="' + (A.hide ? "Show amounts" : "Hide amounts") + '">' + ic(A.hide ? "eye-off" : "sEye") + "</button></div>" +
       '<div class="ins" id="sold"><div class="top"><small>' + t[0] + '</small><button type="button" class="go" data-an>' + ic("sArrow") + 'Analytics</button></div><b class="n num">' + t[1] + '</b><span class="u">' + t[2] + "</span>" +
         (any ? bars(w, on, "data-tbar", !A.seen) + labels(w, on) : "") + "</div>" +
       '<div class="duo">' +
         '<button type="button" data-tab="shops"><span class="dt">Sellers' + ic("sChev") + '</span>' + dn(A.list.length) + "<small>" + (live.length ? live.length + " live" : "&nbsp;") + "</small>" + stack(live.map(function (s) { return logo(s, "xs"); }), "sq") + "</button>" +
         '<button type="button" data-tab="buyers"><span class="dt">Buyers' + ic("sChev") + '</span>' + dn(B.length) + "<small>" + (fresh ? fresh + " new this week" : "&nbsp;") + "</small>" + stack(B.map(function (b) { return face(b.name + b.phone, "xs"); })) + "</button></div>" +
+      (ask.length ? sh("Messages to answer", ask.length > 3 ? '<button type="button" class="all" data-dgo="help">See all</button>' : "") + '<div class="lst">' + ask.slice(0, 3).map(hRow).join("") + "</div>" : "") +
       (wait.length ? sh("Waiting to go live", wait.length > 3 ? '<button type="button" class="all" data-shops="wait">See all</button>' : "") + waitList(wait.slice(0, 3)) : "") +
       (chk.length ? sh("Posts to check", chk.length > 3 ? '<button type="button" class="all" data-dgo="posts">See all</button>' : "") + '<div class="lst">' + chk.slice(0, 3).map(poRow).join("") + "</div>" : ""));
     A.seen = true;
@@ -495,16 +497,27 @@
   // The last messages of a chat that was reported, as the buyer saw them: theirs at the right, the shop's at the left. They came along with the
   // report (server/admin/problems.js) and are asked for only when somebody opens them. That stands in Activity.
   function subTalk(el, id) {
-    var p = probs().filter(function (x) { return x.id === id; })[0] || {}, T = A.tk = A.tk || {}, t = T[id] || (T[id] = {}), b = person(p.buyer, p.phone), d0 = "", who = "";
+    var p = probs().filter(function (x) { return x.id === id; })[0] || {}, T = A.tk = A.tk || {}, t = T[id] || (T[id] = {}), b = person(p.buyer, p.phone);
     if (!t.w && !t.l && !t.e) {
       t.w = 1; api("/api/admin/problems/" + encodeURIComponent(id) + "/talk").then(function (d) { t.l = d.talk; }, function (e) { t.e = e; }).then(function () { t.w = 0; if (L.sub === "talk/" + id) renderSub(); });
     }
-    put(el, subHead("Their chat") + (t.e ? t.e.status < 500 ? emp("message-circle", esc(t.e.message), "") : emp("message-circle", "Couldn\u2019t load them", "", '<button type="button" class="btn" data-tktry="' + esc(id) + '">Try again</button>') : '<div class="ch">' + (t.l || []).map(function (m) {
-      var d = day(m.at), out = d !== d0 ? '<div class="dl"><span>' + d + "</span></div>" : "", w = m.role === "visitor" ? (b && b.name) || "Buyer" : m.role === "owner" ? p.shop : "Amara";
-      if (d !== d0 || w !== who) out += '<small class="' + (m.role === "visitor" ? "me" : "") + '">' + esc(w) + "</small>";
-      d0 = d; who = w;
-      return out + '<div class="ms' + (m.role === "visitor" ? " me" : "") + (m.img ? " pic" : "") + '">' + (m.live ? "<q>" + esc(m.live.t) + "</q>" : "") + (m.img ? '<button type="button" data-big aria-label="See the whole photo"><img src="' + esc(small(m.img)) + '" data-full="' + esc(m.img) + '" alt="" loading="lazy"></button>' : "") + (m.text || m.caption ? "<span>" + esc(m.text || m.caption) + "</span>" : "") + "<em>" + clock(m.at) + "</em></div>";
-    }).join("") + "</div>"));
+    put(el, subHead("Their chat") + (t.e ? t.e.status < 500 ? emp("message-circle", esc(t.e.message), "") : emp("message-circle", "Couldn\u2019t load them", "", '<button type="button" class="btn" data-tktry="' + esc(id) + '">Try again</button>')
+      : '<div class="ch">' + chat((t.l || []).map(function (m) {
+        var me = m.role === "visitor";
+        return { me: me, w: me ? (b && b.name) || "Buyer" : m.role === "owner" ? p.shop : "Amara", q: m.live && m.live.t, img: m.img, t: m.text || m.caption, at: m.at };
+      })) + "</div>"));
+  }
+  // The messages of a chat, as in Search: the day, whose they are when that changes, the bubbles. A message = { me: 1 = at the right, w: the name over it,
+  // q: the words it answers, o: what it is about, img: a photo, t: the words, at, cls }
+  function chat(l) {
+    var d0 = "", who = "";
+    return l.map(function (m) {
+      var d = day(m.at), out = d !== d0 ? '<div class="dl"><span>' + d + "</span></div>" : "", me = m.me ? "me" : "";
+      if (m.w && (d !== d0 || m.w !== who)) out += '<small class="' + me + '">' + esc(m.w) + "</small>";
+      d0 = d; who = m.w;
+      return out + '<div class="' + ["ms", me, m.img ? "pic" : "", m.cls].filter(Boolean).join(" ") + '">' + (m.q ? "<q>" + esc(m.q) + "</q>" : "") + (m.o || "") +
+        (m.img ? '<button type="button" data-big aria-label="See the whole photo"><img src="' + esc(small(m.img)) + '" data-full="' + esc(m.img) + '" alt="" loading="lazy"></button>' : "") + (m.t ? "<span>" + esc(m.t) + "</span>" : "") + "<em>" + clock(m.at) + "</em></div>";
+    }).join("");
   }
   function closeProblem(id) {
     var p = probs().filter(function (x) { return x.id === id; })[0] || {};
@@ -514,6 +527,127 @@
         post("/api/admin/problems/state", { id: id, state: "done", note: v }).then(function () { done().then(function () { toast("Closed"); reload(); }); }).catch(function (e) { toast(e.message); });
       } }], focus: "#pnote" });
   }
+
+  // ------------------------------------------------------------ SUPPORT
+  // What people write to Stafly from the page Help, and what we answer (server/admin/help.js). A conversation is called <who> there; when somebody without an
+  // account signs in, theirs goes on under another name, and the server finds it by the old one too
+  function talks() { return can("note") && A.help ? A.help.talks : []; } // the newest first
+  function toAnswer() { return talks().filter(function (l) { return l.waits; }).reverse(); } // who has waited longest comes first
+  // Who wrote: b = the person as the page Buyers knows them, s = their shop when they wrote while selling. Without an account we don't know who it is
+  function hWho(l) { var b = l.phone ? person("", l.phone) : null, s = b && l.sell ? by(b.sid) : null; return { b: b, s: s, name: s ? s.businessName || "Unnamed" : b ? b.name : "Guest" }; }
+  function hFace(w, cls) { return w.s ? logo(w.s, cls) : pFace(w.b, cls); }
+  function hSaid(l) { return (l.me ? "" : "Stafly: ") + esc(l.t); }
+  function hRow(l) { var w = hWho(l); return row('data-go="help/' + l.who + '"', hFace(w), esc(w.name), sb([hSaid(l)]), rt(ago(l.at))); }
+  // on the page of a buyer or a shop: what this person wrote to us
+  function hOne(phone) {
+    var k = phone && bKey("", phone), l = talks().filter(function (x) { return k && x.phone && bKey("", x.phone) === k; })[0];
+    return l ? sh("Support") + '<div class="lst">' + row('data-go="help/' + l.who + '"', '<span class="logo">' + ic("sHelp") + "</span>", hSaid(l), sb([l.waits ? "Waiting for an answer" : l.done ? "No answer needed" : "Answered"]), rt(ago(l.at))) + "</div>" : "";
+  }
+  function subHelp(el, who) {
+    if (!can("note")) { put(el, subHead("Support") + emp("sHelp", "Your role can\u2019t open this", "Ask the founder.")); return; }
+    if (who) { subHelpTalk(el, who); return; }
+    var open = toAnswer(), past = talks().filter(function (l) { return !l.waits; }), on = A.htab === "open", list = on ? open : past;
+    put(el, subHead("Support") +
+      swHtml("data-htab", A.htab, [["open", "To answer", open.length || ""], ["done", "Answered", past.length || ""]]) +
+      (!A.help ? emp("sHelp", "Couldn\u2019t load them", "")
+        : list.length ? '<div class="lst">' + list.slice(0, A.hN).map(hRow).join("") + "</div>" + more(list, A.hN, "h")
+        : on ? emp("sCheck", "Nobody is waiting", "") : emp("sHelp", "Nothing answered yet", "")));
+  }
+  // One conversation. d = what the server said last, e = why it said nothing, w = it is being asked, c = counts what we change (what the server said before that
+  // is old), k = the state the list was asked again for, o = the orders we asked for, out = our messages on their way, no = they didn't get through, v = the words in the box
+  function hOf(who) { return A.hp[who] || (A.hp[who] = { out: [], v: "", c: 0, o: {} }); }
+  function hOpen() { return /^help\/./.test(L.sub) ? L.sub.slice(5) : ""; }
+  function hShow(who) { if (hOpen() === who) renderSub(); }
+  function hNo(e) { return e.status ? e.message : "No connection. Try again"; }
+  function hList() { api("/api/admin/help").then(function (l) { A.help = l; renderAll(); }, function () {}); }
+  function hAsk(who) {
+    var t = hOf(who), c = t.c; if (t.w || !can("note")) return;
+    t.w = 1; t.e = null; api("/api/admin/help/" + who).then(function (d) {
+      if (t.c !== c) return;
+      var l = talks().filter(function (x) { return x.who === d.who; })[0], at = d.talk[d.talk.length - 1].at, k = at + (d.waits ? " waits" : ""); t.d = d;
+      if (t.k !== k && !(l && l.at === at && !l.waits === !d.waits)) { t.k = k; hList(); } // they wrote again: the list and the numbers say so too
+      d.talk.forEach(function (m) { // about an order made a moment ago, which our list of orders does not know yet
+        var o = m.o; if (o && o.is && !t.o[o.ref] && !orders().some(function (x) { return x.ref === o.ref; })) { t.o[o.ref] = 1; sync(); }
+      });
+    }, function (e) { if (t.c === c) t.e = e; }).then(function () { t.w = 0; hShow(who); });
+  }
+  function hTell(who, what, body) { // something we change. The lists and numbers follow
+    var t = hOf(who); t.c++;
+    return post("/api/admin/help/" + who + what, body).then(function (d) { t.c++; t.d = d; hList(); });
+  }
+  function hSay() {
+    var who = hOpen(), t = hOf(who), f = $("#ht"), v = f.value.trim(); if (!v) return;
+    f.value = t.v = ""; hGrow(f); t.out.push({ t: v, at: Date.now() }); KEYB.end = true; hShow(who); hOut(who);
+  }
+  function hOut(who) { // one after the other, so they stand in the order they were written in. The time makes the id: sent twice is still one message
+    var t = hOf(who), m = t.out[0]; if (!m || t.s) return;
+    t.s = 1; t.no = 0;
+    hTell(who, "/say", { t: m.t, at: m.at }).then(function () { t.out = t.out.filter(function (x) { return x !== m; }); }, function (e) {
+      t.no = 1; if (e.status === 400) { t.out.shift(); t.no = t.out.length; toast(e.message); } // these words will never be taken
+      else if (hOpen() !== who) toast("Your answer was not sent"); // in the conversation itself a line says it
+    }).then(function () { t.s = 0; hShow(who); if (!t.no) hOut(who); });
+  }
+  function hDone() { var who = hOpen(); hTell(who, "/done").then(function () { hShow(who); toast("Moved to Answered"); }, function (e) { hShow(who); toast(hNo(e)); }); }
+  // The order a message is about. "theirs" = it was made with their number; "unsure" = we know it, but it may be somebody else's; without we don't know it
+  function hOrder(o) {
+    var x = orders().filter(function (y) { return y.ref === o.ref; })[0], s = x && by(x.sid), tag = o.is ? "button" : "span";
+    return "<" + tag + (o.is ? ' type="button" data-go="order/' + esc(o.ref) + '"' : "") + ' class="ho">' + (s ? logo(s) : '<span class="logo">' + ic("sOrders") + "</span>") +
+      '<span class="tx"><b>' + esc(o.shop || "Order") + "</b><small>" + [o.total ? cash(o.total) : "", esc(o.say)].filter(Boolean).join(" \u00B7 ") + "</small>" +
+      (o.is === "theirs" ? "" : "<small>" + (o.is ? "Check that it is theirs" : "Not in our orders") + "</small>") + "</span>" + (o.is ? ic("sChev") : "") + "</" + tag + ">";
+  }
+  function subHelpTalk(el, who) {
+    var t = hOf(who), l = t.d || talks().filter(function (x) { return x.who === who; })[0], w = hWho(l || {}), S = el.parentNode, end = atEnd(S), of = {}, mine = "", f;
+    (t.d ? t.d.talk : []).forEach(function (m) { of[m.id] = m; if (m.by && mate(m.by) !== "you") mine = "You"; }); // where a colleague has answered too, every answer says whose it is
+    t.out = t.out.filter(function (m) { return !of["s" + m.at.toString(36)]; }); // it is there, though its answer got lost
+    var go = w.s ? "shop/" + w.s.sellerId : w.b ? "buyer/" + w.b.key : "", tag = go ? "button" : "span", gone = t.e && (t.e.status === 404 || !t.d);
+    put(el, '<div class="m-h hh' + (l ? "" : " c") + '"><button class="circ" type="button" data-back aria-label="Back">' + ic("sBack") + "</button>" +
+      (l ? "<" + tag + (go ? ' type="button" data-go="' + esc(go) + '"' : "") + ' class="hw">' + hFace(w, "sm") + '<span class="tx"><b>' + esc(w.name) + "</b><small>" + (w.s ? "Seller" : w.b ? "Buyer" : "Not signed in") + (go ? ic("sChev") : "") + "</small></span></" + tag + ">" : "<h1>Support</h1><span></span>") + "</div>" +
+      (gone ? emp("sHelp", t.e.status < 500 ? esc(t.e.message) : "Couldn\u2019t load it", "", t.e.status < 500 ? "" : '<button type="button" class="btn" data-htry>Try again</button>')
+        : '<div class="grow1"></div>' + (t.d ? '<div class="ch">' + chat(t.d.talk.map(function (m) {
+          return { me: !m.me, w: m.me || !m.by ? "" : mate(m.by) === "you" ? mine : cap(mate(m.by)), q: of[m.re] && cut(of[m.re].t, 90), o: m.o && hOrder(m.o), t: m.t, at: m.at };
+        }).concat(t.out.map(function (m) { return { me: 1, w: mine, t: m.t, at: m.at, cls: "way" }; }))) +
+          (t.no && t.out.length ? '<button type="button" class="hno" data-hagain>Not sent. Try again</button>' : l.waits && !t.out.length ? '<button type="button" class="mc" data-hdone>' + ic("check") + "No answer needed</button>" : "") + "</div>"
+          : '<div class="load hl"><span class="spin"></span></div>') +
+          '<div class="foot hb"><label class="hbx"><textarea id="ht" rows="1" maxlength="1500" placeholder="Your answer" aria-label="Your answer"></textarea><button type="button" class="hsend" data-hsay aria-label="Send">' + ic("sSend") + "</button></label></div>"));
+    f = $("#ht", el); if (f && f._who !== who) { f._who = who; f.value = t.v; hGrow(f); }
+    if (end) toEnd(S);
+  }
+  function cut(t, n) { t = String(t || "").replace(/\s+/g, " "); return t.length > n ? t.slice(0, n).replace(/[\uD800-\uDBFF]$/, "").trim() + "\u2026" : t; }
+  function atEnd(S) { return S.scrollHeight - S.scrollTop - S.clientHeight < 60; }
+  function toEnd(S) { S.scrollTop = S.scrollHeight; }
+  function hGrow(f) { // the box is as high as its words, up to five lines
+    var S = $("#sub"), end = atEnd(S); f.style.height = "42px"; f.style.height = Math.min(132, f.scrollHeight) + "px"; f.style.overflowY = f.scrollHeight > 132 ? "auto" : "hidden"; if (end) toEnd(S);
+  }
+  // While a conversation is open the box stands on the phone's keyboard. An Android makes the page shorter when it is asked to. On an iPhone the keyboard lies over
+  // the page: there the page is put into what is left to see. all = how high the window was without a keyboard, end = the last words were in view
+  var KEYB = { touch: matchMedia("(pointer: coarse)").matches, ios: !!(window.CSS && CSS.supports && CSS.supports("-webkit-touch-callout", "none")), meta: $('meta[name="viewport"]'), all: 0, w: 0, end: true };
+  KEYB.was = KEYB.meta.content;
+  function hKeys() {
+    var S = $("#sub"), VV = window.visualViewport, H = document.documentElement, on = !!hOpen(), ask = KEYB.was + (on ? ", interactive-widget=resizes-content" : ""), high = Math.max(innerHeight, H.clientHeight), was = H.classList.contains("kb"), over, up;
+    if (KEYB.meta.content !== ask) KEYB.meta.content = ask;
+    if (KEYB.w !== innerWidth || !on) { KEYB.w = innerWidth; KEYB.all = 0; H.style.removeProperty("--safe"); }
+    KEYB.all = Math.max(KEYB.all, high); over = on && VV && VV.scale < 1.05 && high - VV.height > 80 ? high - VV.height : 0;
+    S.style.top = over ? VV.offsetTop + "px" : ""; S.style.bottom = over ? Math.max(0, over - VV.offsetTop) + "px" : "";
+    H.classList.toggle("kb", up = on && (over > 0 || KEYB.all - high > 120));
+    if (on && KEYB.end) toEnd(S);
+    if (on && up !== was) hSettle(S, up ? 22 : -22);
+  }
+  function hSettle(S, y) { // the page got shorter or longer in one step: the box settles softly, and the bubbles with it when the last one is in view
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    [$(".foot.hb", S), KEYB.end ? $(".ch", S) : null].forEach(function (e) { if (e && e.animate) e.animate([{ transform: "translateY(" + y + "px)", opacity: .85 }, { transform: "none", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+  }
+  // A newer Android takes its own strip at the bottom out of the page a moment before the keyboard moves, and the box sank by that much: so the strip is held as it was
+  document.addEventListener("focusin", function (e) { var H = document.documentElement; if (e.target.id === "ht") H.style.setProperty("--safe", getComputedStyle(H).getPropertyValue("--safe")); });
+  if (KEYB.touch) { window.addEventListener("resize", hKeys); if (window.visualViewport) { visualViewport.addEventListener("resize", hKeys); visualViewport.addEventListener("scroll", hKeys); } }
+  $("#sub").addEventListener("scroll", function () { if (hOpen()) KEYB.end = atEnd(this); }, { passive: true });
+  // Send leaves the keyboard as it is: up stays up. After the phone's Back it is away though the box still has the cursor, and any tap would bring it again: then the box lets go
+  document.addEventListener("mousedown", function (e) {
+    var f = document.activeElement, b = e.target.closest && e.target.closest("[data-hsay], [data-hagain], .hbx");
+    if (KEYB.ios && b && b.className === "hbx" && f.id !== "ht") { e.preventDefault(); $("#ht").focus({ preventScroll: true }); return; } // it pushes the whole page up for a field that gets the cursor in the usual way
+    if (!b || !f || f.id !== "ht" || e.target === f) return;
+    if (KEYB.touch && b.tagName === "BUTTON" && !document.documentElement.classList.contains("kb")) f.blur(); else e.preventDefault();
+  });
+  setInterval(function () { if (hOpen() && !document.hidden) hAsk(hOpen()); }, 5000);
 
   // ------------------------------------------------------------ SHOPS
   var STATUS = { setup: ["", "Setting up"], review: ["amb", "Waiting"], approved: ["pur", "Approved"], live: ["grn", "Live"], paused: ["red", "Paused"], declined: ["", "Declined"], revoked: ["red", "Taken off"] };
@@ -710,6 +844,7 @@
       (asks ? '<div class="wait">' + ic("clock") + "<span>Asked to go live " + agoLong(s.reviewRequestedAt) + "</span></div>" : "") +
       ((s.status === "declined" || s.status === "revoked") && s.why ? '<div class="wait why">' + ic("message-square-text") + "<span>" + esc(s.why) + "</span></div>" : "") +
       (acts ? '<div class="chips spc">' + acts + "</div>" : "") +
+      hOne(jo && jo.phone) +
       (function () { var op = probOpen().filter(function (p) { return p.sid === id; }); return op.length ? sh("Open problems") + '<div class="lst">' + op.map(function (p) { return pRow(p, true); }).join("") + "</div>" : ""; })() +
       (cells.length ? sh("Last 30 days") + '<div class="strip" style="grid-template-columns:' + cells.map(function (x) { return x[2] === "Sales" ? "1.3fr" : ".85fr"; }).join(" ") + '">' + cells.map(function (x) { return '<div><b class="num">' + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>" : "") +
       '<div id="shv">' + shopItems(s, d) + "</div>" + shopPosts(id) +
@@ -813,6 +948,7 @@
       (b.orders.length ? sh("Last 30 days") +
         '<div class="tiles"><div><div class="t9"><span>Spent</span></div><b class="num">' + cash(b.spent) + '</b></div><div><div class="t9"><span>Orders</span></div><b class="num">' + b.orders.length + "</b></div></div>" : "") +
       (!b.orders.length && !b.books.length && !b.reports.length ? sh("Orders") + emp("sOrders", "No orders yet", "") : "") +
+      hOne(b.phone) +
       (openR.length ? sh("Open problems") + '<div class="lst">' + openR.map(pRow).join("") + "</div>" : "") +
       (b.books.length ? sh("Bookings", nx && nx < b.books.length ? '<span class="all" style="padding:0">' + nx + " to come</span>" : "") + '<div class="lst">' + b.books.slice().sort(function (x, y) { return ms(y.at) - ms(x.at); }).slice(0, 10).map(function (x) { return kRow(x, 2); }).join("") + "</div>" : "") +
       (b.orders.length ? sh("Orders") + '<div class="lst">' + b.orders.slice(0, A.boN).map(function (o) {
@@ -842,7 +978,8 @@
   function poImg(x, u) { return '<img src="' + esc(poHid(x) ? u : small(u)) + '"' + (poHid(x) ? "" : ' data-full="' + esc(u) + '"') + ' alt="" loading="lazy">'; } // a hidden photo opens with a key: it comes from our own server only
   function poPic(x) { return (x.photos || []).length ? '<span class="logo ph">' + poImg(x, x.photos[0]) + "</span>" : logo(poShop(x)); }
   function until(t) { var d = day(t); return "until " + (/^To/.test(d) ? d.toLowerCase() : d); }
-  function poWho(x) { return !x.by ? "" : " by " + (x.by === "Owner" ? OWNER ? "you" : "the founder" : x.by === (A.me || {}).name ? "you" : esc(x.by)); }
+  function mate(by) { return by === "Owner" ? OWNER ? "you" : "the founder" : by === (A.me || {}).name ? "you" : by; } // who of the team it was
+  function poWho(x) { return x.by ? " by " + esc(mate(x.by)) : ""; }
   function cmWho(c) { return c.phone ? person(c.w, c.phone) : null; } // who wrote a comment; null = the shop itself
   function cmFace(c, cls) { var b = cmWho(c); return b ? pFace(b, cls) : logo(poShop(c), cls); }
   function poRow(x) {
@@ -1222,7 +1359,7 @@
     put($("#drw"), '<div class="dh">' + mk + "<div><b>Stafly admin</b><span>" + (me.name ? esc(me.name) + " \u00B7 " : "") + ROLE_LABEL[ROLE] + "</span></div></div>" +
       '<div class="dg">' + li('data-dtab="today"', "sHome", "Today") + li('data-dtab="orders"', "sOrders", "Orders", oCount("attn")) + li('data-dtab="shops"', "sShop", "Sellers", count("review")) + li('data-dtab="buyers"', "sUsers", "Buyers") + li("data-an", "bars", "Analytics") + "</div>" +
       '<div class="dlb">Run Stafly</div>' +
-      '<div class="dg">' + li('data-dgo="problems"', "flag", "Problems", probOpen().length) + (A.posts ? li('data-dgo="posts"', "image", "Posts", poCheck().length) : "") + (LEAD ? li('data-dgo="team"', "users", "Team", OWNER ? p : 0) : "") + li('data-dgo="settings"', "sSettings", "Settings") + (A.sec && A.sec.log ? li('data-dgo="activity"', "history", "Activity") : "") + li('data-dgo="account"', "user-round", "Your account") + "</div>" +
+      '<div class="dg">' + (can("note") && A.help ? li('data-dgo="help"', "sHelp", "Support", toAnswer().length) : "") + li('data-dgo="problems"', "flag", "Problems", probOpen().length) + (A.posts ? li('data-dgo="posts"', "image", "Posts", poCheck().length) : "") + (LEAD ? li('data-dgo="team"', "users", "Team", OWNER ? p : 0) : "") + li('data-dgo="settings"', "sSettings", "Settings") + (A.sec && A.sec.log ? li('data-dgo="activity"', "history", "Activity") : "") + li('data-dgo="account"', "user-round", "Your account") + "</div>" +
       '<div class="dlb">Appearance</div>' +
       '<div class="thm"><button type="button" data-theme="dark"' + (isDark() ? ' class="on"' : "") + ">" + ic("sDark") + 'Dark</button><button type="button" data-theme="light"' + (isDark() ? "" : ' class="on"') + ">" + ic("sLight") + "Light</button></div>" +
       '<div class="dg"><a class="li" href="../seller/">' + ic("sShop") + '<span>Open my shop</span><svg class="i chev" viewBox="0 0 24 24">' + IC.sChev + "</svg></a>" + li("data-signout-me", "log-out", "Sign out", 0, "dn") + "</div>" +
@@ -1239,7 +1376,7 @@
   // ------------------------------------------------------------ layers and Back
   // Every layer (inner page, menu, sheet) adds one history step, so the phone's
   // Back closes the top one. Pages read the address: #orders, #order/SW-..., #team
-  var SUBS = { order: subOrder, booking: subBooking, problem: subProblem, problems: subProblems, talk: subTalk, posts: subPosts, post: subPost, postrules: subPostRules, shop: subShop, items: subItems, buyer: subBuyer, analytics: subAnalytics, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
+  var SUBS = { order: subOrder, booking: subBooking, problem: subProblem, problems: subProblems, talk: subTalk, help: subHelp, posts: subPosts, post: subPost, postrules: subPostRules, shop: subShop, items: subItems, buyer: subBuyer, analytics: subAnalytics, team: subTeam, settings: subSettings, activity: subActivity, account: subAccount };
   var L = { pos: {}, sub: "", drw: false, sht: null, waits: [] };
   function subHead(t, right) { return '<div class="m-h c"><button class="circ" type="button" data-back aria-label="Back">' + ic("sBack") + "</button><h1>" + t + "</h1>" + (right || "<span></span>") + "</div>"; }
   function parseHash() {
@@ -1252,14 +1389,16 @@
     history.pushState({ l: "sub" }, "", "#" + h); showSub(h);
   }
   function showSub(h, cameBack) {
-    var el = $("#sub"), first = !el.classList.contains("in");
+    var el = $("#sub"), first = !el.classList.contains("in"), top = /^help\/./.test(h) ? 1e7 : 0; // a conversation opens at its end
     if (L.sub) L.pos[L.sub] = el.scrollTop;
     L.sub = h; if (!cameBack) { A.boN = 10; A.pcN = 30; A.prN = 5; A.iq = A.icat = ""; } renderSub();
-    if (first) { el.scrollTop = 0; requestAnimationFrame(function () { el.classList.add("in"); }); document.body.classList.add("subon"); }
-    else el.scrollTop = cameBack ? L.pos[h] || 0 : 0; // Back lands where you left the page
+    if (first) { el.scrollTop = top; requestAnimationFrame(function () { el.classList.add("in"); }); document.body.classList.add("subon"); }
+    else el.scrollTop = cameBack ? L.pos[h] || 0 : top; // Back lands where you left the page
+    KEYB.end = atEnd(el); hKeys();
+    if (top) { hAsk(hOpen()); if (!KEYB.touch && !cameBack) setTimeout(function () { var f = $("#ht"); if (f) f.focus({ preventScroll: true }); }, 60); }
     if (h === "activity" && !cameBack) sync(); // what was done a moment ago stands there at once
   }
-  function hideSub() { L.sub = ""; $("#sub").classList.remove("in"); document.body.classList.remove("subon"); }
+  function hideSub() { L.sub = ""; $("#sub").classList.remove("in"); document.body.classList.remove("subon"); var f = document.activeElement; if (f && f.id === "ht") f.blur(); hKeys(); }
   function renderSub() {
     if (!L.sub) return;
     var p = parseHash(), box = $("#sub .pg"), k = L.sub.split("/")[0], arg = L.sub.slice(k.length + 1);
@@ -1326,7 +1465,10 @@
   }
   var tt;
   function inView(b) { try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (e) {} } // a chip that was cut off at the side comes into view
-  function toast(t) { var el = $("#toast"); el.textContent = t; el.classList.add("in"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("in"); }, 2600); }
+  function toast(t) {
+    var el = $("#toast"), f = hOpen() && $("#sub .foot.hb"); el.style.bottom = f ? innerHeight - f.getBoundingClientRect().top + 10 + "px" : ""; // over the box of a conversation, however high that is
+    el.textContent = t; el.classList.add("in"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("in"); }, 2600);
+  }
 
   // ------------------------------------------------------------ render
   function renderTab() { var el = $("#pg"); isPage(el, A.tab); ({ today: pageToday, orders: pageOrders, shops: pageShops, buyers: pageBuyers }[A.tab] || pageToday)(el); fitSwitches(el); }
@@ -1380,13 +1522,13 @@
     if (t.closest("#sht") && !has("data-role")) return; // sheet buttons have their own handlers
     if (has("data-tab")) { var tb = g("data-tab"); if (tb === "menu") { showDrawer(); return; } goTab(tb); return; }
     if (has("data-dtab")) { goTab(g("data-dtab")); return; }
-    if (has("data-dgo")) { if (g("data-dgo") === "posts") A.pot = A.pq = A.pok = ""; open(g("data-dgo")); return; }
+    if (has("data-dgo")) { if (g("data-dgo") === "posts") A.pot = A.pq = A.pok = ""; if (g("data-dgo") === "help") A.htab = "open"; open(g("data-dgo")); return; }
     if (has("data-go")) { if (has("disabled")) return; open(g("data-go")); return; }
     if (has("data-an")) { A.grow = Date.now(); A.rng = "7"; open("analytics"); return; }
     if (has("data-tbar")) { pickDay(+g("data-tbar")); return; }
     if (has("data-abar")) { var ai = +g("data-abar"); $$("#sub .ich button").forEach(function (b, k) { b.classList.toggle("on", k === ai); }); if (!A.anThin) $$("#sub .ichx span").forEach(function (b, k) { b.classList.toggle("on", k === ai); }); tip(ai, 1); return; }
     if (has("data-rng")) { A.rng = g("data-rng"); A.grow = Date.now(); slideSwitch(t); setTimeout(function () { renderSub(); }, 0); return; }
-    if (has("data-more")) { var mk = g("data-more"); if (mk === "bo") { A.boN += 20; renderSub(); } else if (mk === "o") { A.oN += 30; drawOrders(); } else if (mk === "b") { A.bN += 30; drawBuyers(); } else if (mk === "p") { A.pN += 24; drawPosts(); } else if (mk === "pc") { A.pcN += 30; renderSub(); } else if (mk === "pr") { A.prN += 20; renderSub(); } else { A.sN += 24; drawShops(); } return; }
+    if (has("data-more")) { var mk = g("data-more"); if (mk === "bo") { A.boN += 20; renderSub(); } else if (mk === "o") { A.oN += 30; drawOrders(); } else if (mk === "b") { A.bN += 30; drawBuyers(); } else if (mk === "p") { A.pN += 24; drawPosts(); } else if (mk === "pc") { A.pcN += 30; renderSub(); } else if (mk === "pr") { A.prN += 20; renderSub(); } else if (mk === "h") { A.hN += 30; renderSub(); } else { A.sN += 24; drawShops(); } return; }
     if (has("data-skind")) { A.skind = g("data-skind"); $$("[data-skind]").forEach(function (b) { b.classList.toggle("on", b === t); }); inView(t); drawShops(); return; }
     if (has("data-back")) { back(); return; }
     if (has("data-theme")) { setTheme(g("data-theme")); return; }
@@ -1396,6 +1538,11 @@
     if (has("data-otab")) { A.otab = g("data-otab"); A.ochip = "all"; slideSwitch(t); setTimeout(function () { pageOrders($("#pg")); fitSwitches($("#pg")); }, 0); return; }
     if (has("data-ochip")) { A.ochip = g("data-ochip"); $$("[data-ochip]").forEach(function (b) { b.classList.toggle("on", b === t); }); inView(t); drawOrders(); return; }
     if (has("data-ptab")) { A.ptab = g("data-ptab"); slideSwitch(t); setTimeout(function () { renderSub(); fitSwitches($("#sub")); }, 0); return; }
+    if (has("data-htab")) { A.htab = g("data-htab"); A.hN = 30; slideSwitch(t); setTimeout(renderSub, 0); return; }
+    if (has("data-hsay")) { hSay(); return; }
+    if (has("data-hagain")) { hOut(hOpen()); renderSub(); return; }
+    if (has("data-hdone")) { t.disabled = true; hDone(); return; }
+    if (has("data-htry")) { hAsk(hOpen()); renderSub(); return; }
     if (has("data-pot")) { A.pot = g("data-pot"); A.pN = 24; slideSwitch(t); setTimeout(function () { renderSub(); }, 0); return; }
     if (has("data-pok")) { A.pok = g("data-pok"); A.pN = 24; $$("[data-pok]").forEach(function (b) { b.classList.toggle("on", b === t); }); drawPosts(); return; }
     if (has("data-poshop")) { A.pot = "all"; A.pok = ""; A.pq = (by(g("data-poshop")) || {}).businessName || ""; open("posts"); return; }
@@ -1449,12 +1596,14 @@
     if (has("data-signout-all")) { confirmIt("Sign out every admin?", "Every session ends, including this one.", "Sign out all", 1).then(function (ok) { if (ok) post("/api/admin/signout-all", {}).then(function () { location.href = "/admin/login"; }); }); return; }
   });
   document.addEventListener("input", function (e) {
+    if (e.target.id === "ht") { hOf(hOpen()).v = e.target.value; hGrow(e.target); }
     if (e.target.id === "oq") { A.q = e.target.value; drawOrders(); }
     if (e.target.id === "sq") { A.sq = e.target.value; drawShops(); }
     if (e.target.id === "bq") { A.bq = e.target.value; drawBuyers(); }
     if (e.target.id === "pq") { A.pq = e.target.value; A.pN = 24; drawPosts(); }
     if (e.target.id === "iq") { A.iq = e.target.value; if (A.icat) { A.icat = ""; $$("[data-icat]").forEach(function (b, i) { b.classList.toggle("on", !i); }); $(".ibar .chips").scrollTo({ left: 0, behavior: "smooth" }); } drawItems(); } // a search looks through all of them
   });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "ht" && !e.shiftKey && !e.isComposing && !KEYB.touch) { e.preventDefault(); hSay(); } }); // on a phone Enter makes a new line
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest && e.target.closest(".find")) e.target.blur(); if (e.key === "Enter" && /^words(Ok)?$/.test(e.target.id)) wordAdd(e.target.id); }); // the keyboard goes away, the answers stay
   window.addEventListener("resize", function () { moveThumb(true); fitSwitches(document); });
 
@@ -1462,16 +1611,16 @@
   function sig() {
     return JSON.stringify([(A.list || []).map(function (s) { return [s.sellerId, s.status, s.approval, s.logo, s.setup && s.setup.done, s.reviewRequestedAt, s.replies30, s.whatsapp, s.note]; }), A.settings, A.sec && A.sec.log && A.sec.log.length && A.sec.log[0].at,
       A.team && (A.team.members || []).map(function (m) { return m.id + m.status + m.role; }).join(","), (A.reqs || []).map(function (r) { return r.id + r.status; }).join(","), A.me && [A.me.name, A.me.photo && A.me.photo.length],
-      orders().map(function (o) { return o.ref + o.stage + o.stuck + (o.handled ? 1 : 0); }).join(","), books().map(function (b) { return b.id + b.stage; }).join(","), (A.join || []).length, probs().map(function (p) { return p.id + p.state; }).join(","), A.posts]);
+      orders().map(function (o) { return o.ref + o.stage + o.stuck + (o.handled ? 1 : 0); }).join(","), books().map(function (b) { return b.id + b.stage; }).join(","), (A.join || []).length, probs().map(function (p) { return p.id + p.state; }).join(","), A.posts, A.help]);
   }
-  function busy() { var a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || L.sht; }
+  function busy() { var a = document.activeElement; return (a && a.id !== "ht" && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || L.sht; }
   function sync() {
     if (document.hidden || A.busy || !A.at) return;
     A.busy = true; var b4 = sig();
     load().then(function () { A.busy = false; if (sig() !== b4 && !busy()) { var y = $("#main").scrollTop, sy = $("#sub").scrollTop; renderAll(); $("#main").scrollTop = y; $("#sub").scrollTop = sy; } }, function () { A.busy = false; });
   }
   setInterval(sync, 15000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { sync(); if (hOpen()) hAsk(hOpen()); } });
 
   // ------------------------------------------------------------ start
   var p0 = parseHash();

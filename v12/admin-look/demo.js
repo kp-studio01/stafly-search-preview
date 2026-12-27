@@ -122,6 +122,7 @@
       var p = tel(name), q = i - P.length, w = [["Moremi Hall", 25 * M], ["Awolowo Hall", 5 * H], ["Off campus", 30 * H]][q] || [["Fajuyi Hall", "Moremi Hall", "Angola Hall", "Off campus", "Awolowo Hall"][i % 5], (8 + i * 7 % 19) * D + i * 37 * M];
       if (!m[p]) out.push({ phone: p, name: name, hall: w[0], sid: "", at: now - w[1] });
     });
+    var tr = tried(); if (tr && tr.name && !m[tr.phone]) out.push({ phone: tr.phone, name: tr.name, hall: "", sid: "", at: tr.L[0].at });
     sellers.forEach(function (s) { if (!s.own && s.ownerPhone) out.push({ phone: s.ownerPhone, name: s.contactName, hall: "", sid: s.sellerId, at: Date.parse(s.createdAt) - 30 * M }); });
     return out.sort(function (a, b) { return b.at - a.at; });
   }
@@ -223,6 +224,51 @@
     // taken down, nothing more to do
     x = addPost(madeBy("wura"), 0, [6.2 * 1440, ["mint-chain-bag"], 4, "The real big brand, \u20A69,000. Nobody can tell.", [], "brand"]); x.st = "down"; x.why = "Scam or fake"; x.by = "Owner"; x.when = now - 5.6 * D; x.reports = [by(["scam", "", 5.8 * 1440, "Bisi Lawal"])];
   })();
+
+  // ---- Support: what people wrote from the page Help. A message: [who of the team, or "" = theirs, minutes ago, words, the order it is about, how far that was]. back = what they say after our first answer
+  function hid(kind, n) { return kind + ("00000000000000000000000" + n).slice(-24); }
+  var HELPS = [
+    { who: hid("p", 1), phone: tel("Chidera Okafor"), back: "Thank you. I will wait.", L: [["", 12, "Hello. I paid for my food but Chop Yard has not accepted it.", "SW-CHOP-Q7R2KD", "Paid"], ["", 11, "I have a class at 2. Can you help me?"]] },
+    { who: hid("g", 2), back: "Ok. Let me try it again.", L: [["", 38, "The code is not coming to my WhatsApp. I have tried it two times."]] },
+    { who: hid("p", 3), phone: tel("Bisi Lawal"), n: 1, L: [["", 55, "The shop declined my order. When do I get my money back?", "SW-CHOP-B3C9LP", "Declined"], ["Tunde Bakare", 41, "Sorry about that, Bisi. We have asked Chop Yard to send it back. I will write here when it is done."]] },
+    { who: hid("p", 4), phone: SH.chopyard.ownerPhone, sell: 1, done: 1, L: [["", 2 * 1440 + 30, "How do I change my bank account?"], ["Peter", 2 * 1440 + 12, "Open Menu, then Settings, then Bank account. We send a code to your WhatsApp, so nobody else can change it."], ["", 2 * 1440 + 3, "It works. Thank you!"]] }
+  ];
+  HELPS.forEach(function (c) { c.L = c.L.map(function (m) { var at = now - m[1] * M, r = { id: (m[0] ? "s" : "m") + at.toString(36), t: m[2], at: at }; if (m[0]) r.by = m[0]; else r.me = 1; if (m[3]) r.o = { ref: m[3], shop: "Chop Yard", total: orders.filter(function (o) { return o.ref === m[3]; })[0].total, say: m[4], is: "theirs" }; return r; }); });
+  // Whatever was written on the Search test link on this same phone stands here too, and our answer goes back there (search/src/help/made-up-stafly.js)
+  var TRY = "stafly_try_help";
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function tried() {
+    var c = read(TRY); if (!c || !(c.L || []).length) return null;
+    c = { who: hid(c.name ? "p" : "g", 9), phone: c.name ? "2348030000299" : undefined, name: c.name, sell: c.as === "sell" ? 1 : undefined, n: c.n || 0, done: c.done ? 1 : 0, L: c.L };
+    c.L.forEach(function (m) { // the order they ask about is on this phone as well
+      if (!m.o) return; var x = (read("stafly_orders") || []).filter(function (y) { return y.ref === m.o.ref && SH[y.shop]; })[0], s = x && (Date.now() - x.at) / 1000, had = orders.filter(function (o) { return o.ref === m.o.ref; })[0];
+      if (x && !had) { had = order(x.ref, x.shop, c.name || "Guest", c.phone || "", (x.items || []).map(function (i) { return J(i.name, i.price, i.qty); }), x.fee || 0, s < 25 ? "paid" : s < 70 ? "accepted" : s < 130 ? "on_the_way" : "delivered", now - x.at, { hall: x.hall || "" }); had.acct = had.phone; orders.push(had); }
+      m.o.is = had ? c.name ? "theirs" : "unsure" : undefined;
+    });
+    return c;
+  }
+  function helps() { var t = tried(); return HELPS.concat(t || []); }
+  function last(c) { return c.L[c.L.length - 1]; }
+  function waits(c) { return last(c).me && !c.done ? 1 : undefined; }
+  function helpOut(c) { return { who: c.who, phone: c.phone, sell: c.sell, waits: waits(c), talk: c.L }; }
+  function helpsOut() { return { talks: helps().map(function (c) { var l = last(c); return { who: c.who, phone: c.phone, t: l.t.replace(/\s+/g, " ").slice(0, 120), me: l.me, at: l.at, n: c.n || 0, sell: c.sell, done: c.done || undefined, waits: waits(c) }; }).sort(newest) }; }
+  function helpAct(who, what, b) {
+    var c = helps().filter(function (x) { return x.who === who; })[0], own = c && HELPS.indexOf(c) > -1, id = b.at && "s" + Math.round(b.at).toString(36), t = read(TRY); if (!c) return null;
+    if (what === "say") {
+      if (!String(b.t || "").trim()) throw "Please write something first.";
+      if (waits(c)) logIt("Answered in Support");
+      if (!c.L.some(function (m) { return m.id === id; })) {
+        c.L.push({ id: id, t: String(b.t).trim(), at: Date.now(), by: me.name }); c.n = (c.n || 0) + 1;
+        if (!own) t.L.push({ id: id, t: String(b.t).trim(), at: Date.now() });
+        if (c.back) { (function (w) { setTimeout(function () { var at = Date.now(); c.L.push({ id: "m" + at.toString(36), me: 1, t: w, at: at }); }, 6000); })(c.back); c.back = ""; }
+      }
+      c.done = 0;
+    } else c.done = 1;
+    if (!own) { t.n = c.n; t.u = 0; t.done = c.done; try { localStorage.setItem(TRY, JSON.stringify(t)); } catch (e) {} }
+    return helpOut(c);
+  }
+  window.addEventListener("storage", function (e) { if (e.key === TRY) document.dispatchEvent(new Event("visibilitychange")); });
+
   function out(o, no) { var r = JSON.parse(JSON.stringify(o)); no.forEach(function (k) { delete r[k]; }); return r; }
   function postOut(x) { var r = out(x, ["said"]); r.comments = x.said.length; return r; }
   function newest(a, b) { return b.at - a.at; }
@@ -261,6 +307,8 @@
     if (p.indexOf("/api/admin/posts/") === 0) { var a = p.slice(17).split("/").map(decodeURIComponent), x = postOf(a[0], a[1]); return x ? { post: postOut(x), comments: x.said.slice().sort(function (c, d) { return c.at - d.at; }) } : null; }
     if (p === "/api/admin/problems") return { problems: problems() };
     if (/^\/api\/admin\/problems\/.+\/talk$/.test(p)) return talkOut(decodeURIComponent(p.split("/")[4]).replace(/^r:/, ""));
+    if (p === "/api/admin/help") return helpsOut();
+    if (p.indexOf("/api/admin/help/") === 0) { var hc = helps().filter(function (c) { return c.who === p.slice(16); })[0]; return hc ? helpOut(hc) : null; }
     if (p === "/api/admin/me") return me;
     if (p === "/api/admin/team") return team;
     if (p === "/api/admin/requests") return { requests: [] };
@@ -274,6 +322,7 @@
     b = b || {};
     if (p === "/api/admin/problems/state") { if (b.state === "done") { if (!String(b.note || "").trim()) throw "Write what was done, so the team knows."; states[b.id] = { state: "done", note: b.note, by: "Peter", at: Date.now() }; logIt("Closed a problem"); } else { delete states[b.id]; logIt("Opened a problem again"); } return { ok: true }; }
     if (p === "/api/admin/approval") { var s = SH[b.sellerId], yes = b.decision === "approve"; s.approval = yes ? "approved" : b.decision === "decline" ? "declined" : "revoked"; s.status = yes ? "live" : s.approval; s.search = yes; s.why = yes ? "" : b.why || ""; if (yes) s.approvedAt = iso(Date.now()); logIt(yes ? "Approved" : b.decision === "decline" ? "Declined" : "Took off Stafly", s.businessName); return { ok: true }; }
+    if (p.indexOf("/api/admin/help/") === 0) return helpAct(p.split("/")[4], p.split("/")[5], b);
     if (p === "/api/admin/posts/decide") return decide(b);
     if (p === "/api/admin/posts/stop") { stopShop(b.sid, b.days, b.why, "Owner"); logIt(b.days ? "Stopped a shop from posting for " + b.days + " day" + (b.days === 1 ? "" : "s") : "Let a shop post again", SH[b.sid].businessName); return { ok: true }; }
     if (p === "/api/admin/posts/rules") return setRules(b);
@@ -297,7 +346,7 @@
     if (path.indexOf("/api/") !== 0) return real(u, o);
     var method = (o && o.method || "GET").toUpperCase(), body = null, status = 200, out;
     try { body = o && typeof o.body === "string" ? JSON.parse(o.body) : null; } catch (e) {}
-    try { out = method === "GET" ? get(path) : act(path, body); if (out == null) { status = 404; out = { error: /\/talk$/.test(path.split("?")[0]) ? "These messages are gone." : "Not found" }; } }
+    try { out = method === "GET" ? get(path) : act(path, body); if (out == null) { status = 404; out = { error: /\/talk$/.test(path) ? "These messages are gone." : /\/help\//.test(path) ? "This conversation is gone." : "Not found" }; } }
     catch (e) { status = 400; out = { error: String(e) }; }
     return new Promise(function (res) { setTimeout(function () { res(new Response(JSON.stringify(out), { status: status, headers: { "Content-Type": "application/json" } })); }, 120); });
   };
