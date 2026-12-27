@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   shots:
-    if: ${{ !startsWith(inputs.page, 'iphone') && !startsWith(inputs.page, 'android') }}
+    if: ${{ inputs.page != 'same' && !startsWith(inputs.page, 'iphone') && !startsWith(inputs.page, 'android') }}
     runs-on: ${{ inputs.page == 'engines' && 'ubuntu-24.04' || 'ubuntu-latest' }} # this Playwright's WebKit does not run on a newer Ubuntu
     timeout-minutes: 45
     steps:
@@ -27,6 +27,19 @@ jobs:
         run: |
           cd shots && git init -q -b shots-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "map shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
+  # page=same: does the site serve exactly what stands here? A deploy sometimes carries the name of the commit before. The answer stands in the job's log
+  same:
+    if: inputs.page == 'same'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare
+        run: |
+          for F in v12/next/index.html v12/next/sw.js v12/brand/index.html v12/seller/index.html v12/seller/sw.js v12/admin-look/index.html v12/admin-look/adm.js v12/admin-look/adm.css v12/admin-look/demo.js; do
+            A=$(sha256sum $F | cut -c1-12); B=$(curl -s "https://kp-studio01.github.io/stafly-search-preview/$F?same=$GITHUB_RUN_ID" | sha256sum | cut -c1-12)
+            if [ "$A" = "$B" ]; then echo "SAME $F $A"; else echo "WRONG $F: here $A, on the site $B"; fi
+          done
   # page=android: a real Android with its own Chrome and keyboard (an emulator), filmed while it taps through the walks of variants.json; answer on branch shots-android
   android:
     if: startsWith(inputs.page, 'android')
