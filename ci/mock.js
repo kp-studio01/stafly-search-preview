@@ -30,6 +30,8 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   if (p === '/api/search/email/verify') { if (d.code !== '123456') return say(400, { error: "That code isn't right. Check your email and try again." }); S.key = 'k' + Date.now(); return say(200, { ok: true, signedIn: true, key: S.key, phone: '+234 903 *** 3003' }); }
   if (p === '/api/search/signout') { S.key = ''; return say(200, { ok: true }); }
   if (p === '/api/search/me') return say(200, mine ? { signedIn: true, name: 'Tee', sid: 'g1' } : { signedIn: false });
+  /* the buying side: no real shops here, the app shows its made-up ones */
+  if (p === '/api/search/shops') return say(200, { shops: [] });
   if (p === '/pic.jpg') { r.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=3600' }); return r.end(PIC); }
   /* likes and comments under a post: the shop reads and writes them with its own key, as on the real server */
   if (p === '/api/search/live') return say(200, { at: Date.now(), posts: {}, liked: mine ? Object.keys(S.mine).filter((k) => S.mine[k]) : [], answers: [] });

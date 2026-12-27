@@ -176,13 +176,26 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   shell('wm size reset'); shell('wm density reset'); await wait(2000);
   /* closed and opened again: still signed in */
   shell(`am force-stop ${PKG}`); await wait(1500); const t1 = Date.now(), again = await open(); check(again, `closed and opened again: still signed in, the pages come straight away (${Math.round((Date.now() - t1) / 1000)} s)`);
-  /* "Switch to buying": the buying side is the link, it opens in the phone's own browser */
-  { const m = menuBtn(); if (m) { tapN(m); await wait(1800); await settled(null, { ms: 5000 }); const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000);
-      const b = node('Switch to buying'); if (b) { tapN(b); await wait(7000); const front = shell('dumpsys activity activities | grep -E "ResumedActivity[=:]|mFocusedActivity[=:]"');
-        check(!front.includes(PKG), `menu: "Switch to buying" hands over to the phone's browser (in front now: ${front.trim().split('\n')[0].replace(/\s+/g, ' ').slice(0, 110)})`); try { keep(grab(), 'buying', { full: true }); } catch (_) {}
-        /* the browser's welcome page, or the phone's own "Open with" card, must not stay in front of what comes next */
-        shell('input keyevent 4'); await wait(1500); shell('am force-stop com.android.chrome'); await wait(1000);
-        soft(`shell am start -n ${ACT}`); await wait(3500); check(inFront(), 'and the app comes back when it is opened again'); if (node('Switch to buying')) { shell('input keyevent 4'); await wait(1800); } }
+  /* "Switch to buying": the buying side is in the app now. Its five pages, a shop, the comments of a post, the dark look; then back to selling */
+  { const low = (name) => ui().filter((x) => x.pkg === PKG && (x.desc === name || x.desc.startsWith(name + '\n'))).sort((p, q) => q.b[1] - p.b[1])[0];
+    const see = async (name, ms) => { await wait(ms || 2500); await settled(null, { ms: 8000 }); try { keep(grab(), name, { full: true }); } catch (_) {} };
+    const m = menuBtn(); if (m) { tapN(m); await wait(1800); await settled(null, { ms: 5000 }); const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000);
+      const b = node('Switch to buying'); if (b) { tapN(b); await see('buy-explore', 7000);
+        check(inFront() && !!low('Places'), 'menu: "Switch to buying" opens the buying side inside the app (its menu with Places is there)'); await mem('buying');
+        { const n = low('Places'); if (n) { tapN(n); await see('buy-places'); const shop = node(/^Chop Yard/); check(!!shop, 'buying, Places: the list of shops is there (Chop Yard)');
+            if (shop) { tapN(shop); await see('buy-shop', 3500); check(inFront() && !!node(/Chop Yard/), 'buying: a shop opens from the list'); shell('input keyevent 4'); await wait(2000); } }
+          else check(false, 'buying: "Places" was not found in the menu at the foot'); }
+        { const n = low('Live'); if (n) { tapN(n); await see('buy-live', 3500); const say1 = ui().filter((x) => x.pkg === PKG && /^Comments/.test(x.desc)).sort((p, q) => p.b[1] - q.b[1])[0]; check(!!say1, 'buying, Live: posts are there, with their comments sign');
+            if (say1) { tapN(say1); await see('buy-comments', 3000); check(!!node('Like this comment') && !!node('Close'), 'buying: the comments of a post open (hearts and the X are there)');
+              if (sdk >= 29) { shell('cmd uimode night yes'); await see('buy-comments-dark', 3000); shell('cmd uimode night no'); await wait(2500); }
+              shell('input keyevent 4'); await wait(2000); check(!node('Like this comment'), 'and the phone\'s Back closes them'); }
+            { const dots = ui().filter((x) => x.pkg === PKG && x.desc === 'More').sort((p, q) => p.b[1] - q.b[1])[0]; if (dots) { tapN(dots); await see('buy-post-menu', 2500); check(!!node('Hide this post') && !!node('Report'), 'buying: the three dots of a post open its card'); shell('input keyevent 4'); await wait(1800); } else check(false, 'buying, Live: the three dots of a post were not found'); } }
+          else check(false, 'buying: "Live" was not found in the menu at the foot'); }
+        for (const name of ['Groups', 'Chats', 'Explore']) { const n = low(name); if (n) { tapN(n); await see('buy-' + name.toLowerCase() + (name === 'Explore' ? '-again' : ''), name === 'Explore' ? 6000 : 2500); check(inFront(), `buying: ${name} opens`); } else check(false, `buying: "${name}" was not found in the menu at the foot`); }
+        await mem('buying, all five pages seen');
+        /* and back: the buying side's menu leads to the shop again */
+        { const m2 = menuBtn(); if (m2) { tapN(m2); await see('buy-menu', 2000); const s2 = node('Switch to selling'); if (s2) { tapN(s2); await wait(4000); await settled(null, { ms: 6000 }); check(!!low('Today') && !!low('Orders'), 'buying: "Switch to selling" leads back to the shop\'s pages'); } else check(false, 'buying: "Switch to selling" was not found in the menu'); }
+          else check(false, 'buying: the menu button was not found'); } }
       else check(false, 'menu: "Switch to buying" was not found'); }
     else check(false, 'the menu button was not found for "Switch to buying"'); }
   /* the way out */
