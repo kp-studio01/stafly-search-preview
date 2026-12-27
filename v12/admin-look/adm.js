@@ -693,8 +693,9 @@
     f.focus({ preventScroll: true }); KEYB.end = true; toEnd(S);
   }
   function hGoTo(id) { // to the message another one answers: it lights up
-    var e = $$("#sub .ms").filter(function (x) { return x.getAttribute("data-m") === id; })[0], no = "0 0 0 0 rgba(91,47,212,0)", lit = "0 0 0 4px rgba(91,47,212,.45)"; if (!e) return;
-    e.scrollIntoView({ block: "center", behavior: "smooth" }); moves(e, [{ boxShadow: no }, { boxShadow: lit, offset: .2 }, { boxShadow: lit, offset: .6 }, { boxShadow: no }], 1200);
+    var e = $$("#sub .ms").filter(function (x) { return x.getAttribute("data-m") === id; })[0], c, no, lit; if (!e) return;
+    e.scrollIntoView({ block: "center", behavior: "smooth" }); c = getComputedStyle(e); no = { backgroundColor: c.backgroundColor }; lit = c.getPropertyValue("--hit").trim();
+    moves(e, [no, { backgroundColor: lit, offset: .2 }, { backgroundColor: lit, offset: .6 }, no], 1200);
   }
   (function () {
     var TH = 56, st = null, swiped = 0, leaves = false;

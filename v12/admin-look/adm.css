@@ -746,17 +746,14 @@ div.row.cm:active { transform: none; }
    .an they can be answered: .rpi the arrow .qs what can be said with one tap, .hbx the box
    The colours of the two sides stand on top; what is below asks for them */
 .sub.cht { --bg: #F7F7F9; --bg-0: rgba(247,247,249,0); --col: max(16px, calc(50% - 300px));
-  --in: #fff; --in-t: #121215; --in-m: #666274; --in-edge: 0 0 0 1px rgba(18,18,21,.03), 0 6px 18px rgba(18,18,21,.035); --out: #5B2FD4;
-  --in-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 17'%3E%3Cpath d='M10 1H3.6C1.7 1 .9 3.2 2.3 4.4 5 6.6 8.2 8.4 9 16H10Z' fill='%23fff'/%3E%3Cpath d='M10 .5H3.6C1.2 .5 .2 3.3 1.95 4.8 4.6 7 7.7 8.8 8.5 16' fill='none' stroke='%23121215' stroke-opacity='.03'/%3E%3C/svg%3E");
-  --out-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 17'%3E%3Cpath d='M0 1H6.4C8.3 1 9.1 3.2 7.7 4.4 5 6.6 1.8 8.4 1 16H0Z' fill='%235B2FD4'/%3E%3C/svg%3E");
+  --in: #fff; --in-t: #121215; --in-m: #666274; --in-line: #E5E5EB; --out: #5B2FD4;
   background: var(--bg) url("adm-chat-l.png") 0 0 / 340px 340px; }
 html.dk .sub.cht { --bg: #0E0E11; --bg-0: rgba(14,14,17,0);
-  --in: #1D1D21; --in-t: #EEEDF3; --in-m: rgba(255,255,255,.6); --in-edge: 0 0 0 1px rgba(255,255,255,.045);
-  --in-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 17'%3E%3Cpath d='M10 1H3.6C1.7 1 .9 3.2 2.3 4.4 5 6.6 8.2 8.4 9 16H10Z' fill='%231D1D21'/%3E%3Cpath d='M10 .5H3.6C1.2 .5 .2 3.3 1.95 4.8 4.6 7 7.7 8.8 8.5 16' fill='none' stroke='%23fff' stroke-opacity='.045'/%3E%3C/svg%3E");
+  --in: #27272B; --in-t: #EEEDF3; --in-m: rgba(255,255,255,.6); --in-line: var(--bg);
   background-image: url("adm-chat-d.png"); }
-.ms, .lqb { --q: #F2F0F7; --q-line: #5B2FD4; --q-who: #5B2FD4; --tag: #E6DEFB; --tag-t: #5B2FD4; }
-html.dk .ms, html.dk .lqb { --q: rgba(255,255,255,.06); --q-line: #9C82F0; --q-who: #B9A6F5; --tag: rgba(139,92,246,.22); --tag-t: #CDBBFF; }
-.ms.me, html.dk .ms.me { --q: rgba(0,0,0,.2); --q-line: rgba(255,255,255,.85); --q-who: #fff; --tag: rgba(255,255,255,.16); --tag-t: #F1EBFF; --in-m: rgba(255,255,255,.72); }
+.ms, .lqb { --q: #F2F0F7; --q-line: #5B2FD4; --q-who: #5B2FD4; --tag: #E6DEFB; --tag-t: #5B2FD4; --hit: #E6DEFB; }
+html.dk .ms, html.dk .lqb { --q: rgba(255,255,255,.06); --q-line: #9C82F0; --q-who: #B9A6F5; --tag: rgba(139,92,246,.22); --tag-t: #CDBBFF; --hit: #3B3353; }
+.ms.me, html.dk .ms.me { --q: rgba(0,0,0,.2); --q-line: rgba(255,255,255,.85); --q-who: #fff; --tag: rgba(255,255,255,.16); --tag-t: #F1EBFF; --hit: #7C55EA; --in-m: rgba(255,255,255,.72); }
 .sub.cht .pg { max-width: none; padding: 0; } /* the bar goes over the whole width; what is in it, the messages and the box keep to one column */
 /* who it is */
 .hh { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 10px; min-height: 70px; padding: 8px max(12px, calc(50% - 304px)); background: var(--card); box-shadow: 0 1px 0 #EFEFF2; }
@@ -776,12 +773,14 @@ html.dk .hh { box-shadow: 0 1px 0 rgba(255,255,255,.043); }
 .dys { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .dy { position: sticky; top: 80px; z-index: 2; align-self: center; margin: 12px 0 8px; padding: 5px 10px; border-radius: 8px; background: var(--card); box-shadow: var(--ring); font-size: 12px; font-weight: 500; line-height: 18px; color: #6B6B75; }
 html.dk .dy { color: #8F8F9C; }
-.ms { position: relative; max-width: 82%; padding: 10px 14px 8px; border-radius: 20px; background: var(--in); color: var(--in-t); box-shadow: var(--in-edge); font-size: 14px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: break-word; }
+.ms { position: relative; max-width: 82%; padding: 10px 14px 8px; border-radius: 20px; background: var(--in); color: var(--in-t); box-shadow: 0 0 0 1px var(--in-line); font-size: 14px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: break-word; }
 .ms.me { align-self: flex-end; background: var(--out); color: #fff; box-shadow: none; }
 .ms.gap { margin-top: 8px; }
-.ms.tail::before { content: ""; position: absolute; top: -1px; width: 10px; height: 17px; background: 0 0 / 100% 100% no-repeat; }
-.ms.tail { border-top-left-radius: 0; } .ms.tail::before { left: -9px; background-image: var(--in-tail); }
-.ms.me.tail { border-top-left-radius: 20px; border-top-right-radius: 0; } .ms.me.tail::before { left: auto; right: -9px; background-image: var(--out-tail); }
+/* the tail, exactly as in the app: in one line with the top, a small round tip, one straight line back to the side; ::before is the thin line round it */
+.ms.tail::after { content: ""; position: absolute; top: 0; left: -7px; width: 8px; height: 11px; background: inherit; clip-path: path("M9 -1H2.16V0A1.94 1.94 0 0 0 .68 3.19L7 10.67 9 13.04Z"); }
+.ms.me.tail::after { left: auto; right: -7px; clip-path: path("M-1 -1H5.84V0A1.94 1.94 0 0 1 7.32 3.19L1 10.67 -1 13.04Z"); }
+.ms.tail:not(.me)::before { content: ""; position: absolute; left: -8px; top: -1px; width: 8px; height: 14px; background: var(--in-line); clip-path: path("M9 -1H3.16V0A2.94 2.94 0 0 0 .92 4.84L8 13.22 9 14.4Z"); }
+.ms.tail { border-top-left-radius: 0; } .ms.me.tail { border-top-left-radius: 20px; border-top-right-radius: 0; }
 .ms em { float: right; display: inline-flex; align-items: center; gap: 3px; margin: 6px 0 -3px 12px; font-size: 11px; font-style: normal; line-height: 1; color: var(--in-m); }
 .ms em svg { width: 15px; height: 11px; }
 .hno { display: block; margin-left: auto; padding: 8px 6px; font-size: 13px; font-weight: 600; color: var(--red); }
@@ -797,10 +796,9 @@ html.dk .dy { color: #8F8F9C; }
 .ms > .tag { margin: 0 0 6px -2px; }
 /* what a message answers: a bar at its side, who, a few words. It lies close to the edges of its bubble */
 .ms.qt { min-width: min(300px, 82%); }
-.lq { position: relative; display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; background: var(--q); text-align: left; white-space: normal; }
+.lq { position: relative; display: flex; align-items: stretch; border-radius: 16px; overflow: hidden; background: var(--q); text-align: left; white-space: normal; }
 .lq::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--q-line); }
 .ms > .lq { width: calc(100% + 20px); margin: -6px -10px 8px; } .ms > .tag + .lq { margin-top: 0; }
-.ms.tail > .lq:first-child { border-top-left-radius: 6px; } .ms.me.tail > .lq:first-child { border-top-left-radius: 14px; border-top-right-radius: 6px; }
 .lt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 10px 7px 12px; font-size: 13px; line-height: 1.38; }
 .lt b { display: flex; align-items: center; gap: 6px; font-weight: 600; line-height: 1.25; color: var(--q-who); white-space: nowrap; }
 .lt b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -823,7 +821,7 @@ button.rpi::before { content: ""; position: absolute; inset: 0 -12px; }
 .ms:hover > .rpi, .rpi:focus-visible { opacity: 1; }
 .an .ms { touch-action: pan-y; }
 /* the box */
-.foot.hb { display: block; margin: 0; padding: 10px max(14px, calc(50% - 302px)) calc(12px + var(--safe)); background: linear-gradient(var(--bg-0), var(--bg) 38%); box-shadow: none; }
+.foot.hb { display: block; margin: 0; padding: 10px max(14px, calc(50% - 302px)) calc(12px + var(--safe)); background: linear-gradient(var(--bg-0), var(--bg) 38%); border-image: linear-gradient(var(--bg-0) 75%, var(--bg) 0) fill 0//0 0 1px; box-shadow: none; }
 html.kb .foot.hb { padding-bottom: 12px; }
 .qs { display: flex; gap: 8px; padding: 0 0 10px; } .qs .mc[disabled] { opacity: .5; pointer-events: none; }
 .hbx { display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 27px; background: var(--card); box-shadow: var(--ring); }
