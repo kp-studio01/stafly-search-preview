@@ -1,0 +1,41 @@
+17 chrome versionName=149.0.7827.5 keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+== his-first look39
+  inner 400x759 dpr 1.40625 screen 384x832
+  only opened: 400x759
+== his-low bars41
+  its settings: <boolean name="Chrome.BottomBar.Enabled" value="false" /> <boolean name="Chrome.Toolbar.TopAnchored" value="false" />
+  inner 400x817 dpr 1.40625 screen 384x832
+  the page: 1.351 px of the screen for one of its own, it starts at 66
+  at rest: inner 400x817 outer 384x832 screen 384x832 from 0,0 x0.961 strip 25 at most 25 | the page starts at 46.9 dp | the page knows: tall 817 line 792 room 0
+  Android about its keyboard: InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM // InsetsSourceControl: {3 mType=ime mSurfacePosition=Point(0, 66) mInsetsHint=Insets{left=0, top=0, right=0, bottom=421} mLeash=Surface(name=Surface(name=3bd01d1 InputMetho // mSource=InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM // mControl=InsetsSourceControl mId=3 mType=ime mLeash=Surface(name=Surface(name=3bd01d1 InputMethod#86)/@0xc08eca4 - animation-leash of insets_animation#166)/@0xedd8072 mIn
+  right | the comments, up | foot 792.4 to 496.3, the keyboard from 505; sinks 0, turns 0, 43 pictures | 0:792.4/817 1938:792.3/792 2158:498.8/792 2180:496.5/792 4757:496.3/792
+  right | the comments, away | foot 496.3 to 792.4, before all that 792.4; too low 0, turns 0, 95 pictures | 0:496.3/792 485:496.3/817 1468:792.4/817
+  right | the comments again, up | foot 792.4 to 496.3, the keyboard from 505; sinks 0, turns 0, 14 pictures | 0:792.4/817 1929:792.3/792 3621:496.3/792
+  right | the comments again, away | foot 496.3 to 792.4, before all that 792.4; too low 0, turns 0, 126 pictures | 0:496.3/792 1149:496.4/817 1206:611.1/817 1218:659.9/817 1513:792.4/817
+  right | Ask shops, up | foot 718.4 to 496.3, the keyboard from 505; sinks 0, turns 0, 14 pictures | 0:718.4/817 1808:718.3/792 1841:691.7/792 1851:638.4/792 3513:496.3/792
+  right | Ask shops, away | foot 496.3 to 718.4, before all that 718.4; too low 0, turns 0, 120 pictures | 1:496.3/792 458:496.3/817 1128:496.4/817 1211:619/817 1223:647.3/817 1586:718.4/817
+  right | What is wrong, up | foot 772.4 to 492.3, the keyboard from 505; sinks 0, turns 0, 22 pictures | 0:772.4/817 318:772.3/792 787:738.9/792 809:534.8/792 822:524.2/792 2582:492.3/792
+  right | What is wrong, away | foot 492.3 to 772.4, before all that 772.4; too low 0, turns 0, 121 pictures | 0:492.3/792 268:492.3/817 1571:492.4/817 1578:497.2/817 1697:744.1/817 1709:754.8/817 1993:772.4/817
+  right | What do you need?, up | foot 792.1 to 492, the keyboard from 505; sinks 0, turns 0, 13 pictures | 0:792.1/817 469:792/792 648:504.6/792 731:492/792
+  right | What do you need?, away | foot 492 to 792.1, before all that 792.1; too low 0, turns 0, 142 pictures | 0:492/792 311:492/817 1374:497.2/817 1727:792/817 1899:792.1/817
+  right | a chat, up | foot 792.1 to 492.9, the keyboard from 505; sinks 0, turns 0, 13 pictures | 0:792.1/817 42:791.4/817 764:514.9/505 1572:492.9/505
+  right | a chat, away | foot 492.9 to 791.4, before all that 792.1; too low 0, turns 0, 116 pictures | 0:492.9/505 346:769.4/817 1366:791.4/817
+  right | the chat again, up | foot 791.4 to 492.9, the keyboard from 505; sinks 0, turns 0, 15 pictures | 0:791.4/817 921:514.9/505 1566:492.9/505
+  right | the chat again, away | foot 492.9 to 791.4, before all that 791.4; too low 0, turns 0, 110 pictures | 0:492.9/505 140:769.4/817 1127:791.4/817
+  the page: 1.351 px of the screen for one of its own, it starts at 66
+  right | joining, up | foot 776.1 to 480, the keyboard from 505; sinks 0, turns 0, 16 pictures | 0:776.1/817 1071:776/792 2546:557.2/792 3550:480/792
+  right | joining, away | foot 480 to 776.1, before all that 776.1; too low 0, turns 0, 54 pictures | 0:480/792 303:480/817 1500:480.1/817 1562:643.4/817 1575:681.4/817 1643:746.1/817 1646:757.6/817 1732:775.9/817 1746:776.1/817
+  whole screen, the browser stands at [0,0][540,1170]
+  tasks: settings 13, browser 12
+  the phone knows: splitscreen / moveToSideStage <taskId> <SideStagePosition> / Move a task with given id in split-screen mode. / setSideStagePosition <SideStagePosition> / Sets the position of the side-stage. / switchSplitPosition / Reverses the split. / exitSplitScreen <taskId> / Exits split screen and leaves the provided split task on top.
+  asked: SERVICE com.android.systemui/.SystemUIService f0a8b27 pid=1153 user=0
+  Client:
+    Dump starting: 12-27 22:55:54.627
+
+    com.android.systemui.wmshell.WMShell:
+    -----------------------------------
+  with two apps, the browser stands at [0,0][540,578]: inner 400x379 outer 384x412 screen 384x832 from 0,0 x0.961 strip 0 at most 0 | the page starts at 46.9 dp | the page knows: tall 817 line 792 room 0
+  the page: 1.351 px of the screen for one of its own, it starts at 66
+  after a touch: inner 400x379 outer 384x412 screen 384x832 from 0,0 x0.961 strip 0 at most 0 | the page starts at 46.9 dp | the page knows: tall 379 line 379 room 0
+ALL RIGHT
+done
