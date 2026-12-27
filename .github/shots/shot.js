@@ -7,7 +7,7 @@ for(const theme of ['dark','light']) for(const [w,h,d,name] of [[390,844,2,'phon
   p.on('pageerror',e=>console.log('PAGEERR',e.message));
   await p.addInitScript(t=>{try{localStorage.setItem('stafly_sat','1');localStorage.setItem('stafly_theme',t);}catch(e){}},theme);
   await p.goto('http://localhost:8000/'+page,{waitUntil:'domcontentloaded'});await p.waitForTimeout(9000);
-  console.log(name,theme,'ready',await p.evaluate(()=>{try{return ready+' sat'+SAT+' '+JSON.stringify(window.SATG&&SATG[document.body.classList.contains('m-light')?'light':'dark'])}catch(e){return e.message}}));
+  console.log(name,theme,'ready',await p.evaluate(()=>{try{return (typeof ready==='undefined'?!!(map.getLayer&&map.getLayer('bg')):ready)+' sat'+SAT+' '+JSON.stringify(window.SATG&&SATG[document.body.classList.contains('m-light')?'light':'dark'])}catch(e){return e.message}}));
   for(const v of V[theme]){ if(name==='desk'&&!v.desk)continue;
     await p.evaluate(([t,g])=>{try{if(window.SATG)Object.assign(SATG[t],g);setSat(true);}catch(e){console.log(e.message)}},[theme,v.g||{}]);
     for(const z of (v.zooms||[16])){await p.evaluate(z=>{try{map.jumpTo({center:[4.5262,7.5185],zoom:z,pitch:42,bearing:-18});}catch(e){}},z);await p.waitForTimeout(z===16?5000:7000);

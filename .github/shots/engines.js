@@ -4,7 +4,7 @@ const pw=require('playwright');const fs=require('fs');const E=JSON.parse(fs.read
 const LOOK={iphone:['webkit',{...pw.devices['iPhone 13']}],small:['webkit',{...pw.devices['iPhone SE']}],safari:['webkit',{viewport:{width:1280,height:800}}],firefox:['firefox',{viewport:{width:1280,height:800}}],foxphone:['firefox',{viewport:{width:411,height:740},hasTouch:true}],chrome:['chromium',{viewport:{width:411,height:740},isMobile:true,hasTouch:true}],chromedk:['chromium',{viewport:{width:1280,height:800}}]};
 const out=[];const say=s=>{console.log(s);out.push(s);};
 // the pictures of the map's ground: how many are there, on their way or failed; full: waits until all of them are there
-const ground=p=>p.evaluate(()=>{const o={loaded:0,loading:0,errored:0};if(document.documentElement.classList.contains('no-map'))return{none:1};Object.values(map.style.sourceCaches[satId()]._tiles).forEach(t=>{o[t.state]=(o[t.state]||0)+1;});o.streets=map.getSource('ofm').loaded();o.ready=ready;return o;});
+const ground=p=>p.evaluate(()=>{const o={loaded:0,loading:0,errored:0};if(document.documentElement.classList.contains('no-map'))return{none:1};Object.values(map.style.sourceCaches[satId()]._tiles).forEach(t=>{o[t.state]=(o[t.state]||0)+1;});o.streets=map.getSource('ofm').loaded();o.ready=(typeof ready==='undefined'?!!(map.getLayer&&map.getLayer('bg')):ready);return o;});
 const full=async(p,ms)=>{let g;for(let i=0;i<ms/500;i++){g=await ground(p);if(g.none||g.loaded>7&&!g.loading&&!g.errored&&g.streets&&g.ready)break;await p.waitForTimeout(500);}return g;},whole=g=>g.none||g.loaded>7&&!g.loading&&!g.errored&&g.streets&&g.ready;
 const WALKS={
  // somebody who only looks around, on the real page
