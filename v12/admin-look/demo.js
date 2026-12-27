@@ -23,7 +23,8 @@
     shop("shawarma", "Shawarma Spot", "review", { kind: "food", tagline: "Hot shawarma till 10pm", logo: "food/shawarma.jpg", contactName: "Kunle Ajayi", email: "spot@example.test", ownerPhone: "2348000000105", area: "fajuyi", spot: "In front of Fajuyi Hall", reviewRequestedAt: iso(now - 3 * H), createdAt: iso(now - 26 * H), payout: { bankName: "Moniepoint", accountEnd: "5518", accountName: "KUNLE AJAYI" } }),
     shop("sweet", "Sweet Tooth Bakes", "setup", { kind: "food", contactName: "Ronke Alli", email: "sweettooth@example.test", ownerPhone: "2348000000109", area: "alumni", spot: "Shop 8", setup: steps(4), createdAt: iso(now - 1 * D) }),
     shop("gadgets", "Kunle Gadgets", "declined", { kind: "gadgets", contactName: "Kunle Dare", email: "kunle@example.test", ownerPhone: "2348000000110", area: "etf", spot: "Shop 3", why: "Add photos of your real items.", createdAt: iso(now - 4 * D), payout: { bankName: "Opay", accountEnd: "3307", accountName: "KUNLE DARE" } }),
-    shop("cuts", "Fresh Cuts Barbers", "paused", { kind: "services", businessType: "bookable", contactName: "Femi Ola", email: "cuts@example.test", ownerPhone: "2348000000107", area: "angola", spot: "Shop 6" })
+    shop("cuts", "Fresh Cuts Barbers", "paused", { kind: "services", businessType: "bookable", contactName: "Femi Ola", email: "cuts@example.test", ownerPhone: "2348000000107", area: "angola", spot: "Shop 6" }),
+    shop("wraps", "Mide Gift Wraps", "left", { kind: "services", tagline: "Gifts wrapped while you wait", contactName: "Mide Lawson", email: "mide@example.test", ownerPhone: "2348000000119", area: "etf", spot: "Shop 11", leftAt: now - 2 * D, approvedAt: iso(now - 15 * D), payout: { bankName: "Kuda", accountEnd: "7042", accountName: "MIDE LAWSON" } })
   ];
   sellers.splice.apply(sellers, [1, 0].concat(MADE.map(made)));
   // what a shop sells, its hours and how things get to the buyer
@@ -58,7 +59,8 @@
     shawarma: { pin: "7.51990,4.52060", hours: wk([[all7, 720, 1320]]), delivery: { on: true, fee: 300, zones: [500], pickup: true }, items: [it("Chicken shawarma", 3000, "food/shawarma.jpg"), it("Beef shawarma", 3000), it("Shawarma with double sausage", 3800)] },
     sweet: { pin: "7.51790,4.52210", hours: null, delivery: { on: false, fee: null, zones: [], pickup: false }, items: [it("Meat pie", 700)] },
     gadgets: { pin: "7.52010,4.51790", hours: null, delivery: { on: false, fee: null, zones: [], pickup: true }, items: [it("Phone charger", 4500), it("Earpiece", 2500)] },
-    cuts: { pin: "", hours: wk([[[1, 2, 3, 4, 5, 6], 540, 1200]]), delivery: { on: false, fee: null, zones: [], pickup: false }, items: [it("Low cut", 1500, "", 30), it("Shave", 1000, "", 15)] }
+    cuts: { pin: "", hours: wk([[[1, 2, 3, 4, 5, 6], 540, 1200]]), delivery: { on: false, fee: null, zones: [], pickup: false }, items: [it("Low cut", 1500, "", 30), it("Shave", 1000, "", 15)] },
+    wraps: { pin: "7.52020,4.51800", hours: wk([[[1, 2, 3, 4, 5, 6], 600, 1080]]), delivery: { on: false, fee: null, zones: [], pickup: true }, items: [it("Small box, wrapped", 1500), it("Large box, wrapped", 3000)] }
   };
   MADE.forEach(function (m) { INFO[m.id] = { pin: m.pin, hours: wk([[all7, m.open[0], m.open[1]]]), delivery: { on: true, fee: m.fee, zones: [], pickup: !!m.pickup }, cats: m.cats, items: m.items.map(function (x) { return it(x[0], x[1], PIC + m.id + "/" + x[2] + ".webp", x[4] || 0, m.cats[x[3]]); }) }; });
   var SH = {}; sellers.forEach(function (s) { SH[s.sellerId] = s; });
@@ -114,6 +116,11 @@
     book("d9x3w6", "Halima Sani", "2348030000232", "Knotless braids", 300, 22000, 3, 13, "booked", 20 * H),
     book("e2v5n8", "Funke Ola", "2348030000223", "Colour twists", 240, 20000, -2, 12, "done", 3 * D)
   ];
+  // who deleted their account: how long ago, how often. The owner of a shop that says "Owner left" is one of them
+  var LEFT = [["Peace Etim", 95 * M, 3], ["Ugo Nnamdi", 9 * D, 1]], BACK = { "Lola Bakare": 4, "Simi Coker": 1 };
+  function left() {
+    return LEFT.map(function (x) { return { phone: tel(x[0]), at: now - x[1], times: x[2] }; }).concat(sellers.filter(function (s) { return s.leftAt; }).map(function (s) { return { phone: s.ownerPhone, at: s.leftAt, times: 1 }; }));
+  }
   // everyone who joined, with or without an order
   function joined() {
     var m = {}, out = [];
@@ -123,7 +130,9 @@
       if (!m[p]) out.push({ phone: p, name: name, hall: w[0], sid: "", at: now - w[1] });
     });
     var tr = tried(); if (tr && tr.name && !m[tr.phone]) out.push({ phone: tr.phone, name: tr.name, hall: "", sid: "", at: tr.L[0].at });
-    sellers.forEach(function (s) { if (!s.own && s.ownerPhone) out.push({ phone: s.ownerPhone, name: s.contactName, hall: "", sid: s.sellerId, at: Date.parse(s.createdAt) - 30 * M }); });
+    out = out.filter(function (b) { return !LEFT.some(function (x) { return x[0] === b.name; }); });
+    out.forEach(function (b) { if (BACK[b.name]) b.back = BACK[b.name]; });
+    sellers.forEach(function (s) { if (!s.own && !s.leftAt && s.ownerPhone) out.push({ phone: s.ownerPhone, name: s.contactName, hall: "", sid: s.sellerId, at: Date.parse(s.createdAt) - 30 * M }); });
     return out.sort(function (a, b) { return b.at - a.at; });
   }
   var reports = [
@@ -302,7 +311,7 @@
   function get(p) {
     if (p === "/api/admin/console") return { settings: settings, sellers: sellers };
     if (p === "/api/admin/orders") { var l = ordersOut(); return { orders: l, bookings: bookings, days: 30, summary: summary(l) }; }
-    if (p === "/api/admin/buyers") { var j = joined(); return { total: j.length, buyers: j }; }
+    if (p === "/api/admin/buyers") { var j = joined(); return { total: j.length, buyers: j, left: left() }; }
     if (p.indexOf("/api/admin/shop/") === 0) { var id = decodeURIComponent(p.slice(16)), q = INFO[id], h = SH[id]; return q && h ? { sid: id, about: h.tagline || "", area: h.area, spot: h.spot, pin: q.pin, pickAt: "", hours: q.hours, open: h.status !== "paused", delivery: q.delivery, count: q.items.length, cats: q.cats || [], items: q.items } : null; }
     if (p === "/api/admin/posts") return postsOut();
     if (p.indexOf("/api/admin/posts/") === 0) { var a = p.slice(17).split("/").map(decodeURIComponent), x = postOf(a[0], a[1]); return x ? { post: postOut(x), comments: x.said.slice().sort(function (c, d) { return c.at - d.at; }) } : null; }
@@ -328,7 +337,7 @@
     if (p === "/api/admin/posts/stop") { stopShop(b.sid, b.days, b.why, "Owner"); logIt(b.days ? "Stopped a shop from posting for " + b.days + " day" + (b.days === 1 ? "" : "s") : "Let a shop post again", SH[b.sid].businessName); return { ok: true }; }
     if (p === "/api/admin/posts/rules") return setRules(b);
     if (p === "/api/admin/note") { SH[b.sellerId].note = b.note; logIt("Saved a note", SH[b.sellerId].businessName); return { ok: true }; }
-    if (p === "/api/admin/suspend-seller") { var x = SH[b.sellerId]; x.status = b.suspended ? "paused" : "live"; x.search = !b.suspended; logIt(b.suspended ? "Paused" : "Opened again", x.businessName); return { ok: true }; }
+    if (p === "/api/admin/suspend-seller") { var x = SH[b.sellerId]; x.status = b.suspended ? "paused" : x.leftAt ? "left" : "live"; x.search = !b.suspended && !x.leftAt; logIt(b.suspended ? "Paused" : "Opened again", x.businessName); return { ok: true }; }
     if (p === "/api/admin/delete-seller") { sellers = sellers.filter(function (s) { return s.sellerId !== b.sellerId; }); logIt("Deleted a shop"); return { ok: true }; }
     if (p === "/api/admin/connect-seller-whatsapp") { var w = SH[b.sellerId]; w.whatsapp = true; w.phoneNumberId = b.phoneNumberId; if (b.ownerPhoneNumber) w.ownerPhone = b.ownerPhoneNumber; return { ok: true }; }
     if (p === "/api/admin/settings") { Object.keys(b).forEach(function (k) { settings[k] = b[k]; }); return { ok: true, settings: settings }; }
