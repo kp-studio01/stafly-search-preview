@@ -1,0 +1,31 @@
+ios26-iPhone 17: started after 145 s
+ios26-iPhone 17: iOS 26.5, ready after 387 s
+ios26-iPhone-17 | the page starts at 0 62
+ios26-iPhone 17 | later | right | a dead spot, away 0 s | open after 45.8 s {"painted":250,"worker":8,"first":0,"read":8910,"drawn":8927,"saved":true} | (the phone told it only when the network was back)
+ios26-iPhone 17 | later |   waited for {"all":8115,"ready":8910,"files":["dm-sans 101 0 0 157","qrcode 8095 0 8193 8246","maplibre-gl 8132 0 8269 8275"]}
+ios26-iPhone 17 | later | right | nobody there, away 0 s | open after 7 s {"painted":266,"worker":3,"first":0,"read":1039,"drawn":1066,"saved":true}
+ios26-iPhone 17 | later | right | a dead spot, away 0 s | open after 154.2 s {"painted":198,"worker":6,"first":0,"read":8286,"drawn":8297,"saved":true} | (the phone told it only when the network was back)
+ios26-iPhone 17 | later |   waited for {"all":8082,"ready":8286,"files":["dm-sans 84 0 0 94","maplibre-gl 8081 0 8104 8105","qrcode 8081 0 8106 8179"]}
+ios26-iPhone 17 | later | right | nobody there, away 0 s | open after 13.4 s {"painted":1882,"worker":2,"first":0,"read":2051,"drawn":2080,"saved":true}
+ios26-iPhone 17 | later | right | a dead spot, away 1 s | open after 36.2 s {"painted":255,"worker":8,"first":0,"read":8521,"drawn":8545,"saved":true}
+ios26-iPhone 17 | later |   waited for {"all":8128,"ready":8521,"files":["dm-sans 138 0 0 145","maplibre-gl 8126 0 8169 8174","qrcode 8128 0 8183 8324"]}
+ios26-iPhone 17 | later | right | nobody there, away 1 s | open after 4.9 s {"painted":163,"worker":2,"first":0,"read":680,"drawn":703,"saved":true}
+ios26-iPhone 17 | later | right | a dead spot, away 10.5 s | open after 48.8 s {"painted":434,"worker":15,"first":0,"read":8739,"drawn":8760,"saved":true} | (the phone told it only when the network was back)
+ios26-iPhone 17 | later |   waited for {"all":8154,"ready":8739,"files":["dm-sans 256 0 0 270","maplibre-gl 8139 0 8175 8189","qrcode 8153 0 8187 8399"]}
+ios26-iPhone 17 | later | right | nobody there, away 10.5 s | open after 16.4 s {"painted":1396,"worker":10,"first":0,"read":2828,"drawn":2867,"saved":true}
+ios26-iPhone 17 | later | right | a dead spot, away 20 s | open after 25.2 s {"painted":470,"worker":6,"first":0,"read":14961,"drawn":15005,"saved":true}
+ios26-iPhone 17 | later |   waited for {"all":8109,"ready":14961,"files":["dm-sans 254 0 0 331","qrcode 8106 0 8142 8144","maplibre-gl 8155 0 8204 8210"]}
+ios26-iPhone 17 | later | right | nobody there, away 20 s | open after 6.5 s {"painted":1417,"worker":6,"first":0,"read":2020,"drawn":2036,"saved":true}
+ios26-iPhone 17 | later | a very first visit, number 1
+ios26-iPhone 17 | later | right | a dead spot, away 0 s | open after 14.5 s {"painted":146,"worker":1,"first":0,"read":8538,"drawn":8557,"saved":true}
+ios26-iPhone 17 | later | a very first visit, number 2
+ios26-iPhone 17 | later | right | a dead spot, away 1.5 s | open after 16.3 s {"painted":1155,"worker":2,"first":0,"read":9870,"drawn":9886,"saved":true}
+ios26-iPhone 17 | later | a very first visit, number 3
+ios26-iPhone 17 | later | right | a dead spot, away 0 s | open after 16.1 s {"painted":233,"worker":4,"first":0,"read":8563,"drawn":8593,"saved":true}
+ios26-iPhone 17 | later | a very first visit, number 4
+ios26-iPhone 17 | later | right | a dead spot, away 1.5 s | open after 17.1 s {"painted":147,"worker":1,"first":0,"read":8663,"drawn":8682,"saved":true}
+ios26-iPhone 17 | later | a very first visit, number 5
+ios26-iPhone 17 | later | right | a dead spot, away 0 s | open after 16.4 s {"painted":181,"worker":1,"first":0,"read":8712,"drawn":8740,"saved":true}
+ios26-iPhone 17 | later | a very first visit, number 6
+ios26-iPhone 17 | later | right | a dead spot, away 1.5 s | open after 15.3 s {"painted":1197,"worker":6,"first":0,"read":9630,"drawn":9651,"saved":true}
+ios26-iPhone 17 | later | 16 of 16 visits right

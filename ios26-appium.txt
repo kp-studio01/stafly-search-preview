@@ -1,0 +1,2 @@
+[38;5;202m[3ed6e2a0][0m[38;5;224m[XCUITestDriver@9895][0m Reset: failed to terminate Simulator application with id "com.apple.mobilesafari"
+[38;5;202m[3ed6e2a0][0m[38;5;87m[RemoteDebugger][0m Page '1' for app 'PID:7700' is not ready after 8080.530334ms. Continuing anyway
