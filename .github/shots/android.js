@@ -45,6 +45,7 @@ const WALKS = {
   /* the comments and every sheet with a field, with the phone's own keyboard (fields30.js) */
   async fields31(p, name) { await require('./fields31.js')(p, name, { adb, say, verdict, tap, place, wait, step, ime, imeTop, film, at: () => [DPR, TOP] }); },
   async help32(p, name) { await require('./help32.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
+  async box33(p, name) { await require('./box33.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async tap31(p, name) { await require('./tap31.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async unsent28(p, name) { await require('./unsent28.js')(p, name, { adb, say, verdict, tap, place, wait, url: p.url().split('#')[0], ime }); },
   async slow28(p, name, what = 'slow28') { const line = require('./slowline.js')(3128, /github\.io$|arcgis|openfreemap|fonts\.g|onrender/); adb('shell settings put global http_proxy 10.0.2.2:3128'); try { await wait(4000); await p.context().unrouteAll(); await p.reload({ timeout: 120000 }); await p.waitForFunction(() => !document.getElementById('boot') && !!window.m2Nav, null, { timeout: 120000 }); await wait(8000);
