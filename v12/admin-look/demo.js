@@ -85,11 +85,13 @@
     order("SW-FULL-C9X2JM", "fullbar", "David Okon", "2348030000209", [J("Fast charger", 14500)], 0, "delivered", 26 * H, { pickup: true }),
     order("SW-CHOP-L4V6QT", "chopyard", "Grace Udo", "2348030000210", [J("Jollof and chicken", 3000)], 500, "pending", 50 * M, { status: "pending", hall: "Fajuyi Hall" })
   ];
+  // everybody has one name and one number, wherever they turn up: the end of the number is in PH, or it goes by the place in the lists P and Q
+  var P = ["Tolu Adeyemi", "Chidera Okafor", "Samuel Kalu", "Funke Ola", "Ifeoluwa Ade", "Bisi Lawal", "Kunle Bello", "Ada Nwosu", "Zainab Musa", "Femi Johnson", "Grace Udo", "David Okon", "Halima Sani", "Emeka Obi", "Seun Akin", "Blessing Eze", "Tobi Alade", "Ruth Danjuma", "Yusuf Bala", "Kemi Oni", "Ngozi Eke", "Dayo Fash", "Simi Coker", "Ugo Nnamdi", "Lola Bakare", "Peace Etim"], Q = ["Nneka Ibe", "Wale Ojo", "Sade Balogun", "Uche Obi"];
+  var PH = { "Chidera Okafor": 201, "Ifeoluwa Ade": 202, "Bisi Lawal": 203, "Kunle Bello": 204, "Tolu Adeyemi": 205, "Femi Johnson": 207, "Zainab Musa": 208, "David Okon": 209, "Grace Udo": 210, "Ngozi Eke": 211 };
+  function tel(name) { var i = P.indexOf(name); if (i < 0 && Q.indexOf(name) < 0) Q.push(name); return "2348030000" + (PH[name] || (i > -1 ? 220 + i : 250 + Q.indexOf(name))); }
   // made-up history: a month of finished orders, so Analytics has something to show
   (function () {
     var x = 7, r = function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
-    var P = ["Tolu Adeyemi", "Chidera Okafor", "Samuel Kalu", "Funke Ola", "Ifeoluwa Ade", "Bisi Lawal", "Kunle Bello", "Ada Nwosu", "Zainab Musa", "Femi Johnson", "Grace Udo", "David Okon", "Halima Sani", "Emeka Obi", "Seun Akin", "Blessing Eze", "Tobi Alade", "Ruth Danjuma", "Yusuf Bala", "Kemi Oni", "Ngozi Eke", "Dayo Fash", "Simi Coker", "Ugo Nnamdi", "Lola Bakare", "Peace Etim"];
-    var PH = { "Chidera Okafor": 201, "Ifeoluwa Ade": 202, "Bisi Lawal": 203, "Kunle Bello": 204, "Tolu Adeyemi": 205, "Femi Johnson": 207, "Zainab Musa": 208, "David Okon": 209, "Grace Udo": 210, "Ngozi Eke": 211 };
     var HL = ["Moremi Hall", "Awolowo Hall", "Fajuyi Hall", "Moremi Hall", "Mozambique Hall", "Angola Hall", "Awolowo Hall"], HR = [9, 11, 12, 12, 13, 13, 14, 15, 17, 18, 18, 19, 20];
     var M2 = { seller1: [["Fried rice and turkey", 3000], ["Jollof rice and chicken", 2500], ["Bottled water", 200]], chopyard: [["Jollof and chicken", 3000], ["Vegetable fried rice", 2300], ["Chicken shawarma", 3000], ["Zobo", 1000]], tomi: [["Cupcake box (6)", 9000], ["Chocolate slice", 2800], ["Brownies (6)", 4500]], sole: [["White canvas", 14000], ["Brown house slides", 7500]], wura: [["Camel T-shirt", 6000], ["Yellow wrap dress", 15000]], fullbar: [["Strong USB cable", 4000], ["Fast charger", 14500]] };
     var SD = ["chopyard", "seller1", "chopyard", "fullbar", "tomi", "wura", "chopyard", "sole", "tomi"], day0 = Math.floor((now + H) / D) * D - H, n = 0;
@@ -98,7 +100,7 @@
       for (var i = 0; i < k; i++) {
         var t = day0 - d * D + HR[Math.floor(r() * HR.length)] * H + Math.floor(r() * 59) * M; if (t > now - 6 * H) continue;
         var sid = SD[Math.floor(r() * SD.length)], pool = d > 6 ? 19 : P.length, bi = Math.floor(Math.pow(r(), 1.7) * pool), m = M2[sid][Math.floor(r() * M2[sid].length)], q = m[1] === 200 ? 4 : r() > .8 && m[1] < 5000 ? 2 : 1, fee = { seller1: 300, tomi: 700 }[sid] || 500, pick = sid === "wura" || sid === "fullbar", hall = HL[(bi + (r() > .8 ? 1 : 0)) % HL.length];
-        orders.push(order("SW-DEMO-" + ("00000" + (++n * 7919 % 1000000).toString(36).toUpperCase()).slice(-6), sid, P[bi], "2348030000" + (PH[P[bi]] || 220 + bi), [J(m[0], m[1], q)], pick ? 0 : fee, "delivered", now - t, pick ? { pickup: true } : { hall: hall }));
+        orders.push(order("SW-DEMO-" + ("00000" + (++n * 7919 % 1000000).toString(36).toUpperCase()).slice(-6), sid, P[bi], tel(P[bi]), [J(m[0], m[1], q)], pick ? 0 : fee, "delivered", now - t, pick ? { pickup: true } : { hall: hall }));
       }
     }
   })();
@@ -116,14 +118,26 @@
   function joined() {
     var m = {}, out = [];
     orders.forEach(function (o) { var t = Date.parse(o.createdAt); if (!m[o.phone]) out.push(m[o.phone] = { phone: o.phone, name: o.buyer, hall: o.hall, sid: "", at: t }); m[o.phone].at = Math.min(m[o.phone].at, t); if (!m[o.phone].hall) m[o.phone].hall = o.hall; });
-    [["Nneka Ibe", 241, "Moremi Hall", 25 * M], ["Wale Ojo", 242, "Awolowo Hall", 5 * H], ["Sade Balogun", 243, "Off campus", 30 * H]].forEach(function (x) { out.push({ phone: "2348030000" + x[1], name: x[0], hall: x[2], sid: "", at: now - x[3] }); });
+    P.concat(Q).forEach(function (name, i) { // the others joined and have not ordered: the first three of Q this week, the rest before
+      var p = tel(name), q = i - P.length, w = [["Moremi Hall", 25 * M], ["Awolowo Hall", 5 * H], ["Off campus", 30 * H]][q] || [["Fajuyi Hall", "Moremi Hall", "Angola Hall", "Off campus", "Awolowo Hall"][i % 5], (8 + i * 7 % 19) * D + i * 37 * M];
+      if (!m[p]) out.push({ phone: p, name: name, hall: w[0], sid: "", at: now - w[1] });
+    });
     sellers.forEach(function (s) { if (!s.own && s.ownerPhone) out.push({ phone: s.ownerPhone, name: s.contactName, hall: "", sid: s.sellerId, at: Date.parse(s.createdAt) - 30 * M }); });
     return out.sort(function (a, b) { return b.at - a.at; });
   }
   var reports = [
-    { id: "a1b2c3d4e5f6", kind: "report", title: "Order never came", shop: "Fullbar Gadgets", sid: "fullbar", detail: "Paid at 1 PM for a charger. Nobody answered my messages.", phone: "2348030000211", buyer: "Ngozi Eke", at: iso(now - 55 * M) },
-    { id: "b7c8d9e0f1a2", kind: "report", title: "Rude reply", shop: "Chop Yard", sid: "chopyard", detail: "The seller shouted at me when I asked about my change.", phone: "2348030000212", buyer: "Uche Obi", at: iso(now - 2 * D) }
+    { id: "a1b2c3d4e5f6", kind: "report", title: "Order never came", shop: "Fullbar Gadgets", sid: "fullbar", detail: "I paid for a charger. Nobody answers me any more.", phone: tel("Ngozi Eke"), at: iso(now - 55 * M) },
+    { id: "b7c8d9e0f1a2", kind: "report", title: "Rude reply", shop: "Chop Yard", sid: "chopyard", detail: "The seller shouted at me when I asked about my change.", phone: tel("Uche Obi"), at: iso(now - 2 * D) }
   ];
+  // the last messages of the chats these came from: [who, minutes before the report, words, photo, the post it was about]
+  var TALKS = {
+    a1b2c3d4e5f6: [["visitor", 214, "Hello. Do you have a fast charger for Samsung?"], ["amara", 214, "Hello! Yes, we have one for \u20A614,500. It works with Samsung and iPhone."], ["amara", 214, "", "fullbar/fast-charger"], ["visitor", 209, "Ok. I will pay now"], ["visitor", 196, "I have paid"],
+      ["owner", 188, "Seen, thank you. I'm bringing it to Moremi now."], ["visitor", 121, "I'm outside. Where are you?"], ["visitor", 84, "Are you still coming?"], ["visitor", 41, "Please answer me. I need it today"], ["visitor", 3, "If nobody answers I will report this"]],
+    b7c8d9e0f1a2: [["visitor", 95, "Is this one still there?", "", { t: "Ten wings for \u20A61,000. Today only.", post: 1 }], ["amara", 95, "Yes, it is! Ten wings are \u20A61,000. Should we bring them to you?"], ["visitor", 90, "Yes please, to Fajuyi"], ["visitor", 61, "The rider says he has no change. It remains \u20A6500"],
+      ["owner", 44, "Then come and take it yourself"], ["visitor", 42, "That is not nice. You said delivery"], ["owner", 40, "Is it because of 500 naira that you are disturbing me?"]]
+  };
+  reports.forEach(function (r) { if (TALKS[r.id]) r.talk = TALKS[r.id].length; });
+  function talkOut(id) { var r = reports.filter(function (x) { return x.id === id; })[0]; if (!r || !TALKS[id]) return null; logIt("Read a reported chat", r.shop); return { talk: TALKS[id].map(function (m) { return Object.assign({ role: m[0], at: Date.parse(r.at) - m[1] * M, text: m[2], img: m[3] ? PIC + m[3] + ".webp" : "" }, m[4] && { live: m[4] }); }) }; }
   var states = { "r:b7c8d9e0f1a2": { state: "done", note: "Spoke to Kemi. She apologised and refunded the ₦500 change.", by: "Peter", at: now - 40 * H } };
   function mins(t) { return Math.round((now - t) / M); }
   function dur(m) { return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60 ? (m % 60) + " min" : "").trim(); }
@@ -187,33 +201,34 @@
   function addPost(m, live, p) { // p: [minutes ago, photos, likes, words, comments [who, minutes ago, words, answers [minutes ago, words, who], likes], name]
     var id = m.id + "-" + (p[5] || p[1][0]), at = now - p[0] * M, v = views(p[2], id), said = [], n = 0;
     (p[4] || []).forEach(function (c) {
-      var c1 = "c" + ++n; said.push({ c: c1, to: "", w: c[0], own: 0, t: c[2], at: now - c[1] * M, likes: c[4] || 0, st: "", reports: [], check: false });
-      (c[3] || []).forEach(function (a) { said.push({ c: "c" + ++n, to: c1, w: a[2] || m.name, own: a[2] ? 0 : 1, t: a[1], at: now - a[0] * M, likes: 0, st: "", reports: [], check: false }); });
+      var c1 = "c" + ++n; said.push({ c: c1, to: "", w: c[0], phone: tel(c[0]), t: c[2], at: now - c[1] * M, likes: c[4] || 0, st: "", reports: [], check: false });
+      (c[3] || []).forEach(function (a) { said.push(Object.assign({ c: "c" + ++n, to: c1, w: a[2] || m.name, t: a[1], at: now - a[0] * M, likes: 0, st: "", reports: [], check: false }, a[2] && { phone: tel(a[2]) })); });
     });
     var x = { sid: m.id, shop: m.name, id: id, kind: live ? "live" : "post", text: p[3], at: at, till: at + (live ? rules.liveHours * H : rules.postDays * D), photos: p[1].map(function (f) { return PIC + m.id + "/" + f + ".webp"; }), likes: p[2], said: said, seen: v, opened: Math.round(v * .24), asked: Math.round(v * .05), ordered: Math.round(v * .018), st: "", reports: [], check: false };
     POSTS.push(x); return x;
   }
   MADE.forEach(function (m) { m.live.forEach(function (p) { addPost(m, 1, p); }); m.posts.forEach(function (p) { addPost(m, 0, p); }); });
-  function rep(x, l) { x.reports = l.map(function (r) { return { why: r[0], note: r[1], at: now - r[2] * M }; }); x.check = true; return x; } // newest first
+  function by(r) { return Object.assign({ why: r[0], note: r[1], at: now - r[2] * M }, r[3] ? { phone: tel(r[3]) } : { guest: 1 }); } // [why, what they said, minutes ago, who; nobody = not signed in]
+  function rep(x, l) { x.reports = l.map(by); x.check = true; return x; } // newest first
   function madeBy(id) { return MADE.filter(function (m) { return m.id === id; })[0]; }
   function postOf(sid, id) { return POSTS.filter(function (x) { return x.sid === sid && x.id === id; })[0]; }
   (function () {
     // three different people reported it: hidden until somebody has looked
-    var x = rep(addPost(madeBy("fullbar"), 0, [330, ["power-bank"], 3, "Power banks for \u20A62,000. Pay me first, I bring it tomorrow.", [["Yusuf Bala", 260, "I paid. When are you coming?"]], "cheap"]), [["scam", "He does not answer any more.", 14], ["scam", "I paid yesterday. Nobody came.", 38], ["wrong", "In the shop it is \u20A618,000.", 95]]); x.st = "wait"; x.ordered = 0;
+    var x = rep(addPost(madeBy("fullbar"), 0, [330, ["power-bank"], 3, "Power banks for \u20A62,000. Pay me first, I bring it tomorrow.", [["Yusuf Bala", 260, "I paid. When are you coming?"]], "cheap"]), [["scam", "He does not answer any more.", 14, "Yusuf Bala"], ["scam", "I paid yesterday. Nobody came.", 38, "Ifeoluwa Ade"], ["wrong", "In the shop it is \u20A618,000.", 95, "Kunle Bello"]]); x.st = "wait"; x.ordered = 0;
     // one report: everybody still sees it
-    rep(postOf("sole", "sole-match-day"), [["wrong", "They asked me for \u20A630,000 in the shop.", 52]]);
+    rep(postOf("sole", "sole-match-day"), [["wrong", "They asked me for \u20A630,000 in the shop.", 52, "Tobi Alade"], ["spam", "", 130]]);
     // taken down by the team, and its shop asks for a second look
-    x = addPost(madeBy("chopyard"), 0, [2.3 * 1440, ["wings"], 9, "Ten wings for \u20A61,000. Today only.", []]); x.reports = [{ why: "wrong", note: "It was \u20A66,000 when I came.", at: now - 3 * H }];
+    x = addPost(madeBy("chopyard"), 0, [2.3 * 1440, ["wings"], 9, "Ten wings for \u20A61,000. Today only.", []]); x.reports = [by(["wrong", "It was \u20A66,000 when I came.", 180, "Tobi Alade"])];
     x.st = "down"; x.why = "Wrong price or item"; x.by = "Tunde Bakare"; x.when = now - 2.5 * H; x.ask = { t: "It was only on Thursday, from 12 to 2. I forgot to write the time. Please look again.", at: now - 70 * M, no: 0 }; x.check = true;
     // taken down, nothing more to do
-    x = addPost(madeBy("wura"), 0, [6.2 * 1440, ["mint-chain-bag"], 4, "The real big brand, \u20A69,000. Nobody can tell.", [], "brand"]); x.st = "down"; x.why = "Scam or fake"; x.by = "Owner"; x.when = now - 5.6 * D; x.reports = [{ why: "scam", note: "", at: now - 5.8 * D }];
+    x = addPost(madeBy("wura"), 0, [6.2 * 1440, ["mint-chain-bag"], 4, "The real big brand, \u20A69,000. Nobody can tell.", [], "brand"]); x.st = "down"; x.why = "Scam or fake"; x.by = "Owner"; x.when = now - 5.6 * D; x.reports = [by(["scam", "", 5.8 * 1440, "Bisi Lawal"])];
   })();
   function out(o, no) { var r = JSON.parse(JSON.stringify(o)); no.forEach(function (k) { delete r[k]; }); return r; }
   function postOut(x) { var r = out(x, ["said"]); r.comments = x.said.length; return r; }
   function newest(a, b) { return b.at - a.at; }
   function postsOut() {
     var shown = POSTS.filter(function (x) { return SH[x.sid] && SH[x.sid].status === "live" && x.till > Date.now(); }), cs = [];
-    shown.forEach(function (x) { x.said.forEach(function (c) { if (c.reports.length || c.st) { var r = out(c, ["own", "likes", "to"]); r.sid = x.sid; r.shop = x.shop; r.id = x.id; r.post = x.text; cs.push(r); } }); });
+    shown.forEach(function (x) { x.said.forEach(function (c) { if (c.reports.length || c.st) { var r = out(c, ["likes", "to"]); r.sid = x.sid; r.shop = x.shop; r.id = x.id; r.post = x.text; cs.push(r); } }); });
     STOPS = STOPS.filter(function (s) { return s.till > Date.now(); });
     return { posts: shown.map(postOut).sort(newest), comments: cs.sort(newest), stops: STOPS, rules: rules, limits: LIM, reasons: REASONS };
   }
@@ -245,6 +260,7 @@
     if (p === "/api/admin/posts") return postsOut();
     if (p.indexOf("/api/admin/posts/") === 0) { var a = p.slice(17).split("/").map(decodeURIComponent), x = postOf(a[0], a[1]); return x ? { post: postOut(x), comments: x.said.slice().sort(function (c, d) { return c.at - d.at; }) } : null; }
     if (p === "/api/admin/problems") return { problems: problems() };
+    if (/^\/api\/admin\/problems\/.+\/talk$/.test(p)) return talkOut(decodeURIComponent(p.split("/")[4]).replace(/^r:/, ""));
     if (p === "/api/admin/me") return me;
     if (p === "/api/admin/team") return team;
     if (p === "/api/admin/requests") return { requests: [] };
@@ -281,7 +297,7 @@
     if (path.indexOf("/api/") !== 0) return real(u, o);
     var method = (o && o.method || "GET").toUpperCase(), body = null, status = 200, out;
     try { body = o && typeof o.body === "string" ? JSON.parse(o.body) : null; } catch (e) {}
-    try { out = method === "GET" ? get(path) : act(path, body); if (out == null) { status = 404; out = { error: "Not found" }; } }
+    try { out = method === "GET" ? get(path) : act(path, body); if (out == null) { status = 404; out = { error: /\/talk$/.test(path.split("?")[0]) ? "These messages are gone." : "Not found" }; } }
     catch (e) { status = 400; out = { error: String(e) }; }
     return new Promise(function (res) { setTimeout(function () { res(new Response(JSON.stringify(out), { status: status, headers: { "Content-Type": "application/json" } })); }, 120); });
   };

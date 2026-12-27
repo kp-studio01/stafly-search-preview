@@ -144,6 +144,7 @@ html.dk .sw > i { background-image: linear-gradient(rgba(255,255,255,.05), rgba(
 .emp .ei { width: 56px; height: 56px; border-radius: 50%; background: var(--soft); box-shadow: var(--softring); display: grid; place-items: center; margin-bottom: 14px; }
 .emp b { font-size: 16px; font-weight: 600; }
 .emp p { margin: 4px 0 0; font-size: 13.5px; color: var(--mut); max-width: 300px; }
+.emp > .btn { margin-top: 16px; }
 
 /* cards used on inner pages */
 .card { background: var(--card); border-radius: 24px; box-shadow: var(--ring); margin: 0 0 12px; }
@@ -721,6 +722,25 @@ html:not(.dk) .mc.on { background: linear-gradient(#6339DB, #572ED0); color: #ff
 .row.cm .tx > b { font-size: 15px; margin: 0 0 1px; } .row.cm .tx > b small { margin-left: 4px; font-size: 12.5px; font-weight: 400; color: var(--mut); }
 .row.cm .tx > span { display: block; font-size: 14.5px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
 .row.cm .tx > .os { display: inline-block; margin-top: 7px; font-size: 11.5px; line-height: 16px; color: var(--badgeink); }
+div.row.cm:active { transform: none; }
+.sht .lst { background: var(--field); box-shadow: none; padding: 2px 12px; border-radius: 18px; }
+/* a chat that was reported, as in Search: the buyer's bubbles purple at the right, the shop's at the left (.ms = a message) */
+.ch { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 20px; }
+.ch > .dl { align-self: center; margin: 14px 0 4px; }
+.ch > small { margin: 12px 14px 4px; font-size: 12.5px; color: var(--mut); }
+.ch > .me { align-self: flex-end; }
+.ch .ms { display: flow-root; max-width: 82%; padding: 10px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--ring); font-size: 15px; line-height: 21px; overflow-wrap: anywhere; white-space: pre-line; }
+.ch .ms + .ms { margin-top: 4px; }
+.ch .ms.me { background: var(--thumb); color: #fff; box-shadow: none; }
+.ch em { float: right; margin: 5px 0 -2px 12px; font-size: 11.5px; line-height: 15px; font-style: normal; color: var(--mut); }
+.ch .me em { color: rgba(255,255,255,.72); }
+.ch q { display: block; margin: 0 -4px 7px; padding: 7px 10px; border-radius: 12px; background: var(--field); font-size: 13.5px; line-height: 18px; quotes: none; }
+.ch .me q { background: rgba(255,255,255,.14); }
+.ch .ms.pic { padding: 5px 5px 8px; }
+.ch .pic button { display: block; border-radius: 16px; }
+.ch .pic img { display: block; width: 210px; height: 210px; object-fit: cover; border-radius: 16px; background: var(--field); }
+.ch .pic span { padding: 0 9px; }
+.ch .pic em { margin-top: 7px; padding-right: 9px; }
 .sht .opt .logo { width: 44px; height: 44px; border-radius: 12px !important; }
 /* the rules: less, the number, more. The number keeps its width, so the button stays under the finger */
 .opt.rl { padding: 9px 8px 9px 12px; min-height: 60px; }
