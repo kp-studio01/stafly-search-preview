@@ -5,6 +5,7 @@ const V = JSON.parse(fs.readFileSync('.github/shots/variants.json', 'utf8')).and
 const say = (s) => { OUT.push(s); console.log(s); fs.writeFileSync('shots/android.txt', OUT.join('\n') + '\n'); };
 const adb = (c) => execSync('adb ' + c, { encoding: 'utf8', maxBuffer: 1 << 26 }), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const KIND = process.env.KIND || 'android', NEW = KIND === 'android159' || V.chromium && KIND === 'android', PKG = NEW ? 'org.chromium.chrome' : 'com.android.chrome';   /* KIND: android = with the newest Chromium when variants.json names one; android159 = with a Chromium 159; android133, android17 = the Chrome that is in that Android */
+if (V.by && V.by[KIND]) V.pages = V.by[KIND];   /* pages of its own for this kind of phone */
 let DPR = 2.625, TOP = 0;
 /* in the page: every picture, where the card, the field and the seen part of the page are */
 const watch = () => { window.__log = []; const t0 = performance.now(); window.__t0 = t0; const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; };
@@ -50,6 +51,7 @@ const WALKS = {
   async box33(p, name) { await require('./box33.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   /* a browser's own bars at the bottom. In variants.json such a page has a fourth thing: {args: what Chrome is started with, prefs: its own settings} */
   async bars39(p, name) { process.env.PKG = PKG; await require('./bars39.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
+  async bars41(p, name) { process.env.PKG = PKG; await require('./bars41.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async look39(p, name) { say('  only opened: ' + await p.evaluate(() => innerWidth + 'x' + innerHeight)); adb(`exec-out screencap -p > shots/android-${name}-look.png`); },
   async again34(p, name) { await require('./again34.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async why35(p, name) { await require('./why35.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
