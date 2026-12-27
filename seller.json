@@ -1,10 +1,9 @@
 {
   "devices": [
-    { "name": "a17", "api": "37.2" },
-    { "name": "a15", "api": "35" },
-    { "name": "a13", "api": "33" },
-    { "name": "a11", "api": "30" },
-    { "name": "a9", "api": "28" },
-    { "name": "a8", "api": "26" }
+    { "name": "a13q", "api": "33", "walk": "buy" },
+    { "name": "a13v", "api": "33", "walk": "buy", "more": "-feature -Vulkan" },
+    { "name": "a15v", "api": "35", "walk": "buy", "more": "-feature -Vulkan" },
+    { "name": "a11q", "api": "30", "walk": "buy" },
+    { "name": "a9q", "api": "28", "walk": "buy" }
   ]
 }
