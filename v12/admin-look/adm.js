@@ -501,23 +501,62 @@
     if (!t.w && !t.l && !t.e) {
       t.w = 1; api("/api/admin/problems/" + encodeURIComponent(id) + "/talk").then(function (d) { t.l = d.talk; }, function (e) { t.e = e; }).then(function () { t.w = 0; if (L.sub === "talk/" + id) renderSub(); });
     }
-    put(el, subHead("Their chat") + (t.e ? t.e.status < 500 ? emp("message-circle", esc(t.e.message), "") : emp("message-circle", "Couldn\u2019t load them", "", '<button type="button" class="btn" data-tktry="' + esc(id) + '">Try again</button>')
-      : '<div class="ch">' + chat((t.l || []).map(function (m) {
-        var me = m.role === "visitor";
-        return { me: me, w: me ? (b && b.name) || "Buyer" : m.role === "owner" ? p.shop : "Amara", q: m.live && m.live.t, img: m.img, t: m.text || m.caption, at: m.at };
-      })) + "</div>"));
+    if (t.e) {
+      put(el, subHead("Their chat") + (t.e.status < 500 ? emp("message-circle", esc(t.e.message), "") : emp("message-circle", "Couldn\u2019t load them", "", '<button type="button" class="btn" data-tktry="' + esc(id) + '">Try again</button>')));
+      return;
+    }
+    put(el, chatBar(b ? "buyer/" + b.key : "", pFace(b), (b && b.name) || "Buyer", "With " + (p.shop || "a shop")) + (!t.l ? CHATW : '<div class="ch">' + chat(t.l.map(function (m) {
+      var me = m.role === "visitor";
+      return { me: me, w: me ? (b && b.name) || "Buyer" : m.role === "owner" ? p.shop : "Amara", q: m.live && { w: p.shop, tag: m.live.post ? "Post" : "Live post", t: m.live.t }, img: m.img, t: m.text || m.caption, at: m.at };
+    })) + "</div>"));
   }
-  // The messages of a chat, as in Search: the day, whose they are when that changes, the bubbles. A message = { me: 1 = at the right, w: the name over it,
-  // q: the words it answers, o: what it is about, img: a photo, t: the words, at, cls }
-  function chat(l) {
-    var d0 = "", who = "";
-    return l.map(function (m) {
-      var d = day(m.at), out = d !== d0 ? '<div class="dl"><span>' + d + "</span></div>" : "", me = m.me ? "me" : "";
-      if (m.w && (d !== d0 || m.w !== who)) out += '<small class="' + me + '">' + esc(m.w) + "</small>";
-      d0 = d; who = m.w;
-      return out + '<div class="' + ["ms", me, m.img ? "pic" : "", m.cls].filter(Boolean).join(" ") + '">' + (m.q ? "<q>" + esc(m.q) + "</q>" : "") + (m.o || "") +
-        (m.img ? '<button type="button" data-big aria-label="See the whole photo"><img src="' + esc(small(m.img)) + '" data-full="' + esc(m.img) + '" alt="" loading="lazy"></button>' : "") + (m.t ? "<span>" + esc(m.t) + "</span>" : "") + "<em>" + clock(m.at) + "</em></div>";
-    }).join("");
+
+  // ------------------------------------------------------------ A CHAT
+  // What a chat is made of, as in Search (search/src/chat/ there; the look: A CHAT in adm.css). The page of one has the bar on top, so its ground is the one with the drawings (renderSub)
+  var CHATW = '<div class="load hl"><span class="spin"></span></div>', REPLY = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+    TICKS = '<svg viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6l3 3 6-7"/><path d="M6.5 8.2 7.5 9l6-7"/></svg>',
+    WAITS = '<svg viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Not sent yet"><circle cx="8" cy="5.5" r="4.8"/><path d="M8 2.8v2.9l1.9 1.1"/></svg>';
+  function chatBar(go, face, name, sub) { // who it is. A tap opens their page, if they have one
+    var tag = go ? "button" : "span";
+    return '<div class="hh"><button class="ha" type="button" data-back aria-label="Back">' + ic("sBack") + "</button><" + tag + (go ? ' type="button" data-go="' + esc(go) + '"' : "") + ' class="hw">' + face +
+      '<span class="tx"><b>' + esc(name) + "</b><small><span>" + esc(sub) + "</span>" + (go ? ic("sChev") : "") + "</small></span></" + tag + "></div>";
+  }
+  function chatTag(t) { return '<i class="tag">' + esc(t) + "</i>"; }
+  function chatTime(t) { var d = new Date(ms(t) + 3600000), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM"); }
+  // What a message answers: { m: the id of that message, w: who said it, tag: what it is when it is no message, t: its words }. bar = over the box, otherwise a tap goes there
+  function chatQuote(q, bar) {
+    var tag = q.m && !bar ? "button" : "span";
+    return "<" + tag + (tag === "button" ? ' type="button" data-q="' + esc(q.m) + '"' : "") + ' class="lq' + (q.tag ? " tall" : "") + '"><span class="lt"><b><span>' + esc(q.w) + "</span>" + (q.tag ? chatTag(q.tag) : "") + "</b><span>" + esc(cut(q.t, 200)) + "</span></span></" + tag + ">";
+  }
+  // The messages, every day in a part of its own with its name on top. A message = { id, me: 1 = at the right, w: a label with the name, once over a run, q: what it answers, o: the order it is
+  // about, img: a photo, t: the words, at, wait: it is on its way }. tail = the first one of a run, gap = somebody else spoke before it. ans = they can be answered
+  function chat(l, ans) {
+    var d0 = "", run = "", out = "";
+    l.forEach(function (m) {
+      var d = day(m.at), who = (m.me ? "me " : "they ") + (m.w || ""), first;
+      if (d !== d0) { out += (d0 ? "</section>" : "") + '<section class="dys" data-d="' + d + '"><div class="dy">' + d + "</div>"; d0 = d; run = ""; }
+      first = who !== run;
+      out += '<div class="' + ["ms", m.me && "me", first && "tail", first && run && "gap", m.img && "pic", (m.q || m.o) && "qt"].filter(Boolean).join(" ") + '"' + (m.id ? ' data-m="' + esc(m.id) + '"' : "") + ">" + (first && m.w ? chatTag(m.w) : "") +
+        (m.q ? chatQuote(m.q) : "") + (m.o || "") + (m.img ? '<button type="button" data-big aria-label="See the whole photo"><img src="' + esc(small(m.img)) + '" data-full="' + esc(m.img) + '" alt="" loading="lazy"></button>' : "") +
+        (m.t ? "<span>" + esc(m.t) + "</span>" : "") + "<em>" + chatTime(m.at) + (m.me ? m.wait ? WAITS : TICKS : "") + "</em>" +
+        (ans && !KEYB.touch ? '<button type="button" class="rpi" data-hre="' + esc(m.id) + '" aria-label="Answer this message">' + REPLY + "</button>" : "") + "</div>";
+      run = who;
+    });
+    return out + (d0 ? "</section>" : "");
+  }
+  // One thing moves; end = what comes after it
+  function moves(e, way, time, end) {
+    var a = e && e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches ? e.animate(way, { duration: time, easing: "cubic-bezier(.2,.8,.2,1)", fill: end ? "forwards" : "none" }) : null;
+    if (end) { if (a) a.onfinish = a.oncancel = end; else end(); }
+  }
+  // What is new pops in from its own corner, up to three at once. had = the messages that stood there already
+  function chatHad(el) { var o = {}; $$(".ms", el).forEach(function (e) { o[e.getAttribute("data-m")] = 1; o.n = 1; }); return o; }
+  function chatPop(el, had) {
+    var l = had.n ? $$(".ms", el).filter(function (e) { return !had[e.getAttribute("data-m")]; }) : [];
+    if (l.length < 4) l.forEach(function (e) {
+      var me = e.classList.contains("me"), o = (me ? "100% " : "0 ") + (e.classList.contains("tail") ? "0" : "100%");
+      moves(e, [{ opacity: 0, transform: "translateY(18px) scale(.7)", transformOrigin: o }, { opacity: 1, transform: "translateY(-3px) scale(1.03)", transformOrigin: o, offset: .65 }, { opacity: 1, transform: "none", transformOrigin: o }], me ? 460 : 500);
+    });
   }
   function closeProblem(id) {
     var p = probs().filter(function (x) { return x.id === id; })[0] || {};
@@ -554,8 +593,8 @@
         : on ? emp("sCheck", "Nobody is waiting", "") : emp("sHelp", "Nothing answered yet", "")));
   }
   // One conversation. d = what the server said last, e = why it said nothing, w = it is being asked, c = counts what we change (what the server said before that
-  // is old), k = the state the list was asked again for, o = the orders we asked for, out = our messages on their way, no = they didn't get through, v = the words in the box
-  function hOf(who) { return A.hp[who] || (A.hp[who] = { out: [], v: "", c: 0, o: {} }); }
+  // is old), k = the state the list was asked again for, o = the orders we asked for, out = our messages on their way, no = they didn't get through, v = the words in the box, re = the message we are about to answer
+  function hOf(who) { return A.hp[who] || (A.hp[who] = { out: [], v: "", c: 0, o: {}, re: "" }); }
   function hOpen() { return /^help\/./.test(L.sub) ? L.sub.slice(5) : ""; }
   function hShow(who) { if (hOpen() === who) renderSub(); }
   function hNo(e) { return e.status ? e.message : "No connection. Try again"; }
@@ -577,12 +616,12 @@
   }
   function hSay() {
     var who = hOpen(), t = hOf(who), f = $("#ht"), v = f.value.trim(); if (!v) return;
-    f.value = t.v = ""; hGrow(f); t.out.push({ t: v, at: Date.now() }); KEYB.end = true; hShow(who); hOut(who);
+    f.value = t.v = ""; hGrow(f); t.out.push({ t: v, at: Date.now(), re: t.re }); t.re = ""; KEYB.end = true; hShow(who); hOut(who);
   }
   function hOut(who) { // one after the other, so they stand in the order they were written in. The time makes the id: sent twice is still one message
     var t = hOf(who), m = t.out[0]; if (!m || t.s) return;
     t.s = 1; t.no = 0;
-    hTell(who, "/say", { t: m.t, at: m.at }).then(function () { t.out = t.out.filter(function (x) { return x !== m; }); }, function (e) {
+    hTell(who, "/say", { t: m.t, at: m.at, re: m.re || undefined }).then(function () { t.out = t.out.filter(function (x) { return x !== m; }); }, function (e) {
       t.no = 1; if (e.status === 400) { t.out.shift(); t.no = t.out.length; toast(e.message); } // these words will never be taken
       else if (hOpen() !== who) toast("Your answer was not sent"); // in the conversation itself a line says it
     }).then(function () { t.s = 0; hShow(who); if (!t.no) hOut(who); });
@@ -591,25 +630,30 @@
   // The order a message is about. "theirs" = it was made with their number; "unsure" = we know it, but it may be somebody else's; without we don't know it
   function hOrder(o) {
     var x = orders().filter(function (y) { return y.ref === o.ref; })[0], s = x && by(x.sid), tag = o.is ? "button" : "span";
-    return "<" + tag + (o.is ? ' type="button" data-go="order/' + esc(o.ref) + '"' : "") + ' class="ho">' + (s ? logo(s) : '<span class="logo">' + ic("sOrders") + "</span>") +
-      '<span class="tx"><b>' + esc(o.shop || "Order") + "</b><small>" + [o.total ? cash(o.total) : "", esc(o.say)].filter(Boolean).join(" \u00B7 ") + "</small>" +
-      (o.is === "theirs" ? "" : "<small>" + (o.is ? "Check that it is theirs" : "Not in our orders") + "</small>") + "</span>" + (o.is ? ic("sChev") : "") + "</" + tag + ">";
+    return "<" + tag + (o.is ? ' type="button" data-go="order/' + esc(o.ref) + '"' : "") + ' class="lq tall ho"><span class="lt"><b><span>' + esc(o.shop || "Unknown shop") + "</span>" + chatTag("Order") + "</b><span>" +
+      [o.total ? cash(o.total) : "", code(o.ref), esc(o.say).replace(/ /g, "\u00A0")].filter(Boolean).join(" \u00B7 ") + "</span>" + (o.is === "theirs" ? "" : "<small>" + (o.is ? "Check that it is theirs" : "Not in our orders") + "</small>") + "</span>" + (s ? logo(s) : "") + "</" + tag + ">";
   }
   function subHelpTalk(el, who) {
-    var t = hOf(who), l = t.d || talks().filter(function (x) { return x.who === who; })[0], w = hWho(l || {}), S = el.parentNode, end = atEnd(S), of = {}, mine = "", f;
+    var t = hOf(who), l = t.d || talks().filter(function (x) { return x.who === who; })[0], w = hWho(l || {}), S = el.parentNode, end = atEnd(S), of = {}, mine = "", had = chatHad(el), name = w.s ? w.name : w.b ? w.name.split(" ")[0] : "", f;
+    if (t.e && (t.e.status === 404 || !t.d)) {
+      put(el, subHead(l ? esc(w.name) : "Support") + emp("sHelp", t.e.status < 500 ? esc(t.e.message) : "Couldn\u2019t load it", "", t.e.status < 500 ? "" : '<button type="button" class="btn" data-htry>Try again</button>'));
+      return;
+    }
     (t.d ? t.d.talk : []).forEach(function (m) { of[m.id] = m; if (m.by && mate(m.by) !== "you") mine = "You"; }); // where a colleague has answered too, every answer says whose it is
     t.out = t.out.filter(function (m) { return !of["s" + m.at.toString(36)]; }); // it is there, though its answer got lost
-    var go = w.s ? "shop/" + w.s.sellerId : w.b ? "buyer/" + w.b.key : "", tag = go ? "button" : "span", gone = t.e && (t.e.status === 404 || !t.d);
-    put(el, '<div class="m-h hh' + (l ? "" : " c") + '"><button class="circ" type="button" data-back aria-label="Back">' + ic("sBack") + "</button>" +
-      (l ? "<" + tag + (go ? ' type="button" data-go="' + esc(go) + '"' : "") + ' class="hw">' + hFace(w, "sm") + '<span class="tx"><b>' + esc(w.name) + "</b><small>" + (w.s ? "Seller" : w.b ? "Buyer" : "Not signed in") + (go ? ic("sChev") : "") + "</small></span></" + tag + ">" : "<h1>Support</h1><span></span>") + "</div>" +
-      (gone ? emp("sHelp", t.e.status < 500 ? esc(t.e.message) : "Couldn\u2019t load it", "", t.e.status < 500 ? "" : '<button type="button" class="btn" data-htry>Try again</button>')
-        : '<div class="grow1"></div>' + (t.d ? '<div class="ch">' + chat(t.d.talk.map(function (m) {
-          return { me: !m.me, w: m.me || !m.by ? "" : mate(m.by) === "you" ? mine : cap(mate(m.by)), q: of[m.re] && cut(of[m.re].t, 90), o: m.o && hOrder(m.o), t: m.t, at: m.at };
-        }).concat(t.out.map(function (m) { return { me: 1, w: mine, t: m.t, at: m.at, cls: "way" }; }))) +
-          (t.no && t.out.length ? '<button type="button" class="hno" data-hagain>Not sent. Try again</button>' : l.waits && !t.out.length ? '<button type="button" class="mc" data-hdone>' + ic("check") + "No answer needed</button>" : "") + "</div>"
-          : '<div class="load hl"><span class="spin"></span></div>') +
-          '<div class="foot hb"><label class="hbx"><textarea id="ht" rows="1" maxlength="1500" placeholder="Your answer" aria-label="Your answer"></textarea><button type="button" class="hsend" data-hsay aria-label="Send">' + ic("sSend") + "</button></label></div>"));
+    t.out.forEach(function (m) { of["s" + m.at.toString(36)] = m; });
+    function quote(id) { var m = of[id]; return m && { m: id, w: m.me ? w.name : m.by ? cap(mate(m.by)) : "You", t: m.t }; }
+    if (!of[t.re]) t.re = "";
+    put(el, chatBar(w.s ? "shop/" + w.s.sellerId : w.b ? "buyer/" + w.b.key : "", hFace(w), l ? w.name : "Support", !l ? "" : w.s ? "Seller" : w.b ? "Buyer" : "Not signed in") + '<div class="grow1"></div>' +
+      (!t.d ? CHATW : '<div class="ch an">' + chat(t.d.talk.map(function (m) {
+        return { id: m.id, me: !m.me, w: m.me || !m.by ? "" : mate(m.by) === "you" ? mine : cap(mate(m.by)), q: quote(m.re), o: m.o && hOrder(m.o), t: m.t, at: m.at };
+      }).concat(t.out.map(function (m) { return { id: "s" + m.at.toString(36), me: 1, w: mine, q: quote(m.re), t: m.t, at: m.at, wait: 1 }; })), true) +
+        (t.no && t.out.length ? '<button type="button" class="hno" data-hagain>Not sent. Try again</button>' : "") + "</div>") +
+      '<div class="foot hb">' + (t.d && t.d.waits && !t.out.length ? '<div class="qs"><button type="button" class="mc" data-hdone>' + ic("check") + "No answer needed</button></div>" : "") +
+        (t.re ? '<div class="lqb">' + chatQuote(quote(t.re), 1) + '<button type="button" class="lqx" data-hqx aria-label="Leave it out">' + ic("x") + "</button></div>" : "") +
+        '<label class="hbx"><textarea id="ht" rows="1" maxlength="1500" placeholder="Message' + esc(name && " " + name) + '" aria-label="Your answer"></textarea><button type="button" class="hsend" data-hsay aria-label="Send">' + ic("sSend") + "</button></label></div>");
     f = $("#ht", el); if (f && f._who !== who) { f._who = who; f.value = t.v; hGrow(f); }
+    chatPop(el, had);
     if (end) toEnd(S);
   }
   function cut(t, n) { t = String(t || "").replace(/\s+/g, " "); return t.length > n ? t.slice(0, n).replace(/[\uD800-\uDBFF]$/, "").trim() + "\u2026" : t; }
@@ -633,16 +677,67 @@
     if (on && up !== was) hSettle(S, up ? 22 : -22);
   }
   function hSettle(S, y) { // the page got shorter or longer in one step: the box settles softly, and the bubbles with it when the last one is in view
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    [$(".foot.hb", S), KEYB.end ? $(".ch", S) : null].forEach(function (e) { if (e && e.animate) e.animate([{ transform: "translateY(" + y + "px)", opacity: .85 }, { transform: "none", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+    [$(".foot.hb", S), KEYB.end ? $(".ch", S) : null].forEach(function (e) { moves(e, [{ transform: "translateY(" + y + "px)", opacity: .85 }, { transform: "none", opacity: 1 }], 280); });
   }
   // A newer Android takes its own strip at the bottom out of the page a moment before the keyboard moves, and the box sank by that much: so the strip is held as it was
   document.addEventListener("focusin", function (e) { var H = document.documentElement; if (e.target.id === "ht") H.style.setProperty("--safe", getComputedStyle(H).getPropertyValue("--safe")); });
   if (KEYB.touch) { window.addEventListener("resize", hKeys); if (window.visualViewport) { visualViewport.addEventListener("resize", hKeys); visualViewport.addEventListener("scroll", hKeys); } }
   $("#sub").addEventListener("scroll", function () { if (hOpen()) KEYB.end = atEnd(this); }, { passive: true });
+  // ---- A MESSAGE IS ANSWERED, as in Search: it goes along with the finger. Let go far enough (TH), it stands over the box, the keyboard comes up, and what is sent next answers it. The cross
+  // leaves it out again. On a computer the arrow beside the message does it, for a mouse marks words to copy them; so does a finger that is held down first
+  function hReply(id) {
+    var who = hOpen(), S = $("#sub"), f = $("#ht"), had = $(".lqb", S); if (!f) return;
+    hOf(who).re = id; renderSub();
+    if (!had) moves($(".lqb", S), [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], 220);
+    if (KEYB.touch && document.activeElement === f && !document.documentElement.classList.contains("kb")) f.blur(); // for a field that has the cursor already a phone doesn't open its keyboard
+    f.focus({ preventScroll: true }); KEYB.end = true; toEnd(S);
+  }
+  function hGoTo(id) { // to the message another one answers: it lights up
+    var e = $$("#sub .ms").filter(function (x) { return x.getAttribute("data-m") === id; })[0], no = "0 0 0 0 rgba(91,47,212,0)", lit = "0 0 0 4px rgba(91,47,212,.45)"; if (!e) return;
+    e.scrollIntoView({ block: "center", behavior: "smooth" }); moves(e, [{ boxShadow: no }, { boxShadow: lit, offset: .2 }, { boxShadow: lit, offset: .6 }, { boxShadow: no }], 1200);
+  }
+  (function () {
+    var TH = 56, st = null, swiped = 0, leaves = false;
+    function on(e, q) { return e.target.closest ? e.target.closest(q) : null; }
+    document.addEventListener("pointerdown", function (e) {
+      var el = hOpen() && e.pointerType !== "mouse" ? on(e, "#sub .an .ms") : null;
+      st = el && { el: el, x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId, d: el.classList.contains("me") ? -1 : 1, go: 0, hit: false, ic: null };
+    }, true);
+    document.addEventListener("pointermove", function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      var x = (e.clientX - st.x) * st.d, y = Math.abs(e.clientY - st.y), part;
+      if (!st.ic) {
+        if (y > 10 && y > Math.abs(x)) { st = null; return; }
+        if (x <= 8 || x <= y * 1.3) return;
+        if (e.timeStamp - st.at > 450) { st = null; return; }
+        try { st.el.setPointerCapture(st.id); } catch (no) {}
+        st.ic = document.createElement("i"); st.ic.own = 1; st.ic.className = "rpi"; st.ic.innerHTML = REPLY; st.el.appendChild(st.ic);
+      }
+      x = Math.max(0, x); st.go = Math.min(TH + 28, x < TH ? x : TH + (x - TH) * .35); part = Math.min(1, st.go / TH);
+      st.el.style.transform = "translateX(" + st.go * st.d + "px)"; st.ic.style.opacity = part; st.ic.style.transform = "scale(" + (.6 + .4 * part) + ")";
+      if (st.hit !== (st.go >= TH)) { st.hit = !st.hit; st.ic.classList.toggle("hit", st.hit); if (st.hit) try { navigator.vibrate && navigator.vibrate(10); } catch (no) {} }
+    }, true);
+    function up(e) {
+      if (!st || e.pointerId !== st.id) return;
+      var s = st; st = null; if (!s.ic) return;
+      s.el.style.removeProperty("transform"); s.ic.remove(); swiped = Date.now(); moves(s.el, [{ transform: "translateX(" + s.go * s.d + "px)" }, { transform: "none" }], 240);
+      if (s.hit) hReply(s.el.getAttribute("data-m"));
+    }
+    document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true);
+    // The cross works as soon as the finger is up: a tap that lands while the keyboard moves can lose its click
+    function leave(x) {
+      var who = hOpen(); if (leaves) return; leaves = true;
+      moves(x.closest(".lqb"), [{ opacity: 1 }, { opacity: 0, transform: "translateY(8px)" }], 160, function () { leaves = false; hOf(who).re = ""; hShow(who); });
+    }
+    document.addEventListener("pointerup", function (e) { var x = on(e, "#sub [data-hqx]"); if (x) leave(x); }, true);
+    document.addEventListener("click", function (e) {
+      if (Date.now() - swiped < 400 && on(e, "#sub .ms")) { e.preventDefault(); e.stopImmediatePropagation(); } // that was the swipe
+      else if (on(e, "#sub [data-hqx]")) leave(on(e, "#sub [data-hqx]"));
+    }, true);
+  })();
   // Send leaves the keyboard as it is: up stays up. After the phone's Back it is away though the box still has the cursor, and any tap would bring it again: then the box lets go
   document.addEventListener("mousedown", function (e) {
-    var f = document.activeElement, b = e.target.closest && e.target.closest("[data-hsay], [data-hagain], .hbx");
+    var f = document.activeElement, b = e.target.closest && e.target.closest("[data-hsay], [data-hagain], [data-hdone], [data-hqx], .hbx");
     if (KEYB.ios && b && b.className === "hbx" && f.id !== "ht") { e.preventDefault(); $("#ht").focus({ preventScroll: true }); return; } // it pushes the whole page up for a field that gets the cursor in the usual way
     if (!b || !f || f.id !== "ht" || e.target === f) return;
     if (KEYB.touch && b.tagName === "BUTTON" && !document.documentElement.classList.contains("kb")) f.blur(); else e.preventDefault();
@@ -1418,7 +1513,7 @@
     var p = parseHash(), box = $("#sub .pg"), k = L.sub.split("/")[0], arg = L.sub.slice(k.length + 1);
     if (p.sub !== L.sub) { /* address moved on */ }
     isPage(box, L.sub); box.classList.remove("wide");
-    (SUBS[k] || subTeam)(box, arg); fitSwitches(box);
+    (SUBS[k] || subTeam)(box, arg); fitSwitches(box); $("#sub").classList.toggle("cht", !!$(".hh", box));
   }
   function back() {
     if (history.state && history.state.l) history.back();
@@ -1500,7 +1595,7 @@
   // a strip stays where it was scrolled to, the pill of a switch may still be sliding. What stands in a box marked data-own is written by a function of its own
   function put(el, html) { var b = document.createElement("div"); b.innerHTML = html; change(el, b); }
   function change(el, b) {
-    var old = kids(el), now = kids(b), is = [], of = {}, at;
+    var old = kids(el).filter(function (o) { return !o.own; }), now = kids(b), is = [], of = {}, at; // own = a function put it there and takes it away again: the sign beside a message that is swiped
     now.forEach(function (n, i) { if (old[i] && old[i].isEqualNode(n)) { is[i] = old[i]; old[i] = null; } });
     now.forEach(function (n, i) { for (var k = 0; !is[i] && k < old.length; k++) if (old[k] && old[k].isEqualNode(n)) { is[i] = old[k]; old[k] = null; } });
     old.forEach(function (o, i) { if (o) { var w = what(o); (of[w] = of[w] || []).push(i); } });
@@ -1555,6 +1650,8 @@
     if (has("data-htab")) { A.htab = g("data-htab"); A.hN = 30; slideSwitch(t); setTimeout(renderSub, 0); return; }
     if (has("data-hsay")) { hSay(); return; }
     if (has("data-hagain")) { hOut(hOpen()); renderSub(); return; }
+    if (has("data-hre")) { hReply(g("data-hre")); return; }
+    if (has("data-q")) { hGoTo(g("data-q")); return; }
     if (has("data-hdone")) { t.disabled = true; hDone(); return; }
     if (has("data-htry")) { hAsk(hOpen()); renderSub(); return; }
     if (has("data-pot")) { A.pot = g("data-pot"); A.pN = 24; slideSwitch(t); setTimeout(function () { renderSub(); }, 0); return; }

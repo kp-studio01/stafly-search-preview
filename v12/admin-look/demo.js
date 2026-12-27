@@ -253,13 +253,14 @@
   function helpOut(c) { return { who: c.who, phone: c.phone, sell: c.sell, waits: waits(c), talk: c.L }; }
   function helpsOut() { return { talks: helps().map(function (c) { var l = last(c); return { who: c.who, phone: c.phone, t: l.t.replace(/\s+/g, " ").slice(0, 120), me: l.me, at: l.at, n: c.n || 0, sell: c.sell, done: c.done || undefined, waits: waits(c) }; }).sort(newest) }; }
   function helpAct(who, what, b) {
-    var c = helps().filter(function (x) { return x.who === who; })[0], own = c && HELPS.indexOf(c) > -1, id = b.at && "s" + Math.round(b.at).toString(36), t = read(TRY); if (!c) return null;
+    var c = helps().filter(function (x) { return x.who === who; })[0], own = c && HELPS.indexOf(c) > -1, id = b.at && "s" + Math.round(b.at).toString(36), t = read(TRY), re; if (!c) return null;
     if (what === "say") {
       if (!String(b.t || "").trim()) throw "Please write something first.";
       if (waits(c)) logIt("Answered in Support");
       if (!c.L.some(function (m) { return m.id === id; })) {
-        c.L.push({ id: id, t: String(b.t).trim(), at: Date.now(), by: me.name }); c.n = (c.n || 0) + 1;
-        if (!own) t.L.push({ id: id, t: String(b.t).trim(), at: Date.now() });
+        re = c.L.some(function (m) { return m.id === b.re; }) ? b.re : undefined;
+        c.L.push({ id: id, t: String(b.t).trim(), at: Date.now(), re: re, by: me.name }); c.n = (c.n || 0) + 1;
+        if (!own) t.L.push({ id: id, t: String(b.t).trim(), at: Date.now(), re: re });
         if (c.back) { (function (w) { setTimeout(function () { var at = Date.now(); c.L.push({ id: "m" + at.toString(36), me: 1, t: w, at: at }); }, 6000); })(c.back); c.back = ""; }
       }
       c.done = 0;

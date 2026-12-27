@@ -7,7 +7,7 @@
   --bg: #F5F5F6; --bg-0: rgba(245,245,246,0); --ink: #121215; --ink2: rgba(18,18,21,.76); --mut: rgba(18,18,21,.58); --mut2: rgba(18,18,21,.42);
   --card: #fff; --ring: 0 0 0 1px rgba(18,18,21,.03), 0 6px 18px rgba(18,18,21,.035);
   --line: rgba(18,18,21,.06); --soft: rgba(18,18,21,.055); --softring: inset 0 0 0 1px rgba(18,18,21,.06);
-  --tile: #F1F1F3; --chipon: #121215; --chiponink: #fff;
+  --tile: #F1F1F3; --chipon: #121215; --chiponink: #fff; --chipsh: none;
   --bar: #fff; --barring: 0 0 0 1px rgba(18,18,21,.035), 0 8px 24px rgba(18,18,21,.08); --tabink: rgba(18,18,21,.62);
   --float: #fff; --floatring: 0 0 0 1px rgba(18,18,21,.043), 0 4px 14px rgba(18,18,21,.035); /* Search's greys: white on the page, light grey only inside white */
   --sw: #fff; --swring: var(--floatring); --pill: #EFEFF3; --pillsh: none;
@@ -24,9 +24,9 @@ html.dk {
   --card: #0E0E11; --ring: 0 0 0 1px rgba(255,255,255,.035);
   --line: rgba(255,255,255,.06); --soft: rgba(11,11,14,.86); --softring: inset 0 1px 0 rgba(255,255,255,.075), 0 0 0 1px rgba(255,255,255,.043);
   --float: rgba(11,11,14,.86); --floatring: inset 0 1px 0 rgba(255,255,255,.075), 0 0 0 1px rgba(255,255,255,.043);
-  --tile: #1C1C21; --chipon: #2E2E35; --chiponink: #fff;
+  --tile: #1C1C21; --chipon: linear-gradient(180deg, #27272B 0%, #1D1D21 70%); --chiponink: #fff; --chipsh: inset 0 1px 0 rgba(255,255,255,.075);
   --bar: rgba(11,11,14,.92); --barring: 0 0 0 1px rgba(255,255,255,.043), 0 10px 30px rgba(0,0,0,.35); --tabink: rgba(255,255,255,.62);
-  --sw: #0E0E11; --swring: 0 0 0 1px rgba(255,255,255,.035); --pill: #2E2E35; --pillsh: inset 0 1px 0 rgba(255,255,255,.05);
+  --sw: #0E0E11; --swring: 0 0 0 1px rgba(255,255,255,.035); --pill: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 70%); --pillsh: inset 0 1px 0 rgba(255,255,255,.075);
   --purg: #0B0B0E; --pursh: 0 0 0 1px rgba(255,255,255,.043);
   --red: #FF6B6F; --redbg: rgba(229,72,77,.16); --amb: #F5B83D; --ambbg: rgba(245,176,0,.14); --grn: #4CC782; --grnbg: rgba(76,199,130,.13); --purbg: rgba(91,47,212,.2); --purink: #B9A4FF;
   --badge: rgba(255,255,255,.1); --badgeink: rgba(244,243,247,.8); --sfbg: #2C2C34;
@@ -73,8 +73,7 @@ html.dk .hero button { background: #232326; color: #fff; box-shadow: inset 0 1px
 .chips::-webkit-scrollbar { display: none; }
 .mc { height: 38px; border-radius: 19px; padding: 0 15px 0 12px; display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; white-space: nowrap; background: var(--float); box-shadow: var(--floatring); flex: none; }
 .mc svg.i { width: 16px; height: 16px; }
-.mc.on { background: var(--chipon); color: var(--chiponink); box-shadow: none; }
-html.dk .mc.on { background-image: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,0) 70%); }
+.mc.on { background: var(--chipon); color: var(--chiponink); box-shadow: var(--chipsh); }
 .mc em { font-style: normal; font-size: 12px; font-weight: 600; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--red); color: #fff; margin-right: -4px; }
 .mc.on em { background: rgba(255,255,255,.22); }
 .mc.pr { background: var(--pur); color: #fff; box-shadow: none; }
@@ -131,7 +130,6 @@ html.dk .mc.on { background-image: linear-gradient(rgba(255,255,255,.05), rgba(2
 .sw > button.on { color: var(--ink); }
 .sw > button span { opacity: .6; margin-left: 3px; font-weight: 500; }
 .sw > i { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 14px; background: var(--pill); box-shadow: var(--pillsh); transition: transform .34s cubic-bezier(.3,.78,.26,1), width .34s cubic-bezier(.3,.78,.26,1); z-index: 0; }
-html.dk .sw > i { background-image: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,0) 70%); }
 
 /* search field */
 .find { display: flex; align-items: center; gap: 10px; height: 48px; border-radius: 16px; padding: 0 14px; background: var(--card); box-shadow: var(--ring); margin: 0 0 14px; }
@@ -270,7 +268,7 @@ html.dk .dg { box-shadow: 0 0 0 1px rgba(255,255,255,.04); }
 .thm { position: relative; display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px rgba(18,18,21,.04); margin: 0 0 12px; }
 .thm button { flex: 1; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--mut); }
 .thm button svg.i { width: 18px; height: 18px; }
-.thm button.on { background: var(--chipon); color: var(--chiponink); }
+.thm button.on { background: var(--pill); color: var(--chiponink); box-shadow: var(--pillsh); }
 html:not(.dk) .thm button.on { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgba(18,18,21,.08), 0 0 0 1px rgba(18,18,21,.04); }
 .dfoot { margin-top: auto; padding: 12px 6px 0; font-size: 12.5px; color: var(--mut); }
 
@@ -311,7 +309,7 @@ body.subon .toast { bottom: calc(86px + var(--safe)); }
   .tabs .thumb { display: none; }
   .tab, .tab.on { flex: none; width: 64px; height: 62px; padding: 0; flex-direction: column; gap: 4px; border-radius: 16px; font-size: 12px; color: var(--mut); }
   .tab span { display: block; }
-  .tab.on { background: var(--chipon); color: var(--chiponink); }
+  .tab.on { background: var(--chipon); color: var(--chiponink); box-shadow: var(--chipsh); }
   .tab b, .tab.on b { position: absolute; top: 4px; left: auto; right: 8px; margin: 0; background: var(--red); box-shadow: 0 0 0 2px var(--card); }
   .pg { padding-top: 28px; padding-bottom: 60px; }
   .sub { left: 84px; box-shadow: none; }
@@ -725,23 +723,6 @@ html:not(.dk) .mc.on { background: linear-gradient(#6339DB, #572ED0); color: #ff
 .row.cm .tx > .os { display: inline-block; margin-top: 7px; font-size: 11.5px; line-height: 16px; color: var(--badgeink); }
 div.row.cm:active { transform: none; }
 .sht .lst { background: var(--field); box-shadow: none; padding: 2px 12px; border-radius: 18px; }
-/* a chat that was reported, as in Search: the buyer's bubbles purple at the right, the shop's at the left (.ms = a message) */
-.ch { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 20px; }
-.ch > .dl { align-self: center; margin: 14px 0 4px; }
-.ch > small { margin: 12px 14px 4px; font-size: 12.5px; color: var(--mut); }
-.ch > .me { align-self: flex-end; }
-.ch .ms { display: flow-root; max-width: 82%; padding: 10px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--ring); font-size: 15px; line-height: 21px; overflow-wrap: anywhere; white-space: pre-line; }
-.ch .ms + .ms { margin-top: 4px; } .ch .ms.me + .ms:not(.me), .ch .ms:not(.me) + .ms.me { margin-top: 10px; }
-.ch .ms.me { background: var(--thumb); color: #fff; box-shadow: none; }
-.ch em { float: right; margin: 5px 0 -2px 12px; font-size: 11.5px; line-height: 15px; font-style: normal; color: var(--mut); }
-.ch .me em { color: rgba(255,255,255,.72); }
-.ch q { display: block; margin: 0 -4px 7px; padding: 7px 10px; border-radius: 12px; background: var(--field); font-size: 13.5px; line-height: 18px; quotes: none; }
-.ch .me q { background: rgba(255,255,255,.14); }
-.ch .ms.pic { padding: 5px 5px 8px; }
-.ch .pic button { display: block; border-radius: 16px; }
-.ch .pic img { display: block; width: 210px; height: 210px; object-fit: cover; border-radius: 16px; background: var(--field); }
-.ch .pic span { padding: 0 9px; }
-.ch .pic em { margin-top: 7px; padding-right: 9px; }
 .sht .opt .logo { width: 44px; height: 44px; border-radius: 12px !important; }
 /* the rules: less, the number, more. The number keeps its width, so the button stays under the finger */
 .opt.rl { padding: 9px 8px 9px 12px; min-height: 60px; }
@@ -759,30 +740,96 @@ div.row.cm:active { transform: none; }
 .wdf { display: flex; gap: 8px; } .wdf .inp { flex: 1; min-width: 0; } .wdf .btn { height: 50px; border-radius: 25px; padding: 0 20px; }
 .foot.hide { display: none; }
 @media (min-width: 900px) { .itg.pog { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pos > div[data-pos] { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; overflow: hidden; } .pos > div[data-pos] + em { display: none; } }
-/* Support, one conversation: who it is stays at the top, the box at the bottom, what was said goes by between them (.hw = who, .ho = the order a message is about) */
-.hh { position: sticky; top: 0; z-index: 4; margin: -16px -16px 0; padding: 18px 16px 10px; background: var(--bg); }
-.hw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
-.hw .tx, .ho .tx { flex: 1; min-width: 0; }
-.hw b, .ho b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hw b { font-size: 17px; letter-spacing: -.2px; line-height: 23px; }
-.hw small { display: flex; align-items: center; gap: 2px; font-size: 13px; line-height: 18px; color: var(--mut); }
+/* ---------- A CHAT, as in Search (its look there: search/src/chat/bubble.css). chat() and chatBar() in adm.js write it: what people wrote to us with our answers, and a chat that was reported.
+   .hh the bar on top, who it is (.hw)      .dys a day, .dy its name       .ms a message, .me at the right: .tail = the first one of a run, .gap = somebody else spoke before it
+   .tag a small label                       .lq what a message answers, .tall a post or an order; the same over the box: .lqb       em the time, with ticks, or a clock while it waits
+   .an they can be answered: .rpi the arrow .qs what can be said with one tap, .hbx the box
+   The colours of the two sides stand on top; what is below asks for them */
+.sub.cht { --bg: #F7F7F9; --bg-0: rgba(247,247,249,0); --col: max(16px, calc(50% - 300px));
+  --in: #fff; --in-t: #121215; --in-m: #666274; --in-edge: 0 0 0 1px rgba(18,18,21,.03), 0 6px 18px rgba(18,18,21,.035); --out: #5B2FD4;
+  --in-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 17'%3E%3Cpath d='M10 1H3.6C1.7 1 .9 3.2 2.3 4.4 5 6.6 8.2 8.4 9 16H10Z' fill='%23fff'/%3E%3Cpath d='M10 .5H3.6C1.2 .5 .2 3.3 1.95 4.8 4.6 7 7.7 8.8 8.5 16' fill='none' stroke='%23121215' stroke-opacity='.03'/%3E%3C/svg%3E");
+  --out-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 17'%3E%3Cpath d='M0 1H6.4C8.3 1 9.1 3.2 7.7 4.4 5 6.6 1.8 8.4 1 16H0Z' fill='%235B2FD4'/%3E%3C/svg%3E");
+  background: var(--bg) url("adm-chat-l.png") 0 0 / 340px 340px; }
+html.dk .sub.cht { --bg: #0E0E11; --bg-0: rgba(14,14,17,0);
+  --in: #1D1D21; --in-t: #EEEDF3; --in-m: rgba(255,255,255,.6); --in-edge: 0 0 0 1px rgba(255,255,255,.045);
+  --in-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 17'%3E%3Cpath d='M10 1H3.6C1.7 1 .9 3.2 2.3 4.4 5 6.6 8.2 8.4 9 16H10Z' fill='%231D1D21'/%3E%3Cpath d='M10 .5H3.6C1.2 .5 .2 3.3 1.95 4.8 4.6 7 7.7 8.8 8.5 16' fill='none' stroke='%23fff' stroke-opacity='.045'/%3E%3C/svg%3E");
+  background-image: url("adm-chat-d.png"); }
+.ms, .lqb { --q: #F2F0F7; --q-line: #5B2FD4; --q-who: #5B2FD4; --tag: #E6DEFB; --tag-t: #5B2FD4; }
+html.dk .ms, html.dk .lqb { --q: rgba(255,255,255,.06); --q-line: #9C82F0; --q-who: #B9A6F5; --tag: rgba(139,92,246,.22); --tag-t: #CDBBFF; }
+.ms.me, html.dk .ms.me { --q: rgba(0,0,0,.2); --q-line: rgba(255,255,255,.85); --q-who: #fff; --tag: rgba(255,255,255,.16); --tag-t: #F1EBFF; --in-m: rgba(255,255,255,.72); }
+.sub.cht .pg { max-width: none; padding: 0; } /* the bar goes over the whole width; what is in it, the messages and the box keep to one column */
+/* who it is */
+.hh { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 10px; min-height: 70px; padding: 8px max(12px, calc(50% - 304px)); background: var(--card); box-shadow: 0 1px 0 #EFEFF2; }
+html.dk .hh { box-shadow: 0 1px 0 rgba(255,255,255,.043); }
+.ha { flex: none; width: 42px; height: 42px; margin-left: -6px; border-radius: 50%; display: grid; place-items: center; }
+.ha:active { background: var(--field); }
+.hw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 4px 8px 4px 4px; border-radius: 14px; text-align: left; }
+.hw .fc, .hw .logo { width: 42px; height: 42px; border-radius: 50% !important; }
+.hw .tx { flex: 1; min-width: 0; }
+.hw b { display: block; font-size: 17px; font-weight: 700; line-height: 23.8px; letter-spacing: -.255px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw small { display: flex; align-items: center; gap: 2px; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--mut); white-space: nowrap; }
+.hw small span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .hw small svg.i { width: 14px; height: 14px; color: var(--mut2); }
-.ho { display: flex; align-items: center; gap: 10px; min-width: 210px; margin: -4px -8px 8px; padding: 8px 10px 8px 8px; border-radius: 14px; background: var(--field); text-align: left; transition: transform .12s; }
-button.ho { width: calc(100% + 16px); } button.ho:active { transform: scale(.98); }
-.ho .logo { width: 40px; height: 40px; border-radius: 11px !important; }
-.ho b { font-size: 14px; line-height: 19px; }
-.ho small { display: block; font-size: 12.5px; line-height: 17px; color: var(--mut); }
-.ho > svg.i { width: 16px; height: 16px; color: var(--mut2); }
-.ch .ms.way { opacity: .6; }
-.ch > .mc { margin-top: 12px; } .ch > .mc[disabled] { opacity: .5; pointer-events: none; }
-.ch > .hno { align-self: flex-end; padding: 8px 6px; font-size: 13px; font-weight: 600; color: var(--red); }
-.hl .spin { animation: sp .8s linear infinite, hin .25s .35s backwards; } @keyframes hin { from { opacity: 0; } }
-.foot.hb { margin-top: 0; padding: 0 16px calc(12px + var(--safe)); box-shadow: none; }
-.foot.hb::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 18px; background: linear-gradient(var(--bg-0), var(--bg)); pointer-events: none; }
-html.kb .foot.hb { padding-bottom: 10px; }
-.hbx { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 27px; background: var(--card); box-shadow: var(--ring); }
+/* the days and the messages */
+.ch { padding: 10px var(--col) calc(12px + var(--safe)); }
+.ch.an { padding-bottom: 12px; }
+.dys { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.dy { position: sticky; top: 80px; z-index: 2; align-self: center; margin: 12px 0 8px; padding: 5px 10px; border-radius: 8px; background: var(--card); box-shadow: var(--ring); font-size: 12px; font-weight: 500; line-height: 18px; color: #6B6B75; }
+html.dk .dy { color: #8F8F9C; }
+.ms { position: relative; max-width: 82%; padding: 10px 14px 8px; border-radius: 20px; background: var(--in); color: var(--in-t); box-shadow: var(--in-edge); font-size: 14px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: break-word; }
+.ms.me { align-self: flex-end; background: var(--out); color: #fff; box-shadow: none; }
+.ms.gap { margin-top: 8px; }
+.ms.tail::before { content: ""; position: absolute; top: -1px; width: 10px; height: 17px; background: 0 0 / 100% 100% no-repeat; }
+.ms.tail { border-top-left-radius: 0; } .ms.tail::before { left: -9px; background-image: var(--in-tail); }
+.ms.me.tail { border-top-left-radius: 20px; border-top-right-radius: 0; } .ms.me.tail::before { left: auto; right: -9px; background-image: var(--out-tail); }
+.ms em { float: right; display: inline-flex; align-items: center; gap: 3px; margin: 6px 0 -3px 12px; font-size: 11px; font-style: normal; line-height: 1; color: var(--in-m); }
+.ms em svg { width: 15px; height: 11px; }
+.hno { display: block; margin-left: auto; padding: 8px 6px; font-size: 13px; font-weight: 600; color: var(--red); }
+/* a photo fills its bubble, its words stand under it */
+.ms.pic { width: min(268px, 74%); max-width: none; padding: 4px 4px 7px; }
+.pic > button:not(.rpi) { display: block; width: 100%; aspect-ratio: 4/5; max-height: 340px; margin: 0 0 6px; border-radius: 16px; overflow: hidden; background: var(--field); }
+.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pic > span { display: block; padding: 0 8px; }
+.pic em { padding-right: 6px; }
+.pic > .tag { margin: 5px 0 6px 8px; }
+/* a small label in our own colour */
+.tag { flex: none; display: block; width: fit-content; max-width: 100%; height: 20px; padding: 0 8px; border-radius: 10px; background: var(--tag); color: var(--tag-t); font-size: 12px; font-weight: 600; font-style: normal; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms > .tag { margin: 0 0 6px -2px; }
+/* what a message answers: a bar at its side, who, a few words. It lies close to the edges of its bubble */
+.ms.qt { min-width: min(300px, 82%); }
+.lq { position: relative; display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; background: var(--q); text-align: left; white-space: normal; }
+.lq::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--q-line); }
+.ms > .lq { width: calc(100% + 20px); margin: -6px -10px 8px; } .ms > .tag + .lq { margin-top: 0; }
+.ms.tail > .lq:first-child { border-top-left-radius: 6px; } .ms.me.tail > .lq:first-child { border-top-left-radius: 14px; border-top-right-radius: 6px; }
+.lt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 10px 7px 12px; font-size: 13px; line-height: 1.38; }
+.lt b { display: flex; align-items: center; gap: 6px; font-weight: 600; line-height: 1.25; color: var(--q-who); white-space: nowrap; }
+.lt b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lt > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; opacity: .72; }
+.lq.tall { min-height: 62px; }
+.tall .lt { gap: 3px; padding: 8px 12px 9px 14px; font-size: 13.5px; } .tall .lt b { font-size: 14px; }
+.lt small { font-size: 12.5px; line-height: 1.38; opacity: .72; }
+.lq .logo { width: 62px; height: auto; border-radius: 0 !important; }
+.lqb { display: flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 6px 4px 6px 6px; border-radius: 22px; background: var(--card); box-shadow: var(--ring); }
+.lqb .lq { flex: 1; min-width: 0; min-height: 52px; border-radius: 16px; } .lqb .lt > span { -webkit-line-clamp: 1; }
+.lqx { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); } .lqx svg.i { width: 18px; height: 18px; }
+/* the arrow: beside a message that is swiped, and on a computer where the mouse is */
+.rpi { position: absolute; left: -40px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%; display: grid; place-items: center; background: rgba(18,18,21,.07); color: var(--ink); opacity: 0; transition: background-color .15s; }
+html.dk .rpi { background: rgba(255,255,255,.08); }
+.rpi svg.i { width: 16px; height: 16px; }
+.ms.me .rpi { left: auto; right: -40px; }
+.rpi.hit, html.dk .rpi.hit, button.rpi:hover, html.dk button.rpi:hover { background: #5B2FD4; color: #fff; }
+button.rpi { left: auto; right: -42px; } .ms.me button.rpi { right: auto; left: -42px; }
+button.rpi::before { content: ""; position: absolute; inset: 0 -12px; }
+.ms:hover > .rpi, .rpi:focus-visible { opacity: 1; }
+.an .ms { touch-action: pan-y; }
+/* the box */
+.foot.hb { display: block; margin: 0; padding: 10px max(14px, calc(50% - 302px)) calc(12px + var(--safe)); background: linear-gradient(var(--bg-0), var(--bg) 38%); box-shadow: none; }
+html.kb .foot.hb { padding-bottom: 12px; }
+.qs { display: flex; gap: 8px; padding: 0 0 10px; } .qs .mc[disabled] { opacity: .5; pointer-events: none; }
+.hbx { display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 27px; background: var(--card); box-shadow: var(--ring); }
 .hbx textarea { flex: 1; min-width: 0; height: 42px; padding: 10px 0; border: 0; outline: 0; resize: none; background: none; font-size: 16px; line-height: 22px; scrollbar-width: none; }
 .hbx textarea::placeholder { color: var(--mut2); }
 .hsend { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--thumb); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px -2px rgba(65,30,183,.4); transition: transform .12s; }
 .hsend:active { transform: scale(.94); }
 .hsend svg.i { width: 19px; height: 19px; }
+.hl .spin { animation: sp .8s linear infinite, hin .25s .35s backwards; } @keyframes hin { from { opacity: 0; } }
