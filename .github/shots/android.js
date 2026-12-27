@@ -1,5 +1,5 @@
 // android.js: a real Android with its own Chrome and its own keyboard (an emulator). It taps like a finger (adb), films the screen, and writes down in the page, picture by picture, where things are.
-// Settings in variants.json, "android": pages [[name, url]], walks ["ask"], chromium = a newer browser than the one in the emulator (a file of Google's store of Chromium builds, e.g. AndroidDesktop_x64/1782187/chrome-android-desktop.zip). Output: shots/android.txt, android-<page>-<walk>.mp4 and .json
+// Settings in variants.json, "android": pages [[name, url]] (or [name, url, [walks of its own]]), walks ["ask"], chromium = a newer browser than the one in the emulator (a file of Google's store of Chromium builds, e.g. AndroidDesktop_x64/1782187/chrome-android-desktop.zip). Output: shots/android.txt, android-<page>-<walk>.mp4 and .json
 const { _android } = require('playwright'), { execSync, spawn } = require('child_process'), fs = require('fs');
 const V = JSON.parse(fs.readFileSync('.github/shots/variants.json', 'utf8')).android, OUT = [];
 const say = (s) => { OUT.push(s); console.log(s); fs.writeFileSync('shots/android.txt', OUT.join('\n') + '\n'); };
@@ -47,6 +47,7 @@ const WALKS = {
   async help32(p, name) { await require('./help32.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async box33(p, name) { await require('./box33.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async again34(p, name) { await require('./again34.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
+  async why35(p, name) { await require('./why35.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async tap31(p, name) { await require('./tap31.js')(p, name, { adb, say, verdict, tap, place, wait, ime, imeTop, at: () => [DPR, TOP] }); },
   async unsent28(p, name) { await require('./unsent28.js')(p, name, { adb, say, verdict, tap, place, wait, url: p.url().split('#')[0], ime }); },
   async slow28(p, name, what = 'slow28') { const line = require('./slowline.js')(3128, /github\.io$|arcgis|openfreemap|fonts\.g|onrender/); adb('shell settings put global http_proxy 10.0.2.2:3128'); try { await wait(4000); await p.context().unrouteAll(); await p.reload({ timeout: 120000 }); await p.waitForFunction(() => !document.getElementById('boot') && !!window.m2Nav, null, { timeout: 120000 }); await wait(8000);
@@ -263,7 +264,7 @@ const WALKS = {
   const SIZES = V.sizes || [V.size]; const size = (z) => { if (z) { adb('shell wm size ' + z[0]); adb('shell wm density ' + z[1]); } }; size(SIZES[0]);   /* a smaller screen with the same page: drawn faster, so the film has more pictures */
   say(adb('shell getprop ro.build.version.release').trim() + ' chrome ' + (adb(`shell dumpsys package ${PKG} | grep versionName`).trim().split('\n')[0] || '') + ' keyboard ' + adb('shell settings get secure default_input_method').trim());
   const [dev] = await _android.devices(); dev.setDefaultTimeout(90000);
-  for (const z of SIZES) for (const [nm, url] of V.pages) for (const w of V.walks) { const name = z && z[2] ? z[2] + (nm ? '-' + nm : '') : nm; size(z); await wait(1200); say(`== ${name} ${w}`); try {
+  for (const z of SIZES) for (const [nm, url, only] of V.pages) for (const w of only || V.walks) { const name = z && z[2] ? z[2] + (nm ? '-' + nm : '') : nm; size(z); await wait(1200); say(`== ${name} ${w}`); try {
     await dev.shell('am force-stop ' + PKG); const c = await dev.launchBrowser({ pkg: PKG }); await c.route(/arcgis|openfreemap|maptiler|onrender/, (r) => r.abort());
     await c.addInitScript(() => { try { if (!sessionStorage.getItem('was')) { sessionStorage.setItem('was', '1'); localStorage.clear(); } localStorage.setItem('stafly_hi', '1'); localStorage.setItem('stafly_theme', 'dark'); } catch (_) {} }); const p = await c.newPage(); p.setDefaultTimeout(90000); p.on('pageerror', (e) => say('  page error ' + e.message));
     await p.goto(url, { timeout: 120000 }); await p.waitForFunction(() => !document.getElementById('boot') && !!window.m2Nav, null, { timeout: 120000 }); await wait(5000); say('  inner ' + await p.evaluate(() => innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' screen ' + screen.width + 'x' + screen.height));
