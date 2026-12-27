@@ -4,7 +4,7 @@ const { _android } = require('playwright'), { execSync, spawn } = require('child
 const V = JSON.parse(fs.readFileSync('.github/shots/variants.json', 'utf8')).android, OUT = [];
 const say = (s) => { OUT.push(s); console.log(s); fs.writeFileSync('shots/android.txt', OUT.join('\n') + '\n'); };
 const adb = (c) => execSync('adb ' + c, { encoding: 'utf8', maxBuffer: 1 << 26 }), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const NEW = V.chromium && (process.env.KIND || 'android') === 'android', PKG = NEW ? 'org.chromium.chrome' : 'com.android.chrome';   /* KIND: android = with the newest Chromium when variants.json names one; android133, android17 = the Chrome that is in that Android */
+const KIND = process.env.KIND || 'android', NEW = KIND === 'android159' || V.chromium && KIND === 'android', PKG = NEW ? 'org.chromium.chrome' : 'com.android.chrome';   /* KIND: android = with the newest Chromium when variants.json names one; android159 = with a Chromium 159; android133, android17 = the Chrome that is in that Android */
 let DPR = 2.625, TOP = 0;
 /* in the page: every picture, where the card, the field and the seen part of the page are */
 const watch = () => { window.__log = []; const t0 = performance.now(); window.__t0 = t0; const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; };

@@ -28,7 +28,7 @@ jobs:
           git add -A && git commit -qm "map shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-out
   # page=android: a real Android with its own Chrome and keyboard (an emulator), filmed while it taps through the walks of variants.json; answer on branch shots-android
   android:
-    if: startsWith(inputs.page, 'android') && inputs.page != 'android17'
+    if: startsWith(inputs.page, 'android') && inputs.page != 'android17' && inputs.page != 'android159'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -60,8 +60,9 @@ jobs:
           cd shots && git init -q -b $B && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "android shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
   # page=android17: Android 17 with the Chrome that is in it (a phone's own, edge to edge at the bottom); answer on branch shots-android-17
+  # page=android159: the same phone with a Chromium 159 (android.chromium159 in variants.json); answer on branch shots-android-159
   android17:
-    if: inputs.page == 'android17'
+    if: inputs.page == 'android17' || inputs.page == 'android159'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -74,6 +75,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1
           mkdir -p shots /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@latest >/dev/null
+          if [ '${{ inputs.page }}' = android159 ]; then Z=$(node -p "JSON.parse(require('fs').readFileSync('$GITHUB_WORKSPACE/.github/shots/variants.json')).android.chromium159"); curl -sSfo /tmp/cr.zip "https://storage.googleapis.com/chromium-browser-snapshots/$Z" && unzip -qjo /tmp/cr.zip '*/ChromePublic.apk' -d /tmp/cr && rm /tmp/cr.zip; fi
           cd $GITHUB_WORKSPACE && (python3 -m http.server 8000 >/dev/null 2>&1 &)
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-37.2;google_apis;x86_64"
           (yes | $S/sdkmanager --licenses >/dev/null) || true
@@ -87,12 +89,12 @@ jobs:
           (nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot > shots/emulator.log 2>&1 &)
           timeout 300 adb wait-for-device; for i in $(seq 1 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
           adb shell input keyevent 82 || true; sleep 15
-          adb reverse tcp:8000 tcp:8000 && KIND=android17 NODE_PATH=/tmp/pw/node_modules timeout 1500 node .github/shots/android.js
+          adb reverse tcp:8000 tcp:8000 && KIND=${{ inputs.page }} NODE_PATH=/tmp/pw/node_modules timeout 1500 node .github/shots/android.js
       - name: Save to its own branch
         if: always()
         run: |
-          cd shots && tail -c 4000 emulator.log > e.txt; mv e.txt emulator.log; git init -q -b shots-android-17 && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "android shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-android-17
+          cd shots && tail -c 4000 emulator.log > e.txt; mv e.txt emulator.log; B=shots-android-17; if [ -f /tmp/cr/ChromePublic.apk ]; then B=shots-android-159; fi; git init -q -b $B && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "android shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
   # the real Safari of an iPhone, with its keyboard: only a Mac has it. page=iphone: both systems, iphone18 or iphone26: only that one; with -intel behind it on GitHub's older Macs, which are often free sooner
   iphone:
     if: startsWith(inputs.page, 'iphone') && inputs.page != 'iphonelook'
