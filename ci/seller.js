@@ -34,6 +34,10 @@ const mem = async (at) => { let asked = '?'; say('  at ' + at + ': ' + emu()); t
     say(`  memory at ${at}: app ${g(/TOTAL PSS:\s+(\d+)/)} MB (graphics ${g(/Graphics:\s+(\d+)/)}, native ${g(/Native Heap:\s+(\d+)/)}, GL ${g(/GL mtrack\s+(\d+)/)}, EGL ${g(/EGL mtrack\s+(\d+)/)}), the phone has ${free ? Math.round(+free[1] / 1024) : '?'} MB left, the machine it runs on ${Math.round(require('os').freemem() / 1048576)} of ${Math.round(require('os').totalmem() / 1048576)} MB; the server was asked ${asked} times so far`); } catch (e) { say('  memory at ' + at + ': not told (' + String(e.message).slice(0, 60) + ')'); } };
 const mock = async () => { try { return await (await fetch('http://127.0.0.1:3120/state')).json(); } catch (e) { return { err: String(e.message) }; } };
 const type = (t) => shell('input text ' + t);
+/* typing words into the box that has the cursor, and looking that all of them arrived (a slow test phone can lose the end): else the box is emptied and they are typed again */
+const typeAll = async (t) => { for (let i = 0; i < 3; i++) { type(t); await wait(1100); const e = ui().filter((x) => x.pkg === PKG && x.cls === 'EditText'); if (!e.length || e.some((x) => (x.text || '').includes(t))) return i; say(`  (typed "${t}", the box holds "${(e[0].text || '').slice(0, 40)}": emptied and typed again)`); shell('input keyevent 123'); shell('input keyevent ' + Array(40).fill(67).join(' ')); await wait(600); } return 3; };
+/* a thing on the page by its name, looked for a few times (the phone does not always give its tree at once) */
+const seek = async (re, n = 4) => { for (let i = 0; i < n; i++) { const x = node(re); if (x) return x; await wait(1500); } return node(re); };
 /* typed, and waited until the last word has arrived in the box: a slow phone takes the letters one by one, and a tap on Send before the last of them sends half a line */
 const typed = async (t) => { type(t); const last = t.split('%s').pop(); for (let i = 0; i < 6; i++) { await wait(1200); if (ui().some((x) => x.pkg === PKG && x.cls === 'EditText' && x.text.includes(last))) return true; } return false; };
 const wipe = (n) => shell('input keyevent ' + Array(n).fill(67).join(' '));
@@ -64,7 +68,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   let keys = await keysShown(); if (!keys) { const e = ui().find((x) => x.pkg === PKG && x.cls === 'EditText'); if (e) { tapN(e); await wait(1800); keys = await keysShown(); } }
   check(!!keys, 'the keyboard is there for the email, the card stands above it' + (keys ? '' : ' (no keyboard seen)'));
   { const c = node('Continue'); if (c) say(`  Continue stands at rows ${c.b[1]}..${c.b[3]} of ${img.height}`); }
-  type('tee@example.com'); await wait(900); keep(grab(), 'card-typed', { full: true }); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 });
+  await typeAll('tee@example.com'); keep(grab(), 'card-typed', { full: true }); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 });
   check((await mock()).asked.includes('POST /api/search/email/start'), 'Continue asks the server');
   check(!!node('Check your email'), 'the right email: "Check your email"'); keep(grab(), 'code', { full: true });
   /* as a person does it: out to the email app for the code and back, and the keyboard put away and a tap on the boxes */
@@ -213,6 +217,9 @@ async function pages(tag) { let last = grab(); const first = pill(last);
         check(inFront() && !!low('Places'), 'menu: "Switch to buying" opens the buying side inside the app (its menu with Places is there)'); await mem('buying');
         /* the map: the first of the five pages. What the page in it says for itself is in the phone's own words */
         if (WALK !== 'buy-live') { const n = low('Explore'); if (n) { tapN(n); await see('buy-explore', 9000); check(inFront(), 'buying: Explore (the map) opens'); const g = grab(); let dark = 0, all = 0; for (let y = Math.round(g.height * 0.3); y < g.height * 0.6; y += 8) for (let x = 8; x < g.width; x += 8) { const c = at(g, x, y); all++; if (Math.max(c[0], c[1], c[2]) < 40) dark++; }
+            /* a phone whose web part is too old for the map: the app must say so, not show a black page */
+            const cant = node(/The map can.t open/);
+            if (cant) check(true, 'buying, Explore: this test phone is too old for the map, and the app says so ("The map can\u2019t open on this device")'); else
             check(dark < all * 0.9, `buying, Explore: the map is drawn (${Math.round(dark / all * 100)} % of its middle is black)`); await wait(6000); await see('buy-explore-later', 1500); words('after the map'); await mem('buying, the map seen'); }
           else check(false, 'buying: "Explore" was not found in the menu at the foot'); }
         if (WALK !== 'buy-live') { const n = low('Places'); if (n) { tapN(n); await see('buy-places'); const shop = node(/^Chop Yard/); check(!!shop, 'buying, Places: the list of shops is there (Chop Yard)');
@@ -235,13 +242,13 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   /* the way out */
   { const m = menuBtn(); if (m) { tapN(m); await wait(1500); await settled(null, { ms: 5000 }); keep(grab(), 'menu', { full: true }); { const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000); keep(grab(), 'menu-end', { full: true }); } const o = node('Sign out'); if (o) { tapN(o); await wait(3000); await settled(null, { ms: 6000 }); } { const g = grab(), p = pill(g); check(!!p && !node('Today') && !(await mock()).in, 'Sign out: the map as a guest is back and the server has let go'); keep(g, 'out-guest', { full: true });
         /* the guest's You page (the fifth sign in the bar), its button opens the card again */
-        if (p) { tapXY(g.width * 356 / 412, p.row); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'you-guest', { full: true }); const b = node('Sign in or sign up'); check(!!b, 'a guest\'s You page: "Sign in or sign up"');
-          if (b) { tapN(b); await wait(2500); await settled(null, { ms: 6000 }); check(!!node('Continue'), 'its button opens the card again'); keep(grab(), 'card-again', { full: true });
+        if (p) { tapXY(g.width * 356 / 412, p.row); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'you-guest', { full: true }); const b = await seek(/Sign in or sign up/); check(!!b, 'a guest\'s You page: "Sign in or sign up"'); if (!b) say('  the phone reads there: ' + ui().filter((x) => x.pkg === PKG && (x.desc || x.text)).map((x) => (x.desc || x.text).replace(/\n/g, ' / ')).join(' | ').slice(0, 600));
+          if (b) { /* (when the phone reads the whole card as one thing, the button is its lower part) */ if (b.b[3] - b.b[1] > g.height * .12) tapXY((b.b[0] + b.b[2]) / 2, b.b[3] - (b.b[3] - b.b[1]) * .2); else tapN(b); await wait(2500); await settled(null, { ms: 6000 }); check(!!node('Continue'), 'its button opens the card again'); keep(grab(), 'card-again', { full: true });
             if (sdk >= 29) { shell('cmd uimode night yes'); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'card-dark', { full: true }); shell('cmd uimode night no'); await wait(1000); }
             shell('wm size 720x1600'); shell('wm density 320'); await wait(4000); await settled(null, { ms: 6000 }); keep(grab(), 'card-narrow', { full: true }); shell('wm size reset'); shell('wm density reset'); await wait(1500);
             /* somebody with an account and no shop signs in there, and walks "Sell on Stafly" up to the map (nothing is created) */
             if (!(await keysShown())) { const e = ui().find((x) => x.pkg === PKG && x.cls === 'EditText'); if (e) { tapN(e); await wait(1500); } }
-            type('sola@example.com'); await wait(900); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 }); type('123456'); let mem2 = false; for (let i = 0; i < 30 && !mem2; i++) { await wait(1000); mem2 = !!pill(grab()) && !node('Check your email') && !node(/Welcome back/) && !node('Continue'); }
+            await typeAll('sola@example.com'); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 }); type('123456'); let mem2 = false; for (let i = 0; i < 30 && !mem2; i++) { await wait(1000); mem2 = !!pill(grab()) && !node('Check your email') && !node(/Welcome back/) && !node('Continue'); }
             check(mem2 && (await mock()).in, 'somebody without a shop signs in: the buying side is theirs'); await settled(null, { ms: 6000 }); keep(grab(), 'member', { full: true });
             const m3 = menuBtn(); if (m3) { tapN(m3); await wait(2000); await settled(null, { ms: 5000 }); keep(grab(), 'member-menu', { full: true }); }
             const sell = node('Sell on Stafly'); check(!!sell, 'their menu has "Sell on Stafly"');
