@@ -62,7 +62,7 @@ jobs:
           disable-animations: false
           emulator-boot-timeout: 900
           emulator-options: ${{ env.PHONE_OPTS }} ${{ matrix.d.more || '' }}
-          script: WALK=${{ matrix.d.walk || 'all' }} node ci/seller.js ${{ matrix.d.name }}
+          script: WALK=${{ matrix.d.walk || 'all' }} FILES=${{ matrix.d.files || '' }} node ci/seller.js ${{ matrix.d.name }}
       - name: Keep the results
         if: always()
         run: |

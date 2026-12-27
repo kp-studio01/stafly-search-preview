@@ -1,10 +1,10 @@
 {
   "devices": [
     { "name": "a13d", "api": "33", "walk": "buy" },
+    { "name": "a13f", "api": "33", "walk": "buy", "files": "1" },
     { "name": "a13l", "api": "33", "walk": "buy-live" },
-    { "name": "a13w", "api": "33", "walk": "buy-wait" },
-    { "name": "a13a", "api": "33", "walk": "buy", "more": "-gpu swangle_indirect" },
-    { "name": "a11d", "api": "30", "walk": "buy" },
-    { "name": "a15l", "api": "35", "walk": "buy-live" }
+    { "name": "a15f", "api": "35", "walk": "buy", "files": "1" },
+    { "name": "a11f", "api": "30", "walk": "buy", "files": "1" },
+    { "name": "a13w", "api": "33", "walk": "buy-wait" }
   ]
 }
