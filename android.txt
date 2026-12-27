@@ -1,0 +1,163 @@
+16 chrome versionName=133.0.6943.137 keyboard com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+== his-v329 tap31
+  inner 400x734 dpr 1.40625 screen 384x832
+  the page: 1.351 px of the screen for one of its own, it starts at 145
+  right | a like before anything was typed: no keyboard | 
+  right | the box of the comments: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:677 3085:676 3133:523 3167:435 3224:416 3337:392
+  Android about its keyboard: InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM boundingRects=null // InsetsSourceControl: {3 mType=ime mSurfacePosition=Point(0, 66) mInsetsHint=Insets{left=0, top=0, right=0, bottom=421}} // mSource=InsetsSource id=3 type=ime frame=[0,749][540,1170] visibleFrame=[0,749][540,1170] visible=true flags= sideHint=BOTTOM boundingRects=null // mControl=InsetsSourceControl mId=3 mType=ime mLeash=Surface(name=Surface(name=4408b8 InputMethod)/@0x17259f6 - animation-leash of insets_animation)/@0xbcaf64 mInitiallyVi
+  right | the box of the comments: it stands over the keyboard | its foot 438, the keyboard from 447, still after 1200 ms
+  right | comments: Back puts the keyboard away | the field still has the cursor
+  right | a like after that: no keyboard | no keyboard, done true
+  right | the box again: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:677 1020:676 1173:425 1231:410 1295:392
+  right | the box again: it stands over the keyboard | its foot 438, the keyboard from 447, still after 1200 ms
+  right | typed: Back puts the keyboard away | the field still has the cursor
+  right | Send after that: no keyboard | no keyboard, done true
+  right | the box once more: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:677 5743:676 5763:490 5901:400 5999:397 6049:392
+  right | the box once more: it stands over the keyboard | its foot 438, the keyboard from 447, still after 1200 ms
+  right | comments: Back puts the keyboard away | the field still has the cursor
+  right | an emoji after that: no keyboard | no keyboard, done true
+  right | Reply: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:677 3984:676 3995:642 4034:523 4179:400 4188:397 4349:392
+  right | Reply: it stands over the keyboard | its foot 438, the keyboard from 447, still after 1200 ms
+  right | a like while one types leaves the keyboard up | 
+  right | the box of Ask shops: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:647 1038:646 1271:444 1292:442 1333:439 1514:438
+  right | the box of Ask shops: it stands over the keyboard | its foot 438, the keyboard from 447, still after 1200 ms
+  right | Ask shops: Back puts the keyboard away | the field still has the cursor
+  right | a kind after that: no keyboard | no keyboard
+  right | the page What do you need?: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:721 681:720 696:565 738:491 871:442 1192:434
+  right | the page What do you need?: it stands over the keyboard | its foot 434, the keyboard from 447, still after 1200 ms
+  right | that page: Back puts the keyboard away | the field still has the cursor
+  right | a kind there after that: no keyboard | no keyboard
+  right | the chat: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:723 40:722 597:458 782:436
+  right | the chat: it stands over the keyboard | its foot 436, the keyboard from 447, still after 1200 ms
+  right | the chat: Back puts the keyboard away | the field still has the cursor
+  right | the shop's chat: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:723 45:722 519:457 672:436 781:435
+  right | the shop's chat: it stands over the keyboard | its foot 435, the keyboard from 447, still after 1200 ms
+  right | the shop's chat: Back puts the keyboard away | the field still has the cursor
+  right | joining: Back puts the keyboard away | the field still has the cursor
+  right | joining: the keyboard comes, and it goes up in one go | keyboard, sank 0, turned 0 | 0:725 1305:724 1471:462 1521:446 1540:443 1724:438
+  right | joining: it stands over the keyboard | its foot 438, the keyboard from 447, still after 1200 ms
+== his-v329 fields31
+  inner 400x734 dpr 1.40625 screen 384x832
+  the page: 1.351 px of the screen for one of its own, it starts at 145
+  right | the comments open | Comments 3
+  right | the box of the comments tapped | foot 723 to 438, beyond its place 0, under it to the keyboard or the end 9 (the browser says -389), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 292 | 0:723 1015:722|-673 1082:688|-639 1203:456|-407 1251:450|-401 1327:441|-392 1558:438|-389 | the browser: 1006 geo 47 275 734 0 / 1015 geo 47 275 734 0 / 1015 geo 47 275 734 0 / 1015 geo 47 275 734 0
+  right | sent: the box stays on the keyboard | foot 438 to 438, beyond its place 0, under it to the keyboard or the end 9 (the browser says -389), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 43 | 0:438|-389 | the browser: 31 geo 47 275 734 0 / 31 geo 47 275 734 0
+  right | my comment stands there | Tolu now Is it still hot Reply
+  right | its dots: the keyboard goes, the sheet comes | foot 0 to 0, beyond its place 0, under it to the keyboard or the end 734, pushed 0, panel moved 0, window 734 to 734, keyboard away, pictures 165 | 0:0|49 222:0 | the browser: 64 geo 47 275 734 0 / 64 geo 47 275 734 0 / 222 geo 0 0 734 0 / 360 geo 0 0 734 0
+  right | its dots: the keyboard goes, the sheet comes: the top edge goes one way | turned 0 times, at most 9 px a picture | 0:736 446:490
+  right | its rows in sight | the sheet 490,736, [data-pm=copy] 582,648, [data-pm=del] 648,715, the keyboard or the end from 734
+  right | it asks first | Delete this comment? “Is it still hot” Its reply is deleted too. Cancel Delete
+  right | both buttons in sight | the sheet 533,736, .cm-no 665,715, [data-svyes] 665,715, the keyboard or the end from 734
+  right | Cancel: the sheet goes, the comment stays, the comments stay open | 
+  right | Back closes the sheet, not the comments | 
+  right | Delete: it is gone, the comments stay open | Joy Akpan 5m Is there anything in size 16? Reply
+  right | Reply: the box goes up with the keyboard | foot 723 to 438, beyond its place 0, under it to the keyboard or the end 9 (the browser says -389), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 239 | 0:723 368:722|-673 373:536|-487 413:513|-464 625:438|-389 | the browser: 367 geo 47 275 734 0 / 367 geo 47 275 734 0 / 368 geo 47 275 734 0 / 368 geo 47 275 734 0
+  right | Back: the keyboard goes, the comments stay | foot 438 to 723, beyond its place 0, under it to the keyboard or the end 11, pushed 0, panel moved 0, window 734 to 734, keyboard away, pictures 151 | 0:438|-389 81:438 108:498 407:722 662:723 | the browser: 41 geo 0 0 734 0 / 41 geo 0 0 734 0
+  right | Back again: the comments close | 
+  right | the menu of a post | Wura Closet 40 new pieces just went up on the rail. First come, first served. Hide this post Hide posts from Wura Closet
+  right | What is wrong: the sheet goes up with the keyboard | foot 0 to 434, beyond its place 96, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 300 | 0:0 17:531 277:530|-481 496:519|-470 503:496|-447 535:478|-429 556:467|-418 719:435|-386 734:434|-385 852:434|-385 | the browser: 193 geo 47 275 734 0 / 274 geo 47 275 734 0 / 276 geo 47 275 734 0 / 276 geo 47 275 734 0
+  right | What is wrong: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 24 px a picture | 0:309 34:310 293:309 512:298 519:274 551:257 573:246 735:214 750:213
+  right | What is wrong: field and button in sight | the sheet 213,735, textarea 282,366, [data-pm=send] 384,434, the keyboard or the end from 447
+  right | What is wrong: the words are in the field | "The photo is not theirs"
+  right | What is wrong: in sight while one types | the sheet 213,735, textarea 282,366, [data-pm=send] 384,434, the keyboard or the end from 447
+  right | What is wrong: Back puts the keyboard away, the sheet stays | foot 434 to 715, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 734 to 734, keyboard away, pictures 141 | 0:434|-385 38:434 238:671 399:714 603:715 | the browser: 18 geo 0 0 734 0 / 24 geo 0 0 734 0
+  right | What is wrong: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 16 px a picture | 0:213 251:450 400:493 604:494
+  right | What is wrong: the words stay | "The photo is not theirs"
+  right | What is wrong: the field tapped again | foot 715 to 434, beyond its place 0, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 193 | 0:715 226:714|-665 461:681|-632 560:477|-428 568:466|-417 653:439|-390 667:437|-388 786:434|-385 | the browser: 150 geo 47 275 734 0 / 262 geo 47 275 734 0 / 263 geo 47 275 734 0 / 263 geo 47 275 734 0
+  right | What is wrong: the field tapped again: the top edge goes one way | turned 0 times, at most 34 px a picture | 0:494 226:493 461:460 560:256 569:245 654:218 668:216 787:213
+  right | Send: thanks, and the sheet is gone | Thanks. We will look at it.
+  right | What is wrong: the keyboard is away afterwards | 
+  right | Report a problem: the sheet goes up with the keyboard | foot 715 to 434, beyond its place 0, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 289 | 0:715 411:714|-665 646:563|-514 804:446|-397 838:435|-386 1067:434|-385 | the browser: 338 geo 47 275 734 0 / 458 geo 47 275 734 0 / 460 geo 47 275 734 0 / 462 geo 47 275 734 0
+  right | Report a problem: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 4 px a picture | 0:106 428:105 663:53 833:13 855:9
+  right | Report a problem: field and button in sight | the sheet 9,735, textarea 286,370, [data-cma=send] 384,434, the keyboard or the end from 447
+  right | Report a problem: the words are in the field | "It came cold"
+  right | Report a problem: in sight while one types | the sheet 9,735, textarea 286,370, [data-cma=send] 384,434, the keyboard or the end from 447
+  right | Report a problem: Back puts the keyboard away, the sheet stays | foot 434 to 715, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 734 to 734, keyboard away, pictures 138 | 0:434|-385 66:434 310:543 469:714 572:715 | the browser: 18 geo 0 0 734 0 / 22 geo 0 0 734 0
+  right | Report a problem: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 6 px a picture | 0:9 311:46 469:105 572:106
+  right | Report a problem: the words stay | "It came cold"
+  right | Report a problem: the field tapped again | foot 715 to 434, beyond its place 0, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 197 | 0:715 281:714|-665 433:466|-417 480:446|-397 500:442|-393 658:434|-385 | the browser: 190 geo 47 275 734 0 / 218 geo 47 275 734 0 / 245 geo 47 275 734 0 / 245 geo 47 275 734 0
+  right | Report a problem: the field tapped again: the top edge goes one way | turned 0 times, at most 3 px a picture | 0:106 280:105 433:20 492:13 500:12 657:9
+  right | Send: thanks | Thanks for telling us We’ll look into it within 24 hours. The shop won’t see your name. Do
+  right | Report a problem: the keyboard is away afterwards | 
+  right | Done closes it | 
+  right | Add a comment: the sheet goes up with the keyboard | foot 715 to 434, beyond its place 0, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 307 | 0:715 515:714|-665 626:563|-514 930:434|-385 | the browser: 490 geo 47 275 734 0 / 530 geo 47 275 734 0 / 534 geo 47 275 734 0 / 534 geo 47 275 734 0
+  right | Add a comment: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 4 px a picture | 0:169 632:82 936:9
+  right | Add a comment: field and button in sight | the sheet 9,735, #svRvx 318,374, [data-rvgo] 388,434, the keyboard or the end from 447
+  right | Add a comment: the words are in the field | "The rice was cold"
+  right | Add a comment: in sight while one types | the sheet 9,735, #svRvx 318,374, [data-rvgo] 388,434, the keyboard or the end from 447
+  right | Add a comment: Back puts the keyboard away, the sheet stays | foot 434 to 715, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 734 to 734, keyboard away, pictures 91 | 0:434|-385 33:434 69:439 152:543 333:714 596:715 | the browser: 25 geo 0 0 734 0 / 26 geo 0 0 734 0
+  right | Add a comment: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 12 px a picture | 0:9 86:12 169:71 331:169
+  right | Add a comment: the words stay | "The rice was cold"
+  right | Add a comment: the field tapped again | foot 715 to 434, beyond its place 0, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 188 | 0:715 446:714|-665 525:681|-632 534:614|-565 652:477|-428 842:434|-385 | the browser: 427 geo 47 275 734 0 / 454 geo 47 275 734 0 / 455 geo 47 275 734 0 / 458 geo 47 275 734 0
+  right | Add a comment: the field tapped again: the top edge goes one way | turned 0 times, at most 39 px a picture | 0:169 525:150 534:111 649:33 842:9
+  right | Another star: the top edge goes one way | turned 0 times, at most 7 px a picture | 0:9 400:166 716:169
+  right | Another star: the sheet and the words stay, no keyboard | ["The rice was cold","What went wrong?"]
+  right | Another star: both buttons in sight | the sheet 169,736, [data-rvno] 669,715, [data-rvgo] 669,715, the keyboard or the end from 734
+  right | Another star, then the field again | foot 715 to 434, beyond its place 0, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 175 | 0:715 468:714|-665 805:442|-393 897:434|-385 | the browser: 378 geo 47 275 734 0 / 381 geo 47 275 734 0 / 381 geo 47 275 734 0 / 381 geo 47 275 734 0
+  right | Another star, then the field again: the top edge goes one way | turned 0 times, at most 3 px a picture | 0:169 804:13 897:9
+  right | Send: thanks for the review | Thanks for your review It helps others choose. Done
+  right | Add a comment: the keyboard is away afterwards | 
+  right | Ask for a second look: the sheet goes up with the keyboard | foot 0 to 434, beyond its place 522, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 306 | 0:0 39:957 70:932 117:904 145:792 235:754 612:753|-704 825:498|-449 878:483|-434 955:440|-391 1020:434|-385 | the browser: 421 geo 47 275 734 0 / 578 geo 47 275 734 0 / 579 geo 47 275 734 0 / 579 geo 47 275 734 0
+  right | Ask for a second look: the sheet goes up with the keyboard: the top edge goes one way | turned 0 times, at most 46 px a picture | 0:736 32:711 64:683 105:571 196:533 574:532 786:277 838:262 916:219 981:213
+  right | Ask for a second look: field and button in sight | the sheet 213,735, #svAgT 282,366, [data-svagok] 384,434, the keyboard or the end from 447
+  right | Ask for a second look: the words are in the field | "It was the right price"
+  right | Ask for a second look: in sight while one types | the sheet 213,735, #svAgT 282,366, [data-svagok] 384,434, the keyboard or the end from 447
+  right | Ask for a second look: Back puts the keyboard away, the sheet stays | foot 434 to 715, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 734 to 734, keyboard away, pictures 164 | 0:434|-385 67:434 174:493 194:543 244:589 294:686 306:705 433:714 592:715 | the browser: 35 geo 0 0 734 0 / 40 geo 0 0 734 0
+  right | Ask for a second look: Back puts the keyboard away, the sheet stays: the top edge goes one way | turned 0 times, at most 42 px a picture | 0:213 174:272 194:322 244:368 294:465 307:483 433:493 591:494
+  right | Ask for a second look: the words stay | "It was the right price"
+  right | Ask for a second look: the field tapped again | foot 715 to 434, beyond its place 0, under it to the keyboard or the end 13 (the browser says -385), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 216 | 0:715 364:714|-665 470:563|-514 495:530|-481 515:507|-458 628:446|-397 714:434|-385 | the browser: 315 geo 47 275 734 0 / 385 geo 47 275 734 0 / 385 geo 47 275 734 0 / 385 geo 47 275 734 0
+  right | Ask for a second look: the field tapped again: the top edge goes one way | turned 0 times, at most 21 px a picture | 0:494 364:493 468:342 494:309 514:286 627:225 713:213
+  right | Send: we will look again | Thanks. We will look again.
+  right | Ask for a second look: the keyboard is away afterwards | 
+  right | the PIN: the sheet goes up with the numbers | foot 957 to 480, beyond its place 0, under it to the keyboard or the end 13 (the browser says -431), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 282 | 0:957 23:943 43:920 56:893 70:861 827:861|-812 988:815|-766 1104:524|-475 1117:512|-463 1189:487|-438 1200:484|-435 1291:480|-431 | the browser: 398 geo 47 275 734 0 / 407 geo 47 275 734 0 / 414 geo 47 275 734 0 / 414 geo 47 275 734 0 / 531 geo 47 231 734 0 / 568 geo 47 231 734 0 / 569 geo 47 231 734 0 / 572 geo 47 231 734 0
+  right | the PIN: the sheet goes up with the numbers: the top edge goes one way | turned 0 times, at most 42 px a picture | 0:736 19:713 32:686 45:654 804:653 964:608 1080:316 1093:305 1165:279 1176:276 1266:273
+  right | PIN and Cancel in sight | the sheet 273,735, .sv-pins 368,412, .cm-no 430,480, the keyboard or the end from 493
+  right | the PIN: Back puts the numbers away | foot 480 to 715, beyond its place 0, under it to the keyboard or the end 19, pushed 0, panel moved 0, window 734 to 734, keyboard away, pictures 159 | 0:480|-431 72:480 171:609 389:714 586:715 | the browser: 34 geo 0 0 734 0 / 36 geo 0 0 734 0
+  right | the PIN: Back puts the numbers away: the top edge goes one way | turned 0 times, at most 13 px a picture | 0:273 171:402 388:507 585:508
+  right | the circles tapped: the numbers again | foot 715 to 480, beyond its place 0, under it to the keyboard or the end 13 (the browser says -431), pushed 0, panel moved 0, window 734 to 734, keyboard there, pictures 205 | 0:715 168:714|-665 453:687|-638 517:541|-492 541:527|-478 627:490|-441 634:487|-438 736:480|-431 | the browser: 122 geo 47 231 734 0 / 155 geo 47 231 734 0 / 159 geo 47 231 734 0 / 159 geo 47 231 734 0
+  right | the circles tapped: the numbers again: the top edge goes one way | turned 0 times, at most 38 px a picture | 0:508 169:507 453:479 517:334 541:320 627:283 634:279 736:273
+  right | four numbers: it is sent | Success! ₦27,275 sent to GTBank •••• 4821 Name Chop Yard Fee ₦25 Ref STF328148 Time Today, 10:58pm Share receipt Done
+  right | no keyboard over it | 
+== his-v329 help32
+  inner 400x734 dpr 1.40625 screen 384x832
+  the page: 1.351 px of the screen for one of its own, it starts at 145
+  right | the page Help | Help Help with an order Fullbar Gadgets ₦9,500 · 27 Dec On the way Common questions How do I pay? Where is my order? What is the order code for? Can I cancel an order? What if the shop can’t take my o
+  right | a question opens and closes where it stands | open 59, closed 0
+  right | the chat with Stafly, with the order over the box | Fullbar Gadgets Order ₦9,500 · SF-7G8H9J · On the way
+  right | the chat with Stafly: the keyboard comes, and the box goes up in one go | keyboard, sank 0, turned 0
+  right | the chat with Stafly: it stands over the keyboard | its foot 436, the keyboard from 447, still after 1200 ms
+  right | the cross takes the order away, the keyboard stays | keyboard
+  right | the message stands there, the keyboard stays | ["me: Where is it 10:59 PM"], keyboard
+  right | Stafly answers | ["me: Where is it 10:59 PM","Stafly: Hi Tolu, thanks for writing to us. Tell me a bit more, so I can help. 10:59 PM"]
+  right | after the answer: it stands over the keyboard | its foot 436, the keyboard from 447, still after 1200 ms
+  right | Stafly: Back puts the keyboard away, the chat stays | talk
+  right | Stafly: Back again closes the chat | after 1
+  right | the chat with a shop: the keyboard comes, and the box goes up in one go | keyboard, sank 0, turned 0
+  right | the chat with a shop: it stands over the keyboard | its foot 436, the keyboard from 447, still after 1200 ms
+  right | the chat with a shop: the words go out | me: How much is it 10:59 PM
+  right | a shop: Back puts the keyboard away, the chat stays | talk
+  right | a shop: Back again closes the chat | after 1
+  right | the chat with Stafly again: the keyboard comes, and the box goes up in one go | keyboard, sank 0, turned 0
+  right | the chat with Stafly again: it stands over the keyboard | its foot 436, the keyboard from 447, still after 1200 ms
+  right | the chat with Stafly again: the words go out | Stafly: Hi Tolu, thanks for writing to us. Tell me a bit more, so I can help. 10:59 PM / me: Hello 11:00 PM
+  right | Stafly again: Back puts the keyboard away, the chat stays | talk
+  right | Stafly again: Back again closes the chat | after 1
+  right | the chat with a shop again: the keyboard comes, and the box goes up in one go | keyboard, sank 0, turned 0
+  right | the chat with a shop again: it stands over the keyboard | its foot 436, the keyboard from 447, still after 1200 ms
+  right | the chat with a shop again: the words go out | Stafly: Hello dear, yes o! The jollof is fresh from the pot. One plate with chicken is ₦3,000 and  / me: Thank you 11:00 PM
+  right | a shop again: Back puts the keyboard away, the chat stays | talk
+  right | a shop again: Back again closes the chat | after 1
+  right | the chat with a shop, nothing written: the keyboard comes, and the box goes up in one go | keyboard, sank 0, turned 0
+  right | the chat with a shop, nothing written: it stands over the keyboard | its foot 436, the keyboard from 447, still after 1200 ms
+  right | a shop, nothing written: Back puts the keyboard away, the chat stays | talk
+  right | a shop, nothing written: Back again closes the chat | after 1
+  right | Stafly stands in the list of chats | Stafly Hi Tolu, thanks for writing to us. Tell me a bit more, so I can help. 11:00 PM 1
+  right | a guest finds Help in the menu | Help Common questions Do I need an account? I didn’t get my code How do I sell on Stafly? How do I pay? How much is delivery? How do group orders work? How do I
+  right | a ready sentence goes out with one tap | ["me: I didn’t get my code 11:00 PM"]
+  right | no keyboard for that | 
+  right | the answer is told outside of the chat | explore 
+  right | the row Help says that an answer waits | Help 1
+  right | its button leads to the answer |  report a shop or a post? See the answer
+  right | the answer stands there | ["me: I didn’t get my code 11:00 PM","Stafly: Hi, which email or number did you use? I’ll send you a new code. 11:01 PM"]
+ALL RIGHT
+done
