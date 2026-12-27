@@ -647,22 +647,19 @@
     if (!b || !f || f.id !== "ht" || e.target === f) return;
     if (KEYB.touch && b.tagName === "BUTTON" && !document.documentElement.classList.contains("kb")) f.blur(); else e.preventDefault();
   });
-  // Every field of the page: after the phone's Back it keeps the cursor without a keyboard, and newer Chromes often bring none when it is tapped again. It comes when the field gets
-  // the cursor anew. away = the field the keyboard was put away from
+  // Every field of the page: a tap, and no keyboard comes. A newer Chrome takes it back at once when the finger came down low on the screen, where the phone's own swipe begins (seen on
+  // a real Android 16 with Chrome 162, most often in a box that still had the cursor after the phone's Back). So: has none come after a moment, the field gets the cursor anew, once,
+  // and it comes. f = the field, not = none came two times in a row: a keyboard that floats, or a real one, tells no size and is left alone until one does
   if (KEYB.touch && !KEYB.ios && window.visualViewport) (function () {
-    var tall = 0, wide = 0, up = false, away = null, had = null;
-    function look() {
-      var V = visualViewport, f = document.activeElement, k;
-      if (V.scale > 1.05) return;
-      if (wide !== innerWidth) { wide = innerWidth; tall = 0; }
-      tall = Math.max(tall, V.height); k = tall - V.height > 120;
-      if (k) away = null; else if (up && f && /^(INPUT|TEXTAREA)$/.test(f.tagName)) away = f;
-      up = k;
-    }
-    visualViewport.addEventListener("resize", look); window.addEventListener("resize", look); look();
-    document.addEventListener("focusin", function () { away = null; }, true);
-    document.addEventListener("pointerdown", function (e) { had = away && e.target === away ? away : null; }, true);
-    document.addEventListener("click", function (e) { var f = had; had = null; if (f && e.target === f) { f.blur(); f.focus({ preventScroll: true }); } }, true);
+    var VV = visualViewport, all = 0, wide = 0, f = null, came = false, not = 0, tm = 0;
+    function field(t) { t = t.closest && !t.closest("button, a") && (t.closest("input, textarea") || (t.closest("label") || {}).control); return t && !t.readOnly && !/^(file|checkbox|radio|range|button|submit)$/.test(t.type) ? t : null; }
+    function out() { if (wide !== innerWidth) { wide = innerWidth; all = 0; } all = Math.max(all, VV.height); return VV.scale < 1.05 && all - VV.height > 120; }
+    function look() { if (out()) { came = true; not = 0; } }
+    function later(ms, t, then) { tm = setTimeout(function () { tm = 0; if (document.activeElement === t && !came) then(); }, ms); }
+    VV.addEventListener("resize", look); window.addEventListener("resize", look); look();
+    document.addEventListener("pointerdown", function (e) { var t = field(e.target); clearTimeout(tm); tm = 0; f = t && not < 2 && !out() && (t === document.activeElement || innerHeight - e.clientY < 100) ? t : null; }, true);
+    document.addEventListener("click", function () { var t = f; f = null; if (!t) return; came = false; later(700, t, function () { t.blur(); t.focus({ preventScroll: true }); later(2500, t, function () { not++; }); }); }, true);
+    document.addEventListener("input", function () { if (tm && !came) { clearTimeout(tm); tm = 0; not = 2; } }, true); // letters come without one
   })();
   setInterval(function () { if (hOpen() && !document.hidden) hAsk(hOpen()); }, 5000);
 
