@@ -1,0 +1,3 @@
+[38;5;227m[0555cca7][0m[38;5;87m[RemoteDebugger][0m Web Inspector returned data for message '53' but we were not waiting for that message! result: '{}'; error: 'undefined'
+[38;5;227m[0555cca7][0m[38;5;87m[RemoteDebugger][0m Web Inspector returned data for message '52' but we were not waiting for that message! result: '{"result":{"type":"string","value":"loading"},"wasThrown":false}'; error: 'undefined'
+[38;5;164m[13c219ba][0m[38;5;173m[Xcode][0m xcodebuild exited with code '65' and signal 'null'

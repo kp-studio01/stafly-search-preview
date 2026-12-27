@@ -1,0 +1,52 @@
+ios18-iPhone SE (3rd generation): started after 136 s
+ios18-iPhone SE (3rd generation): iOS 18.5, ready after 347 s
+ios18-iPhone-SE | the page starts at 0 21
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 0 s | open after 11.2 s {"painted":176,"worker":1,"first":0,"read":8577,"drawn":8601,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | nobody there, away 0 s | open after 2.1 s {"painted":213,"worker":3,"first":0,"read":260,"drawn":279,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 0 s | open after 10.8 s {"painted":147,"worker":4,"first":0,"read":8431,"drawn":8442,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | nobody there, away 0 s | open after 6 s {"painted":236,"worker":18,"first":0,"read":918,"drawn":947,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 1 s | open after 10.3 s {"painted":124,"worker":3,"first":0,"read":8366,"drawn":8383,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | nobody there, away 1 s | open after 2.7 s {"painted":154,"worker":3,"first":0,"read":393,"drawn":419,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 10.5 s | open after 10.5 s {"painted":385,"worker":2,"first":0,"read":8504,"drawn":8523,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | nobody there, away 10.5 s | open after 2.6 s {"painted":234,"worker":6,"first":0,"read":618,"drawn":642,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 20 s | open after 12.3 s {"painted":342,"worker":16,"first":0,"read":8865,"drawn":8891,"saved":true}
+ios18-iPhone SE (3rd generation) | later | right | nobody there, away 20 s | open after 3.8 s {"painted":684,"worker":47,"first":0,"read":1594,"drawn":1611,"saved":true}
+ios18-iPhone SE (3rd generation) | later | a very first visit, number 1
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 0 s | open after 10.6 s {"painted":153,"worker":0,"first":0,"read":8477,"drawn":8505,"saved":true}
+ios18-iPhone SE (3rd generation) | later | a very first visit, number 2
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 1.5 s | open after 10.5 s {"painted":122,"worker":1,"first":0,"read":8538,"drawn":8565,"saved":true}
+ios18-iPhone SE (3rd generation) | later | a very first visit, number 3
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 0 s | open after 12.5 s {"painted":152,"worker":4,"first":0,"read":9074,"drawn":9097,"saved":true}
+ios18-iPhone SE (3rd generation) | later | a very first visit, number 4
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 1.5 s | open after 11.8 s {"painted":179,"worker":3,"first":0,"read":8653,"drawn":8670,"saved":true}
+ios18-iPhone SE (3rd generation) | later | a very first visit, number 5
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 0 s | open after 10.6 s {"painted":152,"worker":3,"first":0,"read":8382,"drawn":8399,"saved":true}
+ios18-iPhone SE (3rd generation) | later | a very first visit, number 6
+ios18-iPhone SE (3rd generation) | later | right | a dead spot, away 1.5 s | open after 11 s {"painted":191,"worker":2,"first":0,"read":8486,"drawn":8508,"saved":true}
+ios18-iPhone SE (3rd generation) | later | 16 of 16 visits right
+ios18-iPhone 16: started after 200 s
+ios18-iPhone 16: iOS 18.5, ready after 292 s
+ios18-iPhone-16 | the page starts at 0 59
+ios18-iPhone 16 | later | right | a dead spot, away 0 s | open after 16.1 s {"painted":181,"worker":3,"first":0,"read":8688,"drawn":8714,"saved":true}
+ios18-iPhone 16 | later | right | nobody there, away 0 s | open after 2.6 s {"painted":136,"worker":1,"first":0,"read":441,"drawn":455,"saved":true}
+ios18-iPhone 16 | later | right | a dead spot, away 0 s | open after 11.9 s {"painted":120,"worker":1,"first":0,"read":8862,"drawn":8877,"saved":true}
+ios18-iPhone 16 | later | right | nobody there, away 0 s | open after 3.4 s {"painted":139,"worker":4,"first":0,"read":341,"drawn":364,"saved":true}
+ios18-iPhone 16 | later | right | a dead spot, away 1 s | open after 11 s {"painted":129,"worker":3,"first":0,"read":8565,"drawn":8576,"saved":true}
+ios18-iPhone 16 | later | right | nobody there, away 1 s | open after 4.3 s {"painted":135,"worker":6,"first":0,"read":374,"drawn":498,"saved":true}
+ios18-iPhone 16 | later | right | a dead spot, away 10.5 s | open after 10.3 s {"painted":207,"worker":2,"first":0,"read":8377,"drawn":8392,"saved":true}
+ios18-iPhone 16 | later | right | nobody there, away 10.5 s | open after 3.4 s {"painted":512,"worker":1,"first":0,"read":590,"drawn":611,"saved":true}
+ios18-iPhone 16 | later | right | a dead spot, away 20 s | open after 11.1 s {"painted":523,"worker":4,"first":0,"read":9000,"drawn":9026,"saved":true}
+ios18-iPhone 16 | later | right | nobody there, away 20 s | open after 3.8 s {"painted":965,"worker":30,"first":0,"read":1186,"drawn":1203,"saved":true}
+ios18-iPhone 16 | later | a very first visit, number 1
+ios18-iPhone 16 | later | right | a dead spot, away 0 s | open after 10.4 s {"painted":124,"worker":2,"first":0,"read":8378,"drawn":8389,"saved":true}
+ios18-iPhone 16 | later | a very first visit, number 2
+ios18-iPhone 16 | later | right | a dead spot, away 1.5 s | open after 18.3 s {"painted":173,"worker":2,"first":0,"read":8490,"drawn":8502,"saved":true}
+ios18-iPhone 16 | later | a very first visit, number 3
+ios18-iPhone 16 | later | right | a dead spot, away 0 s | open after 13.9 s {"painted":163,"worker":1,"first":0,"read":8457,"drawn":8471,"saved":true}
+ios18-iPhone 16 | later | a very first visit, number 4
+ios18-iPhone 16 | later | right | a dead spot, away 1.5 s | open after 10.7 s {"painted":143,"worker":1,"first":0,"read":8510,"drawn":8524,"saved":true}
+ios18-iPhone 16 | later | a very first visit, number 5
+ios18-iPhone 16 | later | right | a dead spot, away 0 s | open after 10.7 s {"painted":145,"worker":9,"first":0,"read":8494,"drawn":8511,"saved":true}
+ios18-iPhone 16 | later | a very first visit, number 6
+ios18-iPhone 16 | later | right | a dead spot, away 1.5 s | open after 13.2 s {"painted":165,"worker":2,"first":0,"read":8388,"drawn":8407,"saved":true}
+ios18-iPhone 16 | later | 16 of 16 visits right

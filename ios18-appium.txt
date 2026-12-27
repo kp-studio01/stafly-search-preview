@@ -1,0 +1,4 @@
+[38;5;164m[13c219ba][0m[38;5;185m[XCUITestDriver@01be][0m Reset: failed to terminate Simulator application with id "com.apple.mobilesafari"
+[38;5;164m[13c219ba][0m[38;5;87m[RemoteDebugger][0m The application PID:12465 is not connectable yet: Empty page dictionary received
+[38;5;227m[0555cca7][0m[38;5;219m[XCUITestDriver@855d][0m Reset: failed to terminate Simulator application with id "com.apple.mobilesafari"
+[38;5;227m[0555cca7][0m[38;5;87m[RemoteDebugger][0m Page '1' for app 'PID:30885' is not ready after 4498.577125ms. Continuing anyway
