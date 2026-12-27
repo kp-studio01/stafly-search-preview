@@ -529,18 +529,17 @@
     return "<" + tag + (tag === "button" ? ' type="button" data-q="' + esc(q.m) + '"' : "") + ' class="lq' + (q.tag ? " tall" : "") + '"><span class="lt"><b><span>' + esc(q.w) + "</span>" + (q.tag ? chatTag(q.tag) : "") + "</b><span>" + esc(cut(q.t, 200)) + "</span></span></" + tag + ">";
   }
   // The messages, every day in a part of its own with its name on top. A message = { id, me: 1 = at the right, w: a label with the name, once over a run, q: what it answers, o: the order it is
-  // about, img: a photo, t: the words, at, wait: it is on its way }. tail = the first one of a run, gap = somebody else spoke before it. ans = they can be answered
+  // about, img: a photo, t: the words, at, wait: it is on its way }. gap = somebody else spoke before it. ans = they can be answered
   function chat(l, ans) {
-    var d0 = "", run = "", out = "";
+    var d0 = "", run = "", last = "", out = "";
     l.forEach(function (m) {
-      var d = day(m.at), who = (m.me ? "me " : "they ") + (m.w || ""), first;
+      var d = day(m.at), who = (m.me ? "me " : "they ") + (m.w || "");
       if (d !== d0) { out += (d0 ? "</section>" : "") + '<section class="dys" data-d="' + d + '"><div class="dy">' + d + "</div>"; d0 = d; run = ""; }
-      first = who !== run;
-      out += '<div class="' + ["ms", m.me && "me", first && "tail", first && run && "gap", m.img && "pic", (m.q || m.o) && "qt"].filter(Boolean).join(" ") + '"' + (m.id ? ' data-m="' + esc(m.id) + '"' : "") + ">" + (first && m.w ? chatTag(m.w) : "") +
+      out += '<div class="' + ["ms", m.me && "me", last && who !== last && "gap", m.img && "pic", (m.q || m.o) && "qt"].filter(Boolean).join(" ") + '"' + (m.id ? ' data-m="' + esc(m.id) + '"' : "") + ">" + (m.w && who !== run ? chatTag(m.w) : "") +
         (m.q ? chatQuote(m.q) : "") + (m.o || "") + (m.img ? '<button type="button" data-big aria-label="See the whole photo"><img src="' + esc(small(m.img)) + '" data-full="' + esc(m.img) + '" alt="" loading="lazy"></button>' : "") +
         (m.t ? "<span>" + esc(m.t) + "</span>" : "") + "<em>" + chatTime(m.at) + (m.me ? m.wait ? WAITS : TICKS : "") + "</em>" +
         (ans && !KEYB.touch ? '<button type="button" class="rpi" data-hre="' + esc(m.id) + '" aria-label="Answer this message">' + REPLY + "</button>" : "") + "</div>";
-      run = who;
+      run = last = who;
     });
     return out + (d0 ? "</section>" : "");
   }
@@ -554,7 +553,7 @@
   function chatPop(el, had) {
     var l = had.n ? $$(".ms", el).filter(function (e) { return !had[e.getAttribute("data-m")]; }) : [];
     if (l.length < 4) l.forEach(function (e) {
-      var me = e.classList.contains("me"), o = (me ? "100% " : "0 ") + (e.classList.contains("tail") ? "0" : "100%");
+      var me = e.classList.contains("me"), o = me ? "100% 100%" : "0 100%";
       moves(e, [{ opacity: 0, transform: "translateY(18px) scale(.7)", transformOrigin: o }, { opacity: 1, transform: "translateY(-3px) scale(1.03)", transformOrigin: o, offset: .65 }, { opacity: 1, transform: "none", transformOrigin: o }], me ? 460 : 500);
     });
   }
@@ -693,9 +692,9 @@
     f.focus({ preventScroll: true }); KEYB.end = true; toEnd(S);
   }
   function hGoTo(id) { // to the message another one answers: it lights up
-    var e = $$("#sub .ms").filter(function (x) { return x.getAttribute("data-m") === id; })[0], c, no, lit; if (!e) return;
-    e.scrollIntoView({ block: "center", behavior: "smooth" }); c = getComputedStyle(e); no = { backgroundColor: c.backgroundColor }; lit = c.getPropertyValue("--hit").trim();
-    moves(e, [no, { backgroundColor: lit, offset: .2 }, { backgroundColor: lit, offset: .6 }, no], 1200);
+    var e = $$("#sub .ms").filter(function (x) { return x.getAttribute("data-m") === id; })[0], no = "0 0 0 0 rgba(91,47,212,0)", lit = "0 0 0 4px rgba(91,47,212,.45)"; if (!e) return;
+    e.scrollIntoView({ block: "center", behavior: "smooth" });
+    moves(e, [{ boxShadow: no }, { boxShadow: lit, offset: .2 }, { boxShadow: lit, offset: .6 }, { boxShadow: no }], 1200);
   }
   (function () {
     var TH = 56, st = null, swiped = 0, leaves = false;
