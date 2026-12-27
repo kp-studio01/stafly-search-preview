@@ -21,7 +21,7 @@ function pill(img) { const from = Math.round(img.height * 0.74), rows = [];
 /* the purple ring round the code box that has the cursor: its box in the picture */
 function ring(img) { let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, n = 0; for (let y = 0; y < img.height; y += 2) for (let x = 0; x < img.width * 0.25; x += 2) { const c = at(img, x, y); if (Math.abs(c[0] - 91) < 14 && Math.abs(c[1] - 47) < 14 && Math.abs(c[2] - 212) < 14) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return n > 40 && x1 - x0 < img.width * 0.2 ? [x0, y0, x1, y1] : null; }
 const inFront = () => shell('dumpsys activity activities | grep -E "ResumedActivity[=:]|mFocusedActivity[=:]"').includes(PKG);
-async function open(want) { soft(`shell am start -n ${ACT}`); for (let i = 0; i < 40; i++) { await wait(1000); if (i % 5 === 4) { const w = ui().find((x) => x.pkg === 'android' && x.text === 'Wait'); if (w) { say('  (the test phone says one of its own apps is not answering: Wait)'); tapXY((w.b[0] + w.b[2]) / 2, (w.b[1] + w.b[3]) / 2); } } if (inFront()) { const img = grab(); if (want === 'card' ? !!node('Continue') : !!pill(img)) return true; } } return false; }
+async function open(want) { soft(`shell am start -n ${ACT}`); for (let i = 0; i < 40; i++) { await wait(1000); if (i % 5 === 4) { const w = ui().find((x) => x.pkg === 'android' && x.text === 'Wait'); if (w) { say('  (the test phone says one of its own apps is not answering: Wait)'); tapXY((w.b[0] + w.b[2]) / 2, (w.b[1] + w.b[3]) / 2); } } if (inFront()) { const img = grab(); if (want === 'hello' ? !!node('Join Stafly') : want === 'card' ? !!node('Continue') : !!pill(img)) return true; } } return false; }
 const node = (re) => ui().find((x) => x.pkg === PKG && (typeof re === 'string' ? x.desc === re || x.desc.startsWith(re + '\n') : re.test(x.desc)));
 /* the menu button at the foot: the lowest thing called "Menu" (the Shop page has a heading "Menu" too) */
 const menuBtn = () => ui().filter((x) => x.pkg === PKG && x.desc === 'Menu').sort((p, q) => q.b[1] - p.b[1])[0];
@@ -54,15 +54,18 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   const sdk = +shell('getprop ro.build.version.sdk'), abi = shell('getprop ro.product.cpu.abi');
   say(`Android ${shell('getprop ro.build.version.release')} (API ${sdk}), ${abi}, screen ${shell('wm size').replace(/\s+/g, ' ')}, ${shell('wm density').replace(/\s+/g, ' ')}; stand-in server: ${JSON.stringify(await mock()).slice(0, 80)}`);
   const put = soft('install -r apk/seller-test.apk'); say('seller pages put on the phone: ' + put.split('\n').pop()); check(/Success/.test(put), 'the app file goes on this Android');
-  const t0 = Date.now(), up = await open('card'); check(up, `the app opens and shows the card to sign in (${Math.round((Date.now() - t0) / 1000)} s)`);
+  const t0 = Date.now(), up = await open('hello'); check(up, `the app opens on the buying side with the hello card (${Math.round((Date.now() - t0) / 1000)} s)`);
   if (!up) { try { keep(grab(), 'not-open', { full: true }); } catch (_) {} say('  the phone reads: ' + ui().filter((x) => x.pkg === PKG).map((x) => x.cls + ' ' + x.desc.replace(/\n/g, ' / ')).join(' | ').slice(0, 600)); say(shell('logcat -d -t 60 *:E').slice(-2500)); return; }
-  await settled(null, { ms: 7000 }); let img = grab(); keep(img, 'card', { full: true });
-  const keys = await keysShown(); check(!!keys, 'the keyboard comes by itself, the card stands above it' + (keys ? '' : ' (no keyboard seen)'));
+  await settled(null, { ms: 7000 }); let img = grab(); keep(img, 'hello', { full: true });
+  check(!!node(/Find what you need/) && !!node('Look around'), 'the hello card: "Find what you need around OAU", Join Stafly, Look around');
+  /* Join Stafly: the card to sign in or sign up, over the street */
+  tapN(node('Join Stafly')); await wait(2500); await settled(null, { ms: 7000 }); img = grab(); keep(img, 'card', { full: true });
+  check(!!node(/Sign in or sign up/) && !!node('Continue'), 'Join Stafly opens the card "Sign in or sign up"');
+  let keys = await keysShown(); if (!keys) { const e = ui().find((x) => x.pkg === PKG && x.cls === 'EditText'); if (e) { tapN(e); await wait(1800); keys = await keysShown(); } }
+  check(!!keys, 'the keyboard is there for the email, the card stands above it' + (keys ? '' : ' (no keyboard seen)'));
   { const c = node('Continue'); if (c) say(`  Continue stands at rows ${c.b[1]}..${c.b[3]} of ${img.height}`); }
-  /* an email nobody has */
-  type('nobody@example.com'); await wait(900); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'card-nobody', { full: true });
-  check((await mock()).asked.includes('POST /api/search/email/start'), 'Continue asks the server; an email nobody has: ' + ((node(/No Stafly account/) || {}).desc || 'no words found'));
-  wipe(22); await wait(600); type('tee@example.com'); await wait(900); keep(grab(), 'card-typed', { full: true }); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 });
+  type('tee@example.com'); await wait(900); keep(grab(), 'card-typed', { full: true }); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 });
+  check((await mock()).asked.includes('POST /api/search/email/start'), 'Continue asks the server');
   check(!!node('Check your email'), 'the right email: "Check your email"'); keep(grab(), 'code', { full: true });
   /* as a person does it: out to the email app for the code and back, and the keyboard put away and a tap on the boxes */
   { shell('input keyevent 3'); await wait(2500); soft(`shell am start -n ${ACT}`); await wait(3500); check(inFront() && !!(await keysShown()), 'code: back from another app, the keyboard is there again'); keep(grab(), 'code-back', { full: true });
@@ -72,14 +75,14 @@ async function pages(tag) { let last = grab(); const first = pill(last);
     else check(false, 'code: the card was not there after the keyboard was put away (in front: ' + inFront() + ')'); }
   type('111111'); await wait(2500); await settled(null, { ms: 5000 }); keep(grab(), 'code-wrong', { full: true }); check(!!node(/isn't right/), 'a wrong code: ' + ((node(/isn't right/) || {}).desc || 'no words found'));
   type('123456'); let inn = false, twice = '';
-  for (let t = 0; t < 2 && !inn; t++) { for (let i = 0; i < 20 && !inn; i++) { await wait(1000); inn = !!pill(grab()) && !node('Check your email'); }
+  for (let t = 0; t < 2 && !inn; t++) { for (let i = 0; i < 30 && !inn; i++) { await wait(1000); if (i === 1) keep(grab(), 'welcome', { full: true }); inn = !!pill(grab()) && !node('Check your email') && !node(/Welcome back/) && !!node('Today'); }
     /* the test phone's own network can drop one call: the app then says so and empties the boxes; a person types the code again */
     if (!inn && t === 0 && node(/No connection/)) { twice = ' (the first time the app said "No connection. Try again."; the code was typed once more)'; keep(grab(), 'no-connection', { full: true }); type('123456'); } else break; }
   check(inn && (await mock()).in, 'the right code: signed in, the shop\'s pages open' + twice); if (!inn) { keep(grab(), 'not-in', { full: true }); return; }
   await settled(null, { ms: 6000 }); keep(grab(), 'first', { full: true });
   /* WALK=buy: the quick walk, from signing in straight to the buying side */
   /* buy-live: straight to Live, nothing else first.   buy-wait: the map and Places, then two and a half minutes on Places, never Live */
-  const WALK = process.env.WALK || 'all', QUICK = WALK.startsWith('buy');
+  const WALK = process.env.WALK || 'all', START = WALK === 'start', QUICK = WALK.startsWith('buy') || START;   /* start: only the new start: signing in, signing out, a guest, a member, Sell on Stafly */
   if (process.env.FILES) { const pid = emuPid(); let r = ''; try { r = require('child_process').execSync(`sudo prlimit --pid ${pid} --nofile=1048576:1048576 2>&1; sudo prlimit --pid ${pid} --nofile 2>&1 | tail -1`, { encoding: 'utf8' }).trim(); } catch (e) { r = 'ERR ' + String(e.message).slice(0, 120); } say('the test phone\'s program may now hold more open files: ' + r.replace(/\s+/g, ' ')); }
   if (!QUICK) {
   await mem('the first page'); await pages('as-it-comes'); await mem('the four pages');
@@ -198,6 +201,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   shell(`am force-stop ${PKG}`); await wait(1500); const t1 = Date.now(), again = await open(); check(again, `closed and opened again: still signed in, the pages come straight away (${Math.round((Date.now() - t1) / 1000)} s)`);
   }
   /* "Switch to buying": the buying side is in the app now. Its five pages, a shop, the comments of a post, the dark look; then back to selling */
+  if (!START)
   { const low = (name) => ui().filter((x) => x.pkg === PKG && (x.desc === name || x.desc.startsWith(name + '\n'))).sort((p, q) => q.b[1] - p.b[1])[0];
     const see = async (name, ms) => { await wait(ms || 2500); await settled(null, { ms: 8000 }); try { keep(grab(), name, { full: true }); } catch (_) {} };
     const m = menuBtn(); if (m) { tapN(m); await wait(1800); await settled(null, { ms: 5000 }); const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000);
@@ -229,14 +233,35 @@ async function pages(tag) { let last = grab(); const first = pill(last);
       else check(false, 'menu: "Switch to buying" was not found'); }
     else check(false, 'the menu button was not found for "Switch to buying"'); }
   /* the way out */
-  { const m = menuBtn(); if (m) { tapN(m); await wait(1500); await settled(null, { ms: 5000 }); keep(grab(), 'menu', { full: true }); { const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000); keep(grab(), 'menu-end', { full: true }); } const o = node('Sign out'); if (o) { tapN(o); await wait(3000); await settled(null, { ms: 6000 }); } check(!!node('Continue') && !(await mock()).in, 'Sign out: the card is back and the server has let go'); keep(grab(), 'card-again', { full: true });
-      if (sdk >= 29) { shell('cmd uimode night yes'); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'card-dark', { full: true }); shell('cmd uimode night no'); await wait(1000); }
-      shell('wm size 720x1600'); shell('wm density 320'); await wait(4000); await settled(null, { ms: 6000 }); keep(grab(), 'card-narrow', { full: true }); shell('wm size reset'); shell('wm density reset'); await wait(1500); }
+  { const m = menuBtn(); if (m) { tapN(m); await wait(1500); await settled(null, { ms: 5000 }); keep(grab(), 'menu', { full: true }); { const g = grab(); shell(`input swipe ${Math.round(g.width / 2)} ${Math.round(g.height * 0.75)} ${Math.round(g.width / 2)} ${Math.round(g.height * 0.35)} 400`); await wait(2000); keep(grab(), 'menu-end', { full: true }); } const o = node('Sign out'); if (o) { tapN(o); await wait(3000); await settled(null, { ms: 6000 }); } { const g = grab(), p = pill(g); check(!!p && !node('Today') && !(await mock()).in, 'Sign out: the map as a guest is back and the server has let go'); keep(g, 'out-guest', { full: true });
+        /* the guest's You page (the fifth sign in the bar), its button opens the card again */
+        if (p) { tapXY(g.width * 356 / 412, p.row); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'you-guest', { full: true }); const b = node('Sign in or sign up'); check(!!b, 'a guest\'s You page: "Sign in or sign up"');
+          if (b) { tapN(b); await wait(2500); await settled(null, { ms: 6000 }); check(!!node('Continue'), 'its button opens the card again'); keep(grab(), 'card-again', { full: true });
+            if (sdk >= 29) { shell('cmd uimode night yes'); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'card-dark', { full: true }); shell('cmd uimode night no'); await wait(1000); }
+            shell('wm size 720x1600'); shell('wm density 320'); await wait(4000); await settled(null, { ms: 6000 }); keep(grab(), 'card-narrow', { full: true }); shell('wm size reset'); shell('wm density reset'); await wait(1500);
+            /* somebody with an account and no shop signs in there, and walks "Sell on Stafly" up to the map (nothing is created) */
+            if (!(await keysShown())) { const e = ui().find((x) => x.pkg === PKG && x.cls === 'EditText'); if (e) { tapN(e); await wait(1500); } }
+            type('sola@example.com'); await wait(900); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 }); type('123456'); let mem2 = false; for (let i = 0; i < 30 && !mem2; i++) { await wait(1000); mem2 = !!pill(grab()) && !node('Check your email') && !node(/Welcome back/) && !node('Continue'); }
+            check(mem2 && (await mock()).in, 'somebody without a shop signs in: the buying side is theirs'); await settled(null, { ms: 6000 }); keep(grab(), 'member', { full: true });
+            const m3 = menuBtn(); if (m3) { tapN(m3); await wait(2000); await settled(null, { ms: 5000 }); keep(grab(), 'member-menu', { full: true }); }
+            const sell = node('Sell on Stafly'); check(!!sell, 'their menu has "Sell on Stafly"');
+            if (sell) { tapN(sell); await wait(3500); await settled(null, { ms: 7000 }); keep(grab(), 'sell-start', { full: true }); const go1 = node('Get started') || node('Continue'); check(!!go1, 'Sell on Stafly: "Open your shop on Stafly" over the street');
+              if (go1) { tapN(go1); await wait(2500); await settled(null, { ms: 6000 }); check(!!node('Name your shop'), 'Sell on Stafly: "Name your shop"'); if (!(await keysShown())) { const e = ui().find((x) => x.pkg === PKG && x.cls === 'EditText'); if (e) { tapN(e); await wait(1500); } }
+                await typed('Sola%sBites'); keep(grab(), 'sell-name', { full: true }); shell('input keyevent 66'); await wait(2500); await settled(null, { ms: 6000 }); keep(grab(), 'sell-kind', { full: true });
+                const food = node('Food'); check(!!food, 'Sell on Stafly: "What kind of shop?" with its ten kinds'); if (food) { tapN(food); await wait(3000); await settled(null, { ms: 6000 }); keep(grab(), 'sell-type', { full: true });
+                  const r1 = node('Restaurants'); if (r1) { tapN(r1); await wait(1200); } const c1 = node('Continue'); check(!!r1 && !!c1, 'Sell on Stafly: "What do you sell?"'); if (c1) { tapN(c1); await wait(9000); await settled(null, { ms: 8000 }); const g2 = grab(); keep(g2, 'sell-map', { full: true });
+                    /* the photo map: its top third is not one flat colour once the photos have come */
+                    const seen = new Set(); for (let y = Math.round(g2.height * 0.06); y < g2.height * 0.3; y += 6) for (let x = 0; x < g2.width; x += 6) { const c = at(g2, x, y); seen.add((c[0] >> 4) + ',' + (c[1] >> 4) + ',' + (c[2] >> 4)); }
+                    check(!!node('Create my shop') && seen.size > 12, `Sell on Stafly: "Where is your shop?" over the photo map (${seen.size} kinds of colour in its top third)`);
+                    shell(`input swipe ${Math.round(g2.width * 0.5)} ${Math.round(g2.height * 0.3)} ${Math.round(g2.width * 0.25)} ${Math.round(g2.height * 0.22)} 500`); await wait(4000); await settled(null, { ms: 6000 }); keep(grab(), 'sell-map-moved', { full: true }); check(inFront() && !!node('Create my shop'), 'the map can be pulled, the app stays');
+                    const sw = node('Awolowo') || node('Moremi'); if (sw) { tapN(sw); await wait(5000); keep(grab(), 'sell-map-hall', { full: true }); }
+                    check(!(await mock()).asked.includes('POST /api/search/shop/open'), 'nothing was created'); } } } } } } } }
     else check(false, 'the menu button was not found'); }
   const falls = String(shell('logcat -d -b crash').split('\n').filter((l) => l.includes(PKG)).length); check(falls === '0', `the phone's list of fallen apps does not name it (${falls})`); if (falls !== '0') say(shell('logcat -d -b crash').slice(-3000));
   server.kill();
-  /* the app file as people get it (it talks to Stafly's real server): the card comes, and the real server answers an email nobody has */
-  { const put2 = soft('install -r apk/seller-real.apk'); shell(`pm clear ${PKG}`); const up2 = /Success/.test(put2) && await open('card'); check(up2, 'the app as people get it: goes on and shows the card (' + put2.split('\n').pop() + ')');
-    if (up2) { await settled(null, { ms: 6000 }); type('nobody.' + d.NAME + '.' + (Date.now() % 100000) + '@example.com'); await wait(900); shell('input keyevent 66'); let w = null; for (let i = 0; i < 25 && !w; i++) { await wait(1500); w = node(/No Stafly account|No connection|Too many|went wrong|couldn't/); }
-      check(!!w && /No Stafly account/.test(w.desc), 'Stafly\'s real server answers the app: ' + (w ? w.desc : 'no words came in 37 s')); keep(grab(), 'real-server', { full: true }); } }
+  /* the app file as people get it (it talks to Stafly's real server): only looked at as a guest. Nobody signs up there from a test: that would send real emails */
+  { const put2 = soft('install -r apk/seller-real.apk'); shell(`pm clear ${PKG}`); const up2 = /Success/.test(put2) && await open('hello'); check(up2, 'the app as people get it: goes on and shows the hello card (' + put2.split('\n').pop() + ')');
+    if (up2) { await settled(null, { ms: 6000 }); const b = node('Look around'); if (b) { tapN(b); await wait(3000); await settled(null, { ms: 8000 }); }
+      const g = grab(); check(!!pill(g) && !node('Look around') && inFront(), '"Look around": the hello card goes, the buying side stands'); keep(g, 'real-guest', { full: true });
+      say('  the phone reads there: ' + ui().filter((x) => x.pkg === PKG && x.desc).map((x) => x.desc.replace(/\n/g, ' / ')).join(' | ').slice(0, 500)); } }
 })().catch((e) => { say('BAD stopped: ' + String(e && e.stack || e).slice(0, 600)); }).finally(() => { say(`the phone would not give its tree ${d.READS.length} times in all${d.READS.length ? ', e.g. ' + [...new Set(d.READS)].slice(0, 3).join(' | ') : ''}`); process.exit(0); });

@@ -26,10 +26,11 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   let d = {}; try { d = JSON.parse(b || '{}'); } catch (_) {}
   const mine = S.key && q.headers['x-stafly-key'] === S.key; S.asked.push(q.method + ' ' + p);
   if (p === '/state') return say(200, { open: S.open, out: S.out, in: !!S.key, asked: S.asked, more: S.more, week: S.week, told: S.told, posts: S.posts.map((x) => x.id), live: S.live.map((x) => x.id) });
-  if (p === '/api/search/email/start') return d.email === 'tee@example.com' ? say(200, { ok: true }) : say(404, { error: "We couldn't find a Stafly account with that email. New here? Continue with WhatsApp instead." });
-  if (p === '/api/search/email/verify') { if (d.code !== '123456') return say(400, { error: "That code isn't right. Check your email and try again." }); S.key = 'k' + Date.now(); return say(200, { ok: true, signedIn: true, key: S.key, phone: '+234 903 *** 3003' }); }
+  if (p === '/api/search/email/start') return say(200, d.email === 'tee@example.com' ? { ok: true } : { ok: true, fresh: true });
+  if (p === '/api/search/email/verify') { if (d.code !== '123456') return say(400, { error: "That code isn't right. Check your email and try again." }); if (d.fresh) return say(200, { ok: true, proof: 'p' + Date.now() }); S.key = 'k' + Date.now(); S.sola = d.email === 'sola@example.com'; return say(200, S.sola ? { ok: true, signedIn: true, key: S.key, phone: '+234 903 *** 4004', name: 'Sola', hk: 'awo', email: d.email } : { ok: true, signedIn: true, key: S.key, phone: '+234 903 *** 3003', name: 'Tee', hk: 'moremi', email: 'tee@example.com', sid: 'g1' }); }
   if (p === '/api/search/signout') { S.key = ''; return say(200, { ok: true }); }
-  if (p === '/api/search/me') return say(200, mine ? { signedIn: true, name: 'Tee', sid: 'g1' } : { signedIn: false });
+  if (p === '/api/search/me') return say(200, mine ? (S.sola ? { signedIn: true, name: 'Sola', hk: 'awo', email: 'sola@example.com' } : { signedIn: true, name: 'Tee', hk: 'moremi', email: 'tee@example.com', sid: 'g1' }) : { signedIn: false });
+  if (p === '/api/search/shop') return mine ? say(200, { shop: S.sola ? null : { name: 'Mama Tee Foods' } }) : say(401, { error: 'Please sign in first.', signin: true });
   /* the buying side: no real shops here, the app shows its made-up ones */
   if (p === '/api/search/shops') return say(200, { shops: [] });
   if (p === '/pic.jpg') { r.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=3600' }); return r.end(PIC); }
@@ -43,8 +44,9 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
       if (m[3]) { const i = L.findIndex((c) => c.id === m[3]); if (i >= 0) L.splice(i, 1); else L.forEach((c) => { const j = c.r.findIndex((a) => a.id === m[3]); if (j >= 0) c.r.splice(j, 1); }); S.told.unsay = m[3]; return say(200, { ok: true }); }
       const c = C(String(d.id), '', undefined, String(d.t || ''), 0, { shop: 1, me: 1 }), up = d.to && L.find((x) => x.id === d.to); if (up) up.r.push(c); else L.unshift(c); S.told.say = (d.to ? d.to + ' ' : '') + c.t; return say(200, { ok: true, id: c.id, w: '', at: c.at }); } }
   if (!p.startsWith('/api/search/seller/')) return say(404, { error: 'Not found.' });
+  if (S.sola) return say(404, { error: 'No shop.' });
   if (!mine) return say(401, { error: "Please sign in with your shop's account.", signin: true });
-  if (p.endsWith('/desk')) return say(200, { shop: { sid: 'g1', name: 'Mama Tee Foods', tagline: '', about: '', contact: '', whatsapp: '2340000000021', spot: 'Shop 4', pickAt: '', logo: '', cover: '', kind: null, guess: 'food', menuCats: ['Rice', 'Swallow', 'Drinks'], followers: 3, fans: true, missing: ['bank'] }, open: S.open,
+  if (p.endsWith('/desk')) return say(200, { shop: { sid: 'g1', name: 'Mama Tee Foods', tagline: '', about: '', contact: '', whatsapp: '2340000000021', spot: 'Shop 4', pickAt: '', logo: '', cover: '', kind: null, guess: 'food', menuCats: ['Rice', 'Swallow', 'Drinks'], followers: 3, fans: true, public: true, approval: 'approved', missing: ['bank'] }, open: S.open,
     hours: { open: 540, close: 1260, days: S.week ? S.week.map((x) => x.day) : [0, 1, 2, 3, 4, 5, 6], week: S.week ? S.week.map((x) => ({ day: x.day, o: x.open, c: x.close })) : undefined }, delivery: { on: true, fee: 300, zones: null, rest: null, pickup: true }, items: items(),
     ai: { name: 'Amara', about: '', policies: '', faqs: [], tone: 'friendly', never: '', fuPay: true, fuNudge: true, brief: true }, live: S.live.map((x) => onePost(x, q.headers.host)), posts: S.posts.map((x) => onePost(x, q.headers.host)), reviews: reviews(), rating: { n: 1, avg: 5 } });
   if (p.endsWith('/items') && q.method === 'POST') { if (!S.more.some((x) => x[0] === d.key)) S.more.push([d.key, d.name, d.price, d.category || '']); return say(200, { ok: true }); }
