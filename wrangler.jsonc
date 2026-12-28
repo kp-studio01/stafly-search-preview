@@ -2,5 +2,7 @@
   // The page people open (Stafly Search), served by Cloudflare: only files, no code of ours runs there
   "name": "search",
   "compatibility_date": "2026-12-22",
+  "workers_dev": true,      // the free address is on
+  "preview_urls": false,   // no second address for every version
   "assets": { "directory": "./site", "not_found_handling": "404-page" }
 }
