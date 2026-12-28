@@ -58,6 +58,7 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   if (/\/(settings|profile|ai|cats)$/.test(p)) { S.told[p.split('/').pop()] = d; return say(200, { ok: true }); }
   if (p.endsWith('/money')) return say(200, MONEY);
   if (p.endsWith('/orders')) return say(200, { orders: [] });
+  if (p === '/api/search/chats') return say(200, { chats: [] });
   if (p.endsWith('/chats')) return say(200, { customers: [{ phone: 'web_b2349051110001', first_contact: new Date(T0 - 600e3).toISOString(), last_contact: new Date(T0 - 300e3).toISOString(), last_activity: new Date(T0 - 300e3).toISOString(), message_count: '3', last_message_role: 'user', last_message_preview: 'Can I get two of this?', channel: 'web' }] });
   if (p.endsWith('/chat/send')) { TALK.push({ role: 'assistant', by: 'owner', content: String(d.message || ''), at: Date.now() }); S.told.sent = (S.told.sent || 0) + 1; return say(200, { ok: true }); }
   if (p.endsWith('/chat')) return say(200, { history: u.searchParams.get('phone') === 'web_b2349051110001' ? TALK : [] });
