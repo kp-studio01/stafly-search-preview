@@ -128,7 +128,8 @@ jobs:
       - name: The phone
         run: |
           sudo xcode-select -s /Applications/Xcode_$XCODE.app
-          if [ "$IOS" != 18.5 ]; then xcodebuild -downloadPlatform iOS -buildVersion $IOS 2>&1 | tail -2; xcrun simctl create "$PHONE" "$PHONE" com.apple.CoreSimulator.SimRuntime.iOS-${IOS/./-}; fi
+          xcrun simctl list runtimes # (this wakes the Mac's simulator service, without it the download does not know where to go)
+          if [ "$IOS" != 18.5 ]; then for N in 1 2 3; do xcodebuild -downloadPlatform iOS -buildVersion $IOS 2>&1 | tail -2; xcrun simctl list runtimes | grep -q "iOS $IOS" && break; sleep 15; done; xcrun simctl create "$PHONE" "$PHONE" com.apple.CoreSimulator.SimRuntime.iOS-${IOS/./-}; fi
       - name: Open, close, open again
         run: node .github/shots/tabs.js
   # page=iphonelook: only looking, in a few minutes: a plain page, the main page and the test page side by side on two kinds of Macs. Says whether a blank picture is the Mac's fault or the page's.
