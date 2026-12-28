@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   shots:
-    if: ${{ inputs.page != 'same' && !startsWith(inputs.page, 'iphone') && !startsWith(inputs.page, 'android') }}
+    if: ${{ inputs.page != 'same' && !startsWith(inputs.page, 'tabs') && !startsWith(inputs.page, 'iphone') && !startsWith(inputs.page, 'android') }}
     runs-on: ${{ inputs.page == 'engines' && 'ubuntu-24.04' || 'ubuntu-latest' }} # this Playwright's WebKit does not run on a newer Ubuntu
     timeout-minutes: 45
     steps:
@@ -114,6 +114,23 @@ jobs:
           cd shots && git init -q -b shots-${{ matrix.name }} && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           find . -name '*.mp4' -size +45M -print -delete # GitHub takes no file over 100 MB, and one refused film lost every other answer
           git add -A && git commit -qm "iphone shots" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-${{ matrix.name }}
+  # page=tabs16, tabs17, tabs18: open the link, close the tab, open it again, many times, on one iPhone, with nothing of a test program in its Safari. The answer stands in the job's log
+  tabs:
+    if: startsWith(inputs.page, 'tabs')
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      XCODE: '16.4'
+      IOS: ${{ inputs.page == 'tabs16' && '16.4' || inputs.page == 'tabs17' && '17.5' || '18.5' }}
+      PHONE: ${{ inputs.page == 'tabs16' && 'iPhone X' || inputs.page == 'tabs17' && 'iPhone 13' || 'iPhone 16' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The phone
+        run: |
+          sudo xcode-select -s /Applications/Xcode_$XCODE.app
+          if [ "$IOS" != 18.5 ]; then xcodebuild -downloadPlatform iOS -buildVersion $IOS 2>&1 | tail -2; xcrun simctl create "$PHONE" "$PHONE" com.apple.CoreSimulator.SimRuntime.iOS-${IOS/./-}; fi
+      - name: Open, close, open again
+        run: node .github/shots/tabs.js
   # page=iphonelook: only looking, in a few minutes: a plain page, the main page and the test page side by side on two kinds of Macs. Says whether a blank picture is the Mac's fault or the page's.
   iphone-look:
     if: inputs.page == 'iphonelook'
