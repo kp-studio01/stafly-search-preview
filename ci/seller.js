@@ -258,14 +258,39 @@ async function pages(tag) { let last = grab(); const first = pill(last);
               else check(false, 'buying, Explore: the switch between photo and drawn map was not found'); } }
           else check(false, 'buying: "Explore" was not found in the menu at the foot'); }
         if (WALK !== 'buy-live') { const n = low('Places'); if (n) { tapN(n); await see('buy-places'); const shop = node(/^Chop Yard/); check(!!shop, 'buying, Places: the list of shops is there (Chop Yard)');
-            if (shop) { tapN(shop); await see('buy-shop', 3500); check(inFront() && !!node(/Chop Yard/), 'buying: a shop opens from the list'); shell('input keyevent 4'); await wait(2000); } await mem('buying, Places and a shop seen'); }
+            if (shop) { tapN(shop); await see('buy-shop', 3500); check(inFront() && !!node(/Chop Yard/), 'buying: a shop opens from the list'); shell('input keyevent 4'); await wait(2000); }
+            /* the switch between the list and the grid, after a shop and back: it must light the side that was tapped, and the page must follow (in the file of 28 Dec the light never moved) */
+            try { const side = (name) => ui().find((x) => x.pkg === PKG && x.desc === name);
+              const litOf = (g, n) => !d.near(at(g, n.b[0] + (n.b[2] - n.b[0]) * .14, (n.b[1] + n.b[3]) / 2), at(g, (n.b[0] + n.b[2]) / 2, n.b[1] - 3), 6);
+              let L = side('List'), G = side('Grid');
+              if (L && G) { const g0 = grab(), first = litOf(g0, G) ? 'Grid' : 'List', other = first === 'Grid' ? 'List' : 'Grid';
+                check(litOf(g0, L) !== litOf(g0, G), `buying, Places: one side of the list and grid switch is lit (${first})`);
+                tapN(other === 'Grid' ? G : L); await wait(1500); await settled(null, { ms: 5000 }); const g1 = keep(grab(), 'buy-places-' + other.toLowerCase(), { full: true }); L = side('List') || L; G = side('Grid') || G;
+                check(litOf(g1, other === 'Grid' ? G : L) && !litOf(g1, other === 'Grid' ? L : G), `buying, Places: after a shop and back, a tap on "${other}" lights ${other}`);
+                let moved = 0; for (let y = Math.round(g0.height * .45); y < g0.height * .8; y += 16) for (let x = 40; x < g0.width - 40; x += 40) if (!d.near(at(g0, x, y), at(g1, x, y), 24)) moved++;
+                check(moved > 20, `buying, Places: the page itself changes to the ${other.toLowerCase()} (${moved} spots differ)`);
+                tapN(first === 'Grid' ? G : L); await wait(1500); await settled(null, { ms: 5000 }); const g2 = grab(); L = side('List') || L; G = side('Grid') || G;
+                check(litOf(g2, first === 'Grid' ? G : L) && !litOf(g2, first === 'Grid' ? L : G), `buying, Places: and a tap on "${first}" lights ${first} again`); }
+              else check(false, 'buying, Places: the list and grid switch was not found'); } catch (e) { say('  the list and grid switch could not be tried: ' + String(e.message).split('\n')[0]); }
+            await mem('buying, Places and a shop seen'); }
           else check(false, 'buying: "Places" was not found in the menu at the foot'); }
         if (WALK === 'buy-wait') { for (let i = 1; i <= 5; i++) { await wait(30000); await mem(`buying, ${i * 30} s on Places with nothing touched`); } check(inFront() && !!low('Places'), 'buying: after two and a half minutes on Places the app and the phone still stand'); await see('buy-places-later', 500); }
         if (WALK !== 'buy-wait') { const n = low('Live'); if (n) { tapN(n); await see('buy-live', 3500); await mem('buying, Live seen'); if (WALK === 'buy-live') { for (let i = 1; i <= 12; i++) { await wait(5000); await mem(`buying, ${i * 5} s on Live with nothing touched`); } await see('buy-live-later', 500); } const say1 = ui().filter((x) => x.pkg === PKG && /^Comments/.test(x.desc)).sort((p, q) => p.b[1] - q.b[1])[0]; check(!!say1, 'buying, Live: posts are there, with their comments sign');
             if (say1) { tapN(say1); await see('buy-comments', 3000); check((!!node('Like this comment') || !!node(/No comments yet/)) && !!node('Close'), 'buying: the comments of a post open (its comments or "No comments yet", and the X)');
               if (sdk >= 29) { shell('cmd uimode night yes'); await see('buy-comments-dark', 3000); shell('cmd uimode night no'); await wait(2500); }
               shell('input keyevent 4'); await wait(2000); check(!node('Like this comment'), 'and the phone\'s Back closes them'); }
-            { const dots = ui().filter((x) => x.pkg === PKG && x.desc === 'More').sort((p, q) => p.b[1] - q.b[1])[0]; if (dots) { tapN(dots); await see('buy-post-menu', 2500); check(!!node('Hide this post') && !!node('Report'), 'buying: the three dots of a post open its card'); shell('input keyevent 4'); await wait(1800); } else check(false, 'buying, Live: the three dots of a post were not found'); } }
+            { const dots = ui().filter((x) => x.pkg === PKG && x.desc === 'More').sort((p, q) => p.b[1] - q.b[1])[0]; if (dots) { tapN(dots); await see('buy-post-menu', 2500); check(!!node('Hide this post') && !!node('Report'), 'buying: the three dots of a post open its card'); shell('input keyevent 4'); await wait(1800); } else check(false, 'buying, Live: the three dots of a post were not found'); }
+            /* an opened post and the finger: a short pull leaves it, a pull down closes it, also after the finger rested on it first (that one did nothing in the file of 28 Dec) */
+            try { const ring = ui().filter((x) => x.pkg === PKG && x.desc === 'Chop Yard').sort((p, q) => p.b[1] - q.b[1])[0], [W, H] = d.size(), X = Math.round(W / 2), y0 = Math.round(H * .42);
+              const opened = async () => { tapN(ring); await wait(2500); await settled(null, { ms: 6000 }); return !!node('Close'); };
+              if (ring && await opened()) { keep(grab(), 'buy-post-open');
+                soft(`shell input swipe ${X} ${y0} ${X} ${y0 + Math.round(H * .03)} 250`); await wait(1500);
+                check(!!node('Close'), 'buying, an opened post: a short pull down leaves it open');
+                soft(`shell input swipe ${X} ${y0} ${X} ${y0 + Math.round(H * .4)} 350`); await wait(2000);
+                check(!node('Close') && !!low('Live'), 'buying, an opened post: a pull down closes it'); keep(grab(), 'buy-post-pulled'); if (node('Close')) { shell('input keyevent 4'); await wait(1500); }
+                if (sdk >= 30 && await opened()) { soft(`shell input motionevent DOWN ${X} ${y0}`); await wait(800); for (let i = 1; i <= 8; i++) soft(`shell input motionevent MOVE ${X} ${y0 + Math.round(H * .05 * i)}`); soft(`shell input motionevent UP ${X} ${y0 + Math.round(H * .4)}`); await wait(2000);
+                  check(!node('Close') && !!low('Live'), 'buying, an opened post: a finger that rested on it first pulls it down too'); if (node('Close')) { shell('input keyevent 4'); await wait(1500); } } }
+              else say('  (buying, Live: no post could be opened from the ring of Chop Yard, the pull was not tried)'); } catch (e) { say('  the pull of an opened post could not be tried: ' + String(e.message).split('\n')[0]); } }
           else check(false, 'buying: "Live" was not found in the menu at the foot'); }
         for (const name of ['Groups', 'Chats', 'Explore']) { const n = low(name); if (n) { tapN(n); await see('buy-' + name.toLowerCase() + (name === 'Explore' ? '-again' : ''), name === 'Explore' ? 6000 : 2500); check(inFront(), `buying: ${name} opens`); } else check(false, `buying: "${name}" was not found in the menu at the foot`); }
         await mem('buying, all five pages seen'); words('at the end of buying'); try { lg.kill(); } catch (_) {}
