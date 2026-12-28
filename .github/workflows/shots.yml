@@ -33,7 +33,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pw: ['1.45.3', '1.48.2', '1.49.1']
+        pw: ['1.48.2', '1.49.1']
+        kind: [h-same, h-few, h-noask, h-nostream, h-nomsg, h-nophoto, h-onlypage, notiles, lightl]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -45,7 +46,7 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@${{ matrix.pw }} >/dev/null && npx playwright install --with-deps webkit >/dev/null
           cd $GITHUB_WORKSPACE && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2
-          KINDS=quick,nogl,dpr1,light,desk3,silent,gl ROUNDS=10 NODE_PATH=/tmp/pw/node_modules node .github/shots/comeback.js
+          KINDS=${{ matrix.kind }} ROUNDS=12 NODE_PATH=/tmp/pw/node_modules node .github/shots/comeback.js
   # page=same: does the site serve exactly what stands here? A deploy sometimes carries the name of the commit before. The answer stands in the job's log
   same:
     if: inputs.page == 'same'

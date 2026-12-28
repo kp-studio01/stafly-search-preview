@@ -17,18 +17,35 @@ const WAYS = {
   silent: { init: () => { ServiceWorker.prototype.postMessage = function () {}; } },                   // the page tells its helper nothing
   gl: { url: PLAIN + '?gl' }                                                                           // the plain page with something to draw, as large as our map
 };
+// the same page served from here (localhost:8000/v/<name>/seller/), each time with one thing changed in its helper: which part of it makes the old engine hang?
+const fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '../..');
+const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('not once in sw.js: ' + a); return s.replace(a, () => b); };
+const HELPERS = {
+  same: (s) => s,
+  few: () => fs.readFileSync(__dirname + '/plain/sw.js', 'utf8'),                                                                 // the helper of a few lines
+  noask: (s) => swap(s, "if (!STREAMS) return (await today) || saved;", "return saved;"),                                          // the saved page at once, whole
+  nostream: (s) => swap(s, "if (!STREAMS) return", "if (true) return"),                                                             // never in two parts
+  nomsg: (s) => swap(s, "self.addEventListener('message', (e) => {", "self.addEventListener('message', (e) => { return;"),
+  nophoto: (s) => swap(s, "if (r.destination === 'image' && isPhoto(u)) {", "if (false) {"),
+  onlypage: (s) => swap(s, "  if (isLib(u)) {", "  return;\n  if (isLib(u)) {"),                                                 // it answers for the page, for nothing else
+  cancel: (s) => swap(s, "await bring(e, cache, u.href).catch(() => {});", "await bring(e, cache, u.href).then((r) => r.body && r.body.cancel()).catch(() => {});")
+};
+for (const k in HELPERS) WAYS['h-' + k] = { files: k };
+WAYS.notiles = { files: 'same', init: () => { const f = window.fetch, I = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), no = (u) => /arcgis|openfree|tiles/.test(String((u && u.url) || u)); window.fetch = function (u, ...a) { return no(u) ? Promise.reject(new TypeError('no tiles')) : f.call(this, u, ...a); }; Object.defineProperty(HTMLImageElement.prototype, 'src', { ...I, set(v) { if (!no(v)) I.set.call(this, v); } }); } };
+WAYS.lightl = { files: 'same', look: { ...pw.devices['iPhone 13'], colorScheme: 'light' } };
+function build(k) { const d = ROOT + '/v/' + k; if (fs.existsSync(d)) return; fs.mkdirSync(d, { recursive: true }); fs.cpSync(ROOT + '/v12/seller', d + '/seller', { recursive: true }); fs.symlinkSync(ROOT + '/v12/lib', d + '/lib'); fs.writeFileSync(d + '/seller/sw.js', HELPERS[k](fs.readFileSync(ROOT + '/v12/seller/sw.js', 'utf8'))); }
 let port = 4300;
 const ENGINE = process.env.ENGINE || 'webkit';
 const inTime = (f, ms, no) => Promise.race([f, new Promise((ok) => setTimeout(ok, ms, no))]);
 const till = async (p, f, ms, a) => { for (const end = Date.now() + ms; ;) { if (await p.evaluate(f, a).catch(() => false)) return true; if (Date.now() > end) return false; await p.waitForTimeout(250); } };
 async function round(kind) {
-  const W = WAYS[kind], url = W.url || OURS, line = slowline(port += 2), b = await pw[ENGINE].launch({ proxy: { server: 'http://127.0.0.1:' + port, bypass: 'localhost' } }), r = [];
+  const W = WAYS[kind], url = W.files ? 'http://localhost:8000/v/' + W.files + '/seller/?t=1' : W.url || OURS, few = W.files === 'few', line = slowline(port += 2), b = await pw[ENGINE].launch({ proxy: { server: 'http://127.0.0.1:' + port, bypass: 'localhost' } }), r = [];
   try {
     const c = await b.newContext(W.look || { ...pw.devices['iPhone 13'], colorScheme: 'dark' });
     await c.addInitScript(() => { try { localStorage.setItem('stafly_hi', '1'); } catch (e) {} }); if (W.init) await c.addInitScript(W.init);
-    const side = await c.newPage(); await side.goto(W.url ? 'http://localhost:8000/.github/shots/variants.json' : BASE + 'v12/lib/dm-sans.OFL.txt', { timeout: 60000 }).catch(() => {});
+    const side = await c.newPage(); await side.goto(W.url || W.files ? 'http://localhost:8000/.github/shots/variants.json' : BASE + 'v12/lib/dm-sans.OFL.txt', { timeout: 60000 }).catch(() => {});
     const p0 = await c.newPage(); await p0.goto(url, { waitUntil: 'load', timeout: 60000 });
-    const kept = await till(p0, async (ours) => { if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false; const k = new URL('./', location.href).href; return !ours || !!(await (await caches.open('sf1-page:' + k)).match(k)) && (await (await caches.open('sf1-lib')).keys()).length > 1; }, 30000, !W.url);
+    const kept = await till(p0, async (ours) => { if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false; const k = new URL('./', location.href).href; return !ours || !!(await (await caches.open('sf1-page:' + k)).match(k)) && (await (await caches.open('sf1-lib')).keys()).length > 1; }, 30000, !W.url && !few);
     if (!kept) return 'nothing kept';
     await p0.waitForTimeout(1500); if (!W.stays) await p0.close();
     if (W.way) await W.way(line, side);
@@ -41,6 +58,7 @@ async function round(kind) {
 }
 (async () => {
   const kinds = (process.env.KINDS || Object.keys(WAYS).join(',')).split(','), n = +(process.env.ROUNDS || 8), jobs = [], sum = {};
+  for (const k of kinds) if (WAYS[k].files) build(WAYS[k].files);
   for (let i = 0; i < n; i++) for (const k of kinds) jobs.push(k);
   const b = await pw[ENGINE].launch(), p = await b.newPage(); const V = require('playwright/package.json').version + ', ' + (await p.evaluate(() => navigator.userAgent)).replace(/.*(Version\S+).*/, '$1') + ', WebKit ' + b.version(); await b.close();
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const k = jobs.shift(), a = await inTime(round(k), 200000, 'stuck for 200 s'), s = sum[k] || (sum[k] = { good: 0, bad: 0 }); const t = +(a.match(/^helper ([\d.]+)$/) || [])[1]; if (t < 2) s.good++; else s.bad++; console.log('LINE ' + V + ' | ' + k + ' | ' + a); } }));
