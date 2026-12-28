@@ -1,0 +1,76 @@
+main dark 411 | real shops on the page after: 1.7 s
+main dark 411 | questions to the server at opening: 1 ["GET /api/search/shops"]
+main dark 411 | real shops: 3
+main dark 411 | tab places: ["places",502]
+main dark 411 | tab live: ["live",1788]
+main dark 411 | tab groups: ["groups",265]
+main dark 411 | tab chats: ["you",56]
+main dark 411 | tab you: ["you",56]
+main dark 411 | tab explore: ["explore",56]
+main dark 411 | Back from a shop lands on: ["places",""]
+main dark 411 | what the real server says about Help: [200,"{\"ok\":true,\"talk\":[],\"n\":0}"]
+main dark 411 | the page Help, its questions: ["help",7]
+main dark 411 | real shop 1: {"items":8,"named":true,"buttons":2,"shownInAll":8,"chat":false}
+main dark 411 | real shop 2: {"items":2,"named":true,"buttons":2,"shownInAll":2,"chat":false}
+main dark 411 | real shop 3: {"items":5,"named":true,"buttons":1,"shownInAll":5,"chat":false}
+main dark 411 | page faults: []
+main dark 411 | answers that were refused: []
+main dark 411 | writes that were stopped: []
+main dark 411 | all questions: 3
+main light 1280 | real shops on the page after: 1.7 s
+main light 1280 | questions to the server at opening: 1 ["GET /api/search/shops"]
+main light 1280 | real shops: 3
+main light 1280 | tab places: ["places",502]
+main light 1280 | tab live: ["live",1788]
+main light 1280 | tab groups: ["groups",265]
+main light 1280 | tab chats: ["you",56]
+main light 1280 | tab you: ["you",56]
+main light 1280 | tab explore: ["places",502]
+main light 1280 | Back from a shop lands on: ["places",""]
+main light 1280 | what the real server says about Help: [200,"{\"ok\":true,\"talk\":[],\"n\":0}"]
+main light 1280 | the page Help, its questions: ["help",7]
+main light 1280 | real shop 1: {"items":8,"named":true,"buttons":2,"shownInAll":8,"chat":false}
+main light 1280 | real shop 2: {"items":2,"named":true,"buttons":2,"shownInAll":2,"chat":false}
+main light 1280 | real shop 3: {"items":5,"named":true,"buttons":1,"shownInAll":5,"chat":false}
+main light 1280 | page faults: []
+main light 1280 | answers that were refused: []
+main light 1280 | writes that were stopped: []
+main light 1280 | all questions: 3
+test dark 411 | real shops on the page after: 1.6 s
+test dark 411 | questions to the server at opening: 1 ["GET /api/search/shops"]
+test dark 411 | real shops: 3
+test dark 411 | tab places: ["places",502]
+test dark 411 | tab live: ["live",1788]
+test dark 411 | tab groups: ["groups",265]
+test dark 411 | tab chats: ["you",56]
+test dark 411 | tab you: ["you",56]
+test dark 411 | tab explore: ["explore",56]
+test dark 411 | Back from a shop lands on: ["places",""]
+test dark 411 | what the real server says about Help: [200,"{\"ok\":true,\"talk\":[],\"n\":0}"]
+test dark 411 | the page Help, its questions: ["help",7]
+test dark 411 | real shop 1: {"items":8,"named":true,"buttons":2,"shownInAll":8,"chat":false}
+test dark 411 | real shop 2: {"items":2,"named":true,"buttons":2,"shownInAll":2,"chat":false}
+test dark 411 | real shop 3: {"items":5,"named":true,"buttons":1,"shownInAll":5,"chat":false}
+test dark 411 | page faults: []
+test dark 411 | answers that were refused: []
+test dark 411 | writes that were stopped: []
+test dark 411 | all questions: 3
+test light 1280 | real shops on the page after: 1.5 s
+test light 1280 | questions to the server at opening: 1 ["GET /api/search/shops"]
+test light 1280 | real shops: 3
+test light 1280 | tab places: ["places",502]
+test light 1280 | tab live: ["live",1788]
+test light 1280 | tab groups: ["groups",265]
+test light 1280 | tab chats: ["you",56]
+test light 1280 | tab you: ["you",56]
+test light 1280 | tab explore: ["places",502]
+test light 1280 | Back from a shop lands on: ["places",""]
+test light 1280 | what the real server says about Help: [200,"{\"ok\":true,\"talk\":[],\"n\":0}"]
+test light 1280 | the page Help, its questions: ["help",7]
+test light 1280 | real shop 1: {"items":8,"named":true,"buttons":2,"shownInAll":8,"chat":false}
+test light 1280 | real shop 2: {"items":2,"named":true,"buttons":2,"shownInAll":2,"chat":false}
+test light 1280 | real shop 3: {"items":5,"named":true,"buttons":1,"shownInAll":5,"chat":false}
+test light 1280 | page faults: []
+test light 1280 | answers that were refused: []
+test light 1280 | writes that were stopped: []
+test light 1280 | all questions: 3
