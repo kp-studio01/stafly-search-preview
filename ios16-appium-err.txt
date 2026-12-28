@@ -1,0 +1,26 @@
+[38;5;154m[d1ca39fe][0m[38;5;173m[Xcode][0m xcodebuild exited with code '65' and signal 'null'
+[38;5;154m[d1ca39fe][0m[38;5;173m[Xcode][0m xcodebuild exited with code '65' and signal 'null'
+[38;5;154m[d1ca39fe][0m[38;5;146m[XCUITestDriver@8c42][0m Error: Unable to launch WebDriverAgent. Original error: xcodebuild failed with code 65. This usually indicates an issue with the local Xcode setup or WebDriverAgent project configuration or the driver-to-platform version mismatch. Consider setting 'showXcodeLog' capability to true in order to check the Appium server log for build-related error messages.
+    at quitAndThrow (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:345:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async handleLaunchFailure (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:229:5)
+    at async file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:187:13
+    at async wrapped (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/asyncbox/build/lib/time/retry.js:40:19)
+    at async retry (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/asyncbox/build/lib/time/retry.js:15:19)
+    at async retryInterval (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/asyncbox/build/lib/time/retry.js:51:12)
+    at async runStartupWithRetries (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:177:5)
+    at async startUnderSynchronizationLock (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:128:5)
+    at async Acquisition.<anonymous> (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:22:9)
+[38;5;39m[d60b4c9c][0m[38;5;173m[Xcode][0m xcodebuild exited with code '65' and signal 'null'
+[38;5;39m[d60b4c9c][0m[38;5;173m[Xcode][0m xcodebuild exited with code '65' and signal 'null'
+[38;5;39m[d60b4c9c][0m[38;5;213m[XCUITestDriver@cf65][0m Error: Unable to launch WebDriverAgent. Original error: xcodebuild failed with code 65. This usually indicates an issue with the local Xcode setup or WebDriverAgent project configuration or the driver-to-platform version mismatch. Consider setting 'showXcodeLog' capability to true in order to check the Appium server log for build-related error messages.
+    at quitAndThrow (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:345:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async handleLaunchFailure (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:229:5)
+    at async file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:187:13
+    at async wrapped (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/asyncbox/build/lib/time/retry.js:40:19)
+    at async retry (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/asyncbox/build/lib/time/retry.js:15:19)
+    at async retryInterval (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/asyncbox/build/lib/time/retry.js:51:12)
+    at async runStartupWithRetries (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:177:5)
+    at async startUnderSynchronizationLock (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:128:5)
+    at async Acquisition.<anonymous> (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/build/lib/commands/wda/startup.js:22:9)
