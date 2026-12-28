@@ -107,7 +107,7 @@ async function phoneAgain(log) { const sdk = process.env.ANDROID_HOME || process
 const un = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 /* the old file is taken away first: when the phone cannot give its tree (it says why), the tree of an earlier screen must never be read in its place */
 const READS = [];
-function ui() { for (let i = 0; i < 4 && !LOST; i++) { const r = shell('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml 2>&1 | head -c 200; echo; cat /sdcard/ui.xml 2>/dev/null'); if (r.includes('<node')) {
+function ui() { for (let i = 0; i < 4 && !LOST; i++) { const r = shell('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml 2>&1 | head -c 200; echo; cat /sdcard/ui.xml 2>/dev/null; true'); if (r.includes('<node')) {
     return [...r.matchAll(/<node ([^>]*?)\/?>/g)].map((m) => { const a = {}; for (const k of m[1].matchAll(/([\w-]+)="([^"]*)"/g)) a[k[1]] = un(k[2]); const b = (a.bounds || '').match(/\d+/g) || [0, 0, 0, 0];
       return { text: a.text || '', desc: a['content-desc'] || '', id: (a['resource-id'] || '').replace(/^.*:id\//, ''), cls: (a.class || '').split('.').pop(), pkg: a.package || '', click: a.clickable === 'true', checked: a.checked === 'true', selected: a.selected === 'true', focused: a.focused === 'true', b: b.map(Number) }; }); }
     READS.push(r.trim().replace(/\s+/g, ' ').slice(0, 140)); execSync('sleep 1'); }

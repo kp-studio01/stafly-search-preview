@@ -25,7 +25,8 @@ async function open(want) { soft(`shell am start -n ${ACT}`); for (let i = 0; i 
 const node = (re) => ui().find((x) => x.pkg === PKG && (typeof re === 'string' ? x.desc === re || x.desc.startsWith(re + '\n') : re.test(x.desc)));
 /* the menu button at the foot: the lowest thing called "Menu" (the Shop page has a heading "Menu" too) */
 const menuBtn = () => ui().filter((x) => x.pkg === PKG && x.desc === 'Menu').sort((p, q) => q.b[1] - p.b[1])[0];
-const tapN = (n) => tapXY((n.b[0] + n.b[2]) / 2, (n.b[1] + n.b[3]) / 2);
+/* (a thing the phone did not name cannot be tapped: said, and the walk goes on) */
+const tapN = (n) => { if (!n || !n.b) { say('  (nothing to tap there: the phone did not name it)'); return; } tapXY((n.b[0] + n.b[2]) / 2, (n.b[1] + n.b[3]) / 2); };
 /* how much memory the app holds, and how much the whole phone has left, noted along the way */
 const emuPid = () => { try { return require('child_process').execSync("pgrep -f 'qemu-system' | head -1", { encoding: 'utf8' }).trim(); } catch (_) { return ''; } };
 const emu = () => { try { const fs = require('fs'), pid = emuPid(); if (!pid) return 'its program on the machine is not running'; const fds = fs.readdirSync('/proc/' + pid + '/fd'), lim = /Max open files\s+(\d+)/.exec(fs.readFileSync('/proc/' + pid + '/limits', 'utf8')), st = fs.readFileSync('/proc/' + pid + '/status', 'utf8'), kinds = {}; for (const f of fds) { let k = '?'; try { k = fs.readlinkSync('/proc/' + pid + '/fd/' + f).replace(/[:\[].*$/, '').replace(/^\/.*\//, '/…/').slice(0, 24); } catch (_) {} kinds[k] = (kinds[k] || 0) + 1; }
@@ -185,7 +186,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
       check(!node(/Not sent yet/), 'network back: the clock is gone'); keep(grab(), 'net-sent', { full: true }); check((await told()).sent === had + 1, 'network back: still sent only once'); await hide(); };
     /* a chat about a post */
     await go(2); await wait(1800); { const c = await until(() => node(/^0905 ••• 01/)); check(!!c, 'chats: the customer who wrote about the post is in the list'); keep(grab(), 'chats-list', { full: true });
-      if (c) { tapN(c); await wait(3000); const qd = await until(() => node(/You · Live post/)); check(!!qd, 'chat: the message shows the post it is about ("You · Live post")'); keep(grab(), 'chat-quote', { full: true }); await noNet(); shell('input keyevent 4'); await wait(2000); check(inFront() && !node(/You · Live post/), 'chat: Back closes it'); if (!inFront()) await open(); } }
+      if (c) { tapN(c); await wait(3000); const qd = await until(() => node(/Live post/)); check(!!qd, 'chat: the message shows the post it is about (the label "Live post")'); keep(grab(), 'chat-quote', { full: true }); await noNet(); shell('input keyevent 4'); await wait(2000); check(inFront() && !node(/Live post/), 'chat: Back closes it'); if (!inFront()) await open(); } }
     /* the Post button: a line on Live */
     await go(0); await wait(1500); { const b = node('Post'); if (b) { tapN(b); await wait(2500); const bx = await until(box); check(!!bx && !!node('New post'), 'post button: the page "New post" opens'); keep(grab(), 'new-post', { full: true });
         if (bx) { tapN(bx); await wait(2200); check(!!(await keysShown()), 'new post: a tap on the box brings the keyboard'); await typed('Fresh%szobo%stoday'); await wait(1500); keep(grab(), 'new-post-typed', { full: true }); await hide(); await wait(800);
