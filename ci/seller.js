@@ -79,8 +79,13 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   check((await mock()).asked.includes('POST /api/search/email/start'), 'Continue asks the server');
   check(!!node('Check your email'), 'the right email: "Check your email"'); keep(grab(), 'code', { full: true });
   /* as a person does it: out to the email app for the code and back, and the keyboard put away and a tap on the boxes */
-  { shell('input keyevent 3'); await wait(2500); soft(`shell am start -n ${ACT}`); await wait(3500); check(inFront() && !!(await keysShown()), 'code: back from another app, the keyboard is there again'); keep(grab(), 'code-back', { full: true });
-    if (await keysShown()) { shell('input keyevent 4'); await wait(1800); } const gone = !(await keysShown()); const b = node('Check your email');
+  { /* (when does the phone's own picture of the keyboard appear, and does it go? looked for at each step) */
+    const snap = (when) => { const l = String(soft('shell "dumpsys SurfaceFlinger --list | grep -iE \\"IME-s(naps|creens)hot\\" | head -3"') || '').replace(/\s+/g, ' ').trim(); return when + ': ' + (l ? 'PICTURE ' + l.slice(0, 60) : 'none') + (/mInputShown=true/.test(shell('dumpsys input_method | grep mInputShown')) ? ' (keyboard shown)' : ' (no keyboard)'); };
+    const seen = [snap('before leaving')];
+    shell('input keyevent 3'); await wait(700); seen.push(snap('0.7 s after Home')); await wait(1800); seen.push(snap('2.5 s after Home')); soft(`shell am start -n ${ACT}`); await wait(900); seen.push(snap('0.9 s after coming back')); await wait(2600); seen.push(snap('3.5 s after coming back'));
+    check(inFront() && !!(await keysShown()), 'code: back from another app, the keyboard is there again'); keep(grab(), 'code-back', { full: true });
+    if (await keysShown()) { shell('input keyevent 4'); await wait(1800); seen.push(snap('1.8 s after Back')); } say('  the phone\'s own keyboard picture: ' + seen.join(' | '));
+    const gone = !(await keysShown()); const b = node('Check your email');
     if (inFront() && b) { const g2 = grab(); const r0 = ring(g2); say(`  the box with the cursor (its purple ring) is seen at ${r0 ? r0.join(',') : 'nowhere'}`); if (!r0) say('  what the phone says about its keyboard: ' + String(soft('shell "dumpsys window | grep -iE \\"imeInputTarget|mInputMethodWindow|InputMethod.*isVisible|ime.*visible\\" | head -6"') || '').replace(/\s+/g, ' ').slice(0, 500)); if (!r0) { /* a keyboard that is drawn though the phone says it is gone: what the phone knows, and is the drawn one alive? */
         const few = (c, n) => String(soft('shell "' + c + '"') || '').replace(/\s+/g, ' ').slice(0, n);
         say('  input method: ' + few('dumpsys input_method | grep -E \\"mInputShown|mShowRequested|mImeWindowVis|mCurFocusedWindow=|mLastImeTargetWindow\\" | head -8', 500));
