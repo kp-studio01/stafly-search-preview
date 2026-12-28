@@ -1,0 +1,4 @@
+ios17-iPhone SE (3rd generation): started after 332 s
+ios17-iPhone SE (3rd generation) FAILED: The remote debugger returned 2 web applications, but none of them had pages after 34453ms. Make sure your web application is debuggable and could be inspected in Safari Web Inspector. You may try to change the 'webviewConnectRetries' capability value to customize the amount of pages retrieval retries. Also, in rare cases the device restart or device OS upgrade may fix this issue if none of the above advices helps.
+ios17-iPhone 13: started after 147 s
+ios17-iPhone 13 FAILED: The remote debugger did not return any connected web applications after 60304ms. Make sure your web application is debuggable and could be inspected in Safari Web Inspector. You may try to change the 'webviewConnectTimeout' capability value to customize the retrieval timeout.
