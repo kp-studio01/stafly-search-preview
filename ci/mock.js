@@ -33,6 +33,7 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   if (p === '/api/search/shop') return mine ? say(200, { shop: S.sola ? null : { name: 'Mama Tee Foods' } }) : say(401, { error: 'Please sign in first.', signin: true });
   /* the buying side: no real shops here, the app shows its made-up ones */
   if (p === '/api/search/shops') return say(200, { shops: [] });
+  if (p === '/logo.jpg' || p === '/cover.jpg') { r.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=3600' }); return r.end(require('fs').readFileSync(__dirname + p)); }
   if (p === '/pic.jpg') { r.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=3600' }); return r.end(PIC); }
   /* likes and comments under a post: the shop reads and writes them with its own key, as on the real server */
   if (p === '/api/search/live') return say(200, { at: Date.now(), posts: {}, liked: mine ? Object.keys(S.mine).filter((k) => S.mine[k]) : [], answers: [] });
@@ -46,7 +47,7 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   if (!p.startsWith('/api/search/seller/')) return say(404, { error: 'Not found.' });
   if (S.sola) return say(404, { error: 'No shop.' });
   if (!mine) return say(401, { error: "Please sign in with your shop's account.", signin: true });
-  if (p.endsWith('/desk')) return say(200, { shop: { sid: 'g1', name: 'Mama Tee Foods', tagline: '', about: '', contact: '', whatsapp: '2340000000021', spot: 'Shop 4', pickAt: '', logo: '', cover: '', kind: null, guess: 'food', menuCats: ['Rice', 'Swallow', 'Drinks'], followers: 3, fans: true, public: true, approval: 'approved', missing: ['bank'] }, open: S.open,
+  if (p.endsWith('/desk')) return say(200, { shop: { sid: 'g1', name: 'Mama Tee Foods', tagline: '', about: '', contact: '', whatsapp: '2340000000021', spot: 'Shop 4', pickAt: '', logo: 'http://' + q.headers.host + '/logo.jpg', cover: 'http://' + q.headers.host + '/cover.jpg', kind: null, guess: 'food', menuCats: ['Rice', 'Swallow', 'Drinks'], followers: 3, fans: true, public: true, approval: 'approved', missing: ['bank'] }, open: S.open,
     hours: { open: 540, close: 1260, days: S.week ? S.week.map((x) => x.day) : [0, 1, 2, 3, 4, 5, 6], week: S.week ? S.week.map((x) => ({ day: x.day, o: x.open, c: x.close })) : undefined }, delivery: { on: true, fee: 300, zones: null, rest: null, pickup: true }, items: items(),
     ai: { name: 'Amara', about: '', policies: '', faqs: [], tone: 'friendly', never: '', fuPay: true, fuNudge: true, brief: true }, live: S.live.map((x) => onePost(x, q.headers.host)), posts: S.posts.map((x) => onePost(x, q.headers.host)), reviews: reviews(), rating: { n: 1, avg: 5 } });
   if (p.endsWith('/items') && q.method === 'POST') { if (!S.more.some((x) => x[0] === d.key)) S.more.push([d.key, d.name, d.price, d.category || '']); return say(200, { ok: true }); }
