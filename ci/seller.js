@@ -37,6 +37,17 @@ const frames = (end) => { try { for (const l of soft('logcat -d -v raw -s flutte
   if (!end) return; const rows = [...FR.values()].sort((x, y) => (Number(y[2]) + Number(y[3])) / Math.max(1, Number(y[1])) - (Number(x[2]) + Number(x[3])) / Math.max(1, Number(x[1])));
   const out = ['place | pictures | late building | late painting | building usual/worst ms | painting usual/worst ms | seconds there | screen a second | pictures a second while it moves', ...rows.map((p) => p.join(' | '))];
   try { require('fs').writeFileSync(d.OUT + '/frames.txt', out.join('\n') + '\n'); } catch (_) {} say('  the app\'s own count of its pictures, ' + rows.length + ' places (frames.txt); the eight with the most late ones:'); out.slice(0, 9).forEach((l) => say('    ' + l)); };
+/* a page that stands still must cost nothing: how many pictures of the app the phone shows in three seconds with nothing touched (the map used to go on under every other page) */
+const still = async (at) => { try {
+  const names = soft('shell dumpsys SurfaceFlinger --list').split('\n').map((x) => x.trim()).filter((x) => /com\.stafly/.test(x)).map((x) => { const m = /name=([^,}]+(?:\([^)]*\))?#?\d*)/.exec(x) || /RequestedLayerState\{(.+?) parentId/.exec(x); return (m ? m[1] : x).trim(); });
+  let best = -1, of = '';
+  for (const n of [...new Set(names)].filter((x) => /SurfaceView|MainActivity/.test(x)).slice(0, 8)) { soft(`shell "dumpsys SurfaceFlinger --latency-clear '${n}'"`); }
+  await wait(3000);
+  for (const n of [...new Set(names)].filter((x) => /SurfaceView|MainActivity/.test(x)).slice(0, 8)) {
+    const l = soft(`shell "dumpsys SurfaceFlinger --latency '${n}'"`).split('\n').slice(1).map((x) => x.trim().split(/\s+/).map(Number)).filter((x) => x.length === 3 && x[1] > 0 && x[1] < 9e18);
+    if (l.length > best) { best = l.length; of = n; } }
+  if (best < 0) return say('  (' + at + ': this phone does not count its pictures)');
+  check(best <= 12, `${at}: with nothing touched the phone draws ${best} pictures in three seconds (${of.slice(0, 60)})`); } catch (e) { say('  the pictures at rest could not be counted: ' + String(e.message).split('\n')[0].slice(0, 120)); } };
 const mem = async (at) => { frames();
  let asked = '?'; say('  at ' + at + ': ' + emu()); try { const r = await fetch('http://127.0.0.1:3120/state'); const L = ((await r.json()).asked || []).filter((x) => !x.endsWith('/state')), n = {}; for (const x of L) n[x] = (n[x] || 0) + 1; asked = L.length + ' (most: ' + Object.entries(n).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, v]) => v + ' ' + k.replace('/api/search/', '')).join(', ') + ')'; } catch (_) {} try { const m = shell(`dumpsys meminfo ${PKG}`), g = (re) => { const x = re.exec(m); return x ? Math.round(+x[1] / 1024) : '?'; }; const free = /MemAvailable:\s+(\d+)/.exec(shell('cat /proc/meminfo'));
     say(`  memory at ${at}: app ${g(/TOTAL PSS:\s+(\d+)/)} MB (graphics ${g(/Graphics:\s+(\d+)/)}, native ${g(/Native Heap:\s+(\d+)/)}, GL ${g(/GL mtrack\s+(\d+)/)}, EGL ${g(/EGL mtrack\s+(\d+)/)}), the phone has ${free ? Math.round(+free[1] / 1024) : '?'} MB left, the machine it runs on ${Math.round(require('os').freemem() / 1048576)} of ${Math.round(require('os').totalmem() / 1048576)} MB; the server was asked ${asked} times so far`); } catch (e) { say('  memory at ' + at + ': not told (' + String(e.message).slice(0, 60) + ')'); } };
@@ -272,7 +283,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
                 tapN(first === 'Grid' ? G : L); await wait(1500); await settled(null, { ms: 5000 }); const g2 = grab(); L = side('List') || L; G = side('Grid') || G;
                 check(litOf(g2, first === 'Grid' ? G : L) && !litOf(g2, first === 'Grid' ? L : G), `buying, Places: and a tap on "${first}" lights ${first} again`); }
               else check(false, 'buying, Places: the list and grid switch was not found'); } catch (e) { say('  the list and grid switch could not be tried: ' + String(e.message).split('\n')[0]); }
-            await mem('buying, Places and a shop seen'); }
+            await mem('buying, Places and a shop seen'); await wait(2500); await still('buying, Places after the map was seen'); }
           else check(false, 'buying: "Places" was not found in the menu at the foot'); }
         if (WALK === 'buy-wait') { for (let i = 1; i <= 5; i++) { await wait(30000); await mem(`buying, ${i * 30} s on Places with nothing touched`); } check(inFront() && !!low('Places'), 'buying: after two and a half minutes on Places the app and the phone still stand'); await see('buy-places-later', 500); }
         if (WALK !== 'buy-wait') { const n = low('Live'); if (n) { tapN(n); await see('buy-live', 3500); await mem('buying, Live seen'); if (WALK === 'buy-live') { for (let i = 1; i <= 12; i++) { await wait(5000); await mem(`buying, ${i * 5} s on Live with nothing touched`); } await see('buy-live-later', 500); } const say1 = ui().filter((x) => x.pkg === PKG && /^Comments/.test(x.desc)).sort((p, q) => p.b[1] - q.b[1])[0]; check(!!say1, 'buying, Live: posts are there, with their comments sign');
@@ -295,7 +306,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
         for (const name of ['Groups', 'Chats', 'Explore']) { const n = low(name); if (n) { tapN(n); await see('buy-' + name.toLowerCase() + (name === 'Explore' ? '-again' : ''), name === 'Explore' ? 6000 : 2500); check(inFront(), `buying: ${name} opens`); } else check(false, `buying: "${name}" was not found in the menu at the foot`); }
         await mem('buying, all five pages seen'); words('at the end of buying'); try { lg.kill(); } catch (_) {}
         /* and back: the buying side's menu leads to the shop again */
-        { const m2 = menuBtn(); if (m2) { tapN(m2); await see('buy-menu', 2000); const s2 = node('Switch to selling'); if (s2) { tapN(s2); await wait(4000); await settled(null, { ms: 6000 }); check(!!low('Today') && !!low('Orders'), 'buying: "Switch to selling" leads back to the shop\'s pages'); } else check(false, 'buying: "Switch to selling" was not found in the menu'); }
+        { const m2 = menuBtn(); if (m2) { tapN(m2); await see('buy-menu', 2000); const s2 = node('Switch to selling'); if (s2) { tapN(s2); await wait(4000); await settled(null, { ms: 6000 }); check(!!low('Today') && !!low('Orders'), 'buying: "Switch to selling" leads back to the shop\'s pages'); await wait(2500); await still('selling, Today after the map was seen'); } else check(false, 'buying: "Switch to selling" was not found in the menu'); }
           else check(false, 'buying: the menu button was not found'); } }
       else check(false, 'menu: "Switch to buying" was not found'); }
     else check(false, 'the menu button was not found for "Switch to buying"'); }
