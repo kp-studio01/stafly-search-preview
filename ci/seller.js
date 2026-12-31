@@ -133,7 +133,11 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   { const r = await go(3); if (r && r.img) { const W = r.img.width, before = r.img;
       say('  the phone reads: ' + ui().filter((x) => x.pkg === PKG && x.desc).map((x) => x.desc.replace(/\n/g, ' / ')).slice(0, 14).join(' | '));
       const sw = node(/^(Open|Closed)/); if (sw) { tapN(sw); await wait(2500); const st = await mock(); check(st.open === false, `shop: a tap on "Open" closes the shop on the server (${JSON.stringify(st.open)})`); keep(grab(), 'shop-closed', { full: true });
-        const sw2 = node(/^(Open|Closed)/); if (sw2) tapN(sw2); await wait(2500); check((await mock()).open === true, 'shop: and a second tap opens it again'); } else check(false, 'shop: the Open switch was not found');
+        const sw2 = node(/^(Open|Closed)/); if (sw2) { tapN(sw2);
+          /* bits of paper fly up when the shop opens: pictures at once, the most colourful one is kept */
+          let best = null, most = -1; for (let i = 0; i < 4; i++) { let g; try { g = grab(); } catch (_) { break; } let n = 0; for (let y = 0; y < g.height * .6; y += 3) for (let x = 0; x < g.width; x += 3) { const c = at(g, x, y); if (d.near(c, [245, 176, 0]) || d.near(c, [255, 209, 92])) n++; } if (n > most) { most = n; best = g; } }
+          if (best) { keep(best, 'open-confetti', { full: true }); say(`  the shop opens: ${most} gold dots in the best of the pictures`); } }
+        await wait(2500); check((await mock()).open === true, 'shop: and a second tap opens it again'); } else check(false, 'shop: the Open switch was not found');
       const b2 = grab(); shell(`input swipe ${Math.round(W / 2)} ${Math.round(before.height * 0.6)} ${Math.round(W / 2)} ${Math.round(before.height * 0.3)} 400`); const s = await settled(b2, { change: true, by: 0.004, ms: 8000 });
       check(s.changed > 0.004, `shop: the page moves under a finger (${(s.changed * 100).toFixed(1)} % of the screen changed)`); keep(s.img, 'shop-moved', { full: true }); } }
   /* the pages behind the buttons: an item added, the settings, hours kept, the phone's Back */
