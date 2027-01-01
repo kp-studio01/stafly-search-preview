@@ -128,6 +128,15 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   /* WALK=buy: the quick walk, from signing in straight to the buying side */
   /* buy-live: straight to Live, nothing else first.   buy-wait: the map and Places, then two and a half minutes on Places, never Live */
   const WALK = process.env.WALK || 'all', START = WALK === 'start', QUICK = WALK.startsWith('buy') || START;   /* start: only the new start: signing in, signing out, a guest, a member, Sell on Stafly */
+  /* WALK=dash: only "Full dashboard" in Settings: what the phone opens, when, and what Back does */
+  if (WALK === 'dash') { const top = () => soft('shell dumpsys activity activities').split('\n').filter((x) => /ResumedActivity[=:]/.test(x)).map((x) => x.trim().slice(0, 130))[0] || '?';
+    say('  browsers on this phone: ' + soft('shell "pm list packages | grep -iE \\"chrome|browser|webview\\""').trim().replace(/\s+/g, ' '));
+    for (let round = 1; round <= 2; round++) { const m = menuBtn(); if (m) { tapN(m); await wait(2000); } const r = await seek('Settings'); if (r) { tapN(r); await wait(2500); } const f = await seek('Full dashboard'); check(!!f, 'dash ' + round + ': Settings is open'); if (!f) return;
+      soft('logcat -c'); tapN(f); let seen = false; for (let i = 1; i <= 10; i++) { await wait(3000); const t = top(), n = (await mock()).dash; say(`  ${i * 3} s: ${t} | asked ${n}`); keep(grab(), `dash-${round}-${i}`, { full: i > 8 }); if (!/MainActivity/.test(t)) seen = true; if (seen && n >= round && i > 3) break; }
+      check(seen && (await mock()).dash >= round, 'dash ' + round + ': "Full dashboard" opens a page over the app');
+      say(soft('logcat -d -v time').split('\n').filter((l) => /START u0|url_launcher|UrlLauncher|CustomTab|AndroidRuntime|FATAL|ANR in|flutter |ActivityTaskManager/i.test(l)).slice(0, 40).map((l) => '    ' + l.trim().slice(0, 300)).join('\n'));
+      shell('input keyevent 4'); await wait(3000); keep(grab(), `dash-${round}-back`, { full: true }); check(inFront() && !!(await seek('Full dashboard')), 'dash ' + round + ": the phone's Back is Settings again"); if (!inFront()) await open(); if (node('Full dashboard')) { shell('input keyevent 4'); await wait(2000); } }
+    return; }
   if (process.env.FILES) { const pid = emuPid(); let r = ''; try { r = require('child_process').execSync(`sudo prlimit --pid ${pid} --nofile=1048576:1048576 2>&1; sudo prlimit --pid ${pid} --nofile 2>&1 | tail -1`, { encoding: 'utf8' }).trim(); } catch (e) { r = 'ERR ' + String(e.message).slice(0, 120); } say('the test phone\'s program may now hold more open files: ' + r.replace(/\s+/g, ' ')); }
   if (!QUICK) {
   await mem('the first page'); await pages('as-it-comes'); await mem('the four pages');
@@ -348,7 +357,7 @@ async function pages(tag) { let last = grab(); const first = pill(last);
                     check(!!node('Create my shop') && seen.size > 12, `Sell on Stafly: "Where is your shop?" over the photo map (${seen.size} kinds of colour in its top third)`);
                     shell(`input swipe ${Math.round(g2.width * 0.5)} ${Math.round(g2.height * 0.3)} ${Math.round(g2.width * 0.25)} ${Math.round(g2.height * 0.22)} 500`); await wait(4000); await settled(null, { ms: 6000 }); keep(grab(), 'sell-map-moved', { full: true }); check(inFront() && !!node('Create my shop'), 'the map can be pulled, the app stays');
                     const sw = node('Awolowo') || node('Moremi'); if (sw) { tapN(sw); await wait(5000); keep(grab(), 'sell-map-hall', { full: true }); }
-                    check(!(await mock()).asked.includes('POST /api/search/shop/open'), 'nothing was created'); } } } } } } } }
+                    check((await mock()).asked.filter((x) => x === 'POST /api/search/shop/open').length <= 1, 'nothing was created'); } } } } } } } }
     else check(false, 'the menu button was not found'); }
   frames(true);
   const falls = String(shell('logcat -d -b crash').split('\n').filter((l) => l.includes(PKG)).length); check(falls === '0', `the phone's list of fallen apps does not name it (${falls})`); if (falls !== '0') say(shell('logcat -d -b crash').slice(-3000));

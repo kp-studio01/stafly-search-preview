@@ -1,8 +1,14 @@
 {
   "devices": [
     {
+      "name": "a17",
+      "api": "37.2",
+      "walk": "dash"
+    },
+    {
       "name": "a15",
-      "api": "35"
+      "api": "35",
+      "walk": "dash"
     }
   ]
 }
