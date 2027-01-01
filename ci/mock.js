@@ -25,6 +25,8 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   const u = new URL(q.url, 'http://x'), p = u.pathname, say = (st, d) => { r.writeHead(st, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); };
   let d = {}; try { d = JSON.parse(b || '{}'); } catch (_) {}
   const mine = S.key && q.headers['x-stafly-key'] === S.key; S.asked.push(q.method + ' ' + p);
+  if (p === '/api/search/shop/open') return say(200, { go: '/the-dashboard' });
+  if (p === '/the-dashboard') { S.dash = (S.dash || 0) + 1; r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Dashboard</title><h1>The dashboard</h1>'); }
   if (p === '/state') return say(200, { open: S.open, out: S.out, in: !!S.key, asked: S.asked, more: S.more, week: S.week, told: S.told, dash: S.dash || 0, posts: S.posts.map((x) => x.id), live: S.live.map((x) => x.id) });
   if (p === '/api/search/email/start') return say(200, d.email === 'tee@example.com' || d.email === 'sola@example.com' ? { ok: true } : { ok: true, fresh: true });
   if (p === '/api/search/email/verify') { if (d.code !== '123456') return say(400, { error: "That code isn't right. Check your email and try again." }); if (d.fresh) return say(200, { ok: true, proof: 'p' + Date.now() }); S.key = 'k' + Date.now(); S.sola = d.email === 'sola@example.com'; return say(200, S.sola ? { ok: true, signedIn: true, key: S.key, phone: '+234 903 *** 4004', name: 'Sola', hk: 'awo', email: d.email } : { ok: true, signedIn: true, key: S.key, phone: '+234 903 *** 3003', name: 'Tee', hk: 'moremi', email: 'tee@example.com', sid: 'g1' }); }
@@ -66,8 +68,6 @@ http.createServer((q, r) => { let b = ''; q.on('data', (c) => (b += c)); q.on('e
   { const m = /\/live\/([a-z0-9]+)\/down$/.exec(p); if (m) { for (const k of ['live', 'posts']) S[k] = S[k].filter((x) => x.id !== m[1]); delete S.said[m[1]]; S.told.down = m[1]; return say(200, { ok: true }); } }
   if (p.endsWith('/live/photo')) return say(200, { ok: true, pid: 'pic1' });
   if (p.endsWith('/live') && q.method === 'POST') { const x = { id: 'new' + Date.now().toString(36), text: String(d.text || ''), at: Date.now() }; S.said[x.id] = []; (d.kind === 'post' ? S.posts : S.live).unshift(x); S.told.post = (d.kind === 'post' ? 'post ' : 'live ') + x.text; return say(200, { ok: true, id: x.id }); }
-  if (p === '/api/search/shop/open') return say(200, { go: '/the-dashboard' });
-  if (p === '/the-dashboard') { S.dash = (S.dash || 0) + 1; r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Dashboard</title><h1>The dashboard</h1>'); }
   if (p.endsWith('/open')) { S.open = !!d.open; return say(200, { ok: true, open: S.open }); }
   if (p.endsWith('/items/sold-out')) { S.out[d.key] = !!d.soldOut; return say(200, { ok: true }); }
   say(404, { error: 'Not found.' }); }); }).listen(3120, '0.0.0.0', () => console.log('mock server on 3120'));
