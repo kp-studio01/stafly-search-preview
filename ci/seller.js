@@ -86,6 +86,8 @@ async function pages(tag) { let last = grab(); const first = pill(last);
   const t0 = Date.now(), up = await open('hello'); check(up, `the app opens on the buying side with the hello card (${Math.round((Date.now() - t0) / 1000)} s)`);
   if (!up) { try { keep(grab(), 'not-open', { full: true }); } catch (_) {} say('  the phone reads: ' + ui().filter((x) => x.pkg === PKG).map((x) => x.cls + ' ' + x.desc.replace(/\n/g, ' / ')).join(' | ').slice(0, 600)); say(shell('logcat -d -t 60 *:E').slice(-2500)); return; }
   await settled(null, { ms: 7000 }); let img = grab(); keep(img, 'hello', { full: true });
+  /* (a test phone's own home screen can hang while the phone is busy starting: its box lies over the app until it is answered. It is closed for good, so that it does not come again in the middle of the walk) */
+  for (let i = 0; i < 8; i++) { const all = ui(), w = all.find((x) => x.pkg === 'android' && x.text === 'Close app') || all.find((x) => x.pkg === 'android' && x.text === 'Wait'); if (w) { say('  (the test phone says one of its own apps is not answering: ' + w.text + ')'); tapN(w); await wait(3000); continue; } if (node('Look around')) break; await wait(2000); if (!inFront()) await open('hello'); }
   check(!!node(/Find what you need/) && !!node('Look around'), 'the hello card: "Find what you need around OAU", Join Stafly, Look around');
   /* Join Stafly: the card to sign in or sign up, over the street */
   tapN(node('Join Stafly')); await wait(2500); await settled(null, { ms: 7000 }); img = grab(); keep(img, 'card', { full: true });
