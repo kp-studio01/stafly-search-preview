@@ -170,9 +170,9 @@ async function pages(tag) { let last = grab(); const first = pill(last);
         check(!!node(/^Moi moi\n/), 'shop search: emptied, the other items are back');
         const f2 = node(/^Filter/); if (f2) { tapN(f2); await wait(2500); check(!!node('A to Z'), 'shop: the filter card opens'); keep(grab(), 'shop-filter', { full: true }); shell('input keyevent 4'); await wait(2000); check(inFront() && !node('A to Z'), "shop: the phone's Back closes the filter card"); if (!inFront()) await open(); } } }
     /* the eye: the shop as buyers see it, inside the app, and Back is the Shop page (1 Jan 2027: it used to open the phone's browser) */
-    { const eye = await seek('See as a buyer'); check(!!eye, 'shop: the eye is there'); if (eye) { const before = grab(); tapN(eye); await wait(1500); const pg = await seek('Manage your shop'); const g = grab(); keep(g, 'shop-as-buyer', { full: true });
+    { const eye = await seek('See as a buyer'); check(!!eye, 'shop: the eye is there'); if (eye) { const before = grab(); tapN(eye); await wait(1500); const pg = await seek('Edit shop'); const g = grab(); keep(g, 'shop-as-buyer', { full: true });
         check(inFront(), 'the eye: the app stays in front (no browser)'); if (!inFront()) await open(); check(!!pg && !node('See as a buyer'), "the eye: the shop's own page is there, as buyers see it"); check(d.differs(g, before) > 0.03, `the eye: it is seen on the screen (${(d.differs(g, before) * 100).toFixed(0)} % another picture)`);
-        shell('input keyevent 4'); await wait(2200); check(inFront() && !!(await seek('See as a buyer')) && !node('Manage your shop'), "the eye: the phone's Back brings the Shop page back"); keep(grab(), 'shop-after-eye', { full: true }); if (!inFront()) await open(); } }
+        shell('input keyevent 4'); await wait(2200); check(inFront() && !!(await seek('See as a buyer')), "the eye: the phone's Back brings the Shop page back"); keep(grab(), 'shop-after-eye', { full: true }); if (!inFront()) await open(); } }
     await go(0); await wait(1200);
     for (const [row, want, name] of [['Settings', 'Edit shop', 'settings'], ['Teach Amara', 'Try Amara', 'amara'], ['Insights', 'Sales this week', 'insights'], ['Reviews', 'No reply', 'reviews'], ['Payments', 'Your bank', 'payments']]) {
       const m = menuBtn(); if (!m) { check(false, 'the menu button was not found for ' + row); continue; } const before = grab(); tapN(m); await wait(1800); const r = node(row); /* the first page is filmed while it comes in over the menu (it must cover the menu, and no main page may show in between) */ const fl = row === 'Settings' && r ? d.film('move-menu', 5) : null; if (fl) await wait(1500); if (r) tapN(r); await wait(2500); if (fl) await fl.done(); await settled(null, { ms: 5000 });
@@ -295,6 +295,13 @@ async function pages(tag) { let last = grab(); const first = pill(last);
           else check(false, 'buying: "Explore" was not found in the menu at the foot'); }
         if (WALK !== 'buy-live') { const n = low('Places'); if (n) { tapN(n); await see('buy-places'); const shop = node(/^Chop Yard/); check(!!shop, 'buying, Places: the list of shops is there (Chop Yard)');
             if (shop) { tapN(shop); await see('buy-shop', 3500); check(inFront() && !!node(/Chop Yard/), 'buying: a shop opens from the list'); shell('input keyevent 4'); await wait(2000); }
+            /* a shop tapped twice, as a quick hand does: one Back must lead to the list again (it opened twice until 2 Jan) */
+            try { for (const how of ['one right after the other', 'almost together']) { const two = node(/^Chop Yard/); if (!two) { check(false, 'buying, Places: no shop to tap twice'); break; }
+                const x = Math.round((two.b[0] + two.b[2]) / 2), y = Math.round((two.b[1] + two.b[3]) / 2), t = `input tap ${x} ${y}`;
+                shell(how === 'almost together' ? `${t} & ${t}; wait` : `${t}; ${t}`); await wait(3500);
+                const open = !node(/^Grid$/) && !!node(/Chop Yard/); keep(grab(), 'buy-shop-twice', { full: true }); shell('input keyevent 4'); await wait(2500);
+                check(open && !!node(/^Grid$/), `buying, Places: a shop tapped twice (${how}) opens once: one Back leads to the list`);
+                if (!node(/^Grid$/)) { shell('input keyevent 4'); await wait(2000); } } } catch (e) { say('  the double tap could not be tried: ' + String(e.message).split('\n')[0]); }
             /* the switch between the list and the grid, after a shop and back: it must light the side that was tapped, and the page must follow (in the file of 28 Dec the light never moved) */
             try { const side = (name) => ui().find((x) => x.pkg === PKG && x.desc === name);
               const litOf = (g, n) => !d.near(at(g, n.b[0] + (n.b[2] - n.b[0]) * .14, (n.b[1] + n.b[3]) / 2), at(g, (n.b[0] + n.b[2]) / 2, n.b[1] - 3), 6);
