@@ -1,0 +1,63 @@
+Android 13 (API 33), x86_64, screen Physical size: 1080x2400, Physical density: 420; stand-in server: {"open":true,"out":{},"in":false,"asked":["GET /state"],"more":[],"week":null,"t
+seller pages put on the phone: Install command complete in 5494 ms
+  ok  the app file goes on this Android
+  ok  the app opens on the buying side with the hello card (24 s)
+  ok  the hello card: "Find what you need around OAU", Join Stafly, Look around
+  ok  Join Stafly opens the card "Sign in or sign up"
+  ok  the keyboard is there for the email, the card stands above it
+  Continue stands at rows 1302..1449 of 2400
+  ok  Continue asks the server
+  ok  the right email: "Check your email"
+  ok  code: back from another app, the keyboard is there again
+  the phone's own keyboard picture: before leaving: none (keyboard shown) | 0.7 s after Home: PICTURE IME-snapshot-surface#203 (no keyboard) | 2.5 s after Home: none (no keyboard) | 0.9 s after coming back: none (no keyboard) | 3.5 s after coming back: none (keyboard shown) | 1.8 s after Back: none (no keyboard)
+  the box with the cursor (its purple ring) is seen at 64,1992,208,2158
+  ok  code: the keyboard put away (gone), a tap on the boxes brings it
+  ok  code: put away once more (gone) and tapped, time 2: the keyboard comes
+  ok  code: put away once more (gone) and tapped, time 3: the keyboard comes
+  ok  a wrong code: Check your email
+Sent to
+tee@example.com
+That code isn't right. Check your email and try again.
+  ok  the right code: signed in, the shop's pages open
+  ok  Sign out: the map as a guest is back and the server has let go
+  ok  a guest's You page: "Sign in or sign up"
+  ok  its button opens the card again
+  ok  somebody without a shop signs in: the buying side is theirs
+  ok  their menu has "Sell on Stafly"
+  ok  Sell on Stafly: "Open your shop on Stafly" over the street
+  ok  Sell on Stafly: "Name your shop"
+  ok  Sell on Stafly: "What kind of shop?" with its ten kinds
+  ok  Sell on Stafly: "What do you sell?"
+  ok  Sell on Stafly: "Where is your shop?" over the photo map (270 kinds of colour in its top third)
+  ok  the map can be pulled, the app stays
+  ok  nothing was created
+  the app's own count of its pictures, 7 places (frames.txt); the eight with the most late ones:
+    place | pictures | late building | late painting | building usual/worst ms | painting usual/worst ms | seconds there | screen a second | pictures a second while it moves
+    start | 314 | 14 | 314 | 3.3/130.3 | 214.3/2911.9 | 209.4 | 60 | 22
+    buy sell | 134 | 2 | 134 | 2.0/34.8 | 145.5/392.2 | 74.5 | 60 | 28
+    buy tab 4 | 479 | 18 | 467 | 2.3/125.0 | 102.0/415.6 | 75.7 | 60 | 16
+    sell menu | 10 | 0 | 10 | 1.3/6.3 | 119.0/306.9 | 9.5 | 60 | -
+    sell tab 0 | 14 | 0 | 14 | 1.5/14.0 | 113.2/269.2 | 7.0 | 60 | -
+    buy tab 0 | 9 | 0 | 9 | 1.4/8.0 | 74.4/86.9 | 6.0 | 60 | -
+    buy menu | 12 | 0 | 12 | 0.9/6.5 | 96.2/181.2 | 6.1 | 60 | -
+  ok  the phone's list of fallen apps does not name it (0)
+  ok  the app as people get it: goes on and shows the hello card (Install command complete in 943 ms)
+  the start, picture by picture: 0: #0f0f19 no mark | 1: #f5f5f6 no mark | 2: #f5f5f6 mark 446,974,632,1162 100 % plain | 3: #f5f5f6 mark 446,974,632,1162 100 % plain, the name under it | 4: #f5f5f6 mark 446,974,632,1162 100 % plain, the name under it | 5: #e6e7e4 mark 392,764,464,828 1 % plain, the name under it (a mark of 72 is 189 dots wide here)
+  ok  the start is one screen: the mark stands in one place from the phone's first picture on (3 pictures, the app's name under the last; first at 539,1068 186 wide)
+  ok  the start is one screen: the same ground in all of them (#f5f5f6)
+  the start, the phone in its dark look, picture by picture: 0: #0f0f19 no mark | 1: #101013 no mark | 2: #0b0b0e mark 446,974,632,1162 100 % plain | 3: #0b0b0e mark 446,974,632,1162 100 % plain, the name under it | 4: #0b0b0e mark 446,974,632,1162 100 % plain, the name under it | 5: #120e10 no mark (a mark of 72 is 189 dots wide here)
+  ok  the start in the dark look is one screen: the mark stands in one place from the phone's first picture on (3 pictures, the app's name under the last; first at 539,1068 186 wide)
+  ok  the start in the dark look is one screen: the same ground in all of them (#0b0b0e)
+  ok  the start in the dark look: the ground is dark from the first picture (#0b0b0e)
+  ok  "Look around": the hello card goes, the buying side stands
+  the phone reads there: Open near you now / 7 places / Closest is a 3 min walk | Menu | Search | All | Food | Fashion | Beauty | Services | Switch map view | Show where I am | See all | Explore / Explore | Places | Live | Groups | You
+the phone would not give its tree 8 times in all, e.g. ERROR: null root node returned by UiTestAutomationBridge.
+the machine's own log about ended programs:
+(end of that log)
+what the test phone's own program left behind:
+total 16
+drwxr--r--  4 runner runner 4096 Jan  2 11:18 .
+drwxrwxrwt 15 root   root   4096 Jan  2 11:18 ..
+drwx------  6 runner runner 4096 Jan  2 11:18 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Jan  2 11:26 netsimd
+(end of that)
