@@ -1,31 +1,7 @@
 {
   "devices": [
-    {
-      "name": "a17",
-      "api": "37.2",
-      "walk": "start"
-    },
-    {
-      "name": "a15",
-      "api": "35"
-    },
-    {
-      "name": "a13",
-      "api": "33",
-      "walk": "start"
-    },
-    {
-      "name": "a11",
-      "api": "30"
-    },
-    {
-      "name": "a9",
-      "api": "28",
-      "walk": "start"
-    },
-    {
-      "name": "a8",
-      "api": "26"
-    }
+    { "name": "a8", "api": "26", "walk": "dash" },
+    { "name": "a9", "api": "28", "walk": "dash" },
+    { "name": "a11", "api": "30", "walk": "dash" }
   ]
 }
