@@ -304,6 +304,21 @@ async function pages(tag) { let last = grab(); const first = pill(last);
                 const open = !node(/^Grid$/) && !!node(/Chop Yard/); keep(grab(), 'buy-shop-twice', { full: true }); shell('input keyevent 4'); await wait(2500);
                 check(open && !!node(/^Grid$/), `buying, Places: a shop tapped twice (${how}) opens once: one Back leads to the list`);
                 if (!node(/^Grid$/)) { shell('input keyevent 4'); await wait(2000); } } } catch (e) { say('  the double tap could not be tried: ' + String(e.message).split('\n')[0]); }
+            /* the photo on a product's card is the one of the product that is named (Peter's recording of 2 Jan: made big and small again, the photo of the first cake came back under the name of another). In the dark look, where it was */
+            try { if (sdk >= 29) { shell('cmd uimode night yes'); await wait(3000); }
+              const sh = await seek(/^Chop Yard/); if (sh) { tapN(sh); await wait(3500); } const sz = grab(), W = sz.width, H = sz.height; let add = null;
+              for (let i = 0; i < 5 && !(add = ui().find((x) => x.pkg === PKG && /^Add \S/.test(x.desc) && x.b[3] < H * .86)); i++) { shell(`input swipe ${W >> 1} ${Math.round(H * .74)} ${W >> 1} ${Math.round(H * .42)} 500`); await wait(1800); }
+              if (!add) check(false, 'a product card: no product was found on the shop page'); else { tapXY(W * .3, (add.b[1] + add.b[3]) / 2); await wait(4000); const x = await seek('Close'); check(!!x && !!node('One more'), 'a product card opens');
+                if (x) { const y0 = x.b[3] + 20, y1 = y0 + 300, ym = (y0 + y1) >> 1; const other = (g, h) => { let n = 0, all = 0; for (let y = y0; y < y1; y += 12) for (let q = W * .1; q < W * .9; q += 16) { all++; if (!d.near(d.at(g, q, y), d.at(h, q, y), 24)) n++; } return n / all; };
+                  const turn = async (to) => { shell(`input swipe ${Math.round(W * (to > 0 ? .8 : .2))} ${ym} ${Math.round(W * (to > 0 ? .2 : .8))} ${ym} 160`); await wait(3500); };
+                  const first = grab(); await turn(1); await turn(1); const third = grab(); check(other(first, third) > .25, `a product card: a swipe shows other photos (${Math.round(other(first, third) * 100)} % is another picture)`);
+                  tapXY(W / 2, ym); await wait(1500); keep(grab(), 'card-photo-big', { full: true }); await turn(1); tapXY(W / 2, ym); await wait(1800); const fourth = grab(); keep(fourth, 'card-photo-small', { full: true });
+                  check(other(first, fourth) > .25 && other(third, fourth) > .25, `a product card: swiped while big and made small again, the photo is still the fourth product's (${Math.round(other(first, fourth) * 100)} % other than the first one's)`);
+                  await turn(-1); const back = grab(); check(other(third, back) < .08, `a product card: one back is the third product's photo again (${Math.round(other(third, back) * 100)} % is another picture)`);
+                  shell('input keyevent 4'); await wait(1500); } }
+              shell('input keyevent 4'); await wait(2200); if (!node(/^Grid$/)) { shell('input keyevent 4'); await wait(2000); }
+            } catch (e) { say('  the photos on a product card could not be tried: ' + String(e.message).split('\n')[0]); }
+            if (sdk >= 29) { shell('cmd uimode night no'); await wait(2500); }
             /* the switch between the list and the grid, after a shop and back: it must light the side that was tapped, and the page must follow (in the file of 28 Dec the light never moved) */
             try { const side = (name) => ui().find((x) => x.pkg === PKG && x.desc === name);
               const litOf = (g, n) => !d.near(at(g, n.b[0] + (n.b[2] - n.b[0]) * .14, (n.b[1] + n.b[3]) / 2), at(g, (n.b[0] + n.b[2]) / 2, n.b[1] - 3), 6);
