@@ -1,0 +1,69 @@
+Android 17 (API 37), x86_64, screen Physical size: 1080x2400, Physical density: 420; stand-in server: {"open":true,"out":{},"in":false,"asked":["GET /state"],"more":[],"week":null,"t
+seller pages put on the phone: Install command complete in 6137 ms
+  ok  the app file goes on this Android
+  ok  the app opens on the buying side with the hello card (14 s)
+  ok  the hello card: "Find what you need around OAU", Join Stafly, Look around
+  ok  Join Stafly opens the card "Sign in or sign up"
+  ok  the keyboard is there for the email, the card stands above it
+  Continue stands at rows 1302..1449 of 2400
+  ok  Continue asks the server
+  ok  the right email: "Check your email"
+  ok  code: back from another app, the keyboard is there again
+  the phone's own keyboard picture: before leaving: none (keyboard shown) | 0.7 s after Home: none (no keyboard) | 2.5 s after Home: none (no keyboard) | 0.9 s after coming back: none (no keyboard) | 3.5 s after coming back: none (keyboard shown) | 1.8 s after Back: none (no keyboard)
+  the box with the cursor (its purple ring) is seen at 64,2018,208,2184
+  ok  code: the keyboard put away (gone), a tap on the boxes brings it
+  ok  code: put away once more (gone) and tapped, time 2: the keyboard comes
+  ok  code: put away once more (gone) and tapped, time 3: the keyboard comes
+  ok  a wrong code: Check your email
+Sent to
+tee@example.com
+That code isn't right. Check your email and try again.
+  ok  the right code: signed in, the shop's pages open
+  ok  Sign out: the map as a guest is back and the server has let go
+  ok  a guest's You page: "Sign in or sign up"
+  ok  its button opens the card again
+  ok  somebody without a shop signs in: the buying side is theirs
+  ok  their menu has "Sell on Stafly"
+  ok  Sell on Stafly: "Open your shop on Stafly" over the street
+  ok  Sell on Stafly: "Name your shop"
+  ok  Sell on Stafly: "What kind of shop?" with its ten kinds
+  ok  Sell on Stafly: "What do you sell?"
+  ok  Sell on Stafly: "Where is your shop?" over the photo map (207 kinds of colour in its top third)
+  ok  the map can be pulled, the app stays
+  ok  nothing was created
+  the app's own count of its pictures, 7 places (frames.txt); the eight with the most late ones:
+    place | pictures | late building | late painting | building usual/worst ms | painting usual/worst ms | seconds there | screen a second | pictures a second while it moves
+    start | 340 | 16 | 340 | 3.4/94.8 | 149.5/2070.9 | 165.2 | 60 | 19
+    buy tab 4 | 493 | 11 | 493 | 1.9/89.1 | 73.9/310.6 | 63.3 | 60 | 20
+    buy tab 0 | 99 | 1 | 99 | 0.5/26.5 | 121.9/206.9 | 15.7 | 60 | -
+    buy sell | 127 | 1 | 127 | 1.8/35.2 | 106.9/319.8 | 66.7 | 60 | 24
+    sell menu | 13 | 0 | 13 | 1.2/6.7 | 63.4/121.8 | 8.1 | 60 | -
+    sell tab 0 | 12 | 0 | 12 | 1.1/10.6 | 53.6/74.5 | 6.4 | 60 | -
+    buy menu | 7 | 0 | 7 | 1.1/3.9 | 90.7/140.8 | 5.9 | 60 | -
+  ok  the phone's list of fallen apps does not name it (0)
+  ok  the app as people get it: goes on and shows the hello card (Install command complete in 738 ms)
+  the start, picture by picture: 0: #0f0f19 no mark | 1: #f5f5f6 mark 446,974,632,1162 100 % plain | 2: #f5f5f6 mark 446,974,632,1162 100 % plain | 3: #f5f5f6 mark 446,974,632,1162 100 % plain, the name under it | 4: #efefee no mark (a mark of 72 is 189 dots wide here)
+  ok  the start is one screen: the mark stands in one place from the phone's first picture on (3 pictures, the app's name under the last; first at 539,1068 186 wide)
+  ok  the start is one screen: the same ground in all of them (#f5f5f6)
+  the start, the phone in its dark look, picture by picture: 0: #0f0f19 no mark | 1: #0b0b0e mark 446,974,632,1162 0 % plain | 2: #0b0b0e mark 446,974,632,1162 100 % plain | 3: #0c0c0e mark 444,1024,614,1052 0 % plain, the name under it | 4: #16130f mark 388,776,466,854 4 % plain, the name under it | 5: #16130f mark 388,776,466,854 4 % plain, the name under it (a mark of 72 is 189 dots wide here)
+  (the start in the dark look: fewer than two pictures with the whole mark were caught, nothing to compare)
+  ok  "Look around": the hello card goes, the buying side stands
+  the phone reads there: Open near you now / 7 places / Closest is a 3 min walk | Menu | Search | All | Food | Fashion | Beauty | Services | Switch map view | Show where I am | See all | Explore / Explore | Places | Live | Groups | You
+  the engine says: mapdirect|0|false | [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the I
+  ok  the count card comes when the foot of the menu is held; the try-out line is not there by itself
+  ok  the head of the card held: the line for the map drawing shows
+  ok  a tap asks for the new map drawing from the next start
+  the engine says after the new start: [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the I | mapdirect|0|false | mapdirect|2|false
+  ok  with the new map drawing asked for the app opens again (the map's middle: 346 kinds of colour, 363 before)
+  the card says: Map drawing: this phone cannot do the new way. Tap here for the usual way.
+  ok  and a tap turns it off again
+the phone would not give its tree 3 times in all, e.g. ERROR: null root node returned by UiTestAutomationBridge.
+the machine's own log about ended programs:
+(end of that log)
+what the test phone's own program left behind:
+total 16
+drwxr--r--  4 runner runner 4096 Jan  2 11:18 .
+drwxrwxrwt 15 root   root   4096 Jan  2 11:18 ..
+drwx------  6 runner runner 4096 Jan  2 11:18 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Jan  2 11:28 netsimd
+(end of that)
